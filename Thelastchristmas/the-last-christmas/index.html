@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE LAST CHRISTMAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a fairy-tale picture book, hushed and bittersweet
+   IDEA: a leather-bound storybook that opens and turns page by page
+   PICTURE: six pixel nutcracker soldiers march out of the gutter, wander, and topple
+   COLOUR and TYPE: wine leather, gold foil, cream paper, holly green; Cinzel + Gowun Batang
+   LAYOUT: one centred book on a snowy night; a single page at a time on phones */
+:root{color-scheme:dark;--night:#160b10;--wine:#5c1424;--wine2:#7a1f33;--gold:#d9ad55;--gold2:#f2d48a;--paper:#f5ead3;--ink:#3a1f24;--green:#2f5b3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#3a1320 0%,var(--night) 60%,#0b0508 100%);color:var(--paper);font:16px/1.8 'Gowun Batang',serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#view{position:relative;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#view.single{overflow:hidden}
+#scaler{position:absolute;left:0;top:0;height:720px;transform-origin:0 0;perspective:2600px}
+#book{position:absolute;left:0;top:0;width:1100px;height:720px;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.6,.05,.3,1)}
+.leaf{position:absolute;left:550px;top:0;width:550px;height:720px;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.6,.05,.3,1)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+#base{position:absolute;top:0;left:0;width:1100px;height:720px;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.4);transform:translateZ(-2px);transition:left .9s,width .9s}
+.back{transform:rotateY(180deg)}
+.page{position:absolute;inset:0;padding:54px 58px 60px;color:var(--ink);background:
+ radial-gradient(140% 100% at 50% 40%,transparent 60%,rgba(120,80,40,.18) 100%),
+ repeating-linear-gradient(0deg,rgba(120,90,50,.025) 0 2px,transparent 2px 5px),var(--paper);word-break:keep-all}
+.front .page{border-radius:0 6px 6px 0;box-shadow:inset 26px 0 34px -22px rgba(70,30,20,.55)}
+.back .page{border-radius:6px 0 0 6px;box-shadow:inset -26px 0 34px -22px rgba(70,30,20,.55)}
+.page::after{content:"";position:absolute;inset:18px;border:1px solid rgba(122,31,51,.22);pointer-events:none}
+.pn{position:absolute;bottom:26px;left:0;right:0;text-align:center;font:600 13px 'Cinzel',serif;color:var(--wine2);letter-spacing:.1em}
+.chap{margin:0;font:600 13px 'Cinzel','Gowun Batang',serif;color:var(--gold);color:#a87a2c}
+h2{margin:2px 0 20px;font:700 30px/1.25 'Gowun Batang',serif;color:var(--wine);text-wrap:balance}
+.page p{margin:0 0 14px;font-size:16px;line-height:1.85}
+.drop::first-letter{float:left;font:700 54px/0.9 'Gowun Batang',serif;color:var(--wine2);margin:6px 8px 0 0}
+.orn{text-align:center;color:#a87a2c;letter-spacing:.6em;margin:18px 0;font-size:14px}
+blockquote{margin:22px 0;padding:18px 20px;border-top:1px solid #c9a35c;border-bottom:1px solid #c9a35c;text-align:center;font:700 18px/1.7 'Gowun Batang',serif;color:var(--wine)}
+/* cover */
+.cover{position:absolute;inset:0;border-radius:4px 10px 10px 4px;background:
+ radial-gradient(90% 70% at 50% 35%,#8a2438 0%,var(--wine) 55%,#360a14 100%);box-shadow:inset 18px 0 22px -10px rgba(0,0,0,.6),inset 0 0 0 10px #4a0f1c}
+.imgc{overflow:hidden}.imgc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.imgc::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 18px 0 22px -10px rgba(0,0,0,.55),inset 0 0 0 1px rgba(217,173,85,.5)}.imgc .tap{z-index:1;text-align:center;color:#f7e3ad;bottom:18px;text-shadow:0 1px 6px #000}
+.cover.backc{border-radius:10px 4px 4px 10px;box-shadow:inset -18px 0 22px -10px rgba(0,0,0,.6),inset 0 0 0 10px #4a0f1c}
+.frame{position:absolute;inset:34px;border:2px solid var(--gold);outline:1px solid rgba(217,173,85,.5);outline-offset:-10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.frame svg{width:150px;height:auto;margin-bottom:20px}
+.kicker{margin:0 0 10px;color:var(--gold2);font-size:15px;letter-spacing:.2em}
+h1{margin:0;font:700 54px/1.05 'Cinzel Decorative',serif;color:var(--gold2);text-shadow:0 2px 0 #3a0a14,0 0 24px rgba(242,212,138,.35)}
+.sub{margin:18px 0 0;color:#ecd3a0;font-size:16px}
+.tap{position:absolute;bottom:34px;left:0;right:0;margin:0;font-size:13px;color:var(--gold2);opacity:.85;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+/* frontispiece */
+.fronti{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:40px;text-align:center}
+.fronti svg{width:96px;margin-bottom:22px}
+.kingdom{margin:0;font:700 34px 'Gowun Batang',serif;color:var(--wine)}
+.en{margin:4px 0 26px!important;font:600 14px 'Cinzel',serif!important;color:#a87a2c;letter-spacing:.12em}
+.lead{font-weight:700;color:var(--wine2)}
+/* picture pages */
+.pic{padding:30px}.pic .pn{display:none}
+.pic figure{margin:0;position:absolute;inset:30px;border:2px solid #b8893a;outline:1px solid rgba(184,137,58,.5);outline-offset:4px;overflow:hidden;background:#20090f}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 20px 20px;text-align:center;background:linear-gradient(transparent,rgba(20,6,10,.88));color:var(--gold2);font:700 22px/1.3 'Gowun Batang',serif}
+.pic figcaption span{display:block;font:400 14px 'Gowun Batang',serif;color:#ecd3a0;margin-top:4px}
+/* profile */
+.page .name{margin:0;font:700 40px/1.1 'Gowun Batang',serif;color:var(--wine)}
+.ename{margin:2px 0 6px!important;font:600 15px 'Cinzel',serif!important;letter-spacing:.14em;color:#a87a2c}
+.epi{margin:0 0 20px!important;font-style:italic;color:var(--wine2)}
+dl{margin:0;display:grid;grid-template-columns:52px 1fr;gap:10px 14px;font-size:15px;line-height:1.75}
+dt{font-weight:700;color:var(--wine2)}
+dd{margin:0}
+/* thirty */
+.big{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:18px 0 10px;color:var(--wine)}
+.big b{font:700 120px/1 'Cinzel Decorative',serif}
+.big span{font:700 26px 'Gowun Batang',serif}
+.cap{text-align:center;color:#a87a2c;font-size:14px;margin-bottom:22px!important}
+/* soldiers */
+#layer{position:absolute;left:0;top:0;height:720px;pointer-events:none;z-index:500;transition:opacity .5s}
+.sol{position:absolute;left:0;top:0;width:44px;height:88px;pointer-events:auto;opacity:0;transition:opacity .4s;cursor:pointer}
+.sol::before{content:"";position:absolute;left:4px;right:4px;bottom:-4px;height:8px;border-radius:50%;background:rgba(60,25,20,.25)}
+.bd{position:relative;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.45,1.7,.6,1)}
+.sol.down .bd{transform:rotate(var(--r))}
+.sol.wob .bd{animation:wob .5s}
+@keyframes wob{30%{transform:rotate(calc(var(--r) * .8))}60%{transform:rotate(calc(var(--r) * 1.05))}}
+.sol canvas,.row canvas{display:block;width:44px;height:88px;image-rendering:pixelated}
+.tuk{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:700 15px 'Gowun Batang',serif;color:var(--wine2);opacity:0;pointer-events:none;white-space:nowrap}
+.sol.down .tuk{animation:tuk 1s .25s forwards}
+@keyframes tuk{0%{opacity:0;transform:translate(-50%,10px)}25%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+#after{opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s}
+#after.show{opacity:1;transform:none}
+#after p{color:var(--wine);font-weight:700}
+button{font:inherit;cursor:pointer}
+#replay{min-height:44px;padding:0 16px;border:1px solid #b8893a;border-radius:22px;background:transparent;color:var(--wine2);font-size:14px}
+#replay:focus-visible,.nav button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.row{display:flex;justify-content:center;gap:14px;margin:26px 0 14px}
+.endp{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tbc{margin-top:26px!important;font:600 16px 'Cinzel',serif!important;letter-spacing:.24em;color:#a87a2c}
+.paperpat{background:radial-gradient(circle at 25% 25%,rgba(122,31,51,.10) 2px,transparent 3px) 0 0/34px 34px,var(--paper)}
+/* nav */
+.nav{position:relative;display:flex;align-items:center;gap:16px;flex:none}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(217,173,85,.6);background:rgba(92,20,36,.55);color:var(--gold2);font-size:18px}
+.nav button:disabled{opacity:.3;cursor:default}
+#where{min-width:96px;text-align:center;font:600 13px 'Cinzel','Gowun Batang',serif;color:#e8cf98;letter-spacing:.08em}
+@media (prefers-reduced-motion:reduce){#book,.leaf,.bd{transition:none!important}.tap{animation:none}}
+
+/* upgrades */
+#snd{font-size:17px}
+#snd[aria-pressed=true]{background:var(--gold);color:#3a0a14;box-shadow:0 0 14px rgba(242,212,138,.6)}
+.sand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.sold::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--sc);opacity:.9}
+.hero{display:flex;justify-content:center;margin:4px 0 8px}
+.hero canvas{width:66px;height:132px;image-rendering:pixelated;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.sold .name{text-align:center;font-size:34px}
+.sold .ename,.sold .epi{text-align:center}
+.sold p{font-size:15.5px;line-height:1.8}
+blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:var(--sc)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:16px 0 4px}
+.pick{background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);min-height:44px;transition:background .2s,border-color .2s}
+.pick:hover,.pick:focus-visible{border-color:#c9a35c;background:rgba(201,163,92,.12);outline:none}
+.pick canvas{width:44px;height:88px;image-rendering:pixelated;transition:transform .2s}
+.pick:hover canvas{transform:translateY(-4px)}
+.pick b{font-size:15px;color:var(--wine);margin-top:4px}
+.pick small{font-size:13px;color:#a87a2c}
+.row{gap:2px;margin:16px 0 4px}
+.row .pick.sm{flex:1;padding:6px 0}
+.row .pick.sm canvas{width:33px;height:66px}
+.pick.sm b{font-size:13px}
+.dday{text-align:center;margin:6px 0 14px}
+.dday b{display:block;font:700 54px/1.1 'Cinzel Decorative',serif;color:var(--wine)}
+.dday span{font-size:14px;color:#a87a2c}
+.toc{list-style:none;margin:6px 0 0;padding:0}
+.toc button{width:100%;display:flex;align-items:baseline;gap:10px;background:none;border:0;padding:8px 0;min-height:44px;color:var(--ink);text-align:left;font:16px 'Gowun Batang',serif}
+.toc .tl{flex:none;width:62px;font-size:13px;font-weight:700;color:#a87a2c}
+.toc .tt{flex:none}
+.toc .dots{flex:1;border-bottom:1px dotted #c9a35c;transform:translateY(-5px)}
+.toc .tn{flex:none;font:600 14px 'Cinzel',serif;color:var(--wine2)}
+.toc button:hover .tt,.toc button:focus-visible .tt{color:var(--wine2);text-decoration:underline;text-underline-offset:4px}
+.toc button:focus-visible{outline:none}
+.thr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.thr g{animation:sway var(--d) ease-in-out infinite alternate;transform-box:view-box}
+@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.tw{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.tw i{position:absolute;top:0;width:9px;height:9px;background:#e9c46a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:starfall var(--d) linear var(--dl) infinite}
+@keyframes starfall{0%{transform:translateY(-20px) rotate(0);opacity:0}10%{opacity:.95}45%{opacity:.35}65%{opacity:.9}100%{transform:translateY(740px) rotate(200deg);opacity:0}}
+.prop{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;transition:transform .7s cubic-bezier(.3,-.7,.6,1)}
+.tag{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-8px);background:var(--wine);color:var(--gold2);font:700 13px 'Gowun Batang',serif;padding:4px 10px;border-radius:12px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.sol.tagged .tag{opacity:1}
+@media (prefers-reduced-motion:reduce){.hero canvas,.thr g{animation:none}.tw{display:none}.prop{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="view" aria-label="THE LAST CHRISTMAS 동화책">
+<div id="scaler">
+<div id="book">
+<div id="base"></div>
+<div class="leaf"><div class="face front" data-p="0"><div class="cover imgc">
+ <img src="img/cover.jpg" alt="THE LAST CHRISTMAS 표지: 펼쳐진 책 위의 황금 모래시계와 호두까기 병정 인형">
+ <p class="tap">눌러서 책을 펼치기</p>
+</div></div>
+<div class="face back" data-p="1"><div class="page"><div class="fronti">
+ <svg viewBox="0 0 100 100" aria-hidden="true" stroke="#a87a2c" stroke-width="2" fill="none" stroke-linecap="round">
+  <g id="arm"><path d="M50 50V8M50 20l-8-8M50 20l8-8M50 32l-10-8M50 32l10-8"/></g>
+  <use href="#arm" transform="rotate(60 50 50)"/><use href="#arm" transform="rotate(120 50 50)"/><use href="#arm" transform="rotate(180 50 50)"/><use href="#arm" transform="rotate(240 50 50)"/><use href="#arm" transform="rotate(300 50 50)"/>
+ </svg>
+ <h2 class="kingdom">에델바인 왕국</h2>
+ <p class="en">Kingdom of Edelwein</p>
+ <p class="lead">마법과 기적이 존재하는 동화 속 왕국, 에델바인.</p>
+ <p>이것은 그 왕국의 북쪽,<br>눈이 그치지 않는 숲에서 시작된<br>마지막 크리스마스의 이야기다.</p>
+</div><span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="2"><div class="page">
+ <p class="chap">프롤로그</p><h2>여섯 병정</h2>
+ <p class="drop">옛날 옛적, 에델바인 왕국에는 여섯 명의 병정이 있었다.</p>
+ <p>병정들을 이끄는 지휘관, 검을 든 검병, 나팔을 부는 나팔수, 깃발을 든 기수, 말을 달리는 기병, 그리고 문을 지키는 근위병.</p>
+ <div id="after"><p>그리고 어느 크리스마스, 그들은 모두 움직이지 않는 인형이 되었다.</p><button id="replay" type="button">병정들을 다시 깨우기 ↺</button></div>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="3"><div class="page">
+ <p class="chap">Contents</p><h2>차례</h2>
+ <ol class="toc"><li><button type="button" data-go="prologue"><span class="tl">프롤로그</span><span class="tt">여섯 병정</span><span class="dots"></span><span class="tn">1</span></button></li><li><button type="button" data-go="ch1"><span class="tl">제1장</span><span class="tt">축복에서 태어난 마녀</span><span class="dots"></span><span class="tn">3</span></button></li><li><button type="button" data-go="curse"><span class="tl">제2장</span><span class="tt">베네딕타의 저주</span><span class="dots"></span><span class="tn">5</span></button></li><li><button type="button" data-go="taboo"><span class="tl">제3장</span><span class="tt">단 하나의 금기</span><span class="dots"></span><span class="tn">7</span></button></li><li><button type="button" data-go="days"><span class="tl">제4장</span><span class="tt">남은 시간</span><span class="dots"></span><span class="tn">9</span></button></li><li><button type="button" data-go="noeliaImg"><span class="tl">등장인물</span><span class="tt">노엘리아 · 베네딕타</span><span class="dots"></span><span class="tn">10</span></button></li><li><button type="button" data-go="rosen"><span class="tl">장소</span><span class="tt">로젠하임 저택</span><span class="dots"></span><span class="tn">14</span></button></li><li><button type="button" data-go="role"><span class="tl">제5장</span><span class="tt">노엘리아의 역할</span><span class="dots"></span><span class="tn">15</span></button></li><li><button type="button" data-go="solTitle"><span class="tl">제6장</span><span class="tt">여섯 병정</span><span class="dots"></span><span class="tn">16</span></button></li><li><button type="button" data-go="epi"><span class="tl">에필로그</span><span class="tt">깨어난 여섯 병정</span><span class="dots"></span><span class="tn">23</span></button></li></ol>
+ <span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="4"><div class="page">
+ <p class="chap">제1장</p><h2>축복에서 태어난 마녀</h2>
+ <p class="drop">크리스마스이브에 탄생한 노엘리아는 세상에 축복을 내리는 진정한 크리스마스의 마녀였다. 그리고 그녀의 축복에서 또 다른 마녀, 베네딕타가 태어났다.</p>
+ <p>처음부터 노엘리아를 질투했던 것은 아니었다. 그러나 아름다운 남자들을 소유하기 좋아하는 베네딕타는 왕국의 여섯 군인이 노엘리아를 아끼는 모습을 보고 질투심을 품었다.</p>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="5"><div class="page">
+ <p style="margin-top:40px">실제로 군인들이 노엘리아에게 품은 감정은 제각각이었으나, 베네딕타의 눈에는 모두가 그녀를 사랑하는 것처럼 보였다.</p>
+ <p>결국 베네딕타는 여섯 군인에게 베네딕타의 저주를 내려 호두까기 인형으로 만들고, 자신의 소유물로 삼았다.</p>
+ <p class="orn">✦ ✦ ✦</p>
+ <blockquote>저주받은 병정들은<br>매년 크리스마스에만<br>인간의 모습으로 깨어날 수 있었다.</blockquote>
+ <span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="6"><div class="page threads">
+ <p class="chap">제2장</p><h2>베네딕타의 저주</h2>
+ <p class="drop">베네딕타는 여섯 군인을 영원히 소유하기 위해 호두까기 인형으로 만들었다. 그러나 움직이지 않는 인형만으로는 만족할 수 없었던 그녀는 매년 크리스마스에만 인간의 모습을 되찾도록 저주에 조건을 걸었다.</p>
+ <p>크리스마스가 되면 병정들은 인간으로 돌아와 베네딕타와 함께 연회를 즐기고, 춤을 추며 시간을 보내야 했다. 하루가 끝나면 다시 나무 인형으로 돌아가 각자의 유리 진열장에 갇혔다.</p>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="7"><div class="page threads">
+ <p style="margin-top:40px">또한 저주에는 베네딕타에게 어떠한 위해도 가할 수 없다는 절대적인 제약이 존재했다.</p>
+ <p>병정들은 베네딕타에게 적의를 품거나 그녀를 증오할 수는 있었지만, 직접 공격하거나 해치려는 행동은 저주에 의해 강제로 저지되었다. 이는 병정 자신의 의지로 거스를 수 없는 마법이었다.</p>
+ <blockquote>노엘리아가 모두에게 크리스마스의 축복을 선물했다면, 베네딕타는 자신만을 위한 크리스마스를 만들었던 것이다.</blockquote>
+ <span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="8"><div class="page threads">
+ <p class="chap">제3장</p><h2>단 하나의 금기</h2>
+ <p class="drop">오랜 세월이 흐른 뒤, 베네딕타는 병정들을 영원히 소유하기 위해 저주를 더욱 강화하려 했다. 그러나 인간의 영혼을 속박하는 인형술에는 한 가지 금기가 있었다.</p>
+ <blockquote>인형을 지배하는 황금실에<br>자신의 영혼을 연결해서는 안 된다.</blockquote>
+ <p>금기를 어긴 베네딕타는 자신이 만든 황금실에 역으로 영혼을 속박당했다. 그녀의 육체는 죽음을 맞이했고, 영혼은 와인빛 머리카락과 금빛 눈동자를 가진 아름다운 마녀 봉제인형에 갇혔다.</p>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="9"><div class="page pic"><figure><img src="img/doll.jpg" alt="금이 간 유리 진열장 속에 앉아 손목에 황금실이 묶인 마녀 봉제인형"><figcaption>마녀의 봉제인형<span>황금실에 묶인 베네딕타의 영혼</span></figcaption></figure><span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="10"><div class="page">
+ <p class="chap">제4장</p><h2>남은 시간</h2>
+ <p class="drop">베네딕타가 죽자 그녀의 저주에도 균열이 생겼다. 여섯 병정은 처음으로 크리스마스가 지나도 인간의 모습을 유지하게 되었지만, 인형에 묶인 영혼까지 해방된 것은 아니었다.</p>
+ <div class="big"><b>30</b><span>일</span></div>
+ <p class="cap">그들에게 주어진 시간</p>
+ <p>그 안에 각자의 저주를 풀지 못한다면, 영원히 움직이지 않는 인형으로 남게 된다.</p>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="11"><div class="page pic glow"><figure><img src="img/noelia.jpg" alt="크리스마스트리 앞에서 손끝에 금빛 별을 띄운 백금발의 마녀 노엘리아"><figcaption>노엘리아<span>진정한 크리스마스의 마녀</span></figcaption></figure><span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="12"><div class="page glow">
+ <p class="chap">등장인물</p><p class="name">노엘리아</p><p class="ename">Noelia</p><p class="epi">진정한 크리스마스의 마녀</p>
+ <dl>
+  <dt>탄생</dt><dd>크리스마스이브.</dd>
+  <dt>외형</dt><dd>허벅지까지 내려오는 풍성한 백금발 웨이브, 금빛 별 동공의 에메랄드색 눈. 머리카락에는 금빛과 작은 눈송이가 흐른다. 새하얀 피부와 청순한 미모. 버건디·초록색의 화려한 빅토리아풍 드레스.</dd>
+  <dt>성격</dt><dd>해맑고 천진난만한 낙천주의자. 애교 많고 다정하며 장난기가 있다. 축복을 나누는 것을 좋아하고 질투나 경쟁심이 없다. 지나치게 긍정적이지만 중요한 순간에는 진지하다.</dd>
+  <dt>마법</dt><dd>금빛 별과 눈송이를 이용한 축복과 기적. 베네딕타의 저주는 해제할 수 없다.</dd>
+  <dt>거주</dt><dd>에델바인 왕국 동부 요정의 계곡, 마법 저택.</dd>
+ </dl><span class="pn"></span></div></div>
+<div class="face back" data-p="13"><div class="page threads">
+ <p class="chap">등장인물</p><p class="name">베네딕타</p><p class="ename">Benedicta</p><p class="epi">거짓된 크리스마스의 마녀</p>
+ <dl>
+  <dt>탄생</dt><dd>노엘리아의 축복으로 탄생.</dd>
+  <dt>외형</dt><dd>허벅지까지 내려오는 짙은 와인색 웨이브 장발, 검은 별 모양 동공을 가진 금색 눈. 창백한 피부와 짙은 붉은 입술, 날카롭고 요염한 눈매. 버건디와 검은 레이스의 화려한 빅토리아풍 드레스.</dd>
+  <dt>성격</dt><dd>오만하고 변덕스러우며 소유욕과 독점욕이 강하다. 아름다운 남자를 몹시 좋아하고, 마음에 드는 상대는 반드시 자신의 것으로 만들려 한다. 자존심이 높고 질투심이 강하며 타인의 의사보다 자신의 욕망을 우선한다.</dd>
+  <dt>마법</dt><dd>황금빛 실을 이용한 속박과 조종, 인간을 인형으로 만드는 인형술.</dd>
+  <dt>거주</dt><dd>에델바인 왕국 북부 백은의 숲, 로젠하임 저택. 현재는 사망했으며 영혼은 저택에 남은 봉제인형에 갇혀 있다.</dd>
+ </dl><span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="14"><div class="page pic threads"><figure><img src="img/benedicta.jpg" alt="호두까기 병정 인형들을 황금실로 조종하는 와인빛 머리의 마녀 베네딕타"><figcaption>베네딕타<span>거짓된 크리스마스의 마녀</span></figcaption></figure><span class="pn"></span></div></div>
+<div class="face back" data-p="15"><div class="page">
+ <p class="chap">장소</p><p class="name">로젠하임 저택</p><p class="ename">Rosenheim Manor</p><p class="epi">베네딕타의 저택, 그리고 병정들의 거점</p>
+ <dl>
+  <dt>위치</dt><dd>에델바인 왕국 북부 백은의 숲. 눈 덮인 침엽수림 깊숙한 곳.</dd>
+  <dt>외관</dt><dd>버건디색 지붕과 검은 첨탑을 가진 고풍스러운 대저택. 사계절 눈이 내리며, 정원에는 붉은 장미가 피어 있다.</dd>
+  <dt>내부</dt><dd>붉은 벨벳과 금빛 장식으로 꾸며진 화려한 공간. 인형 전시실, 인형 공방, 대연회장, 마녀의 침실, 장미 정원 등이 있다.</dd>
+  <dt>현재</dt><dd>베네딕타의 죽음 이후에도 저택의 마법은 유지되고 있다. 여섯 병정이 보관되었던 장소이자 현재 머물 수 있는 거점이며, 마녀의 침실에는 베네딕타의 영혼이 갇힌 봉제인형이 남아 있다.</dd>
+ </dl><span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="16"><div class="page glow">
+ <p class="chap">제5장</p><h2>노엘리아의 역할</h2>
+ <p class="drop">진정한 크리스마스의 마녀인 노엘리아는 여섯 병정에게 내려진 베네딕타의 저주를 풀기 위해 노력했으나, 축복을 관장하는 그녀의 마법으로는 영혼을 속박하는 저주를 해제할 수 없었다.</p>
+ <p>노엘리아는 매년 크리스마스마다 인간의 모습으로 깨어나는 병정들을 찾아가 선물과 축복을 전하며 그들을 위로했다.</p>
+ <p>베네딕타가 죽고 저주에 균열이 생기자, 노엘리아는 병정들에게 남은 시간이 단 30일이라는 사실을 알아냈다.</p>
+ <p>현재는 병정들이 각자의 저주를 풀 수 있도록 돕고 있으며, 직접 저주를 해제할 수는 없지만 자신의 축복과 마법으로 그들을 지원한다.</p>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="17"><div class="page">
+ <p class="chap">제6장</p><h2>여섯 병정</h2>
+ <p class="drop">100년 동안 유리 진열장 속에 갇혀 있던 여섯 남자. 크리스마스가 지나도 깨어 있는 첫 겨울, 그들에게 남은 시간은 단 30일이다.</p>
+ <div class="grid"><button class="pick" type="button" data-go="sol0" style="--sc:#DD2E44"><canvas class="spr" data-s="0" width="11" height="22"></canvas><b>막시밀리안</b><small>지휘관</small></button><button class="pick" type="button" data-go="sol1" style="--sc:#55ACEE"><canvas class="spr" data-s="1" width="11" height="22"></canvas><b>율리안</b><small>근위병</small></button><button class="pick" type="button" data-go="sol2" style="--sc:#78B159"><canvas class="spr" data-s="2" width="11" height="22"></canvas><b>필리프</b><small>기병</small></button><button class="pick" type="button" data-go="sol3" style="--sc:#FDCB58"><canvas class="spr" data-s="3" width="11" height="22"></canvas><b>베네딕트</b><small>나팔수</small></button><button class="pick" type="button" data-go="sol4" style="--sc:#AA8ED6"><canvas class="spr" data-s="4" width="11" height="22"></canvas><b>타미노</b><small>기수</small></button><button class="pick" type="button" data-go="sol5" style="--sc:#E6E7E8"><canvas class="spr" data-s="5" width="11" height="22"></canvas><b>카시온</b><small>검병</small></button></div>
+ <p class="cap">병정을 누르면 그의 이야기로 넘어간다</p>
+ <span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="18"><div class="page sold" style="--sc:#DD2E44">
+ <p class="chap">여섯 병정 · I</p>
+ <div class="hero"><canvas class="spr" data-s="0" width="11" height="22"></canvas></div>
+ <p class="name">막시밀리안</p><p class="ename">Maximilian · The Commander</p>
+ <p class="epi">지휘관 — 삶을 포기한 무기력한 책임자</p>
+ <p>본래 따뜻하고 책임감 있는 군인이었으나, 100년의 저주로 삶에 대한 의욕을 잃었다. 무심하고 과묵하며 자신의 생존에는 관심이 없다. 남은 시간이 끝나 영원한 안식을 얻기를 바라지만, 다른 병정들에 대한 책임감만큼은 버리지 못했다.</p>
+ <blockquote class="core">자신은 포기했지만 동료들은 포기하지 못하는 남자.</blockquote>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="19"><div class="page sold" style="--sc:#55ACEE">
+ <p class="chap">여섯 병정 · II</p>
+ <div class="hero"><canvas class="spr" data-s="1" width="11" height="22"></canvas></div>
+ <p class="name">율리안</p><p class="ename">Julian · The Royal Guard</p>
+ <p class="epi">근위병 — 거짓된 크리스마스를 사랑한 순정남</p>
+ <p>과묵하고 고지식하며 예법과 절제를 중시한다. 감정을 쉽게 드러내지 않고 짧고 정중한 군대식 존댓말을 사용한다. 자신을 저주한 베네딕타를 진심으로 사랑하며, 그녀의 잔인함까지도 받아들이는 헌신적인 성격이다.</p>
+ <blockquote class="core">사랑하는 상대가 자신을 망가뜨렸어도 사랑을 거두지 못하는 남자.</blockquote>
+ <span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="20"><div class="page sold" style="--sc:#78B159">
+ <p class="chap">여섯 병정 · III</p>
+ <div class="hero"><canvas class="spr" data-s="2" width="11" height="22"></canvas></div>
+ <p class="name">필리프</p><p class="ename">Philipp · The Cavalryman</p>
+ <p class="epi">기병 — 사람보다 말을 사랑하는 오만한 도련님</p>
+ <p>까칠하고 예민하며 자존심이 높다. 귀찮은 일을 싫어하고 품위 있는 독설로 상대를 깎아내린다. 과거에는 사람을 소모품처럼 여기던 바람둥이였으며, 타인에게 진심을 주는 법을 모른다. 유일하게 자신의 흑마 미스텔에게만 다정하다.</p>
+ <blockquote class="core">타인을 아끼는 법을 모르는 남자가 처음으로 진심을 배우는 이야기.</blockquote>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="21"><div class="page sold" style="--sc:#FDCB58">
+ <p class="chap">여섯 병정 · IV</p>
+ <div class="hero"><canvas class="spr" data-s="3" width="11" height="22"></canvas></div>
+ <p class="name">베네딕트</p><p class="ename">Benedikt · The Bugler</p>
+ <p class="epi">나팔수 — 웃음 뒤에 죄책감을 숨긴 다정한 남자</p>
+ <p>능글맞고 여유로우며 사교적이다. 농담과 장난으로 분위기를 밝게 만들고 동료들을 가족처럼 챙긴다. 평소에는 유쾌하고 느긋하지만 임무 중에는 진지하고 책임감이 강하다. 겉으로 드러내지 않을 뿐 내면에는 과거의 죄책감이 남아 있다.</p>
+ <blockquote class="core">모두에게 돌아갈 길을 알려주었지만, 정작 자신의 돌아갈 곳은 잃어버린 남자.</blockquote>
+ <span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="22"><div class="page sold" style="--sc:#AA8ED6">
+ <p class="chap">여섯 병정 · V</p>
+ <div class="hero"><canvas class="spr" data-s="4" width="11" height="22"></canvas></div>
+ <p class="name">타미노</p><p class="ename">Tamino · The Standard Bearer</p>
+ <p class="epi">기수 — 100년 동안 깃발을 들다가 성격이 비뚤어진 공포의 주둥아리</p>
+ <p>나른하고 여유로우며 매사에 태평하다. 본래 품위 있고 낙천적인 성격이었으나 100년간 인형으로 지내며 입이 험해졌다. 느긋한 다나까체로 거침없는 욕설과 독설을 퍼붓고, 상대가 화를 내도 좀처럼 동요하지 않는다. 불평이 많지만 기수로서의 책임감은 확고하다.</p>
+ <blockquote class="core">팔 아프다고 욕하면서도 끝까지 깃발을 놓지 않는 남자.</blockquote>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="23"><div class="page sold" style="--sc:#E6E7E8">
+ <p class="chap">여섯 병정 · VI</p>
+ <div class="hero"><canvas class="spr" data-s="5" width="11" height="22"></canvas></div>
+ <p class="name">카시온</p><p class="ename">Cassion · The Swordsman</p>
+ <p class="epi">검병 — 죽음의 문턱에서 살아 있음을 느끼는 남자</p>
+ <p>능글맞고 뻔뻔하며 냉소적이다. 사람을 다루는 데 능숙하지만 누구도 쉽게 신뢰하지 않는다. 타인에게는 영악하고 계산적이지만 자신에게는 무모하다. 평소에는 권태롭고 느긋하지만 생사가 오가는 상황에서는 오히려 흥미와 희열을 느낀다.</p>
+ <blockquote class="core">죽고 싶은 것은 아니지만, 죽을 뻔해야 살아 있다는 실감이 드는 남자.</blockquote>
+ <span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="24"><div class="page">
+ <p class="chap">에필로그</p><h2>깨어난 여섯 병정</h2>
+ <p class="drop">크리스마스가 지났는데도, 병정들은 처음으로 인간의 모습으로 아침을 맞았다.</p>
+ <div class="row"><button class="pick sm" type="button" data-go="sol0"><canvas class="spr" data-s="0" width="11" height="22"></canvas><b>막시밀리안</b></button><button class="pick sm" type="button" data-go="sol1"><canvas class="spr" data-s="1" width="11" height="22"></canvas><b>율리안</b></button><button class="pick sm" type="button" data-go="sol2"><canvas class="spr" data-s="2" width="11" height="22"></canvas><b>필리프</b></button><button class="pick sm" type="button" data-go="sol3"><canvas class="spr" data-s="3" width="11" height="22"></canvas><b>베네딕트</b></button><button class="pick sm" type="button" data-go="sol4"><canvas class="spr" data-s="4" width="11" height="22"></canvas><b>타미노</b></button><button class="pick sm" type="button" data-go="sol5"><canvas class="spr" data-s="5" width="11" height="22"></canvas><b>카시온</b></button></div>
+ <div class="dday"><b id="dday">D-30</b><span id="dcap">그들에게 남은 시간</span></div>
+ <p>저주를 풀 것인가, 영원히 인형으로 남을 것인가. 각자의 마지막 크리스마스가 시작되었다.</p>
+ <span class="pn"></span></div></div>
+<div class="face back" data-p="25"><div class="page"><div class="endp">
+ <svg viewBox="0 0 100 100" width="70" aria-hidden="true"><path d="M50 10l9 31 31 9-31 9-9 31-9-31-31-9 31-9z" fill="#b8893a"/></svg>
+ <h2 style="margin-top:24px">이야기의 끝은<br>아직 쓰이지 않았다.</h2>
+ <p>그들은 각자의 저주를 풀 수 있을까.</p>
+ <p class="tbc">To be continued</p>
+</div><span class="pn"></span></div></div></div>
+
+<div class="leaf"><div class="face front" data-p="26"><div class="page paperpat"></div></div>
+<div class="face back" data-p="27"><div class="cover backc"><div class="frame">
+ <svg viewBox="0 0 100 100" width="60" aria-hidden="true"><path d="M50 10l9 31 31 9-31 9-9 31-9-31-31-9 31-9z" fill="#d9ad55"/></svg>
+ <p class="kicker" style="margin-top:18px">THE LAST CHRISTMAS</p>
+ <p class="sub" style="margin-top:4px">Kingdom of Edelwein</p>
+</div></div></div></div>
+
+</div>
+<div id="layer"></div>
+</div>
+</div>
+<div class="nav">
+ <button id="prev" type="button" aria-label="이전 장">‹</button>
+ <span id="where"></span>
+ <button id="next" type="button" aria-label="다음 장">›</button>
+ <button id="snd" type="button" aria-pressed="false" aria-label="소리 켜기">♪</button>
+</div>
+<script>
+{
+const H=720,PW=550,W2=1100;
+const IDX={"cover": 0, "fronti": 1, "prologue": 2, "toc": 3, "ch1": 4, "ch1b": 5, "curse": 6, "curseB": 7, "taboo": 8, "dollImg": 9, "days": 10, "noeliaImg": 11, "noeliaProf": 12, "beneProf": 13, "beneImg": 14, "rosen": 15, "role": 16, "solTitle": 17, "sol0": 18, "sol1": 19, "sol2": 20, "sol3": 21, "sol4": 22, "sol5": 23, "epi": 24, "end": 25, "pattern": 26, "back": 27}, SOL=[{"n": "막시밀리안", "r": "지휘관", "c": "#DD2E44"}, {"n": "율리안", "r": "근위병", "c": "#55ACEE"}, {"n": "필리프", "r": "기병", "c": "#78B159"}, {"n": "베네딕트", "r": "나팔수", "c": "#FDCB58"}, {"n": "타미노", "r": "기수", "c": "#AA8ED6"}, {"n": "카시온", "r": "검병", "c": "#E6E7E8"}];
+const view=document.getElementById('view'),scaler=document.getElementById('scaler'),book=document.getElementById('book'),layer=document.getElementById('layer');
+const leaves=[...document.querySelectorAll('.leaf')],N=leaves.length;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let k=0,side='R',single=false,shown=false;
+
+/* page numbers */
+document.querySelectorAll('.face').forEach(f=>{const p=+f.dataset.p,pn=f.querySelector('.pn');if(pn)pn.textContent=p===1?'i':p-1});
+
+/* ---------- snow ---------- */
+const sc=document.getElementById('snow'),sx=sc.getContext('2d');let flakes=[];
+function sizeSnow(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio;flakes=Array.from({length:Math.round(innerWidth/9)},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:(Math.random()*1.8+.6)*devicePixelRatio,v:Math.random()*.5+.25,p:Math.random()*6}))}
+function snow(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='rgba(255,248,235,.75)';for(const f of flakes){f.y+=f.v*devicePixelRatio;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>sc.height){f.y=-4;f.x=Math.random()*sc.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}if(!reduce)requestAnimationFrame(snow)}
+
+/* ---------- sound (synthesised, off until the reader turns it on) ---------- */
+let AC=null,master=null,sndOn=false,timer=0,nextT=0,mstep=0;
+const MEL=[[76,1],[79,1],[81,1],[79,1],[76,1],[74,1],[72,1],[74,1],[76,1],[74,3],[76,1],[79,1],[81,1],[84,1],[83,1],[81,1],[79,1],[76,1],[74,1],[72,3]];
+const BASS=[48,43,45,43,48,41,43,48],BEAT=.46;
+const hz=m=>440*2**((m-69)/12);
+function audio(){
+ if(AC)return;AC=new (window.AudioContext||window.webkitAudioContext)();
+ master=AC.createGain();master.gain.value=0;
+ const dl=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.33;fb.gain.value=.32;wet.gain.value=.35;
+ master.connect(AC.destination);master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination);
+}
+function tine(t,m,v,d){
+ const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(master);
+ [[1,1],[4,.18],[6.3,.05]].forEach(([r,a])=>{const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.value=hz(m)*r;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+d+.05)});
+}
+let beatInBar=0,bar=0;
+function schedule(){
+ while(nextT<AC.currentTime+.6){
+  const [m,b]=MEL[mstep%MEL.length];
+  tine(nextT,m,.22,1.6);
+  if(beatInBar===0){tine(nextT,BASS[bar%BASS.length],.13,2.2);}
+  nextT+=b*BEAT;beatInBar+=b;if(beatInBar>=3){beatInBar=0;bar++}mstep++;
+ }
+}
+function flipSound(){
+ if(!sndOn)return;const t=AC.currentTime,len=.45,buf=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**1.5;
+ const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=buf;bp.type='bandpass';bp.Q.value=.8;
+ bp.frequency.setValueAtTime(700,t);bp.frequency.exponentialRampToValueAtTime(2600,t+.3);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+ src.connect(bp);bp.connect(g);g.connect(AC.destination);src.start(t);
+}
+const sndBtn=document.getElementById('snd');
+sndBtn.onclick=e=>{
+ e.stopPropagation();
+ try{audio();AC.resume()}catch(err){return}
+ sndOn=!sndOn;sndBtn.setAttribute('aria-pressed',sndOn);sndBtn.setAttribute('aria-label',sndOn?'소리 끄기':'소리 켜기');
+ const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(sndOn?.5:0,t+.6);
+ if(sndOn){nextT=t+.1;mstep=0;beatInBar=0;bar=0;clearInterval(timer);timer=setInterval(schedule,90)}else setTimeout(()=>{if(!sndOn)clearInterval(timer)},700);
+};
+
+/* ---------- book ---------- */
+function layout(){
+ const was=single;single=innerWidth<820&&innerWidth<innerHeight*1.2;
+ if(single&&!was)side=k===N?'L':'R';
+ const vw=single?PW:W2;
+ const s=single?Math.min((innerWidth-20)/PW,(innerHeight-110)/H):Math.min((innerWidth-40)/W2,(innerHeight-110)/H,1.2);
+ view.style.width=vw*s+'px';view.style.height=H*s+'px';
+ scaler.style.width=vw+'px';scaler.style.transform=`scale(${s})`;layer.style.width=vw+'px';
+ view.classList.toggle('single',single);place();
+}
+function place(){
+ let x;
+ if(single)x=side==='R'?-PW:0;
+ else x=k===0?-PW/2:k===N?PW/2:0;
+ book.style.transform=`translateX(${x}px)`;
+ const base=document.getElementById('base');base.style.left=(k===0?PW:0)+'px';base.style.width=(k===0||k===N?PW:W2)+'px';
+ layer.style.opacity=k===1?1:0;layer.style.visibility=k===1?'visible':'hidden';
+ const prev=document.getElementById('prev'),next=document.getElementById('next'),where=document.getElementById('where');
+ prev.disabled=k===0&&(!single||side==='R');next.disabled=k===N&&(!single||side==='L');
+ if(single){const p=side==='R'?2*k:2*k-1;where.textContent=p===0?'표지':p===2*N-1?'뒷표지':(p<=1||p===2*N-2)?'':`${p-1} / ${2*N-4}`}
+ else where.textContent=k===0?'표지':k===N?'뒷표지':`${k} / ${N-1}`;
+ if(k===0)startSand();
+}
+function setLeaves(anim){
+ leaves.forEach((lf,i)=>{
+  const t=i<k,z=t?i+1:N-i;
+  if(lf._t!==t){lf._t=t;lf.style.transform=`rotateY(${t?-180:0}deg)`;
+   clearTimeout(lf._to);if(anim){lf.style.zIndex=300+(t?i:N-i);lf._to=setTimeout(()=>{lf.style.zIndex=z;lf._to=0},1000)}else lf.style.zIndex=z}
+  else if(!lf._to)lf.style.zIndex=z;
+ });
+}
+function after(){
+ setLeaves(true);place();flipSound();
+ if(k===1&&!shown){shown=true;setTimeout(startShow,reduce?0:1000)}
+}
+function go(dir){
+ if(single){
+  if(dir>0){if(side==='R'){if(k>=N)return;k++;side='L'}else{if(k>=N)return;side='R'}}
+  else{if(side==='L'){k--;side='R'}else{if(k===0)return;side='L'}}
+ }else{const nk=k+dir;if(nk<0||nk>N)return;k=nk}
+ after();
+}
+function goPage(p){const odd=p%2===1;k=odd?(p+1)/2:p/2;side=odd?'L':'R';after()}
+document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('next').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let tx0=null,swiped=false;
+view.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;swiped=false},{passive:true});
+view.addEventListener('touchend',e=>{if(tx0==null)return;const d=e.changedTouches[0].clientX-tx0;if(Math.abs(d)>40){swiped=true;go(d<0?1:-1)}tx0=null});
+view.addEventListener('click',e=>{
+ if(swiped){swiped=false;return}
+ const g=e.target.closest('[data-go]');if(g)return goPage(IDX[g.dataset.go]);
+ if(e.target.closest('.sol,button,a'))return;
+ const r=view.getBoundingClientRect(),right=e.clientX-r.left>r.width/2;
+ if(!single&&k===0)return go(1);if(!single&&k===N)return go(-1);
+ go(right?1:-1);
+});
+
+/* ---------- cover: falling sand in the hourglass ---------- */
+const coverEl=document.querySelector('.imgc');const sandC=document.createElement('canvas');sandC.className='sand';sandC.width=1100;sandC.height=1440;coverEl.appendChild(sandC);
+const sctx=sandC.getContext('2d');let grains=[],motes=[],sandRun=false;
+const NECK={x:274,y:461},PILE=500;
+for(let i=0;i<26;i++)motes.push({x:Math.random()*550,y:Math.random()*720,v:Math.random()*8+4,a:Math.random()*6,r:Math.random()*1.4+.5});
+function startSand(){if(sandRun||reduce)return;sandRun=true;let lt=performance.now();
+ const f=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;sctx.setTransform(2,0,0,2,0,0);sctx.clearRect(0,0,550,720);
+  for(let i=0;i<5;i++)grains.push({x:NECK.x+(Math.random()-.5)*2.2,y:NECK.y,v:20+Math.random()*25,end:PILE-Math.random()*6});
+  sctx.fillStyle="#fff1a8";sctx.shadowColor='rgba(255,210,90,.9)';sctx.shadowBlur=6;
+  grains=grains.filter(g=>{g.v+=420*dt;g.y+=g.v*dt;if(g.y>g.end)return false;sctx.globalAlpha=.85;sctx.fillRect(g.x,g.y,1.8,2.2);return true});
+  sctx.shadowBlur=8;
+  for(const m of motes){m.y-=m.v*dt;m.a+=dt*2;if(m.y<-5){m.y=725;m.x=Math.random()*550}sctx.globalAlpha=.35+.35*Math.sin(m.a);sctx.beginPath();sctx.arc(m.x,m.y,m.r,0,7);sctx.fill()}
+  sctx.globalAlpha=1;sctx.shadowBlur=0;
+  if(k===0)requestAnimationFrame(f);else{sandRun=false;sctx.clearRect(0,0,550,720)}};
+ requestAnimationFrame(f);}
+
+/* ---------- golden threads & noelia's stars ---------- */
+document.querySelectorAll('.page.threads').forEach((pg,j)=>{
+ const xs=j%2?[30,46,504,520]:[26,40,508,524],ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg');svg.setAttribute('class','thr');svg.setAttribute('viewBox','0 0 550 720');svg.setAttribute('aria-hidden','true');
+ xs.forEach((x,i)=>{const len=140+((i*97+j*53)%200),g=document.createElementNS(ns,'g');g.style.setProperty('--d',(3+i*.7)+'s');g.style.transformOrigin=`${x}px 0px`;
+  g.innerHTML=`<line x1="${x}" y1="0" x2="${x}" y2="${len}" stroke="#d9ad55" stroke-width="1.2" opacity=".75"/><circle cx="${x}" cy="${len}" r="3.2" fill="#d9ad55"/><circle cx="${x}" cy="${len}" r="6" fill="none" stroke="#d9ad55" stroke-width=".8" opacity=".5"/>`;svg.appendChild(g)});
+ pg.appendChild(svg);
+});
+document.querySelectorAll('.page.glow').forEach(pg=>{
+ const w=document.createElement('div');w.className='tw';w.setAttribute('aria-hidden','true');
+ w.innerHTML=Array.from({length:16},()=>{const s=(Math.random()*7+5).toFixed(1);return`<i style="left:${(Math.random()*96+2).toFixed(1)}%;width:${s}px;height:${s}px;--d:${(Math.random()*6+7).toFixed(1)}s;--dl:-${(Math.random()*12).toFixed(1)}s"></i>`}).join('');
+ pg.appendChild(w);
+});
+
+/* ---------- D-day ---------- */
+(()=>{const now=new Date(),y=now.getFullYear(),day=864e5,today=new Date(y,now.getMonth(),now.getDate());
+ let start=new Date(y,11,26);if(today<start&&today<new Date(y,0,25))start=new Date(y-1,11,26);
+ const dEl=document.getElementById('dday'),cEl=document.getElementById('dcap');
+ if(today>=start){const left=30-Math.round((today-start)/day);
+  if(left>0){dEl.textContent='D-'+left;cEl.textContent='오늘, 병정들에게 남은 시간'}else{dEl.textContent='D-0';cEl.textContent='약속된 30일이 모두 지났다'}}
+ else{const xmas=new Date(y,11,25),n=Math.round((xmas-today)/day);
+  if(n===0){dEl.textContent='D-DAY';cEl.textContent='오늘은 크리스마스. 내일부터 30일이 시작된다'}else{dEl.textContent='D-'+n;cEl.textContent='크리스마스까지 남은 날. 그 다음 날부터 30일이 시작된다'}}
+})();
+
+/* ---------- pixel soldiers ---------- */
+const COLORS=SOL.map(s=>s.c);
+const BASE=["...KKKKK...","...KHHhK...","...KHHhK...","...KHHhK...","...KTTTK...","...KHHhK...","..KKKKKKK..","...SSSSS...","...SKSKS...","...RSSSR...","...SKKKS...","....SSS....","..TCCCCCT..","..CCBGBCC..","..CCCBCCC..","..CCBGBCC..","..ccccccc..","..STTTTTS..","...PPPPP...","...PP.PP..."];
+const LEGS=[["...PP.PP...","...KK.KK..."],["...P...P...","..KK...KK.."]];
+function shade(h,f){const n=parseInt(h.slice(1),16);return'#'+[16,8,0].map(b=>Math.round(((n>>b)&255)*f).toString(16).padStart(2,'0')).join('')}
+function pal(c){const w=c==='#E6E7E8',y=c==='#FDCB58';return{H:c,h:shade(c,.75),C:c,c:shade(c,.82),T:y?'#fff4d6':'#F2C14E',G:y?'#a8741c':'#F2C14E',B:w?'#c9a54a':'#f7f3ea',P:w?'#4a5068':'#f7f3ea',S:'#f0c8a4',R:'#e58c8c',K:'#2a1a1e'}}
+function paint(ctx,p,f){ctx.clearRect(0,0,11,22);BASE.concat(LEGS[f]).forEach((row,y)=>{for(let x=0;x<11;x++){const ch=row[x];if(ch!=='.'){ctx.fillStyle=p[ch];ctx.fillRect(x,y,1,1)}}})}
+function makeCanvas(c){const cv=document.createElement('canvas');cv.width=11;cv.height=22;paint(cv.getContext('2d'),pal(c),0);return cv}
+document.querySelectorAll('canvas.spr').forEach(cv=>paint(cv.getContext('2d'),pal(COLORS[+cv.dataset.s]),0));
+const rowEl=document.getElementById('row');
+
+/* the thing each soldier drops when he falls */
+const PC={Y:'#F2C14E',y:'#b8862a',N:'#7a5230',W:'#d9dde3',w:'#9aa1ab',R:'#7a1f33',r:'#a8304a',F:'#f0dcc4',K:'#2a1a1e',V:'#AA8ED6',v:'#7d64a8',G:'#8c8f96'};
+const PROPS=[
+ ["YRRRRRRY"],                                           /* commander: baton */
+ ["..RRR..",".RRRRR.","RRFFFRR","RFKFKFR","R.FFF.R",".rrrrr.",".rrrrr."], /* guard: her little doll */
+ ["GG...GG","G.....G","G.....G",".G...G.","..GGG.."],           /* cavalryman: horseshoe */
+ ["......YY","YYYYYYyY","......YY"],                     /* bugler: bugle */
+ ["NVVVVV","NVVVVv","NVVVv.","N.....","N.....","N.....","N....."], /* standard bearer: flag */
+ [".Y.......","NYWWWWWWW",".Y......."]                    /* swordsman: sword */
+];
+function propCanvas(i){const m=PROPS[i],cv=document.createElement('canvas');cv.width=m[0].length;cv.height=m.length;const c=cv.getContext('2d');m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){c.fillStyle=PC[ch];c.fillRect(x,y,1,1)}}));cv.className='prop';cv.style.width=cv.width*4+'px';cv.style.height=cv.height*4+'px';return cv}
+
+let sols=[],raf=0,t0=0,last=0,downs=0;
+const afterEl=document.getElementById('after');
+function vw(){return single?PW:W2}
+function build(){
+ layer.innerHTML='';downs=0;afterEl.classList.remove('show');
+ const W=vw(),order=COLORS.map((_,i)=>i).sort(()=>Math.random()-.5);
+ sols=COLORS.map((c,i)=>{
+  const el=document.createElement('div');el.className='sol';el.setAttribute('role','button');el.setAttribute('aria-label',`${SOL[i].n}, ${SOL[i].r}`);
+  const bd=document.createElement('div');bd.className='bd';const cv=makeCanvas(c);bd.appendChild(cv);el.appendChild(bd);
+  const tk=document.createElement('span');tk.className='tuk';tk.textContent='툭';el.appendChild(tk);
+  const tg=document.createElement('span');tg.className='tag';tg.textContent=`${SOL[i].n} · ${SOL[i].r}`;el.appendChild(tg);
+  layer.appendChild(el);
+  el.onclick=()=>{el.classList.add('tagged');clearTimeout(el._tg);el._tg=setTimeout(()=>el.classList.remove('tagged'),1800);
+   if(el.classList.contains('down')){el.classList.remove('wob');void el.offsetWidth;el.classList.add('wob')}};
+  const lx=single?36+i*78:W/2-22+(i-2.5)*84;
+  return{i,el,cv,ctx:cv.getContext('2d'),p:pal(c),x:single?-50:W/2-22,y:612,tx:null,ty:null,lx,dir:1,f:0,ft:0,st:'wait',start:i*450,fallAt:11500+order.indexOf(i)*650+Math.random()*250,pause:0,v:55+Math.random()*25};
+ });
+}
+function pos(s){s.el.style.transform=`translate(${s.x}px,${s.y-88}px)`;s.el.style.zIndex=Math.round(s.y)}
+function dropProp(s){
+ const pc=propCanvas(s.i),w=parseFloat(pc.style.width),h=parseFloat(pc.style.height);layer.appendChild(pc);
+ const sx0=s.x+22-w/2,sy0=s.y-52-h/2,ex=s.x+22-w/2-s.dir*(30+Math.random()*16),ey=s.y-h+2;
+ pc.style.zIndex=Math.round(s.y)+1;pc.style.transform=`translate(${sx0}px,${sy0}px)`;
+ if(reduce){pc.style.transform=`translate(${ex}px,${ey}px) rotate(${-s.dir*90}deg)`;return}
+ void pc.offsetWidth;pc.style.transform=`translate(${ex}px,${ey}px) rotate(${-s.dir*(160+Math.random()*60)}deg)`;
+}
+function fall(s){s.st='down';s.el.style.setProperty('--r',(s.dir>0?90:-90)+'deg');s.el.classList.add('down');paint(s.ctx,s.p,0);dropProp(s);
+ if(++downs===sols.length)setTimeout(()=>afterEl.classList.add('show'),900)}
+function step(now){
+ const t=now-t0,dt=Math.min(.05,(now-last)/1000);last=now;const W=vw();
+ for(const s of sols){
+  if(s.st==='wait'&&t>=s.start){s.st='march';s.el.style.opacity=1;s.tx=s.lx;s.ty=612}
+  if(s.st==='wander'&&t>=s.fallAt){s.tx=null;s.st='stop';s.stopAt=t+450}
+  if(s.st==='wander'&&s.tx==null&&t>=s.pause){s.tx=Math.max(24,Math.min(W-68,s.x+(Math.random()-.5)*360));s.ty=560+Math.random()*95}
+  if(s.st==='lined'&&t>=5200)s.st='wander';
+  if(s.st==='stop'&&t>=s.stopAt)fall(s);
+  let moving=false;
+  if(s.tx!=null){const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),m=s.v*dt;
+   if(Math.abs(dx)>1){const nd=Math.sign(dx);if(nd!==s.dir){s.dir=nd;s.cv.style.transform=`scaleX(${nd})`}}
+   if(d<=m){s.x=s.tx;s.y=s.ty;s.tx=null;if(s.st==='march')s.st='lined';else s.pause=t+400+Math.random()*1300}
+   else{s.x+=dx/d*m;s.y+=dy/d*m;moving=true}}
+  if(moving){s.ft+=dt;if(s.ft>.17){s.ft=0;s.f^=1;paint(s.ctx,s.p,s.f)}}
+  else if(s.f&&s.st!=='down'){s.f=0;paint(s.ctx,s.p,0)}
+  if(s.st!=='wait')pos(s);
+ }
+ if(downs<sols.length)raf=requestAnimationFrame(step);
+}
+function startShow(){
+ cancelAnimationFrame(raf);build();
+ if(reduce){sols.forEach(s=>{s.x=s.lx;s.el.style.opacity=1;pos(s);fall(s)});return}
+ t0=last=performance.now();raf=requestAnimationFrame(step);
+}
+document.getElementById('replay').onclick=startShow;
+
+/* ---------- init ---------- */
+leaves.forEach(l=>l.style.transition='none');setLeaves(false);
+requestAnimationFrame(()=>leaves.forEach(l=>l.style.transition=''));
+layout();sizeSnow();snow();
+addEventListener('resize',()=>{const m=single;layout();sizeSnow();if(shown&&m!==single)startShow()});
+}
+
+</script>
+</body>
+</html>
