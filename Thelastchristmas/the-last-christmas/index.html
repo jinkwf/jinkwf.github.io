@@ -13,18 +13,18 @@
    PICTURE: six pixel nutcracker soldiers march out of the gutter, wander, and topple
    COLOUR and TYPE: wine leather, gold foil, cream paper, holly green; Cinzel + Gowun Batang
    LAYOUT: one centred book on a snowy night; a single page at a time on phones */
-:root{color-scheme:dark;--night:#160b10;--wine:#5c1424;--wine2:#7a1f33;--gold:#d9ad55;--gold2:#f2d48a;--paper:#f5ead3;--ink:#3a1f24;--green:#2f5b3a}
+:root{--pw:550px;--ph:720px;color-scheme:dark;--night:#160b10;--wine:#5c1424;--wine2:#7a1f33;--gold:#d9ad55;--gold2:#f2d48a;--paper:#f5ead3;--ink:#3a1f24;--green:#2f5b3a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#3a1320 0%,var(--night) 60%,#0b0508 100%);color:var(--paper);font:16px/1.8 'Gowun Batang',serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #view{position:relative;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #view.single{overflow:hidden}
-#scaler{position:absolute;left:0;top:0;height:720px;transform-origin:0 0;perspective:2600px}
-#book{position:absolute;left:0;top:0;width:1100px;height:720px;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.6,.05,.3,1)}
-.leaf{position:absolute;left:550px;top:0;width:550px;height:720px;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.6,.05,.3,1)}
+#scaler{position:absolute;left:0;top:0;height:var(--ph);transform-origin:0 0;perspective:2600px}
+#book{position:absolute;left:0;top:0;width:calc(var(--pw)*2);height:var(--ph);transform-style:preserve-3d;transition:transform .9s cubic-bezier(.6,.05,.3,1)}
+.leaf{position:absolute;left:var(--pw);top:0;width:var(--pw);height:var(--ph);transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.6,.05,.3,1)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-#base{position:absolute;top:0;left:0;width:1100px;height:720px;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.4);transform:translateZ(-2px);transition:left .9s,width .9s}
+#base{position:absolute;top:0;left:0;width:calc(var(--pw)*2);height:var(--ph);border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.4);transform:translateZ(-2px);transition:left .9s,width .9s}
 .back{transform:rotateY(180deg)}
 .page{position:absolute;inset:0;padding:54px 58px 60px;color:var(--ink);background:
  radial-gradient(140% 100% at 50% 40%,transparent 60%,rgba(120,80,40,.18) 100%),
@@ -76,7 +76,7 @@ dd{margin:0}
 .big span{font:700 26px 'Gowun Batang',serif}
 .cap{text-align:center;color:#a87a2c;font-size:14px;margin-bottom:22px!important}
 /* soldiers */
-#layer{position:absolute;left:0;top:0;height:720px;pointer-events:none;z-index:500;transition:opacity .5s}
+#layer{position:absolute;left:0;top:0;height:var(--ph);pointer-events:none;z-index:500;transition:opacity .5s}
 .sol{position:absolute;left:0;top:0;width:44px;height:88px;pointer-events:auto;opacity:0;transition:opacity .4s;cursor:pointer}
 .sol::before{content:"";position:absolute;left:4px;right:4px;bottom:-4px;height:8px;border-radius:50%;background:rgba(60,25,20,.25)}
 .bd{position:relative;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.45,1.7,.6,1)}
@@ -143,11 +143,76 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 @keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
 .tw{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .tw i{position:absolute;top:0;width:9px;height:9px;background:#e9c46a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:starfall var(--d) linear var(--dl) infinite}
-@keyframes starfall{0%{transform:translateY(-20px) rotate(0);opacity:0}10%{opacity:.95}45%{opacity:.35}65%{opacity:.9}100%{transform:translateY(740px) rotate(200deg);opacity:0}}
+@keyframes starfall{0%{transform:translateY(-20px) rotate(0);opacity:0}10%{opacity:.95}45%{opacity:.35}65%{opacity:.9}100%{transform:translateY(calc(var(--ph) + 20px)) rotate(200deg);opacity:0}}
 .prop{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;transition:transform .7s cubic-bezier(.3,-.7,.6,1)}
 .tag{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-8px);background:var(--wine);color:var(--gold2);font:700 13px 'Gowun Batang',serif;padding:4px 10px;border-radius:12px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .sol.tagged .tag{opacity:1}
 @media (prefers-reduced-motion:reduce){.hero canvas,.thr g{animation:none}.tw{display:none}.prop{transition:none}}
+
+/* phone: one real-size page that scrolls inside itself */
+html.m body{gap:10px;height:100dvh}
+.m .page{padding:30px 22px 48px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.m .page::-webkit-scrollbar{display:none}
+.m .page::after{inset:9px}
+.m .pn{bottom:14px}
+.m h2{font-size:25px;margin-bottom:14px}
+.m .page p{font-size:15.5px;line-height:1.8}
+.m .drop::first-letter{font-size:44px;margin-top:4px}
+.m .page .name{font-size:31px}
+.m .ename{font-size:13px!important;letter-spacing:.08em}
+.m .epi{margin-bottom:14px!important}
+.m dl{grid-template-columns:42px minmax(0,1fr);gap:8px 10px;font-size:14.5px}
+.m blockquote{padding:14px 8px;font-size:16px}
+.m .fronti{padding-top:10px}.m .fronti svg{width:72px;margin-bottom:14px}
+.m .kingdom{font-size:28px}
+.m .pic{padding:0}.m .pic figure{inset:12px}
+.m .big b{font-size:88px}
+.m .frame{inset:20px}
+.m .toc button{padding:4px 0;font-size:15px;gap:8px}.m .toc .tl{width:56px}
+.m .hero canvas{width:55px;height:110px}
+.m .sold .name{font-size:29px}
+.m .sold p{font-size:15px}
+.m .grid{gap:2px;margin:12px 0 2px}.m .pick canvas{width:36px;height:72px}.m .pick b{font-size:14px}
+.m .row{flex-wrap:wrap;gap:0}.m .row .pick.sm{flex:0 0 33.33%}.m .row .pick.sm canvas{width:28px;height:56px}
+.m .dday b{font-size:44px}
+.m .nav{gap:12px}
+.m .page{display:flex;flex-direction:column}.m .page>*{flex:none}.m .pn{position:static;display:block;margin-top:auto;padding-top:20px}
+.m .pic .pn{display:none}
+.imgc .blur{position:absolute;inset:-30px;background:url(img/cover.jpg) center/cover;filter:blur(22px) brightness(.55);display:none}
+.m .imgc .blur{display:block}
+.m .imgc img{object-fit:contain}
+
+/* resume */
+#resume{position:relative;display:flex;align-items:center;gap:4px;flex:none;animation:rise .5s ease-out}
+#resume[hidden]{display:none}
+#resumeGo{min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--gold);background:rgba(92,20,36,.85);color:var(--gold2);font:15px 'Gowun Batang',serif}
+#resumeGo b{color:#fff3cf}
+#resumeX{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#e8cf98;font-size:20px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+/* dolls becoming wood */
+.gauge{width:100%;display:flex;align-items:center;gap:8px;justify-content:center;margin:0 auto 10px;font-size:13px;color:#a87a2c;max-width:260px}
+.gauge i{flex:1;height:7px;border-radius:4px;background:rgba(122,31,51,.12);overflow:hidden;font-style:normal}
+.gauge b{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a06a,#7a4a24);border-radius:4px}
+.gauge em{font-style:normal;font-weight:700;color:var(--wine2);min-width:3.2em;text-align:right}
+/* christmas day dance */
+.sol.dance .bd{animation:hop .5s ease-in-out var(--dl,0s) infinite alternate}
+.sol.dance canvas{animation:turn 1s steps(1) var(--dl,0s) infinite}
+@keyframes hop{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-14px) rotate(7deg)}}
+@keyframes turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+/* hidden scene */
+.star{background:none;border:0;padding:6px;cursor:pointer;border-radius:50%;animation:glint 3s ease-in-out infinite}
+.star:hover,.star:focus-visible{filter:drop-shadow(0 0 10px rgba(242,212,138,.9));outline:none}
+@keyframes glint{50%{filter:drop-shadow(0 0 8px rgba(242,212,138,.7))}}
+#secret{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(12,3,7,.86);backdrop-filter:blur(4px);cursor:pointer;animation:fadein .5s}
+#secret[hidden]{display:none}
+@keyframes fadein{from{opacity:0}}
+.sc-card{max-width:420px;text-align:center}
+.sc-card img{width:190px;height:190px;border-radius:50%;object-fit:cover;object-position:50% 38%;border:2px solid var(--gold);box-shadow:0 0 40px rgba(122,31,51,.8);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.03);box-shadow:0 0 60px rgba(217,173,85,.45)}}
+.sc-who{margin:18px 0 6px;font:600 14px 'Cinzel','Gowun Batang',serif;color:#a87a2c;letter-spacing:.12em}
+.sc-line{margin:0;min-height:3.6em;font:700 19px/1.8 'Gowun Batang',serif;color:var(--gold2);word-break:keep-all}
+.sc-hint{margin:18px 0 0;font-size:13px;color:#b99a6a}
+@media (prefers-reduced-motion:reduce){.sol.dance .bd,.sol.dance canvas,.star,.sc-card img{animation:none}}
 </style>
 </head>
 <body>
@@ -156,7 +221,7 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 <div id="scaler">
 <div id="book">
 <div id="base"></div>
-<div class="leaf"><div class="face front" data-p="0"><div class="cover imgc">
+<div class="leaf"><div class="face front" data-p="0"><div class="cover imgc"><div class="blur"></div>
  <img src="img/cover.jpg" alt="THE LAST CHRISTMAS 표지: 펼쳐진 책 위의 황금 모래시계와 호두까기 병정 인형">
  <p class="tap">눌러서 책을 펼치기</p>
 </div></div>
@@ -268,6 +333,7 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 <div class="leaf"><div class="face front" data-p="18"><div class="page sold" style="--sc:#DD2E44">
  <p class="chap">여섯 병정 · I</p>
  <div class="hero"><canvas class="spr" data-s="0" width="11" height="22"></canvas></div>
+ <div class="gauge"><span>인형화</span><i><b></b></i><em></em></div>
  <p class="name">막시밀리안</p><p class="ename">Maximilian · The Commander</p>
  <p class="epi">지휘관 — 삶을 포기한 무기력한 책임자</p>
  <p>본래 따뜻하고 책임감 있는 군인이었으나, 100년의 저주로 삶에 대한 의욕을 잃었다. 무심하고 과묵하며 자신의 생존에는 관심이 없다. 남은 시간이 끝나 영원한 안식을 얻기를 바라지만, 다른 병정들에 대한 책임감만큼은 버리지 못했다.</p>
@@ -276,6 +342,7 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 <div class="face back" data-p="19"><div class="page sold" style="--sc:#55ACEE">
  <p class="chap">여섯 병정 · II</p>
  <div class="hero"><canvas class="spr" data-s="1" width="11" height="22"></canvas></div>
+ <div class="gauge"><span>인형화</span><i><b></b></i><em></em></div>
  <p class="name">율리안</p><p class="ename">Julian · The Royal Guard</p>
  <p class="epi">근위병 — 거짓된 크리스마스를 사랑한 순정남</p>
  <p>과묵하고 고지식하며 예법과 절제를 중시한다. 감정을 쉽게 드러내지 않고 짧고 정중한 군대식 존댓말을 사용한다. 자신을 저주한 베네딕타를 진심으로 사랑하며, 그녀의 잔인함까지도 받아들이는 헌신적인 성격이다.</p>
@@ -285,6 +352,7 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 <div class="leaf"><div class="face front" data-p="20"><div class="page sold" style="--sc:#78B159">
  <p class="chap">여섯 병정 · III</p>
  <div class="hero"><canvas class="spr" data-s="2" width="11" height="22"></canvas></div>
+ <div class="gauge"><span>인형화</span><i><b></b></i><em></em></div>
  <p class="name">필리프</p><p class="ename">Philipp · The Cavalryman</p>
  <p class="epi">기병 — 사람보다 말을 사랑하는 오만한 도련님</p>
  <p>까칠하고 예민하며 자존심이 높다. 귀찮은 일을 싫어하고 품위 있는 독설로 상대를 깎아내린다. 과거에는 사람을 소모품처럼 여기던 바람둥이였으며, 타인에게 진심을 주는 법을 모른다. 유일하게 자신의 흑마 미스텔에게만 다정하다.</p>
@@ -293,6 +361,7 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 <div class="face back" data-p="21"><div class="page sold" style="--sc:#FDCB58">
  <p class="chap">여섯 병정 · IV</p>
  <div class="hero"><canvas class="spr" data-s="3" width="11" height="22"></canvas></div>
+ <div class="gauge"><span>인형화</span><i><b></b></i><em></em></div>
  <p class="name">베네딕트</p><p class="ename">Benedikt · The Bugler</p>
  <p class="epi">나팔수 — 웃음 뒤에 죄책감을 숨긴 다정한 남자</p>
  <p>능글맞고 여유로우며 사교적이다. 농담과 장난으로 분위기를 밝게 만들고 동료들을 가족처럼 챙긴다. 평소에는 유쾌하고 느긋하지만 임무 중에는 진지하고 책임감이 강하다. 겉으로 드러내지 않을 뿐 내면에는 과거의 죄책감이 남아 있다.</p>
@@ -302,6 +371,7 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 <div class="leaf"><div class="face front" data-p="22"><div class="page sold" style="--sc:#AA8ED6">
  <p class="chap">여섯 병정 · V</p>
  <div class="hero"><canvas class="spr" data-s="4" width="11" height="22"></canvas></div>
+ <div class="gauge"><span>인형화</span><i><b></b></i><em></em></div>
  <p class="name">타미노</p><p class="ename">Tamino · The Standard Bearer</p>
  <p class="epi">기수 — 100년 동안 깃발을 들다가 성격이 비뚤어진 공포의 주둥아리</p>
  <p>나른하고 여유로우며 매사에 태평하다. 본래 품위 있고 낙천적인 성격이었으나 100년간 인형으로 지내며 입이 험해졌다. 느긋한 다나까체로 거침없는 욕설과 독설을 퍼붓고, 상대가 화를 내도 좀처럼 동요하지 않는다. 불평이 많지만 기수로서의 책임감은 확고하다.</p>
@@ -310,6 +380,7 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 <div class="face back" data-p="23"><div class="page sold" style="--sc:#E6E7E8">
  <p class="chap">여섯 병정 · VI</p>
  <div class="hero"><canvas class="spr" data-s="5" width="11" height="22"></canvas></div>
+ <div class="gauge"><span>인형화</span><i><b></b></i><em></em></div>
  <p class="name">카시온</p><p class="ename">Cassion · The Swordsman</p>
  <p class="epi">검병 — 죽음의 문턱에서 살아 있음을 느끼는 남자</p>
  <p>능글맞고 뻔뻔하며 냉소적이다. 사람을 다루는 데 능숙하지만 누구도 쉽게 신뢰하지 않는다. 타인에게는 영악하고 계산적이지만 자신에게는 무모하다. 평소에는 권태롭고 느긋하지만 생사가 오가는 상황에서는 오히려 흥미와 희열을 느낀다.</p>
@@ -332,7 +403,7 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 
 <div class="leaf"><div class="face front" data-p="26"><div class="page paperpat"></div></div>
 <div class="face back" data-p="27"><div class="cover backc"><div class="frame">
- <svg viewBox="0 0 100 100" width="60" aria-hidden="true"><path d="M50 10l9 31 31 9-31 9-9 31-9-31-31-9 31-9z" fill="#d9ad55"/></svg>
+ <button class="star" type="button" aria-label="숨은 장면 열기"><svg viewBox="0 0 100 100" width="60" aria-hidden="true"><path d="M50 10l9 31 31 9-31 9-9 31-9-31-31-9 31-9z" fill="#d9ad55"/></svg></button>
  <p class="kicker" style="margin-top:18px">THE LAST CHRISTMAS</p>
  <p class="sub" style="margin-top:4px">Kingdom of Edelwein</p>
 </div></div></div></div>
@@ -341,6 +412,8 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 <div id="layer"></div>
 </div>
 </div>
+<div id="resume" hidden><button id="resumeGo" type="button"></button><button id="resumeX" type="button" aria-label="닫기">×</button></div>
+<div id="secret" hidden role="dialog" aria-modal="true" aria-label="숨은 장면"><div class="sc-card"><img src="img/doll.jpg" alt="베네딕타의 영혼이 갇힌 봉제인형"><p class="sc-who">베네딕타</p><p class="sc-line" id="scLine"></p><p class="sc-hint">아무 곳이나 눌러 닫기</p></div></div>
 <div class="nav">
  <button id="prev" type="button" aria-label="이전 장">‹</button>
  <span id="where"></span>
@@ -349,12 +422,14 @@ blockquote.core{margin:14px 0 0;padding:12px 14px;font-size:16px;border-color:va
 </div>
 <script>
 {
-const H=720,PW=550,W2=1100;
+let H=720,PW=550;
 const IDX={"cover": 0, "fronti": 1, "prologue": 2, "toc": 3, "ch1": 4, "ch1b": 5, "curse": 6, "curseB": 7, "taboo": 8, "dollImg": 9, "days": 10, "noeliaImg": 11, "noeliaProf": 12, "beneProf": 13, "beneImg": 14, "rosen": 15, "role": 16, "solTitle": 17, "sol0": 18, "sol1": 19, "sol2": 20, "sol3": 21, "sol4": 22, "sol5": 23, "epi": 24, "end": 25, "pattern": 26, "back": 27}, SOL=[{"n": "막시밀리안", "r": "지휘관", "c": "#DD2E44"}, {"n": "율리안", "r": "근위병", "c": "#55ACEE"}, {"n": "필리프", "r": "기병", "c": "#78B159"}, {"n": "베네딕트", "r": "나팔수", "c": "#FDCB58"}, {"n": "타미노", "r": "기수", "c": "#AA8ED6"}, {"n": "카시온", "r": "검병", "c": "#E6E7E8"}];
 const view=document.getElementById('view'),scaler=document.getElementById('scaler'),book=document.getElementById('book'),layer=document.getElementById('layer');
 const leaves=[...document.querySelectorAll('.leaf')],N=leaves.length;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let k=0,side='R',single=false,shown=false;
+const HASH=location.hash.slice(1),NOW=new Date();
+const XMAS=(NOW.getMonth()===11&&NOW.getDate()===25)||HASH==='christmas';
 
 /* page numbers */
 document.querySelectorAll('.face').forEach(f=>{const p=+f.dataset.p,pn=f.querySelector('.pn');if(pn)pn.textContent=p===1?'i':p-1});
@@ -362,7 +437,8 @@ document.querySelectorAll('.face').forEach(f=>{const p=+f.dataset.p,pn=f.querySe
 /* ---------- snow ---------- */
 const sc=document.getElementById('snow'),sx=sc.getContext('2d');let flakes=[];
 function sizeSnow(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio;flakes=Array.from({length:Math.round(innerWidth/9)},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:(Math.random()*1.8+.6)*devicePixelRatio,v:Math.random()*.5+.25,p:Math.random()*6}))}
-function snow(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='rgba(255,248,235,.75)';for(const f of flakes){f.y+=f.v*devicePixelRatio;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>sc.height){f.y=-4;f.x=Math.random()*sc.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}if(!reduce)requestAnimationFrame(snow)}
+function star4(x,y,r){sx.beginPath();sx.moveTo(x,y-r*2.4);sx.lineTo(x+r*.6,y-r*.6);sx.lineTo(x+r*2.4,y);sx.lineTo(x+r*.6,y+r*.6);sx.lineTo(x,y+r*2.4);sx.lineTo(x-r*.6,y+r*.6);sx.lineTo(x-r*2.4,y);sx.lineTo(x-r*.6,y-r*.6);sx.closePath();sx.fill()}
+function snow(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle=XMAS?'rgba(255,215,110,.9)':'rgba(255,248,235,.75)';if(XMAS){sx.shadowColor='rgba(255,210,90,.8)';sx.shadowBlur=8*devicePixelRatio}for(const f of flakes){f.y+=f.v*devicePixelRatio;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>sc.height){f.y=-4;f.x=Math.random()*sc.width}if(XMAS)star4(f.x,f.y,f.r);else{sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}}if(!reduce)requestAnimationFrame(snow)}
 
 /* ---------- sound (synthesised, off until the reader turns it on) ---------- */
 let AC=null,master=null,sndOn=false,timer=0,nextT=0,mstep=0;
@@ -406,10 +482,14 @@ sndBtn.onclick=e=>{
 
 /* ---------- book ---------- */
 function layout(){
- const was=single;single=innerWidth<820&&innerWidth<innerHeight*1.2;
+ const IW=Math.min(innerWidth,screen.width||innerWidth),IH=Math.min(innerHeight,screen.height||innerHeight);const was=single;single=IW<820||IH<560;
  if(single&&!was)side=k===N?'L':'R';
- const vw=single?PW:W2;
- const s=single?Math.min((innerWidth-20)/PW,(innerHeight-110)/H):Math.min((innerWidth-40)/W2,(innerHeight-110)/H,1.2);
+ let s;
+ if(single){s=1;PW=Math.round(Math.min(IW-16,460));H=Math.round(Math.max(260,Math.min(IH-(IH<560?66:96)-(document.getElementById('resume').hidden?0:50),840)))}
+ else{PW=550;H=720;s=Math.min((innerWidth-40)/(2*PW),(innerHeight-110-(document.getElementById('resume').hidden?0:52))/H,1.2)}
+ const rs=document.documentElement.style;rs.setProperty('--pw',PW+'px');rs.setProperty('--ph',H+'px');document.documentElement.classList.toggle('m',single);
+ const vw=single?PW:2*PW;
+ sizeSand();drawThreads();
  view.style.width=vw*s+'px';view.style.height=H*s+'px';
  scaler.style.width=vw+'px';scaler.style.transform=`scale(${s})`;layer.style.width=vw+'px';
  view.classList.toggle('single',single);place();
@@ -419,7 +499,7 @@ function place(){
  if(single)x=side==='R'?-PW:0;
  else x=k===0?-PW/2:k===N?PW/2:0;
  book.style.transform=`translateX(${x}px)`;
- const base=document.getElementById('base');base.style.left=(k===0?PW:0)+'px';base.style.width=(k===0||k===N?PW:W2)+'px';
+ const base=document.getElementById('base');base.style.left=(k===0?PW:0)+'px';base.style.width=(k===0||k===N?PW:2*PW)+'px';
  layer.style.opacity=k===1?1:0;layer.style.visibility=k===1?'visible':'hidden';
  const prev=document.getElementById('prev'),next=document.getElementById('next'),where=document.getElementById('where');
  prev.disabled=k===0&&(!single||side==='R');next.disabled=k===N&&(!single||side==='L');
@@ -435,8 +515,11 @@ function setLeaves(anim){
   else if(!lf._to)lf.style.zIndex=z;
  });
 }
+const KEY='tlc-last-page',resumeEl=document.getElementById('resume');
+function curPage(){return single?(side==='R'?2*k:2*k-1):(k===0?0:k===N?2*N-1:2*k-1)}
 function after(){
- setLeaves(true);place();flipSound();
+ setLeaves(true);if(!resumeEl.hidden){resumeEl.hidden=true;layout()}else place();flipSound();
+ try{localStorage.setItem(KEY,curPage())}catch(err){}
  if(k===1&&!shown){shown=true;setTimeout(startShow,reduce?0:1000)}
 }
 function go(dir){
@@ -451,8 +534,8 @@ document.getElementById('prev').onclick=()=>go(-1);
 document.getElementById('next').onclick=()=>go(1);
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 let tx0=null,swiped=false;
-view.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;swiped=false},{passive:true});
-view.addEventListener('touchend',e=>{if(tx0==null)return;const d=e.changedTouches[0].clientX-tx0;if(Math.abs(d)>40){swiped=true;go(d<0?1:-1)}tx0=null});
+let ty0=0;view.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;swiped=false},{passive:true});
+view.addEventListener('touchend',e=>{if(tx0==null)return;const d=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;if(Math.abs(d)>40&&Math.abs(d)>Math.abs(dy)*1.4){swiped=true;go(d<0?1:-1)}tx0=null});
 view.addEventListener('click',e=>{
  if(swiped){swiped=false;return}
  const g=e.target.closest('[data-go]');if(g)return goPage(IDX[g.dataset.go]);
@@ -463,29 +546,31 @@ view.addEventListener('click',e=>{
 });
 
 /* ---------- cover: falling sand in the hourglass ---------- */
-const coverEl=document.querySelector('.imgc');const sandC=document.createElement('canvas');sandC.className='sand';sandC.width=1100;sandC.height=1440;coverEl.appendChild(sandC);
+const coverEl=document.querySelector('.imgc');const sandC=document.createElement('canvas');sandC.className='sand';coverEl.appendChild(sandC);
 const sctx=sandC.getContext('2d');let grains=[],motes=[],sandRun=false;
-const NECK={x:274,y:461},PILE=500;
+let NECK={x:274,y:461},PILE=500;
+function sizeSand(){sandC.width=PW*2;sandC.height=H*2;const c=(single?Math.min:Math.max)(PW/599,H/875),ox=(PW-599*c)/2,oy=(H-875*c)/2;NECK={x:ox+298.5*c,y:oy+547.5*c};PILE=oy+590*c;motes.forEach(m=>{m.x=Math.random()*PW;m.y=Math.random()*H})}
 for(let i=0;i<26;i++)motes.push({x:Math.random()*550,y:Math.random()*720,v:Math.random()*8+4,a:Math.random()*6,r:Math.random()*1.4+.5});
 function startSand(){if(sandRun||reduce)return;sandRun=true;let lt=performance.now();
- const f=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;sctx.setTransform(2,0,0,2,0,0);sctx.clearRect(0,0,550,720);
+ const f=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;sctx.setTransform(2,0,0,2,0,0);sctx.clearRect(0,0,PW,H);
   for(let i=0;i<5;i++)grains.push({x:NECK.x+(Math.random()-.5)*2.2,y:NECK.y,v:20+Math.random()*25,end:PILE-Math.random()*6});
   sctx.fillStyle="#fff1a8";sctx.shadowColor='rgba(255,210,90,.9)';sctx.shadowBlur=6;
   grains=grains.filter(g=>{g.v+=420*dt;g.y+=g.v*dt;if(g.y>g.end)return false;sctx.globalAlpha=.85;sctx.fillRect(g.x,g.y,1.8,2.2);return true});
   sctx.shadowBlur=8;
-  for(const m of motes){m.y-=m.v*dt;m.a+=dt*2;if(m.y<-5){m.y=725;m.x=Math.random()*550}sctx.globalAlpha=.35+.35*Math.sin(m.a);sctx.beginPath();sctx.arc(m.x,m.y,m.r,0,7);sctx.fill()}
+  for(const m of motes){m.y-=m.v*dt;m.a+=dt*2;if(m.y<-5){m.y=H+5;m.x=Math.random()*PW}sctx.globalAlpha=.35+.35*Math.sin(m.a);sctx.beginPath();sctx.arc(m.x,m.y,m.r,0,7);sctx.fill()}
   sctx.globalAlpha=1;sctx.shadowBlur=0;
-  if(k===0)requestAnimationFrame(f);else{sandRun=false;sctx.clearRect(0,0,550,720)}};
+  if(k===0)requestAnimationFrame(f);else{sandRun=false;sctx.clearRect(0,0,PW,H)}};
  requestAnimationFrame(f);}
 
 /* ---------- golden threads & noelia's stars ---------- */
-document.querySelectorAll('.page.threads').forEach((pg,j)=>{
- const xs=j%2?[30,46,504,520]:[26,40,508,524],ns='http://www.w3.org/2000/svg';
- const svg=document.createElementNS(ns,'svg');svg.setAttribute('class','thr');svg.setAttribute('viewBox','0 0 550 720');svg.setAttribute('aria-hidden','true');
- xs.forEach((x,i)=>{const len=140+((i*97+j*53)%200),g=document.createElementNS(ns,'g');g.style.setProperty('--d',(3+i*.7)+'s');g.style.transformOrigin=`${x}px 0px`;
+function drawThreads(){document.querySelectorAll('.page.threads').forEach((pg,j)=>{
+ pg.querySelector('.thr')?.remove();
+ const xs=single?(j%2?[9,16,PW-16,PW-9]:[7,15,PW-15,PW-7]):(j%2?[30,46,PW-46,PW-30]:[26,40,PW-42,PW-26]),ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg');svg.setAttribute('class','thr');svg.setAttribute('viewBox',`0 0 ${PW} ${H}`);svg.setAttribute('aria-hidden','true');
+ xs.forEach((x,i)=>{const len=Math.round((140+((i*97+j*53)%200))*H/720),g=document.createElementNS(ns,'g');g.style.setProperty('--d',(3+i*.7)+'s');g.style.transformOrigin=`${x}px 0px`;
   g.innerHTML=`<line x1="${x}" y1="0" x2="${x}" y2="${len}" stroke="#d9ad55" stroke-width="1.2" opacity=".75"/><circle cx="${x}" cy="${len}" r="3.2" fill="#d9ad55"/><circle cx="${x}" cy="${len}" r="6" fill="none" stroke="#d9ad55" stroke-width=".8" opacity=".5"/>`;svg.appendChild(g)});
  pg.appendChild(svg);
-});
+})}
 document.querySelectorAll('.page.glow').forEach(pg=>{
  const w=document.createElement('div');w.className='tw';w.setAttribute('aria-hidden','true');
  w.innerHTML=Array.from({length:16},()=>{const s=(Math.random()*7+5).toFixed(1);return`<i style="left:${(Math.random()*96+2).toFixed(1)}%;width:${s}px;height:${s}px;--d:${(Math.random()*6+7).toFixed(1)}s;--dl:-${(Math.random()*12).toFixed(1)}s"></i>`}).join('');
@@ -493,13 +578,23 @@ document.querySelectorAll('.page.glow').forEach(pg=>{
 });
 
 /* ---------- D-day ---------- */
-(()=>{const now=new Date(),y=now.getFullYear(),day=864e5,today=new Date(y,now.getMonth(),now.getDate());
+function dayInfo(){
+ const h=/^day-(\d+)$/.exec(HASH);if(h){const e=Math.min(30,+h[1]);return e>=30?{after:1,elapsed:30}:{left:30-e,elapsed:e}}
+ if(HASH==='christmas')return{before:0,elapsed:0};
+ const y=NOW.getFullYear(),day=864e5,today=new Date(y,NOW.getMonth(),NOW.getDate());
  let start=new Date(y,11,26);if(today<start&&today<new Date(y,0,25))start=new Date(y-1,11,26);
- const dEl=document.getElementById('dday'),cEl=document.getElementById('dcap');
- if(today>=start){const left=30-Math.round((today-start)/day);
-  if(left>0){dEl.textContent='D-'+left;cEl.textContent='오늘, 병정들에게 남은 시간'}else{dEl.textContent='D-0';cEl.textContent='약속된 30일이 모두 지났다'}}
- else{const xmas=new Date(y,11,25),n=Math.round((xmas-today)/day);
-  if(n===0){dEl.textContent='D-DAY';cEl.textContent='오늘은 크리스마스. 내일부터 30일이 시작된다'}else{dEl.textContent='D-'+n;cEl.textContent='크리스마스까지 남은 날. 그 다음 날부터 30일이 시작된다'}}
+ if(today>=start){const left=30-Math.round((today-start)/day);return left>0?{left,elapsed:30-left}:{after:1,elapsed:30}}
+ return{before:Math.round((new Date(y,11,25)-today)/day),elapsed:0};
+}
+const DI=dayInfo(),DOLL=DI.elapsed/30;
+(()=>{const dEl=document.getElementById('dday'),cEl=document.getElementById('dcap');
+ if(DI.after){dEl.textContent='D-0';cEl.textContent='약속된 30일이 모두 지났다'}
+ else if(DI.left){dEl.textContent='D-'+DI.left;cEl.textContent='오늘, 병정들에게 남은 시간'}
+ else if(DI.before===0){dEl.textContent='D-DAY';cEl.textContent='오늘은 크리스마스. 내일부터 30일이 시작된다'}
+ else{dEl.textContent='D-'+DI.before;cEl.textContent='크리스마스까지 남은 날. 그 다음 날부터 30일이 시작된다'}
+ const pct=Math.round(DOLL*100);
+ document.querySelectorAll('.gauge').forEach(g=>{g.querySelector('b').style.width=pct+'%';g.querySelector('em').textContent=pct+'%';
+  g.title=DI.elapsed?`30일 중 ${DI.elapsed}일째`:'12월 26일부터 진행된다'});
 })();
 
 /* ---------- pixel soldiers ---------- */
@@ -510,7 +605,10 @@ function shade(h,f){const n=parseInt(h.slice(1),16);return'#'+[16,8,0].map(b=>Ma
 function pal(c){const w=c==='#E6E7E8',y=c==='#FDCB58';return{H:c,h:shade(c,.75),C:c,c:shade(c,.82),T:y?'#fff4d6':'#F2C14E',G:y?'#a8741c':'#F2C14E',B:w?'#c9a54a':'#f7f3ea',P:w?'#4a5068':'#f7f3ea',S:'#f0c8a4',R:'#e58c8c',K:'#2a1a1e'}}
 function paint(ctx,p,f){ctx.clearRect(0,0,11,22);BASE.concat(LEGS[f]).forEach((row,y)=>{for(let x=0;x<11;x++){const ch=row[x];if(ch!=='.'){ctx.fillStyle=p[ch];ctx.fillRect(x,y,1,1)}}})}
 function makeCanvas(c){const cv=document.createElement('canvas');cv.width=11;cv.height=22;paint(cv.getContext('2d'),pal(c),0);return cv}
-document.querySelectorAll('canvas.spr').forEach(cv=>paint(cv.getContext('2d'),pal(COLORS[+cv.dataset.s]),0));
+function hx(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function mixc(a,b,t){const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function wood(p,t){if(t<=0)return p;const o={};for(const key in p){const [r,g,b]=hx(p[key]),L=(.3*r+.59*g+.11*b)/255;o[key]=mixc(p[key],mixc('#3e2412','#e2b47c',L),t*.92)}return o}
+document.querySelectorAll('canvas.spr').forEach(cv=>paint(cv.getContext('2d'),wood(pal(COLORS[+cv.dataset.s]),DOLL),0));
 const rowEl=document.getElementById('row');
 
 /* the thing each soldier drops when he falls */
@@ -527,7 +625,7 @@ function propCanvas(i){const m=PROPS[i],cv=document.createElement('canvas');cv.w
 
 let sols=[],raf=0,t0=0,last=0,downs=0;
 const afterEl=document.getElementById('after');
-function vw(){return single?PW:W2}
+function vw(){return single?PW:2*PW}
 function build(){
  layer.innerHTML='';downs=0;afterEl.classList.remove('show');
  const W=vw(),order=COLORS.map((_,i)=>i).sort(()=>Math.random()-.5);
@@ -539,8 +637,8 @@ function build(){
   layer.appendChild(el);
   el.onclick=()=>{el.classList.add('tagged');clearTimeout(el._tg);el._tg=setTimeout(()=>el.classList.remove('tagged'),1800);
    if(el.classList.contains('down')){el.classList.remove('wob');void el.offsetWidth;el.classList.add('wob')}};
-  const lx=single?36+i*78:W/2-22+(i-2.5)*84;
-  return{i,el,cv,ctx:cv.getContext('2d'),p:pal(c),x:single?-50:W/2-22,y:612,tx:null,ty:null,lx,dir:1,f:0,ft:0,st:'wait',start:i*450,fallAt:11500+order.indexOf(i)*650+Math.random()*250,pause:0,v:55+Math.random()*25};
+  const lx=single?40+i*(W-124)/5:W/2-22+(i-2.5)*84;
+  return{i,el,cv,ctx:cv.getContext('2d'),p:pal(c),x:single?-50:W/2-22,y:H-108,tx:null,ty:null,lx,dir:1,f:0,ft:0,st:'wait',start:i*450,fallAt:11500+order.indexOf(i)*650+Math.random()*250,pause:0,v:55+Math.random()*25};
  });
 }
 function pos(s){s.el.style.transform=`translate(${s.x}px,${s.y-88}px)`;s.el.style.zIndex=Math.round(s.y)}
@@ -553,31 +651,51 @@ function dropProp(s){
 }
 function fall(s){s.st='down';s.el.style.setProperty('--r',(s.dir>0?90:-90)+'deg');s.el.classList.add('down');paint(s.ctx,s.p,0);dropProp(s);
  if(++downs===sols.length)setTimeout(()=>afterEl.classList.add('show'),900)}
+function dance(s){s.st='dance';s.el.style.setProperty('--dl',(-Math.random()).toFixed(2)+'s');s.cv.style.transform='';paint(s.ctx,s.p,0);s.el.classList.add('dance');
+ if(++downs===sols.length)setTimeout(()=>{afterEl.querySelector('p').textContent='그리고 오늘은 크리스마스. 병정들은 다시 함께 춤을 추었다.';afterEl.classList.add('show')},700)}
 function step(now){
  const t=now-t0,dt=Math.min(.05,(now-last)/1000);last=now;const W=vw();
  for(const s of sols){
-  if(s.st==='wait'&&t>=s.start){s.st='march';s.el.style.opacity=1;s.tx=s.lx;s.ty=612}
-  if(s.st==='wander'&&t>=s.fallAt){s.tx=null;s.st='stop';s.stopAt=t+450}
-  if(s.st==='wander'&&s.tx==null&&t>=s.pause){s.tx=Math.max(24,Math.min(W-68,s.x+(Math.random()-.5)*360));s.ty=560+Math.random()*95}
+  if(s.st==='wait'&&t>=s.start){s.st='march';s.el.style.opacity=1;s.tx=s.lx;s.ty=H-108}
+  if(s.st==='wander'&&t>=s.fallAt){if(XMAS){s.st='todance';s.tx=s.lx;s.ty=H-108}else{s.tx=null;s.st='stop';s.stopAt=t+450}}
+  if(s.st==='wander'&&s.tx==null&&t>=s.pause){const mg=single?92:24;s.tx=Math.max(mg,Math.min(W-44-mg,s.x+(Math.random()-.5)*(single?220:360)));s.ty=H-160+Math.random()*95}
   if(s.st==='lined'&&t>=5200)s.st='wander';
   if(s.st==='stop'&&t>=s.stopAt)fall(s);
   let moving=false;
   if(s.tx!=null){const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),m=s.v*dt;
    if(Math.abs(dx)>1){const nd=Math.sign(dx);if(nd!==s.dir){s.dir=nd;s.cv.style.transform=`scaleX(${nd})`}}
-   if(d<=m){s.x=s.tx;s.y=s.ty;s.tx=null;if(s.st==='march')s.st='lined';else s.pause=t+400+Math.random()*1300}
+   if(d<=m){s.x=s.tx;s.y=s.ty;s.tx=null;if(s.st==='march')s.st='lined';else if(s.st==='todance'){pos(s);dance(s)}else s.pause=t+400+Math.random()*1300}
    else{s.x+=dx/d*m;s.y+=dy/d*m;moving=true}}
   if(moving){s.ft+=dt;if(s.ft>.17){s.ft=0;s.f^=1;paint(s.ctx,s.p,s.f)}}
-  else if(s.f&&s.st!=='down'){s.f=0;paint(s.ctx,s.p,0)}
+  else if(s.f&&s.st!=='down'&&s.st!=='dance'){s.f=0;paint(s.ctx,s.p,0)}
   if(s.st!=='wait')pos(s);
  }
  if(downs<sols.length)raf=requestAnimationFrame(step);
 }
 function startShow(){
  cancelAnimationFrame(raf);build();
- if(reduce){sols.forEach(s=>{s.x=s.lx;s.el.style.opacity=1;pos(s);fall(s)});return}
+ if(reduce){sols.forEach(s=>{s.x=s.lx;s.y=H-108;s.el.style.opacity=1;pos(s);XMAS?dance(s):fall(s)});return}
  t0=last=performance.now();raf=requestAnimationFrame(step);
 }
 document.getElementById('replay').onclick=startShow;
+
+/* ---------- resume ---------- */
+(()=>{let p=0;try{p=+localStorage.getItem(KEY)||0}catch(err){}
+ if(p>1&&p<2*N-2){const go=document.getElementById('resumeGo');go.innerHTML=`지난번 읽던 <b>${p-1}쪽</b>부터 이어 읽기 ›`;resumeEl.hidden=false;
+  go.onclick=()=>goPage(p);document.getElementById('resumeX').onclick=()=>{resumeEl.hidden=true;layout()};}
+})();
+
+/* ---------- hidden scene ---------- */
+const LINES=XMAS?["메리 크리스마스. …흥, 노엘리아 흉내 낸 거 아니야.","크리스마스네. 원래대로라면 오늘 밤, 너희 모두 내 연회에서 춤을 춰야 했어."]:
+ DOLL>=.5?["실이 점점 무거워지고 있어. …느껴지지? 너희에게 남은 시간이 줄어드는 게.","서두르는 게 좋을걸. 나는 영원히 기다릴 수 있지만, 너희는 아니니까."]:
+ ["…또 왔니? 내 병정들을 구경하러 온 거라면, 손대지 마. 전부 내 거니까.","황금실은 아직 끊어지지 않았어. 30일이라니, 웃기지도 않지.","율리안, 그 바보는 오늘도 내 머리를 빗겼어. …솔기는 엉망이고.","노엘리아가 보냈니? 그 애는 늘 착한 척이 지나쳐."];
+const secret=document.getElementById('secret'),scLine=document.getElementById('scLine');let typer=0;
+document.querySelector('.star').addEventListener('click',e=>{e.stopPropagation();const line=LINES[Math.floor(Math.random()*LINES.length)];
+ secret.hidden=false;scLine.textContent='';clearInterval(typer);let i=0;
+ if(reduce){scLine.textContent=line}else typer=setInterval(()=>{scLine.textContent=line.slice(0,++i);if(i>=line.length)clearInterval(typer)},65);
+ if(sndOn){[88,84,81].forEach((m,i)=>tine(AC.currentTime+i*.18,m,.15,1.8))}});
+function closeSecret(){secret.hidden=true;clearInterval(typer)}
+secret.addEventListener('click',closeSecret);addEventListener('keydown',e=>{if(e.key==='Escape')closeSecret()});
 
 /* ---------- init ---------- */
 leaves.forEach(l=>l.style.transition='none');setLeaves(false);
