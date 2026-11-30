@@ -212,6 +212,61 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 .pl a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
 .pl a:hover{color:var(--accent);border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- 3D 갤러리 ---------- */
+.g3d-enter{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:10px 18px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font:600 14px var(--f);cursor:pointer;transition:transform .2s,background .2s}
+.g3d-enter:hover{transform:translateY(-1px);background:#000}
+.g3d-enter i{font-style:normal;font-size:12px;opacity:.7}
+#g3d{position:fixed;inset:0;z-index:60;background:#f4efe6;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;opacity:0;transition:opacity .45s;cursor:grab}
+#g3d.on{opacity:1}
+#g3d.drag{cursor:grabbing}
+#g3d[hidden]{display:none}
+.g3d-view{position:absolute;inset:0;perspective:var(--p,800px);perspective-origin:50% 46%}
+.g3d-world{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d}
+.g3d-world>*{position:absolute;transform-style:preserve-3d;backface-visibility:hidden}
+.g3d-floor{background:linear-gradient(90deg,#e7dcc9,#efe6d6 30%,#f3ebdd 50%,#efe6d6 70%,#e7dcc9);background-size:100% 100%}
+.g3d-floor::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 238px,rgba(120,95,60,.07) 238px 240px)}
+.g3d-ceil{background:linear-gradient(90deg,#efe9df,#f8f4ee 50%,#efe9df)}
+.g3d-ceil::after{content:"";position:absolute;left:50%;width:90px;margin-left:-45px;top:0;bottom:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.9) 0 160px,transparent 160px 600px);filter:blur(2px)}
+.g3d-wall{background:linear-gradient(0deg,#e9e1d3 0,#f6f1e9 14%,#faf7f2 60%,#f3ede3 100%)}
+.g3d-wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;background:#ddd2bf}
+.g3d-end{display:grid;place-items:center;background:#faf7f2;text-align:center;color:#3b342b}
+.g3d-end b{display:block;font:800 120px/1 var(--f);letter-spacing:-.02em}
+.g3d-end p{font:500 26px var(--f)}
+.g3d-end button{margin-top:30px;padding:16px 34px;font-size:24px!important;border:1px solid #3b342b;border-radius:999px;background:none;font:600 15px var(--f);color:#3b342b;cursor:pointer}
+.g3d-art{width:260px;cursor:pointer}
+.g3d-art .fr{position:relative;width:260px;height:340px;padding:14px;background:#fff;box-shadow:0 18px 30px -12px rgba(60,45,25,.35),0 2px 0 rgba(0,0,0,.04);transition:transform .25s}
+.g3d-art:hover .fr{transform:translateZ(14px)}
+.g3d-art .im{position:relative;width:100%;height:100%;overflow:hidden;background:#efe9df;display:grid;place-items:center;font:700 64px var(--f);color:#b9ad99}
+.g3d-art .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.g3d-art .nw{position:absolute;top:22px;left:22px;z-index:1;padding:2px 7px;border-radius:3px;background:var(--new);color:#fff;font:700 11px var(--f)}
+.g3d-art .pl{margin-top:18px;padding:0 4px;color:#3b342b}
+.g3d-art .pl b{display:block;font:700 15px/1.35 var(--f)}
+.g3d-art .pl small{display:block;margin-top:3px;font:500 12px/1.4 var(--f);color:#8a7d69}
+.g3d-sign{width:300px;padding:30px 28px;color:#2b261f}
+.g3d-sign .ln{width:44px;height:5px;margin-bottom:18px;border-radius:3px;background:var(--c)}
+.g3d-sign b{display:block;font:800 34px/1.15 var(--f);letter-spacing:-.02em}
+.g3d-sign small{display:block;margin-top:12px;font:600 13px var(--f);color:#8a7d69;letter-spacing:.04em}
+.g3d-hud{position:absolute;pointer-events:none;color:#2b261f;font-family:var(--f)}
+.g3d-hud *{pointer-events:auto}
+.g3d-top{top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:16px 22px}
+.g3d-top .lg{font:800 16px var(--f);letter-spacing:.02em}
+.g3d-top .lg small{margin-left:8px;font:600 11px var(--f);color:#8a7d69;letter-spacing:.12em}
+.g3d-top select{margin-left:auto;max-width:44vw;padding:6px 10px;border:1px solid #cfc3ae;border-radius:999px;background:rgba(255,255,255,.7);font:500 13px var(--f);color:#2b261f}
+.g3d-top .x{padding:7px 14px;border:1px solid #2b261f;border-radius:999px;background:#2b261f;color:#fff;font:600 13px var(--f);cursor:pointer}
+.g3d-title{left:28px;bottom:70px;transition:opacity .4s,transform .4s}
+.g3d-title b{display:block;font:900 clamp(44px,9vw,120px)/.9 var(--f);letter-spacing:-.03em;color:#2f3b5c}
+.g3d-title span{display:block;margin-top:10px;font:600 13px var(--f);color:#8a7d69;letter-spacing:.06em}
+.g3d-bot{left:0;right:0;bottom:0;display:flex;align-items:center;gap:16px;padding:14px 22px 18px;font:500 12.5px var(--f);color:#6f6352}
+.g3d-bot .where{font:700 13px var(--f);color:#2b261f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.g3d-bot .g3d-prog{display:block;flex:1;align-self:center;height:3px;border-radius:3px;background:rgba(43,38,31,.12);overflow:hidden}
+.g3d-bot .g3d-prog i{display:block;height:100%;width:0;background:#2b261f}
+.g3d-bot .hint{white-space:nowrap}
+@media (max-width:640px){
+  .g3d-bot .hint{display:none}
+  .g3d-title{bottom:60px;left:18px}
+  .g3d-top{padding:12px 14px;gap:10px}
+  .g3d-top .lg small{display:none}
+}
 </style>
 </head>
 <body>
@@ -221,6 +276,7 @@ span.pbtn{color:var(--muted);background:var(--soft)}
     <nav class="menu" aria-label="주 메뉴">
       <a href="#main" id="mAll">작품</a>
       <a href="#main" id="mNew">최근 추가</a>
+      <a href="#gallery3d" class="js-3d">3D 갤러리</a>
       <a href="#notice">공지</a>
       <details class="drop"><summary>문의</summary>
         <div class="dm">
@@ -239,6 +295,7 @@ span.pbtn{color:var(--muted);background:var(--soft)}
     <h1>Jin_K 작품 아카이브</h1>
     <p class="lead">선호 장르 · 가이드버스 / 오메가버스</p>
     <div class="stats" id="stats"></div>
+    <button class="g3d-enter js-3d" type="button">3D 갤러리 입장 <i>→</i></button>
   </section>
   <div class="tabs" id="tabs" role="tablist" aria-label="장르"></div>
 
@@ -293,6 +350,13 @@ span.pbtn{color:var(--muted);background:var(--soft)}
       </section>
     </aside>
   </div>
+</div>
+
+<div id="g3d" hidden role="dialog" aria-label="3D 갤러리">
+  <div class="g3d-view"><div class="g3d-world"></div></div>
+  <div class="g3d-hud g3d-top"><span class="lg">Jin_K<small>3D GALLERY</small></span><select aria-label="세계관 바로가기"><option value="0">입구</option></select><button class="x" type="button">✕ 나가기</button></div>
+  <div class="g3d-hud g3d-title"><b>JIN_K<br>ARCHIVE</b><span>스크롤하거나 화면을 끌어서 걸어 들어가세요</span></div>
+  <div class="g3d-hud g3d-bot"><span class="where">입구</span><span class="g3d-prog"><i></i></span><span class="hint">스크롤 · ↑↓ 걷기 · 드래그로 둘러보기 · 액자 클릭 · Esc 나가기</span></div>
 </div>
 
 <footer>
@@ -1052,6 +1116,133 @@ document.getElementById("lucky").onclick=()=>{
   /* 문의 메뉴: 바깥을 누르거나 항목을 고르면 닫혀요 */
   const dr=document.querySelector(".drop");
   document.addEventListener("click",e=>{if(dr&&dr.open&&(!dr.contains(e.target)||e.target.closest(".dm a")))dr.open=false});
+})();
+
+/* ---------- 3D 갤러리 (복도를 걸으며 감상) ----------
+   스크롤 · 방향키(W/S, ↑/↓) · 드래그/스와이프로 앞뒤로 걷고, 좌우 드래그로 고개를 돌려요.
+   액자를 누르면 기존 작품 팝업이 열려요. 작품 순서는 세계관(CATS) 순서 그대로예요. */
+(()=>{
+  const W=innerWidth<700?660:1100,H=640,GAP=440,START=900,SEG=2400,NEAR=3600,LOAD=5200;
+  const root=document.getElementById("g3d");
+  const world=root.querySelector(".g3d-world"),view=root.querySelector(".g3d-view");
+  const sel=root.querySelector("select"),where=root.querySelector(".where"),bar=root.querySelector(".g3d-prog i"),title=root.querySelector(".g3d-title");
+
+  /* 전시 순서: 세계관 표지판 → 작품들 */
+  const G=[],seq=[];
+  CATS.forEach((c,ci)=>{
+    seq.push({sign:c,ci});
+    c.rows.forEach(r=>r.items.forEach(it=>{const e={it,c,ci,w:c.subWorld&&r.t?r.t:""};seq.push({e,gi:G.length});G.push(e)}));
+  });
+  const fresh2=new Set(fresh.slice(0,NEW_MAX).map(e=>e.it));
+  let z=-START;const els=[];
+  seq.forEach((s,k)=>{
+    const left=k%2===0,x=left?-W/2+2:W/2-2,el=$("div",s.sign?"g3d-sign":"g3d-art");
+    if(s.sign){
+      const c=s.sign;el.style.setProperty("--c",c.color||"#2b261f");
+      el.append($("div","ln"),$("b",null,plain(c.name)),$("small",null,(tagsOf(c).join(" · ")||"WORLD")+" — "+countOf(c)+"작품"));
+      if(c.subWorld)el.querySelector("small").textContent="COLLABORATION — "+countOf(c)+"작품";
+    }else{
+      const [name,,,img,o]=s.e.it;
+      const fr=$("div","fr"),im=$("div","im",img?"":name.trim()[0]);fr.append(im);
+      if(fresh2.has(s.e.it)&&isFresh(o))fr.append($("span","nw","NEW"));
+      const pl=$("div","pl");pl.append($("b",null,name),$("small",null,wname(s.e)));
+      el.append(fr,pl);el.dataset.gi=s.gi;
+      el._img=img;el._im=im;el._name=name;
+    }
+    const y=s.sign?-90:-60;
+    el.style.transform=`translate(-50%,-50%) translate3d(${x}px,${y}px,${z}px) rotateY(${left?90:-90}deg)`;
+    world.append(el);els.push({el,z,sign:s.sign,ci:s.ci});
+    z-=s.sign?GAP*.8:GAP;
+  });
+  const END=-z-START*.9;
+  /* 바닥·천장·벽은 조각내서 가까운 것만 그려요 */
+  const segs=[];
+  for(let s=0;s<END+1300+SEG;s+=SEG){
+    const zc=-(s+SEG/2)+START*.9;
+    [["g3d-floor",`translate3d(-50%,-50%,0) translate3d(0,${H/2}px,${zc}px) rotateX(90deg)`,W,SEG],
+     ["g3d-ceil",`translate3d(-50%,-50%,0) translate3d(0,${-H/2}px,${zc}px) rotateX(-90deg)`,W,SEG],
+     ["g3d-wall",`translate3d(-50%,-50%,0) translate3d(${-W/2}px,0,${zc}px) rotateY(90deg)`,SEG+2,H],
+     ["g3d-wall",`translate3d(-50%,-50%,0) translate3d(${W/2}px,0,${zc}px) rotateY(-90deg)`,SEG+2,H]
+    ].forEach(([cls,t,w,h])=>{const d=$("div",cls);d.style.cssText=`width:${w}px;height:${h}px;transform:${t}`;world.prepend(d);segs.push({el:d,z:zc})});
+  }
+  const end=$("div","g3d-end");end.style.cssText=`width:${W}px;height:${H}px;transform:translate3d(-50%,-50%,0) translate3d(0,0,${-END-1300}px)`;
+  const eb=$("div");eb.append($("b",null,"FIN."),$("p",null,"모든 작품을 둘러봤어요"));const back=$("button",null,"↺ 처음으로");back.type="button";eb.append(back);end.append(eb);world.append(end);
+  back.onclick=e=>{e.stopPropagation();tz=0};
+
+  /* 세계관 바로가기 */
+  els.filter(o=>o.sign).forEach(o=>{const op=$("option",null,plain(o.sign.name));op.value=-o.z-START*.55;sel.append(op)});
+  sel.onchange=()=>{tz=+sel.value;sel.blur()};
+
+  /* 카메라 */
+  let cz=0,tz=0,yaw=0,tyaw=0,run=false,raf=0;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const persp=()=>Math.round(Math.min(900,Math.max(560,innerWidth*.62)));
+  function frame(){
+    cz+=(tz-cz)*.09;yaw+=(tyaw-yaw)*.1;
+    const p=persp();view.style.setProperty("--p",p+"px");
+    world.style.transform=`translateZ(${p}px) rotateY(${yaw}deg) translateZ(${cz}px)`;
+    for(const o of els){
+      const d=-o.z-cz,ad=Math.abs(d);
+      const vis=d>-150&&ad<NEAR;o.el.style.visibility=vis?"":"hidden";
+      if(vis)o.el.style.opacity=clamp(1-(d-1800)/1800,0,1);
+      if(o.el._img&&!o.el._ld&&ad<LOAD){o.el._ld=1;o.el._im.textContent="";loadImg(o.el._im,o.el._img,o.el._name)}
+    }
+    for(const s of segs){const d=-s.z-cz;s.el.style.visibility=(d>-SEG*1.2&&d<NEAR+SEG)?"":"hidden"}
+    let cur=null;for(const o of els)if(o.sign&&-o.z-START*.7<=cz)cur=o;
+    const wn=cur?plain(cur.sign.name):"입구";if(where.textContent!==wn){where.textContent=wn;if(document.activeElement!==sel)sel.selectedIndex=cur?els.filter(o=>o.sign).indexOf(cur)+1:0}
+    bar.style.width=clamp(cz/END*100,0,100)+"%";
+    title.style.opacity=clamp(1-cz/500,0,1);title.style.transform=`translateY(${clamp(cz/8,0,40)}px)`;
+    if(run)raf=requestAnimationFrame(frame);
+  }
+  const walk=d=>{tz=clamp(tz+d,0,END)};
+
+  /* 입력 */
+  root.addEventListener("wheel",e=>{e.preventDefault();walk((e.deltaY||e.deltaX)*1.4)},{passive:false});
+  addEventListener("keydown",e=>{
+    if(!run||dlg.open)return;
+    const k=e.key;
+    if(k==="Escape"){close3d();return}
+    if(k==="ArrowUp"||k==="w"||k==="W"||k===" "||k==="PageDown"){e.preventDefault();walk(GAP*.9)}
+    else if(k==="ArrowDown"||k==="s"||k==="S"||k==="PageUp"){e.preventDefault();walk(-GAP*.9)}
+    else if(k==="ArrowLeft"||k==="a"||k==="A"){tyaw=clamp(tyaw-12,-40,40)}
+    else if(k==="ArrowRight"||k==="d"||k==="D"){tyaw=clamp(tyaw+12,-40,40)}
+    else if(k==="Home"){tz=0}else if(k==="End"){tz=END}
+  });
+  let pd=null;
+  root.addEventListener("pointerdown",e=>{if(e.target.closest("select,button,.x"))return;pd={x:e.clientX,y:e.clientY,z:tz,yw:tyaw,moved:0};root.setPointerCapture(e.pointerId)});
+  root.addEventListener("pointermove",e=>{
+    if(!pd){if(e.pointerType==="mouse")tyaw=clamp((e.clientX/innerWidth-.5)*24,-12,12);return}
+    const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd.moved=Math.max(pd.moved,Math.abs(dx)+Math.abs(dy));
+    if(pd.moved>6)root.classList.add("drag");
+    tz=clamp(pd.z-dy*4.5,0,END);tyaw=clamp(pd.yw+dx*.12,-40,40);
+  });
+  let lastMoved=0;
+  const up=()=>{if(!pd)return;lastMoved=pd.moved;pd=null;root.classList.remove("drag")};
+  /* 액자 클릭은 click 이벤트에서 처리해요 (팝업이 열리자마자 닫히지 않도록) */
+  root.addEventListener("click",e=>{
+    if(lastMoved>=6||e.target.closest("select,button"))return;
+    const a=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.classList&&n.classList.contains("g3d-art"));
+    if(a){const o=els.find(x=>x.el===a);if(o)tz=clamp(-o.z-START*.55,0,END);openPop(G,+a.dataset.gi)}
+  });
+  root.addEventListener("pointerup",up);root.addEventListener("pointercancel",()=>{pd=null;root.classList.remove("drag")});
+
+  /* 열기 · 닫기 */
+  let lastFocus=null;
+  function open3d(){
+    lastFocus=document.activeElement;root.hidden=false;document.body.style.overflow="hidden";
+    requestAnimationFrame(()=>root.classList.add("on"));run=true;cancelAnimationFrame(raf);frame();
+    root.querySelector(".x").focus({preventScroll:true});
+    if(location.hash!=="#gallery3d")history.replaceState(null,"","#gallery3d");
+  }
+  function close3d(){
+    run=false;cancelAnimationFrame(raf);root.classList.remove("on");document.body.style.overflow="";
+    setTimeout(()=>{if(!run)root.hidden=true},450);
+    if(location.hash==="#gallery3d")history.replaceState(null,"",location.pathname+location.search);
+    if(lastFocus)lastFocus.focus({preventScroll:true});
+  }
+  root.querySelector(".x").onclick=close3d;
+  document.querySelectorAll(".js-3d").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();open3d()}));
+  if(location.hash==="#gallery3d")open3d();
 })();
 
 /* ---------- 시작 ---------- */
