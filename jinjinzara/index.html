@@ -354,6 +354,23 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 .maprow select{width:auto;flex:1;min-width:0;padding:5px 8px}
 .modal .card{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;display:grid;gap:12px}
 
+/* page layouts */
+.page-block{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:12px;background:color-mix(in srgb,var(--blue) 5%,var(--sheet))}
+.page-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.page-head .lbl{font:500 12px var(--mono);color:var(--blue-ink);margin-right:auto}
+.page-canvas{width:100%;display:block;border:1px solid var(--line);cursor:pointer;background:#fff}
+.page-cuts{display:grid;gap:22px;padding-left:12px;border-left:2px dashed var(--line)}
+.pv.flash{animation:pvflash 1.4s ease-out}
+@keyframes pvflash{0%{box-shadow:0 0 0 4px var(--blue);border-radius:8px}100%{box-shadow:0 0 0 0 transparent}}
+.modal .card.lay-card{width:min(900px,100%)}
+.lay-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;max-height:min(56vh,620px);overflow:auto;padding:3px}
+.lay-btn{display:grid;gap:5px;padding:6px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;color:var(--ink)}
+.lay-btn:hover{border-color:var(--muted)}
+.lay-btn.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+.lay-btn svg{width:100%;height:auto;display:block;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lay-meta{display:flex;justify-content:space-between;gap:4px;font:500 12px var(--mono);color:var(--muted)}
+.lay-btn.on .lay-meta{color:var(--blue-ink)}
+
 @media (max-width:900px){
   .hero{grid-template-columns:1fr}
   .studio{grid-template-columns:1fr}
@@ -551,6 +568,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
         <tr><td><code>필터: 흑백</code> / <code>세피아</code> / <code>회상</code></td><td>그림에 색 필터 (회상은 바랜 색 + 가장자리 흰빛)</td></tr>
         <tr><td><code>간격: 붙이기</code> / <code>좁게</code> / <code>넓게</code> / <code>아주 넓게</code></td><td>이 컷 아래 여백 (호흡 조절)</td></tr>
         <tr><td><code>연출: 섬광, 노이즈</code></td><td>그림 위에 얹는 효과를 직접 적을 때 (보통은 원고의 <b>효과</b> 버튼으로 얹어요). AI 각색과 바로 변환은 이 줄을 넣지 않아요.</td></tr>
+        <tr><td><code>레이아웃: #05</code></td><td>이 컷부터 칸 수만큼 이어지는 컷을 한 페이지(컷 분할 #01~#24)에 모아요. <code>레이아웃: 없음</code>으로 풀어요</td></tr>
         <tr><td><code>틀: 작게 가운데</code></td><td>컷 크기·테두리: 꽉 차게(기본) · 테두리 · 작게 왼쪽/가운데/오른쪽 (손끝 같은 디테일 컷)</td></tr>
       </tbody>
     </table></div>
@@ -621,6 +639,19 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
       </tbody>
     </table></div>
     <p class="small muted">Anlas 수치는 생성 전에 진진자라가 계산한 추정치예요. 실제 차감은 NovelAI 기준이며, 생성 버튼 옆에 예상치가 표시돼요.</p>
+  </section>
+
+  <section>
+    <h2>페이지 레이아웃 (컷 분할)</h2>
+    <p>세로 스크롤 사이사이에 출판 만화처럼 여러 컷을 한 페이지에 모을 수 있어요. 원고 위 <b>페이지 레이아웃</b> 버튼이나 컷 메뉴(⋯)의 <b>이 컷부터 페이지 레이아웃</b>에서 24가지 칸 나누기 중 하나를 골라요.</p>
+    <ul>
+      <li>고른 컷부터 칸 수만큼 이어지는 컷이 <b>칸 번호 순서대로</b> 들어가요. 칸이 남으면 "빈 칸에 새 컷"으로 채울 수 있어요.</li>
+      <li><b>여기부터 끝까지 자동 배치</b>는 남은 컷을 3~7컷짜리 페이지로 섞어서 나눠요. 마지막에 남는 1~2컷은 한 컷씩 놓아요.</li>
+      <li>페이지 안의 컷은 <b>칸 모양에 맞춘 크기</b>로 그려요(무료 크기 안에서). 이미 있는 그림은 칸에 맞게 잘라 보여주고, 컷 메뉴의 <b>칸 안 그림 위치</b>로 위·아래(또는 왼쪽·오른쪽)를 골라요.</li>
+      <li>컷 편집 화면에서는 칸 밖으로 잘리는 부분이 흐리게 보여요. 말풍선은 흐린 곳을 피해 두세요. 페이지 미리보기에서 칸을 누르면 그 컷 편집으로 이동해요.</li>
+      <li>대본에 <code>레이아웃: #05</code> 줄을 쓰면 대본이 정해요. 원고에서 바꾸면 대본의 레이아웃 줄은 지워지고 원고 설정을 따라가요.</li>
+      <li>저장할 때 페이지는 한 장의 그림으로 들어가요(긴 PNG·분할 ZIP·뷰어·플랫폼별 저장). 컷별 ZIP과 홍보 카드는 칸 모양 그대로 한 컷씩 저장해요. 칸 사이 간격은 생성 옵션 탭에서 바꿔요.</li>
+    </ul>
   </section>
 
   <section>
@@ -841,6 +872,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
           <label class="f"><span>컷 간격 <small id="s-gutv"></small></span><input type="range" id="s-gut" min="0" max="0.3" step="0.01"></label>
           <label class="f"><span>말풍선 글자 크기 <small id="s-fsv"></small></span><input type="range" id="s-fs" min="0.028" max="0.065" step="0.001"></label>
         </div>
+        <b class="small">페이지 레이아웃</b>
+        <label class="toggle"><input type="checkbox" id="s-slotfit"> 페이지 칸 모양에 맞춘 크기로 그리기 <small class="muted">(무료 크기 안에서 가로·세로 비율을 칸에 맞춰요)</small></label>
+        <label class="f"><span>페이지 칸 사이 간격 <small id="s-pgutv"></small></span><input type="range" id="s-pgut" min="0.006" max="0.05" step="0.002"></label>
         <label class="f"><span>NovelAI 이미지 서버 <small>(보통 바꿀 필요 없음)</small></span><input type="text" id="s-host" spellcheck="false"></label>
       </div>
     </aside>
@@ -852,6 +886,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
         <button class="btn blue" id="runAll" type="button">전체 생성</button>
         <button class="btn ghost" id="redoAll" type="button" title="그림이 있는 컷까지 모두 새 시드로 다시 그려요. 이전 그림은 컷마다 버전 목록에 남아요.">전체 재생성</button>
         <button class="btn ghost" id="stopAll" type="button" hidden>멈추기</button>
+        <button class="btn ghost" id="layoutBtn" type="button" title="여러 컷을 한 페이지에 모으는 컷 분할 레이아웃 24가지">페이지 레이아웃</button>
         <div class="prog"><div class="meter"><i id="meter"></i></div><span class="stat" id="runStat">컷 0 / 0</span></div>
       </div>
       <div class="manuscript" id="manu"><div class="manu-col" id="manuCol"></div></div>
@@ -1038,7 +1073,7 @@ function centersFor(n){ if (CENTERS[n]) return CENTERS[n]; return Array.from({le
 const S = { token:'', sub:null, running:false, stop:false, selected:null };
 const DEFAULT_SETTINGS = { model:'nai-diffusion-4-5-full', custom:'', style:'', neg:'', steps:28, scale:5, sampler:'k_euler_ancestral', uc:0, quality:true,
   refStyle:true, fidelity:1, expW:800, split:1280, gutter:0.08, fontScale:0.042, host:DEFAULT_HOST,
-  cands:1, multiRef:false, skipFreeConfirm:false };
+  cands:1, multiRef:false, skipFreeConfirm:false, slotFit:true, pageGutter:.02 };
 function blankProject(){ return { v:3, id:uid(), title:'제목 없는 원고', cast:[], script:'', panels:[], world:'', places:[], prevScene:null, useContinuity:true, settings:{...DEFAULT_SETTINGS} }; }
 let P = blankProject();
 /* several episodes live side by side: "index" lists them, each is stored under "proj:<id>" */
@@ -1064,7 +1099,7 @@ function normPanel(pn){
   if (!Array.isArray(pn.versions)) pn.versions = pn.img ? [{img:pn.img, seed:pn.seed}] : [];
   if (pn.vi==null || pn.vi>=pn.versions.length) pn.vi = pn.versions.length-1;
   if (!pn.kind) pn.kind = 'image';
-  if (!Array.isArray(pn.fx)) pn.fx = []; if (pn.frame==null) pn.frame = '';
+  if (!Array.isArray(pn.fx)) pn.fx = []; if (pn.frame==null) pn.frame = ''; if (pn.layout==null || !LAYOUTS[pn.layout]) pn.layout = '';
   pn.fx = pn.fx.map(f=>typeof f==='string' ? {k:f} : f).filter(f=>f && FX_DEF[f.k]);
   if (pn.status==='run') pn.status = pn.img ? 'done' : 'idle';
   if (pn.tidied==null) pn.tidied = true;   // saved layouts are the author's: never rearrange them on load
@@ -1128,7 +1163,7 @@ function sampleProject(){
 
 /* ================= router ================= */
 const VIEWS = ['home','guide','connect','howto','studio','contact','terms'];
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.1';
 function route(){
   let v = (location.hash||'#home').slice(1);
   if (!VIEWS.includes(v)) v='home';
@@ -1247,7 +1282,7 @@ const KIND = { '생각':'thought', '속마음':'thought', '외침':'shout', '소
 const KIND_ALT = Object.keys(KIND).sort((a,b)=>b.length-a.length).join('|');
 const BOXKW = { '나레이션':'narration', '내레이션':'narration', 'narration':'narration', '독백':'mono', '자막':'caption',
   '상태창':'system', '시스템':'system', '효과음':'sfx', 'sfx':'sfx', '회상':'recall', '편지':'letter', '메모':'letter', '쪽지':'letter' };
-const KW = new RegExp('^(장면|배경|scene|비율|ratio|컷|필터|간격|연출|효과|틀|' + Object.keys(BOXKW).join('|') + ')\\s*[:：]\\s*(.*)$', 'i');
+const KW = new RegExp('^(장면|배경|scene|비율|ratio|컷|필터|간격|연출|효과|틀|레이아웃|layout|페이지|' + Object.keys(BOXKW).join('|') + ')\\s*[:：]\\s*(.*)$', 'i');
 const FILTER_LABEL = { '':'없음', mono:'흑백', sepia:'세피아', memory:'회상' };
 const GAPS = [[0,'붙이기'],[.5,'좁게'],[null,'기본'],[2,'넓게'],[3,'아주 넓게']];
 const gapLabel = g => (GAPS.find(x=>x[0]===g)||GAPS[2])[1];
@@ -1296,6 +1331,7 @@ function parseScript(text){
         else if (k==='필터') pn.filter = /흑백|mono|gray|grey/i.test(v) ? 'mono' : /세피아|sepia/i.test(v) ? 'sepia' : /회상|memory|flashback/i.test(v) ? 'memory' : '';
         else if (k==='연출' || k==='효과') pn.fx = [...new Set([...pn.fx, ...parseFx(v)])];
         else if (k==='틀') pn.frame = parseFrame(v);
+        else if (k==='레이아웃' || k==='layout' || k==='페이지') pn.layout = parseLayout(v);
         else if (k==='간격') pn.gap = /붙|없|^0/.test(v) ? 0 : /좁/.test(v) ? .5 : /아주|매우|크게/.test(v) ? 3 : /넓/.test(v) ? 2 : null;
         else pn.lines.push({type: BOXKW[k] || BOXKW[kw[1]] || 'narration', who:'', text:v});
         continue;
@@ -1358,11 +1394,12 @@ function autoPlace(pn){
   }
 }
 function buildPanels(parsed, old){
+  const scriptLayouts = parsed.some(np=>np.layout!==undefined);   // a script with 레이아웃 lines decides; otherwise pages stay where they were
   return parsed.map((np, i)=>{
     const o = old[i];
     const same = o && sig(o)===sig(np);
     const pn = { id: same ? o.id : uid(), tidied: !!same, ratio:np.ratio, scene:np.scene, chars:np.chars, unknown: np.unknown || [],
-      kind: np.kind||'image', filter: np.filter||'', gap: np.gap ?? null, fx: (np.fx||[]).map(f=>{ const k = fxKey(f), was = o && (o.fx||[]).map(fxNorm).find(x=>x.k===k); return was ? {...was} : {k}; }), frame: np.frame||'',
+      kind: np.kind||'image', filter: np.filter||'', gap: np.gap ?? null, layout: scriptLayouts ? (np.layout||'') : ((o && o.layout) || ''), cropX: o && same ? o.cropX : undefined, cropY: o && same ? o.cropY : undefined, fx: (np.fx||[]).map(f=>{ const k = fxKey(f), was = o && (o.fx||[]).map(fxNorm).find(x=>x.k===k); return was ? {...was} : {k}; }), frame: np.frame||'',
       lines: np.lines.map(l=>{
         const ol = o && o.lines.find(x=>x.type===l.type && (x.who||'???')===(l.who||'???') && x.text===l.text);
         return { id:uid(), ...l, ...(ol ? {x:ol.x, y:ol.y, w:ol.w, tail:ol.tail, rot:ol.rot, moved:ol.moved, ...Object.fromEntries(STYLE_KEYS.map(k=>[k, ol[k]]))} : {}) };
@@ -1381,6 +1418,7 @@ const BOX_OUT = { narration:'나레이션', mono:'독백', caption:'자막', sfx
 function scriptFromPanels(){
   return P.panels.map((pn,i)=>{
     const rows = [`# 컷 ${i+1}`];
+    if (pn.layout) rows.push('레이아웃: #' + pn.layout);
     if ((pn.kind||'image')!=='image') rows.push('컷: ' + KIND_LABEL[pn.kind]);
     if (pn.ratio!=='portrait') rows.push('비율: ' + RATIO_LABEL[pn.ratio]);
     if (pn.filter) rows.push('필터: ' + FILTER_LABEL[pn.filter]);
@@ -1452,7 +1490,7 @@ function interactionTags(pn){
 }
 function buildRequest(pn, seed, {noRefs=false}={}){
   const st = P.settings, model = modelId();
-  const [width, height] = RES[pn.ratio] || RES.portrait;
+  const [width, height] = genSize(pn);
   // the panel's own content first (count, framing, place, mood), the shared art style after it, quality last
   const noFx = st.noFxTags !== false;
   const dropFx = t => noFx ? t.split(',').map(x=>x.trim()).filter(x=>x && !EFFECT_TAG_RE.test(x)).join(', ') : t;
@@ -1510,7 +1548,7 @@ function buildRequest(pn, seed, {noRefs=false}={}){
 }
 function estCost(pn, ignoreOpus=false){
   if (pn.kind && pn.kind!=='image') return 0;
-  const st=P.settings; const [w,h]=RES[pn.ratio]||RES.portrait; const steps=+st.steps;
+  const st=P.settings; const [w,h]=genSize(pn); const steps=+st.steps;
   let res = Math.max(w*h, 65536); if (res > 832*1216 && res <= 1024*1024) res = 832*1216;
   let per = Math.max(Math.ceil(2951823174884865e-21*res + 5753298233447344e-22*res*steps), 2);
   const opusFree = !ignoreOpus && S.sub && S.sub.opus && steps<=28 && res<=1024*1024;
@@ -1725,7 +1763,7 @@ const FONT = {
 };
 const SIZE = { speech:1, speechRect:1, whisper:.92, thought:1.12, shout:1.12, tremble:1, phone:.95, plain:1.05,
   narration:.9, mono:.92, recall:.9, letter:1.18, caption:.78, system:.88, sfx:2.6 };
-function panelAspect(pn){ const im=getImg(pn.img); if (im) return im.naturalHeight/im.naturalWidth; const [w,hh]=RES[pn.ratio]||RES.portrait; return hh/w; }
+function panelAspect(pn){ const sl=slotOf(pn); if (sl) return sl.bh/sl.bw; const im=getImg(pn.img); if (im) return im.naturalHeight/im.naturalWidth; const [w,hh]=RES[pn.ratio]||RES.portrait; return hh/w; }
 /* per-bubble font choice; '' = the bubble type's own font */
 const FONTS = [
   ['', '기본 (종류별 글꼴)', null], ['gothic','나눔고딕','800 {s}px "Nanum Gothic"'], ['myeongjo','나눔명조','700 {s}px "Nanum Myeongjo"'],
@@ -1769,11 +1807,11 @@ function wrapText(ctx, text, maxW){
   while (out.length>1 && !out[out.length-1]) out.pop();   // keep blank lines between paragraphs, drop trailing ones
   return out;
 }
-function layoutLine(ctx, ln, W, H, base){
-  const fs = Math.max(8, (base ?? P.settings.fontScale * W) * (SIZE[ln.type]||1) * (base==null ? (ln.fsx||1) : 1));
+function layoutLine(ctx, ln, W, H, base, wk=1){
+  const fs = Math.max(8, (base ?? P.settings.fontScale * W) * (SIZE[ln.type]||1) * (ln.fsx||1));
   ctx.font = fontFor(ln, fs); spacing(ctx, ln, fs);
   const [padX, padY] = padFor(ln.type, fs);
-  const maxW = Math.max(fs*2, ln.w*W - padX*2);
+  const maxW = Math.max(fs*2, Math.min(W*.94, ln.w*W*wk) - padX*2);
   const lines = wrapText(ctx, ln.text||' ', maxW);
   const lh = fs*(ln.lh || (ln.type==='sfx'?1.05:1.38));
   const tw = Math.max(...lines.map(l=>ctx.measureText(l).width), fs);
@@ -1869,7 +1907,7 @@ function tornPath(ctx, x, y, w, hh, fs, seed){
   for (let py=y+hh-step; py>y; py-=step) ctx.lineTo(x + (R()-.5)*fs*.32, py); ctx.closePath();
 }
 function drawBubble(ctx, pn, ln, L, W, H){
-  const t = ln.type, lw0 = Math.max(1.6, W*0.0028), fx = ln.bfx || '';
+  const t = ln.type, fx = ln.bfx || '', lw0 = Math.max(1.6, L.fs / ((SIZE[t]||1) * (ln.fsx||1)) * .0667);
   const {cx, cy, bw, bh, fs} = L, r = L.rect;
   const pal = paletteFor(t, ln);
   const lw = fx==='thick' ? lw0*2.1 : lw0;
@@ -2081,7 +2119,133 @@ const fxKey = f => typeof f==='string' ? f : f && f.k;
 const fxNorm = f => { const k = fxKey(f); return { k, ...(FX_DEF[k]?.d||{}), ...(typeof f==='object' ? f : {}) }; };
 const FRAMES = { '':'꽉 차게', border:'테두리', 'small-l':'작게 왼쪽', 'small-c':'작게 가운데', 'small-r':'작게 오른쪽' };
 const SMALL_W = .64;
-const isSmall = pn => /^small/.test(pn.frame||'');
+const isSmall = pn => !slotOf(pn) && /^small/.test(pn.frame||'');
+
+/* ===== page layouts (컷 분할): several cuts share one page, each in a slanted panel =====
+   Each template is a list of panels in reading order: [top, bottom, left, right] lines.
+   'T','B','L','R' = the safe-area border, 'bT','bB','bL','bR' = bleed to the page edge.
+   A number is a straight line at that fraction of the safe area; [a,b] = a horizontal line from v=a (left) to v=b (right);
+   [u1,v1,u2,v2] = a line through two points of the safe area. */
+const PAGE_AR = 1.414, PAGE_MX = .07, PAGE_MY = .07, PAGE_FONT = .68;
+const LAYOUTS = {
+  '01': ()=>{ const h1=[.485,.43], v1=[.305,0,.337,.46], v2=.595; return [['T',h1,'L',v1],['T',h1,v1,v2],['T',h1,v2,'R'],[h1,'B','L','R']]; },
+  '02': ()=>{ const a=[.165,.155], hb=.36, v1=[.317,0,.344,.36], v2=.582; return [['T',a,'bL',v1],[a,hb,'bL',v1],['T',hb,v1,v2],['T',hb,v2,'R'],[hb,'bB','L','R']]; },
+  '03': ()=>{ const h1=[.39,.40], h2=[.63,.60], a=[.17,.61,.19,1], b=[.60,.61,.555,1]; return [['T',h1,'L','R'],[h1,h2,'L','R'],[h2,'B','L',a],[h2,'bB',a,b],[h2,'bB',b,'bR']]; },
+  '04': ()=>{ const h1=[.31,.33], h2=.57, va=.29, vb=.67, h45=.455, vc=[.5,.57,.47,1]; return [['T',h1,'L','bR'],[h1,h2,'L',va],[h1,h2,va,vb],[h1,h45,vb,'R'],[h45,h2,vb,'R'],[h2,'B','bL',vc],[h2,'B',vc,'bR']]; },
+  '05': ()=>{ const h1=.28, h2=.49, h3=.83, d1=[.56,0,.59,.28], d2=.53, d3=.56, d4=[.45,.83,.42,1]; return [['T',h1,'L',d1],['bT',h1,d1,'R'],[h1,h2,'L',d2],[h1,h2,d2,'R'],[h2,h3,'L',d3],[h2,h3,d3,'R'],[h3,'B','L',d4],[h3,'B',d4,'R']]; },
+  '06': ()=>{ const a1=.163, hA=.37, hB=.54, hC=.715, d1=.895, va=[.36,0,.37,.37], vb=[.59,0,.585,.37], vc=[.39,.37,.36,.54], vd=[.52,.54,.56,.715], ve=[.405,.715,.385,1], vf=[.75,.715,.77,1];
+    return [['bT',a1,'L',va],[a1,hA,'L',va],['bT',hA,va,vb],['T',hA,vb,'R'],[hA,hB,'L',vc],[hA,hB,vc,'R'],[hB,hC,'L',vd],[hB,hC,vd,'R'],[hC,d1,'L',ve],[d1,'bB','L',ve],[hC,'bB',ve,vf],[hC,'B',vf,'R']]; },
+  '07': ()=>{ const h1=[.28,.26], h2=[.66,.70], d=[.4,.68,.44,1]; return [['T',h1,'L','R'],[h1,h2,'bL','R'],[h2,'B','bL',d],[h2,'bB',d,'R']]; },
+  '08': ()=>{ const h1=[.49,.52], h2=[.85,.86]; return [['bT',h1,'bL','R'],[h1,h2,'L','R'],[h2,'bB','L','R']]; },
+  '09': ()=>{ const h1=[.16,.14], h2=[.49,.47], h3=[.65,.64], a=.41, b=.605, c=[.49,.645,.55,1]; return [['T',h1,'L','R'],[h1,h2,'L','R'],[h2,h3,'L',a],[h2,h3,a,b],[h2,h3,b,'R'],[h3,'B','L',c],[h3,'B',c,'bR']]; },
+  '10': ()=>{ const h1=[.59,.555], h45=.80, a=.37, b=.64; return [['T',h1,'L','R'],[h1,'B','L',a],[h1,'B',a,b],[h1,h45,b,'R'],[h45,'B',b,'R']]; },
+  '11': ()=>{ const h1=[.35,.33], h2=[.585,.565], a1=[.57,0,.54,.34], a2=[.41,.34,.44,.575], b1=.305, b2=[.63,.575,.67,1]; return [['T',h1,'L',a1],['T',h1,a1,'bR'],[h1,h2,'L',a2],[h1,h2,a2,'R'],[h2,'bB','L',b1],[h2,'bB',b1,b2],[h2,'B',b2,'R']]; },
+  '12': ()=>{ const h1=.25, h2=[.54,.57], h56=.44, a=[.53,0,.52,.25], b1=.27, b2=[.645,.25,.66,.555], c=[.62,.555,.64,1]; return [['T',h1,'L',a],['T',h1,a,'bR'],[h1,h2,'L',b1],[h1,h2,b1,b2],[h1,h56,b2,'R'],[h56,h2,b2,'R'],[h2,'B','L',c],[h2,'B',c,'R']]; },
+  '13': ()=>{ const h1=[.21,.225], h2=[.365,.405], h3=[.68,.71]; return [['T',h1,'L','R'],[h1,h2,'L','R'],[h2,h3,'L','R'],[h3,'B','L','R']]; },
+  '14': ()=>{ const h1=[.23,.21], h23=.1, h2=[.63,.575], a=[.575,0,.555,.22], b=[.53,.22,.48,.6]; return [['bT',h1,'L',a],['T',h23,a,'R'],[h23,h1,a,'R'],[h1,h2,'L',b],[h1,h2,b,'bR'],[h2,'bB','L','bR']]; },
+  '15': ()=>{ const h1=[.555,.59], h34=.285, a=[.285,0,.27,.57], b=[.69,0,.71,.57], c=[.59,.57,.575,1]; return [['T',h1,'L',a],['T',h1,a,b],['T',h34,b,'R'],[h34,h1,b,'R'],[h1,'bB','L',c],[h1,'bB',c,'R']]; },
+  '16': ()=>{ const h1=[.24,.225], h2=[.42,.435], h56=.78, a=[.515,0,.565,.23], b=.56; return [['T',h1,'bL',a],['T',h1,a,'R'],[h1,h2,'L','R'],[h2,'B','L',b],[h2,h56,b,'R'],[h56,'B',b,'R']]; },
+  '17': ()=>{ const h12=[.14,.15], h1=[.265,.275], h2=.52, h3=[.83,.85], a=[.55,0,.59,.27], b=[.41,.52,.375,.84], c1=.28, c2=.575;
+    return [['T',h12,'L',a],[h12,h1,'L',a],['T',h1,a,'R'],[h1,h2,'L','R'],[h2,h3,'L',b],[h2,h3,b,'R'],[h3,'B','L',c1],[h3,'B',c1,c2],[h3,'B',c2,'bR']]; },
+  '18': ()=>{ const h1=[.45,.415], a=[.36,0,.37,.43], b=[.68,0,.69,.43], c=[.265,.43,.28,1], d=[.595,.43,.6,1]; return [['T',h1,'L',a],['T',h1,a,b],['T',h1,b,'bR'],[h1,'B','L',c],[h1,'B',c,d],[h1,'B',d,'R']]; },
+  '19': ()=>{ const h1=[.27,.255], h23=.565, h2=[.76,.735], a=.465; return [['T',h1,'L','R'],[h1,h23,'L',a],[h23,h2,'L',a],[h1,h2,a,'R'],[h2,'B','L','R']]; },
+  '20': ()=>{ const h1=[.22,.2], h2=[.6,.58], a=[.605,.21,.58,.59], b=[.4,.59,.35,1]; return [['T',h1,'L','R'],[h1,h2,'L',a],[h1,h2,a,'R'],[h2,'bB','L',b],[h2,'B',b,'R']]; },
+  '21': ()=>{ const h1=[.52,.485], h23=.245, a=[.595,0,.565,.5]; return [['T',h1,'L',a],['T',h23,a,'R'],[h23,h1,a,'R'],[h1,'bB','L','bR']]; },
+  '22': ()=>{ const h1=.68, a=[.47,.68,.455,1]; return [['bT',h1,'bL','R'],[h1,'bB','L',a],[h1,'B',a,'R']]; },
+  '23': ()=>{ const h1=[.29,.315], h45=.4, h2=[.51,.52], h3=[.66,.675], a=.405, b=.61, c=[.445,.3,.46,.515], d=.775, e=.70, f=.37, g=.745;
+    return [['T',h1,'L',a],['bT',h1,a,b],['T',h1,b,'R'],[h1,h45,'L',c],[h45,h2,'L',c],[h1,h2,c,d],[h1,h2,d,'R'],[h2,h3,'L',e],[h2,h3,e,'R'],[h3,'B','L',f],[h3,'B',f,g],[h3,'B',g,'R']]; },
+  '24': ()=>{ const h1=[.32,.28], h23=.52, h2=[.725,.71], a=.43, b=.65; return [['T',h1,'L','R'],[h1,h23,'L',a],[h23,h2,'L',a],[h1,h2,a,b],[h1,h2,b,'R'],[h2,'bB','L','R']]; }
+};
+const LAYOUT_IDS = Object.keys(LAYOUTS).sort();   // '10'… look like numbers and would otherwise come first
+const geoCache = new Map();
+/* geometry in page units: page width = 1, height = PAGE_AR */
+function tplGeom(id){
+  const g = +(P.settings.pageGutter ?? .02), key = id + '|' + g;
+  if (geoCache.has(key)) return geoCache.get(key);
+  const Wp = 1, Hp = PAGE_AR, mx = PAGE_MX, my = PAGE_MY;
+  const X = u => mx + u*(Wp - 2*mx), Y = v => my + v*(Hp - 2*my);
+  const KEYS = { T:[0,my,1,my], B:[0,Hp-my,1,Hp-my], L:[mx,0,mx,Hp], R:[Wp-mx,0,Wp-mx,Hp], bT:[0,0,1,0], bB:[0,Hp,1,Hp], bL:[0,0,0,Hp], bR:[Wp,0,Wp,Hp] };
+  const lineOf = (s, horiz) => {
+    if (typeof s==='string'){ const k = KEYS[s]; return {a:[k[0],k[1]], b:[k[2],k[3]], edge:true}; }
+    if (typeof s==='number') s = horiz ? [0,s,1,s] : [s,0,s,1];
+    else if (s.length===2) s = horiz ? [0,s[0],1,s[1]] : [s[0],0,s[1],1];
+    return {a:[X(s[0]),Y(s[1])], b:[X(s[2]),Y(s[3])], edge:false};
+  };
+  const isect = (p, q) => {
+    const [x1,y1] = p.a, [x2,y2] = p.b, [x3,y3] = q.a, [x4,y4] = q.b;
+    const d = (x1-x2)*(y3-y4) - (y1-y2)*(x3-x4); if (Math.abs(d) < 1e-9) return [(x1+x3)/2, (y1+y3)/2];
+    const t = ((x1-x3)*(y3-y4) - (y1-y3)*(x3-x4)) / d; return [x1 + t*(x2-x1), y1 + t*(y2-y1)];
+  };
+  const quad = ls => [isect(ls[0],ls[2]), isect(ls[0],ls[3]), isect(ls[1],ls[3]), isect(ls[1],ls[2])];   // TL TR BR BL
+  const shift = (ln, c, d) => {
+    if (ln.edge || !d) return ln;
+    const dx = ln.b[0]-ln.a[0], dy = ln.b[1]-ln.a[1], len = Math.hypot(dx,dy) || 1; let nx = -dy/len, ny = dx/len;
+    if ((c[0]-ln.a[0])*nx + (c[1]-ln.a[1])*ny < 0){ nx = -nx; ny = -ny; }
+    return {a:[ln.a[0]+nx*d, ln.a[1]+ny*d], b:[ln.b[0]+nx*d, ln.b[1]+ny*d], edge:false};
+  };
+  const slots = LAYOUTS[id]().map(spec=>{
+    const ls = spec.map((s,k)=>lineOf(s, k<2));
+    const raw = quad(ls), c = [raw.reduce((a,p)=>a+p[0],0)/4, raw.reduce((a,p)=>a+p[1],0)/4];
+    const pts = quad(ls.map(l=>shift(l, c, g/2))).map(([x,y])=>[clamp(x,0,Wp), clamp(y,0,Hp)]);
+    const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+    const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
+    return { pts, bx, by, bw, bh, cx: xs.reduce((a,b)=>a+b,0)/4, cy: ys.reduce((a,b)=>a+b,0)/4 };
+  });
+  const out = { id, slots }; geoCache.set(key, out); return out;
+}
+const layoutCount = id => LAYOUTS[id] ? tplGeom(id).slots.length : 0;
+function parseLayout(v){ if (/없|해제|none|off|^\s*$/i.test(v)) return ''; const m = String(v).match(/\d+/); const id = m ? String(+m[0]).padStart(2,'0') : ''; return LAYOUTS[id] ? id : ''; }
+function inPoly([x,y], pts){ let ins = false; for (let i=0, j=pts.length-1; i<pts.length; j=i++){ const [xi,yi] = pts[i], [xj,yj] = pts[j]; if ((yi>y)!==(yj>y) && x < (xj-xi)*(y-yi)/(yj-yi) + xi) ins = !ins; } return ins; }
+/* which page and slot each panel sits in; rebuilt whenever the panel list or a layout changes */
+let SLOT = new Map(), PAGES = [];
+function relayout(){
+  SLOT = new Map(); PAGES = [];
+  const ps = P.panels; let i = 0;
+  while (i < ps.length){
+    const pn = ps[i];
+    if (!LAYOUTS[pn.layout]){ i++; continue; }
+    const g = tplGeom(pn.layout), ids = [pn.id]; let j = i + 1;
+    while (ids.length < g.slots.length && j < ps.length && !LAYOUTS[ps[j].layout]){ ids.push(ps[j].id); j++; }
+    const pg = { tpl: pn.layout, ids, start: i };
+    PAGES.push(pg); ids.forEach((id,k)=>SLOT.set(id, {...g.slots[k], k, pg}));
+    i = j;
+  }
+}
+const slotOf = pn => (pn && SLOT.get(pn.id)) || null;
+const panelById = id => P.panels.find(p=>p.id===id);
+/* bubble text follows the page width, so a small panel on a page gets the same letter size as the rest of the episode */
+/* bubbles in narrow page panels may wrap wider than their stored width, so short lines do not stack into towers */
+function wrapK(pn){ const s = slotOf(pn); return s ? clamp(.5 / s.bw, 1, 1.9) : 1; }
+function fontBase(pn, W){ const s = slotOf(pn); return P.settings.fontScale * (s ? W / s.bw * PAGE_FONT : W); }
+/* the generated size follows the panel shape, kept inside Opus's free area (1024×1024 pixels) */
+function genSize(pn){
+  const s = slotOf(pn);
+  if (!s || P.settings.slotFit === false) return RES[pn.ratio] || RES.portrait;
+  const a = clamp(s.bh / s.bw, .5, 2), MAX = 1048576;
+  let w = Math.round(Math.sqrt(MAX / a) / 64) * 64, hh = Math.round(w * a / 64) * 64;
+  while (w * hh > MAX){ if (hh / w > a) hh -= 64; else w -= 64; }
+  return [w, hh];
+}
+/* cover-fit: which part of the picture shows in a panel of a different shape */
+function cropRect(pn, im, W, H){
+  const nw = im.naturalWidth || im.width, nh = im.naturalHeight || im.height, ta = H / W, ia = nh / nw;
+  if (Math.abs(ta - ia) / ia < .015) return null;
+  if (ta > ia){ const sw = nh / ta; return [(nw - sw) * (pn.cropX ?? .5), 0, sw, nh]; }
+  const sh = nw * ta; return [0, (nh - sh) * (pn.cropY ?? .5), nw, sh];
+}
+function layoutThumb(id, {nums=true}={}){
+  const g = tplGeom(id), s = 100, Hs = PAGE_AR*s, ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${s} ${Hs.toFixed(1)}`); svg.setAttribute('aria-hidden', 'true');
+  const el = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  el('rect', {x:0, y:0, width:s, height:Hs.toFixed(1), fill:'#fff'});
+  el('rect', {x:PAGE_MX*s, y:PAGE_MY*s, width:(1-2*PAGE_MX)*s, height:(PAGE_AR-2*PAGE_MY)*s, fill:'none', stroke:'#9fd0ea', 'stroke-width':.5, 'stroke-dasharray':'1.6 1.2'});
+  g.slots.forEach((sl,k)=>{
+    el('polygon', {points: sl.pts.map(([x,y])=>`${(x*s).toFixed(2)},${(y*s).toFixed(2)}`).join(' '), fill:'#fff', stroke:'#14171a', 'stroke-width':.9, 'stroke-linejoin':'miter'});
+    if (nums){ el('circle', {cx:(sl.cx*s).toFixed(2), cy:(sl.cy*s).toFixed(2), r:3.6, fill:'#2E93C9'});
+      const t = el('text', {x:(sl.cx*s).toFixed(2), y:(sl.cy*s + 1.35).toFixed(2), 'text-anchor':'middle', 'font-size':3.8, 'font-weight':700, fill:'#fff', 'font-family':'IBM Plex Mono, monospace'}); t.textContent = k+1; }
+  });
+  return svg;
+}
 function parseFx(v){ const out = []; for (const part of String(v).split(/[,·/|]+/)) for (const [re,k] of FX_FROM) if (re.test(part) && !out.includes(k)) out.push(k); return out; }
 function parseFrame(v){ if (/테두리|border|칸/.test(v)) return 'border'; if (/왼/.test(v)) return 'small-l'; if (/오른/.test(v)) return 'small-r'; if (/작게|가운데|중앙|small/.test(v)) return 'small-c'; return ''; }
 /* stable pseudo-random per panel so effects do not jump while dragging bubbles */
@@ -2252,11 +2416,11 @@ function drawPanel(ctx, pn, W, H, idx, {selectedId=null, hq=false}={}){
   if (kind==='black'){ ctx.fillStyle = '#0c0d0f'; ctx.fillRect(0,0,W,H); }
   else if (kind==='white'){ ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,W,H); }
   else { const im = getImg(pn.img); if (im) drawPicture(ctx, pn, im, W, H, hq); else drawPlaceholder(ctx, pn, W, H, idx); }
-  drawFx(ctx, pn, W, H); drawFrame(ctx, pn, W, H);
-  const layouts = {};
+  drawFx(ctx, pn, W, H); if (!slotOf(pn)) drawFrame(ctx, pn, W, H);
+  const layouts = {}, fb = fontBase(pn, W);
   for (const ln of pn.lines){
     if (!ln.text) continue;
-    const L = layoutLine(ctx, ln, W, H); layouts[ln.id]=L;
+    const L = layoutLine(ctx, ln, W, H, fb, wrapK(pn)); layouts[ln.id]=L;
     drawBubble(ctx, pn, ln, L, W, H);
   }
   if (selectedId && layouts[selectedId]){
@@ -2377,15 +2541,173 @@ async function padForReference(f){
 }
 
 function renderBoard(){
-  const col = $('#manuCol'); col.textContent=''; views.clear();
+  relayout();
+  const col = $('#manuCol'); col.textContent=''; views.clear(); pageViews.clear();
   if (!P.panels.length){
     col.append(h('div',{class:'empty-state'}, h('h3',{text:'원고가 비어 있어요'}),
       h('p',{text:'대본 탭에 대본을 쓰고 "대본으로 컷 만들기"를 누르면 이곳에 컷이 깔려요.'}),
       h('button',{class:'btn ghost', type:'button', text:'예시 원고 불러오기', onclick:async ()=>{ await saveNow(); sampleProject(); P.panels.forEach(normPanel); renderAll(); await saveNow(); }})));
     updateRunStat(); return;
   }
-  P.panels.forEach((pn, i)=>col.append(panelView(pn, i)));
+  let box = null;
+  P.panels.forEach((pn, i)=>{
+    const sl = slotOf(pn);
+    if (sl && sl.k===0){ box = pageBlock(sl.pg); col.append(box.el); }
+    (sl ? box.cuts : col).append(panelView(pn, i));
+  });
   updateRunStat(); requestAnimationFrame(refreshIssueUI); requestAnimationFrame(redrawAll);
+}
+/* ---- a page of several cuts: live preview on top, the cuts' own editors below ---- */
+const pageViews = new Map();   // first panel id -> {el, canvas, cuts, pg}
+const pageTimers = new Map();
+function pageBlock(pg){
+  const first = P.panels[pg.start], n = layoutCount(pg.tpl), empty = n - pg.ids.length, fid = pg.ids[0];
+  const fold = !!(S.pageFold && S.pageFold.has(fid));
+  const canvas = h('canvas',{class:'page-canvas', 'aria-label':`페이지 미리보기 · 레이아웃 #${pg.tpl}. 칸을 누르면 그 컷 편집으로 이동해요.`});
+  const cuts = h('div',{class:'page-cuts', hidden: fold});
+  const foldBtn = h('button',{class:'btn ghost sm', type:'button', text: fold ? '컷 편집 펼치기' : '컷 편집 접기', 'aria-expanded':String(!fold), onclick:()=>{
+    S.pageFold = S.pageFold || new Set(); const now = !cuts.hidden; cuts.hidden = now; if (now) S.pageFold.add(fid); else S.pageFold.delete(fid);
+    foldBtn.textContent = now ? '컷 편집 펼치기' : '컷 편집 접기'; foldBtn.setAttribute('aria-expanded', String(!now)); if (!now) requestAnimationFrame(redrawAll); }});
+  const head = h('div',{class:'page-head'},
+    h('span',{class:'lbl', text:`페이지 · 레이아웃 #${pg.tpl} · 컷 ${pg.start+1}–${pg.start+pg.ids.length}${empty ? ` · 빈 칸 ${empty}개` : ''}`}),
+    empty ? h('button',{class:'btn ghost sm', type:'button', text:`빈 칸에 새 컷 ${empty}개`, title:'장면 태그가 빈 컷을 넣어요. 그림 태그 편집으로 내용을 적어 주세요.', onclick:()=>{
+      const at = P.panels.findIndex(p=>p.id===pg.ids[pg.ids.length-1]) + 1;
+      const add = Array.from({length:empty}, ()=>normPanel({ id:uid(), ratio:'portrait', scene:'', chars:[], unknown:[], lines:[], kind:'image', filter:'', gap:null, fx:[], frame:'', layout:'', img:'', seed:null, status:'idle', error:'', versions:[], vi:-1 }));
+      P.panels.splice(at, 0, ...add); save(); renderBoard(); toast(`빈 칸에 새 컷 ${empty}개를 넣었어요. 컷 메뉴(⋯)의 그림 태그 편집으로 장면을 적어 주세요.`, 4200); }}) : null,
+    h('button',{class:'btn ghost sm', type:'button', text:'레이아웃 바꾸기', onclick:()=>openLayoutPicker(first)}),
+    h('button',{class:'btn danger sm', type:'button', text:'페이지 해제', title:'이 컷들을 다시 한 컷씩 세로로 놓아요', onclick:()=>setLayout(pg.start, '')}),
+    foldBtn);
+  canvas.addEventListener('click', e=>{
+    const r = canvas.getBoundingClientRect(), pt = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width];
+    const k = tplGeom(pg.tpl).slots.findIndex(sl=>inPoly(pt, sl.pts)); if (k < 0) return;
+    const id = pg.ids[k]; if (!id){ toast('비어 있는 칸이에요. 위의 "빈 칸에 새 컷"으로 채울 수 있어요.'); return; }
+    if (cuts.hidden) foldBtn.click();
+    const el = document.getElementById('pv-' + id); if (!el) return;
+    el.scrollIntoView({block:'start', behavior:'smooth'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  });
+  const el = h('section',{class:'page-block', id:'pg-' + fid, 'aria-label':`페이지 레이아웃 #${pg.tpl}`}, head, canvas, cuts);
+  const v = { el, canvas, cuts, pg }; pageViews.set(fid, v); return v;
+}
+function drawPage(v){
+  if (!v.el.isConnected) return;
+  const cssW = v.canvas.clientWidth || 480, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.min(1400, Math.round(cssW * dpr)), cv = renderPage(v.pg, W);
+  v.canvas.width = W; v.canvas.height = cv.height; v.canvas.getContext('2d').drawImage(cv, 0, 0);
+}
+function schedulePage(pn){
+  const sl = slotOf(pn); if (!sl) return; const id = sl.pg.ids[0];
+  clearTimeout(pageTimers.get(id));
+  pageTimers.set(id, setTimeout(()=>{ pageTimers.delete(id); const v = pageViews.get(id); if (v) drawPage(v); }, 140));
+}
+/* one page as a canvas: every panel drawn at its slot size, clipped to the slanted shape, then outlined */
+function renderPage(pg, W, {hq=false}={}){
+  const g = tplGeom(pg.tpl), H = Math.round(W * PAGE_AR);
+  const cv = h('canvas',{width:W, height:H}), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  const lw = Math.max(1.5, W * .0035);
+  g.slots.forEach((sl, k)=>{
+    const pn = panelById(pg.ids[k]);
+    const bx = Math.floor(sl.bx * W), by = Math.floor(sl.by * W), bw = Math.max(2, Math.ceil(sl.bw * W)), bh = Math.max(2, Math.ceil(sl.bh * W));
+    const path = () => { ctx.beginPath(); sl.pts.forEach(([x,y],i)=> i ? ctx.lineTo(x*W, y*W) : ctx.moveTo(x*W, y*W)); ctx.closePath(); };
+    ctx.save(); path(); ctx.clip();
+    if (pn){ const oc = h('canvas',{width:bw, height:bh}); drawPanel(oc.getContext('2d'), pn, bw, bh, P.panels.indexOf(pn), {hq}); ctx.drawImage(oc, bx, by); }
+    else { ctx.fillStyle = '#eef3f6'; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = '#8a98a4'; ctx.font = `600 ${Math.max(10, W*.026)}px "IBM Plex Sans KR", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`빈 칸 ${k+1}`, bx + bw/2, by + bh/2); }
+    ctx.restore();
+    path(); ctx.lineJoin = 'miter'; ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke();
+  });
+  return cv;
+}
+/* after a page changes shape, bubbles the author has not moved are placed again for the new panel */
+function refitPanels(ids){
+  ids.forEach(id=>{ const pn = panelById(id); if (!pn) return; if (pn.img && getImg(pn.img)) smartPlace(pn); tidyBubbles(pn); fitInSlot(pn); });
+}
+/* a slanted panel cuts corners off its bounding box: slide bubbles that poke out back toward the middle */
+function fitInSlot(pn){
+  const sl = slotOf(pn); if (!sl) return 0;
+  const W = 480, H = Math.round(W*sl.bh/sl.bw), ctx = h('canvas',{width:8,height:8}).getContext('2d'), fb = fontBase(pn, W), wk = wrapK(pn);
+  const poly = sl.pts.map(([x,y])=>[(x-sl.bx)/sl.bw*W, (y-sl.by)/sl.bh*H]);
+  const inside = r => { const m = 4; return [[r.x+m,r.y+m],[r.x+r.w-m,r.y+m],[r.x+r.w-m,r.y+r.h-m],[r.x+m,r.y+r.h-m]].every(p=>inPoly(p, poly)); };
+  let moved = 0;
+  for (const ln of pn.lines){
+    if (!ln.text || ln.x==null) continue;
+    for (let t=0; t<14 && !inside(layoutLine(ctx, ln, W, H, fb, wk).rect); t++){ ln.x += (.5 - ln.x)*.18; ln.y += (.5 - ln.y)*.18; moved++; }
+  }
+  return moved;
+}
+function setLayout(i, id, {quiet=false}={}){
+  const pn = P.panels[i]; if (!pn) return;
+  const before = slotOf(pn) ? slotOf(pn).pg.ids.slice() : [pn.id];
+  pn.layout = id || '';
+  if (id){ const n = layoutCount(id); for (let j=i+1; j<Math.min(P.panels.length, i+n); j++) P.panels[j].layout = ''; }
+  stripScriptLayouts(); relayout();
+  const after = slotOf(pn) ? slotOf(pn).pg.ids : [pn.id];
+  refitPanels([...new Set([...before, ...after])]);
+  save(); renderBoard(); updateRunStat();
+  if (!quiet){
+    toast(id ? `컷 ${i+1}부터 레이아웃 #${id}로 한 페이지를 만들었어요.` : '페이지를 풀어 한 컷씩 놓았어요.');
+    requestAnimationFrame(()=>document.getElementById(id ? 'pg-' + pn.id : 'pv-' + pn.id)?.scrollIntoView({block:'start', behavior:'smooth'}));
+  }
+}
+/* layouts set on the manuscript win over 레이아웃 lines left in the script, so those lines are taken out */
+function stripScriptLayouts(){
+  if (!/^\s*(레이아웃|layout|페이지)\s*[:：]/mi.test(P.script||'')) return;
+  P.script = P.script.replace(/^\s*(레이아웃|layout|페이지)\s*[:：].*(\r?\n)?/gmi, ''); const sb = $('#scriptBox'); if (sb) sb.value = P.script;
+}
+/* split the cuts from a starting point into pages, mixing panel counts so the rhythm does not repeat */
+function autoLayout(from){
+  const byCount = {}; LAYOUT_IDS.forEach(id=>{ const n = layoutCount(id); (byCount[n] = byCount[n] || []).push(id); });
+  const counts = Object.keys(byCount).map(Number);
+  const CYCLE = [4,5,6,5,4,7,6,3,5,4];
+  const used = {}; let i = from, c0 = 0, pages = 0;
+  for (let j=from; j<P.panels.length; j++) P.panels[j].layout = '';
+  while (P.panels.length - i >= 3){
+    const r = P.panels.length - i;
+    let want = CYCLE[c0++ % CYCLE.length];
+    const ok = c => counts.includes(c) && c <= r && !(r - c > 0 && r - c < 3);
+    const pick = [want, want-1, want+1, want-2, want+2, r].find(ok) ?? [...counts].filter(c=>c<=r).sort((a,b)=>b-a)[0];
+    if (!pick) break;
+    const list = byCount[pick], k = (used[pick] = (used[pick] ?? -1) + 1) % list.length;
+    P.panels[i].layout = list[(k * 3 + i) % list.length]; i += pick; pages++;
+  }
+  stripScriptLayouts(); relayout();
+  refitPanels(P.panels.slice(from).map(p=>p.id));
+  save(); renderBoard(); updateRunStat();
+  return pages;
+}
+function openLayoutPicker(pn){
+  if (!P.panels.length){ toast('먼저 대본으로 컷을 만들어 주세요.'); return; }
+  relayout();
+  let start = pn ? Math.max(0, P.panels.indexOf(pn)) : 0, filt = 0;
+  dynModal('페이지 레이아웃 · 컷 분할', (card, close)=>{
+    card.classList.add('lay-card');
+    card.append(h('p',{class:'small muted', style:'margin:0', text:'고른 컷부터 칸 수만큼 이어지는 컷을 한 페이지에 모아요. 칸 번호 순서대로 컷이 들어가고, 새로 그리는 그림은 칸 모양에 맞춘 크기로 뽑아요. 이미 있는 그림은 칸에 맞게 잘라 보여줘요.'}));
+    const sel = h('select',{'aria-label':'시작 컷', onchange:e=>{ start = +e.target.value; renderGrid(); renderFoot(); }},
+      ...P.panels.map((p,i)=>{ const sl = slotOf(p); return h('option',{value:String(i), selected:i===start, text:`컷 ${i+1}${p.layout ? ` · #${p.layout} 페이지 시작` : sl ? ` · #${sl.pg.tpl} 페이지 안` : ''}`}); }));
+    const seg = h('div',{class:'seg', role:'group', 'aria-label':'칸 수로 거르기'});
+    const FILTERS = [[0,'전체'],[3,'3컷'],[4,'4컷'],[5,'5컷'],[6,'6컷'],[7,'7컷'],[8,'8컷 이상']];
+    const renderSeg = ()=>{ seg.textContent = ''; FILTERS.forEach(([v,t])=>seg.append(h('button',{type:'button', class: filt===v ? 'on' : '', 'aria-pressed':String(filt===v), text:t, onclick:()=>{ filt = v; renderSeg(); renderGrid(); }}))); };
+    const grid = h('div',{class:'lay-grid'});
+    const renderGrid = ()=>{
+      grid.textContent = ''; const cur = P.panels[start]?.layout || '', left = P.panels.length - start;
+      LAYOUT_IDS.filter(id=>{ const n = layoutCount(id); return !filt || (filt===8 ? n>=8 : n===filt); }).forEach(id=>{
+        const n = layoutCount(id);
+        grid.append(h('button',{type:'button', class:'lay-btn' + (cur===id ? ' on' : ''), 'aria-pressed':String(cur===id), title: n > left ? `남은 컷이 ${left}개라 ${n-left}칸은 비어요` : `컷 ${start+1}–${start+n}`,
+          onclick:()=>{ close(); setLayout(start, id); }}, layoutThumb(id), h('span',{class:'lay-meta'}, h('b',{text:'#'+id}), h('span',{text:`${n}컷${n > left ? ' · 빈 칸 '+(n-left) : ''}`}))));
+      });
+    };
+    const foot = h('div',{class:'row'});
+    const renderFoot = ()=>{
+      foot.textContent = '';
+      foot.append(
+        h('button',{class:'btn blue', type:'button', text:`컷 ${start+1}부터 끝까지 자동 배치`, title:'남은 컷을 3~7컷짜리 페이지로 섞어서 나눠요', onclick:()=>{ close(); const n = autoLayout(start); toast(n ? `컷 ${start+1}부터 페이지 ${n}개로 나눴어요. 남은 컷 1~2개는 한 컷씩 놓았어요.` : '페이지로 묶을 컷이 3개보다 적어요.', 4200); }}),
+        P.panels[start]?.layout ? h('button',{class:'btn ghost', type:'button', text:`컷 ${start+1} 페이지 해제`, onclick:()=>{ close(); setLayout(start, ''); }}) : null,
+        P.panels.some(p=>p.layout) ? h('button',{class:'btn danger', type:'button', text:'모든 페이지 해제', onclick:()=>{ if (!confirmInline('모든 페이지 레이아웃을 풀고 한 컷씩 세로로 놓을까요? 그림은 그대로예요.')) return; const ids = P.panels.filter(p=>slotOf(p)).map(p=>p.id); P.panels.forEach(p=>p.layout=''); stripScriptLayouts(); relayout(); refitPanels(ids); save(); renderBoard(); close(); toast('모든 페이지를 풀었어요.'); }}) : null,
+        h('button',{class:'btn ghost', type:'button', text:'닫기', onclick:close}));
+      [...foot.childNodes].forEach(n=>{ if (n.nodeType===3) n.remove(); });
+    };
+    card.append(h('div',{class:'row'}, h('label',{class:'f', style:'grid-auto-flow:column;align-items:center;gap:8px'}, h('span',{text:'시작 컷'}), sel), seg), grid, foot);
+    renderSeg(); renderGrid(); renderFoot();
+  });
 }
 function statusPill(pn){
   const map = { idle:['대기',''], run:['생성 중','run'], done:['완료','done'], err:['실패','err'] };
@@ -2394,6 +2716,9 @@ function statusPill(pn){
 function panelView(pn, i){
   const canvas = h('canvas',{'aria-label':`컷 ${i+1} 미리보기`});
   const stage = h('div',{class:'stage'+(isSmall(pn) ? ' small '+pn.frame : '')}, canvas);
+  const slot = slotOf(pn), fitSlot = slot && P.settings.slotFit !== false;
+  const slotIm = slot && pn.img ? getImg(pn.img) : null, slotCrop = slotIm ? cropRect(pn, slotIm, slot.bw, slot.bh) : null;
+  const cropAxis = slotCrop ? (slotCrop[2] < (slotIm.naturalWidth||1) - 1 ? 'x' : 'y') : null;
   const cost = estCost(pn);
   const blocked = panelIssues(pn);
   const blockTitle = blocked.length ? `외형 태그 필요: ${issueText(blocked)}` : null;
@@ -2409,7 +2734,12 @@ function panelView(pn, i){
     h('button',{type:'button', text:'말풍선 추가', onclick:()=>{ addLine(pn,'speech'); pop.hidden=true; }}),
     h('button',{type:'button', text:'나레이션 추가', onclick:()=>{ addLine(pn,'narration'); pop.hidden=true; }}),
     h('hr'),
-    ...['portrait','landscape','square'].map(r=>h('button',{type:'button', text:`비율: ${RATIO_LABEL[r]}${pn.ratio===r?' ✓':''}`, onclick:()=>{ if (pn.ratio!==r){ pn.ratio=r; if (pn.img && !confirmInline(`비율을 바꾸면 다음 생성부터 적용돼요. 지금 그림은 유지할까요?`)) pn.img=''; } pop.hidden=true; save(); rerenderPanel(pn); }})),
+    h('div',{class:'pop-lbl', text:'페이지 레이아웃'}),
+    h('button',{type:'button', text: pn.layout ? `레이아웃 바꾸기 (지금 #${pn.layout})` : slot ? '이 컷부터 새 페이지 시작…' : '이 컷부터 페이지 레이아웃…', onclick:()=>{ pop.hidden=true; openLayoutPicker(pn); }}),
+    pn.layout ? h('button',{type:'button', text:'이 페이지 해제', onclick:()=>{ pop.hidden=true; setLayout(i, ''); }}) : null,
+    ...(cropAxis ? (cropAxis==='x' ? [[0,'왼쪽'],[.5,'가운데'],[1,'오른쪽']] : [[0,'위쪽'],[.5,'가운데'],[1,'아래쪽']]).map(([v,t])=>h('button',{type:'button', text:`칸 안 그림 위치: ${t}${((cropAxis==='x' ? pn.cropX : pn.cropY) ?? .5)===v ? ' ✓' : ''}`, onclick:()=>{ if (cropAxis==='x') pn.cropX = v; else pn.cropY = v; pop.hidden=true; save(); rerenderPanel(pn); }})) : []),
+    h('hr'),
+    ...(fitSlot ? [] : ['portrait','landscape','square']).map(r=>h('button',{type:'button', text:`비율: ${RATIO_LABEL[r]}${pn.ratio===r?' ✓':''}`, onclick:()=>{ if (pn.ratio!==r){ pn.ratio=r; if (pn.img && !confirmInline(`비율을 바꾸면 다음 생성부터 적용돼요. 지금 그림은 유지할까요?`)) pn.img=''; } pop.hidden=true; save(); rerenderPanel(pn); }})),
     h('button',{type:'button', text:'내 이미지 넣기', onclick:()=>{ pop.hidden=true; replaceImage(pn); }}),
     h('button',{type:'button', text:'그림 버전 모두 지우기', onclick:()=>{ if (pn.versions.length>1 && !confirmInline(`그림 ${pn.versions.length}장을 모두 지울까요?`)) return; pn.versions=[]; pn.vi=-1; pn.img=''; pn.status='idle'; pop.hidden=true; save(); rerenderPanel(pn); updateRunStat(); }}),
     h('hr'),
@@ -2424,8 +2754,8 @@ function panelView(pn, i){
     h('button',{type:'button', text:'말풍선 겹침 정리', onclick:()=>{ pop.hidden=true; const n = tidyBubbles(pn); save(); drawOne(pn); toast(n ? '겹친 말풍선을 옮겼어요.' : '겹친 말풍선이 없어요.'); }}),
     pn.img ? h('button',{type:'button', text:'그림 보고 말풍선 다시 배치', onclick:()=>{ pop.hidden=true; smartPlace(pn, {all:true}); save(); drawOne(pn); toast('얼굴·손처럼 복잡한 곳을 피해 말풍선을 다시 놓았어요. 직접 옮긴 위치도 다시 잡았어요.'); }}) : null,
     h('button',{type:'button', text:'효과 편집 열기 (섬광·노이즈·아웃포커스 등)', onclick:()=>{ pop.hidden=true; openFxTools(pn); }}),
-    h('div',{class:'pop-lbl', text:'컷 틀'}),
-    ...Object.entries(FRAMES).map(([k,t])=>h('button',{type:'button', text:`틀: ${t}${(pn.frame||'')===k?' ✓':''}`, onclick:()=>{ pn.frame=k; pop.hidden=true; save(); rerenderPanel(pn); }})),
+    slot ? null : h('div',{class:'pop-lbl', text:'컷 틀'}),
+    ...Object.entries(slot ? {} : FRAMES).map(([k,t])=>h('button',{type:'button', text:`틀: ${t}${(pn.frame||'')===k?' ✓':''}`, onclick:()=>{ pn.frame=k; pop.hidden=true; save(); rerenderPanel(pn); }})),
     h('hr'),
     isImg ? h('button',{type:'button', text:'이 컷부터 끝까지 다시 그리기', onclick:()=>{ pop.hidden=true; runAll({redo:true, from:P.panels.indexOf(pn)}); }}) : null,
     h('button',{type:'button', text:'위로 이동', disabled:i===0, onclick:()=>{ movePanel(pn,-1); }}),
@@ -2433,7 +2763,7 @@ function panelView(pn, i){
     h('button',{type:'button', text:'컷 삭제', style:'color:var(--bad)', onclick:()=>{ P.panels=P.panels.filter(x=>x!==pn); save(); renderBoard(); }}));
   more.append(h('button',{class:'btn ghost sm', type:'button', text:'⋯', 'aria-label':'컷 메뉴', onclick:(e)=>{ e.stopPropagation(); closePops(pop); pop.hidden=!pop.hidden; }}), pop);
   const bar = h('div',{class:'pv-bar'},
-    h('span',{class:'lbl'}, `컷 ${String(i+1).padStart(2,'0')} · ${RATIO_LABEL[pn.ratio]}${isImg?'':' · '+KIND_LABEL[pn.kind]}${pn.filter?' · '+FILTER_LABEL[pn.filter]:''}${(pn.fx||[]).length?' · '+pn.fx.map(f=>FX[fxKey(f)]).join('·'):''}${pn.frame?' · '+FRAMES[pn.frame]:''}`, isImg ? statusPill(pn) : h('span',{class:'pill', text:'연출 컷'}), blocked.length ? h('button',{class:'pill err', type:'button', style:'border:0;cursor:pointer', title: blockTitle, text:'외형 태그 필요', onclick:openCastTab}) : null, blocked.length ? h('button',{class:'pill', type:'button', style:'border:0;cursor:pointer', title:'태그가 없는 인물은 장면·표정 태그만으로 그려요', text:'태그 없이 뽑기', onclick:()=>{ P.settings.allowNoTags = true; save(); refreshIssueUI(); updateRunStat(); }}) : null, (isImg && S.sub && S.sub!=='bad') ? h('span',{class:'pill', text: cost ? `${cost*cands} Anlas` : '무료'}) : null),
+    h('span',{class:'lbl'}, `컷 ${String(i+1).padStart(2,'0')} · ${slot ? `페이지 #${slot.pg.tpl} ${slot.k+1}번 칸${fitSlot ? ' · '+genSize(pn).join('×') : ''}` : RATIO_LABEL[pn.ratio]}${isImg?'':' · '+KIND_LABEL[pn.kind]}${pn.filter?' · '+FILTER_LABEL[pn.filter]:''}${(pn.fx||[]).length?' · '+pn.fx.map(f=>FX[fxKey(f)]).join('·'):''}${pn.frame?' · '+FRAMES[pn.frame]:''}`, isImg ? statusPill(pn) : h('span',{class:'pill', text:'연출 컷'}), blocked.length ? h('button',{class:'pill err', type:'button', style:'border:0;cursor:pointer', title: blockTitle, text:'외형 태그 필요', onclick:openCastTab}) : null, blocked.length ? h('button',{class:'pill', type:'button', style:'border:0;cursor:pointer', title:'태그가 없는 인물은 장면·표정 태그만으로 그려요', text:'태그 없이 뽑기', onclick:()=>{ P.settings.allowNoTags = true; save(); refreshIssueUI(); updateRunStat(); }}) : null, (isImg && S.sub && S.sub!=='bad') ? h('span',{class:'pill', text: cost ? `${cost*cands} Anlas` : '무료'}) : null),
     genBtn, newBtn, h('button',{class:'btn ghost sm'+(S.fxEdit===pn.id?' on':''), type:'button', text:'효과', title:'섬광·노이즈·그라데이션·아웃포커스 같은 효과를 그림 위에 얹어요', 'aria-pressed':String(S.fxEdit===pn.id), onclick:()=>{ S.fxEdit===pn.id ? closeFxTools(pn) : openFxTools(pn); }}), more);
   const err = pn.error ? h('div',{class:'small', style:`color:${pn.status==='err'?'var(--bad)':'var(--warn)'}`, text:pn.error}) : null;
   const lines = h('div',{class:'lines'});
@@ -2793,6 +3123,14 @@ function drawOne(pn){
   if (pn.placedOn == null && pn.img && getImg(pn.img) && P.settings.smartPlace !== false){ pn.placedOn = pn.img; if (smartPlace(pn)) save(); }
   const ctx = v.canvas.getContext('2d'); ctx.clearRect(0,0,W,H);
   v.layouts = drawPanel(ctx, pn, W, H, P.panels.indexOf(pn), { selectedId: S.selected && S.selected.p===pn.id ? S.selected.l : null });
+  const sl = slotOf(pn);
+  if (sl){   // what falls outside the slanted panel is cut on the page: shade it here
+    const pts = sl.pts.map(([x,y])=>[(x - sl.bx) / sl.bw * W, (y - sl.by) / sl.bh * H]);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); pts.forEach(([x,y],k)=> k ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.closePath();
+    ctx.fillStyle = 'rgba(238,243,246,.8)'; ctx.fill('evenodd');
+    ctx.beginPath(); pts.forEach(([x,y],k)=> k ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, W*.004); ctx.stroke(); ctx.restore();
+    schedulePage(pn);
+  }
 }
 function redrawAll(){ if ($('#v-studio').hidden) return; P.panels.forEach(drawOne); }
 new ResizeObserver(debounce(redrawAll, 80)).observe(document.getElementById('manu'));
@@ -2878,6 +3216,8 @@ function bindSettings(){
   $('#s-fid').oninput = e=>{ st().fidelity = +e.target.value; $('#s-fidv').textContent = (+e.target.value).toFixed(2); save(); };
   $('#s-gut').oninput = e=>{ st().gutter = +e.target.value; $('#s-gutv').textContent = Math.round(+e.target.value*100)+'%'; save(); };
   $('#s-fs').oninput = e=>{ st().fontScale = +e.target.value; $('#s-fsv').textContent = Math.round(+e.target.value*1000)/10+'%'; save(); redrawAll(); };
+  $('#s-slotfit').onchange = e=>{ st().slotFit = e.target.checked; save(); updateRunStat(); renderBoard(); };
+  $('#s-pgut').oninput = debounce(e=>{ st().pageGutter = +e.target.value; $('#s-pgutv').textContent = (Math.round(+e.target.value*1000)/10)+'%'; save(); if (P.panels.some(p=>p.layout)) renderBoard(); }, 120);
 }
 function fillSettings(){
   const s = P.settings = {...DEFAULT_SETTINGS, ...P.settings};
@@ -2887,48 +3227,62 @@ function fillSettings(){
   $('#s-quality').checked=s.quality; $('#s-nofx').checked = s.noFxTags !== false; $('#s-refstyle').checked=s.refStyle; $('#s-cands').value=String(s.cands||1); $('#s-multiref').checked=!!s.multiRef; $('#s-fid').value=s.fidelity; $('#s-fidv').textContent=(+s.fidelity).toFixed(2);
   $('#s-expw').value=String(s.expW); $('#s-split').value=String(s.split); $('#s-gut').value=s.gutter; $('#s-gutv').textContent=Math.round(s.gutter*100)+'%';
   $('#s-fs').value=s.fontScale; $('#s-fsv').textContent=Math.round(s.fontScale*1000)/10+'%'; $('#s-host').value=s.host;
+  $('#s-slotfit').checked = s.slotFit !== false; $('#s-pgut').value = s.pageGutter ?? .02; $('#s-pgutv').textContent = (Math.round((s.pageGutter ?? .02)*1000)/10)+'%';
 }
 
 /* ================= export ================= */
 async function ensureFonts(){ try{ await Promise.all(['800 20px "Nanum Gothic"','700 20px "Nanum Myeongjo"','700 20px "Gaegu"','20px "Black Han Sans"', ...FONTS.filter(f=>f[2]).map(f=>f[2].replace('{s}','20'))].map(f=>document.fonts.load(f, '가나다'))); }catch(e){} }
+function renderSingle(pn, i, W, hq, bg){
+  const w = isSmall(pn) ? Math.round(W*SMALL_W) : W, H = Math.round(w*panelAspect(pn));
+  const cv = h('canvas',{width:w, height:H}); drawPanel(cv.getContext('2d'), pn, w, H, i, {hq});
+  if (w===W) return cv;
+  const out = h('canvas',{width:W, height:H}), c = out.getContext('2d'); c.fillStyle = bg; c.fillRect(0,0,W,H);
+  const x = pn.frame==='small-l' ? Math.round(W*.06) : pn.frame==='small-r' ? W - w - Math.round(W*.06) : Math.round((W-w)/2);
+  c.drawImage(cv, x, 0); return out;
+}
+/* one canvas per cut (cut-by-cut ZIP, promo cards): a cut on a page is drawn at its panel's shape */
 async function renderPanelsAt(W, {hq=false}={}){
-  await ensureFonts();
+  await ensureFonts(); relayout();
   const bg = (P.meta && P.meta.bg) || '#fff';
-  return P.panels.map((pn,i)=>{
-    const w = isSmall(pn) ? Math.round(W*SMALL_W) : W, H = Math.round(w*panelAspect(pn));
-    const cv = h('canvas',{width:w, height:H}); drawPanel(cv.getContext('2d'), pn, w, H, i, {hq});
-    if (w===W) return cv;
-    const out = h('canvas',{width:W, height:H}), c = out.getContext('2d'); c.fillStyle = bg; c.fillRect(0,0,W,H);
-    const x = pn.frame==='small-l' ? Math.round(W*.06) : pn.frame==='small-r' ? W - w - Math.round(W*.06) : Math.round((W-w)/2);
-    c.drawImage(cv, x, 0); return out;
+  return P.panels.map((pn,i)=>renderSingle(pn, i, W, hq, bg));
+}
+/* the strip as it is read: single cuts, and whole pages where a layout groups cuts */
+async function renderBlocksAt(W, {hq=false}={}){
+  await ensureFonts(); relayout();
+  const bg = (P.meta && P.meta.bg) || '#fff', out = [];
+  P.panels.forEach((pn, i)=>{
+    const sl = slotOf(pn);
+    if (sl){ if (sl.k===0){ const last = panelById(sl.pg.ids[sl.pg.ids.length-1]) || pn; out.push({c: renderPage(sl.pg, W, {hq}), gap: gapAfter(last, W), label:`페이지 ${PAGES.indexOf(sl.pg)+1}`}); } return; }
+    out.push({c: renderSingle(pn, i, W, hq, bg), gap: gapAfter(pn, W), label:`컷 ${i+1}`});
   });
+  return out;
 }
 const toBlob = cv => new Promise(r=>cv.toBlob(r,'image/png'));
 const gapAfter = (pn, W) => Math.round(W * P.settings.gutter * (pn.gap ?? 1));
-/* y position of every panel in the stitched strip */
-function stripLayout(cvs, W){ let y = Math.round(W*P.settings.gutter); const ys = cvs.map((c,i)=>{ const at = y; y += c.height + gapAfter(P.panels[i], W); return at; }); return { ys, total: y }; }
+/* y position of every block in the stitched strip */
+function stripLayout(blocks, W){ let y = Math.round(W*P.settings.gutter); const ys = blocks.map(b=>{ const at = y; y += b.c.height + b.gap; return at; }); return { ys, total: y }; }
 async function exportLong(){
   if (!P.panels.length) return toast('원고에 컷이 없어요.');
   const W = P.settings.expW;
-  const cvs = await renderPanelsAt(W);
-  const {ys, total} = stripLayout(cvs, W);
+  const blocks = await renderBlocksAt(W);
+  const {ys, total} = stripLayout(blocks, W);
   if (total > 30000){ toast('원고가 너무 길어 한 장으로 저장할 수 없어요. 분할 ZIP으로 저장해 주세요.', 4000); return; }
   const out = h('canvas',{width:W, height:total}); const ctx = out.getContext('2d');
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,total);
-  cvs.forEach((c,i)=>ctx.drawImage(c, 0, ys[i]));
+  blocks.forEach((b,i)=>ctx.drawImage(b.c, 0, ys[i]));
   download(await toBlob(out), safeName(P.title)+'.png'); toast('긴 PNG를 저장했어요.');
 }
 async function exportSplit(){
   if (!P.panels.length) return toast('원고에 컷이 없어요.');
   const W = P.settings.expW, maxH = P.settings.split;
-  const cvs = await renderPanelsAt(W);
-  const {ys, total} = stripLayout(cvs, W);
+  const blocks = await renderBlocksAt(W);
+  const {ys, total} = stripLayout(blocks, W);
   // draw onto slices without allocating one giant canvas
   const zip = new JSZip(); let n=0;
   for (let top=0; top<total; top+=maxH){
     const hh = Math.min(maxH, total-top); const s = h('canvas',{width:W,height:hh}); const ctx=s.getContext('2d');
     ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,hh);
-    cvs.forEach((c,i)=>{ const y = ys[i]; if (y+c.height>top && y<top+hh) ctx.drawImage(c, 0, y-top); });
+    blocks.forEach((b,i)=>{ const y = ys[i]; if (y+b.c.height>top && y<top+hh) ctx.drawImage(b.c, 0, y-top); });
     zip.file(`${String(++n).padStart(3,'0')}.png`, await toBlob(s));
   }
   download(await zip.generateAsync({type:'blob'}), safeName(P.title)+'_분할.zip'); toast(`${n}장으로 나눠 저장했어요.`);
@@ -2944,10 +3298,10 @@ async function exportViewer(){
   if (!P.panels.length) return toast('원고에 컷이 없어요.');
   toast('뷰어 페이지를 만드는 중…', 6000);
   const W = Math.max(720, P.settings.expW), vm = metaOf();
-  const cvs = await renderPanelsAt(W, {hq:true});
+  const blocks = await renderBlocksAt(W, {hq:true});
   const esc = t => String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const top = (P.settings.gutter*100).toFixed(2);
-  const parts = cvs.map((c,i)=>`<img src="${c.toDataURL('image/jpeg', .9)}" width="${c.width}" height="${c.height}" alt="컷 ${i+1}" loading="lazy" style="margin-bottom:${(P.settings.gutter*(P.panels[i].gap ?? 1)*100).toFixed(2)}%">`).join('\n');
+  const parts = blocks.map(b=>`<img src="${b.c.toDataURL('image/jpeg', .9)}" width="${b.c.width}" height="${b.c.height}" alt="${b.label}" loading="lazy" style="margin-bottom:${(b.gap/W*100).toFixed(2)}%">`).join('\n');
   const html = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(P.title)}</title>
@@ -2993,15 +3347,18 @@ function metaOf(){ return P.meta = Object.assign({ author:'', epNo:'', epTitle:'
 /* sharper upscaling: high-quality resampling + a light unsharp mask when the picture is enlarged */
 const sharpCache = new Map();
 function drawPicture(ctx, pn, im, W, H, hq){
-  const src = filtered(pn, im, W, H) || im;
+  const nw = im.naturalWidth || im.width, nh = im.naturalHeight || im.height;
+  const cr = cropRect(pn, im, W, H);   // a page panel shows the part of the picture that fits its shape
+  const src = (cr ? filtered(pn, im, nw, nh) : filtered(pn, im, W, H)) || im;
+  const put = c => cr ? c.drawImage(src, cr[0], cr[1], cr[2], cr[3], 0, 0, W, H) : c.drawImage(src, 0, 0, W, H);
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  const nw = im.naturalWidth || im.width;
-  if (!hq || W <= nw*1.05){ ctx.drawImage(src, 0, 0, W, H); ctx.restore(); return; }
-  const key = `${pn.id}|${pn.vi}|${(pn.img||'').length}|${pn.filter}|${W}x${H}`;
+  const shown = cr ? cr[2] : nw;
+  if (!hq || W <= shown*1.05){ put(ctx); ctx.restore(); return; }
+  const key = `${pn.id}|${pn.vi}|${(pn.img||'').length}|${pn.filter}|${W}x${H}|${cr ? cr.map(v=>Math.round(v)).join(',') : ''}`;
   let c = sharpCache.get(key);
   if (!c){
-    c = h('canvas',{width:W, height:H}); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, W, H);
-    const d = x.getImageData(0,0,W,H), a = d.data, o = new Uint8ClampedArray(a), amt = Math.min(.9, .35 + (W/nw - 1)*.6), row = W*4;
+    c = h('canvas',{width:W, height:H}); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; put(x);
+    const d = x.getImageData(0,0,W,H), a = d.data, o = new Uint8ClampedArray(a), amt = Math.min(.9, .35 + (W/shown - 1)*.6), row = W*4;
     for (let y=1; y<H-1; y++) for (let xx=1; xx<W-1; xx++){
       const i = y*row + xx*4;
       for (let ch=0; ch<3; ch++){ const v = a[i+ch], blur = (a[i+ch-4] + a[i+ch+4] + a[i+ch-row] + a[i+ch+row]) / 4; o[i+ch] = v + (v - blur)*amt; }
@@ -3052,8 +3409,7 @@ function creditMark(ctx, W, H, m){
 /* the whole episode as a list of canvases: cover, panels, ending */
 async function renderEpisode(W, m){
   await ensureFonts();
-  const cvs = await renderPanelsAt(W, {hq:true});
-  const list = cvs.map((c,i)=>({c, gap: gapAfter(P.panels[i], W)}));
+  const list = (await renderBlocksAt(W, {hq:true})).map(b=>({c:b.c, gap:b.gap}));
   const g = Math.round(W*P.settings.gutter);
   if (m.cover) list.unshift({c: coverCard(W, m), gap: g});
   if (m.ending) list.push({c: endingCard(W, m), gap: 0});
@@ -3110,10 +3466,11 @@ async function exportCards(idxs, size, m){
 }
 /* ---- look at the picture before placing bubbles: busy areas (faces, hands, detail) are avoided ---- */
 const busyCache = new Map();
-function busyMap(im, key){
+function busyMap(im, key, cr){
   if (busyCache.has(key)) return busyCache.get(key);
-  const gw = 48, gh = Math.max(8, Math.round(gw * im.naturalHeight / im.naturalWidth));
-  const c = h('canvas',{width:gw*2, height:gh*2}), x = c.getContext('2d'); x.drawImage(im, 0, 0, gw*2, gh*2);
+  const [sx, sy, sw, sh] = cr || [0, 0, im.naturalWidth, im.naturalHeight];
+  const gw = 48, gh = Math.max(8, Math.round(gw * sh / sw));
+  const c = h('canvas',{width:gw*2, height:gh*2}), x = c.getContext('2d'); x.drawImage(im, sx, sy, sw, sh, 0, 0, gw*2, gh*2);
   const d = x.getImageData(0, 0, gw*2, gh*2).data, W2 = gw*2, lum = i => d[i]*.3 + d[i+1]*.59 + d[i+2]*.11;
   const raw = new Float32Array(gw*gh);
   for (let y=1; y<gh*2-1; y++) for (let xx=1; xx<W2-1; xx++){
@@ -3132,19 +3489,20 @@ function busyIn(map, r, W, H){
 }
 function smartPlace(pn, {all=false}={}){
   const im = getImg(pn.img); if (!im) return 0;
-  const map = busyMap(im, `${pn.id}|${pn.vi}|${(pn.img||'').length}`);
-  const W = 480, H = Math.round(W*panelAspect(pn)), ctx = h('canvas',{width:8,height:8}).getContext('2d');
+  const W = 480, H = Math.round(W*panelAspect(pn)), ctx = h('canvas',{width:8,height:8}).getContext('2d'), fb = fontBase(pn, W);
+  const cr = cropRect(pn, im, W, H);
+  const map = busyMap(im, `${pn.id}|${pn.vi}|${(pn.img||'').length}|${cr ? cr.map(v=>Math.round(v)).join(',') : ''}`, cr);
   const people = pn.chars.filter(c=>!isCreature(castById(c.castId))), centers = centersFor(people.length);
   const xOf = who => { const i = people.findIndex(c=>castById(c.castId)?.name===who); return i>=0 ? centers[i].x : .5; };
   const movable = l => l.text && (all || !l.moved) && l.type!=='sfx' && l.type!=='system';
-  const placed = pn.lines.filter(l=>l.text && !movable(l) && l.x!=null).map(l=>layoutLine(ctx, l, W, H).rect);
+  const placed = pn.lines.filter(l=>l.text && !movable(l) && l.x!=null).map(l=>layoutLine(ctx, l, W, H, fb, wrapK(pn)).rect);
   const hit = (a, b) => { const ix = Math.min(a.x+a.w, b.x+b.w) - Math.max(a.x, b.x) + 8, iy = Math.min(a.y+a.h, b.y+b.h) - Math.max(a.y, b.y) + 8; return ix > 0 && iy > 0 ? ix*iy : 0; };
   let lastY = 0, n = 0;
   for (const ln of pn.lines.filter(movable).sort((a,b)=>(BOX.has(b.type)) - (BOX.has(a.type)))){
     const box = BOX.has(ln.type), sx = box ? .3 : xOf(ln.who);
     let best = null;
     for (const cx of [.22,.32,.42,.5,.58,.68,.78]) for (let cy = .05; cy <= (box ? .3 : .78); cy += .035){
-      ln.x = cx; ln.y = cy; const r = layoutLine(ctx, ln, W, H).rect;
+      ln.x = cx; ln.y = cy; const r = layoutLine(ctx, ln, W, H, fb, wrapK(pn)).rect;
       const overlap = placed.reduce((a,p)=>a + hit(r, p), 0) / (r.w*r.h);
       const cost = busyIn(map, r, W, H)*3 + overlap*12 + Math.abs((r.x + r.w/2)/W - sx)*(box ? .4 : 1.1) + (r.y/H)*.9 + (r.y + 4 < lastY ? 1.6 : 0);
       if (!best || cost < best.cost) best = {cost, cx, cy, r};
@@ -3155,8 +3513,8 @@ function smartPlace(pn, {all=false}={}){
 }
 /* bubbles that overlap each other get pushed apart (down first, then to the other side) */
 function tidyBubbles(pn, W=480){
-  const H = Math.round(W*panelAspect(pn)), ctx = h('canvas',{width:8,height:8}).getContext('2d');
-  const items = pn.lines.filter(l=>l.text && l.x!=null).map(l=>({l, L: layoutLine(ctx, l, W, H)}));
+  const H = Math.round(W*panelAspect(pn)), ctx = h('canvas',{width:8,height:8}).getContext('2d'), fb = fontBase(pn, W);
+  const items = pn.lines.filter(l=>l.text && l.x!=null).map(l=>({l, L: layoutLine(ctx, l, W, H, fb, wrapK(pn))}));
   const hit = (a, b) => { const m = 6; return a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m; };
   const order = items.slice().sort((a,b)=>(a.l.type==='sfx') - (b.l.type==='sfx') || a.L.rect.y - b.L.rect.y);
   const placed = []; let moved = 0;
@@ -3167,15 +3525,15 @@ function tidyBubbles(pn, W=480){
       let ny = blocker.y + blocker.h + 10 + r.h/2;
       if (ny + r.h/2 > H - 4){ const nx = r.x + r.w/2 < W/2 ? W*.73 : W*.27; it.l.x = nx/W; ny = it.L.rect.y + r.h/2; }
       it.l.y = clamp(ny/H, 0, 1);
-      r = layoutLine(ctx, it.l, W, H).rect; tries++; moved++;
+      r = layoutLine(ctx, it.l, W, H, fb, wrapK(pn)).rect; tries++; moved++;
     }
     placed.push(r);
   }
   return moved;
 }
 function overlapsIn(pn, W=480){
-  const H = Math.round(W*panelAspect(pn)), ctx = h('canvas',{width:8,height:8}).getContext('2d');
-  const rs = pn.lines.filter(l=>l.text && l.x!=null && l.type!=='sfx').map(l=>layoutLine(ctx, l, W, H).rect);
+  const H = Math.round(W*panelAspect(pn)), ctx = h('canvas',{width:8,height:8}).getContext('2d'), fb = fontBase(pn, W);
+  const rs = pn.lines.filter(l=>l.text && l.x!=null && l.type!=='sfx').map(l=>layoutLine(ctx, l, W, H, fb, wrapK(pn)).rect);
   for (let i=0;i<rs.length;i++) for (let j=i+1;j<rs.length;j++){ const a = rs[i], b = rs[j]; const ix = Math.min(a.x+a.w, b.x+b.w) - Math.max(a.x, b.x), iy = Math.min(a.y+a.h, b.y+b.h) - Math.max(a.y, b.y); if (ix > 4 && iy > 4) return true; }
   return false;
 }
@@ -3317,7 +3675,8 @@ const TOUR = [
   ['#applyScript', '3. 컷 만들기', '대본을 컷으로 바꿔 오른쪽 원고에 깔아요.'],
   ['#runAll', '4. 생성', '그림이 없는 컷을 모두 그려요. 생성 전에 비용을 보여주고 확인을 받아요.'],
   ['#manu', '5. 말풍선과 효과', '말풍선을 눌러 옮기고 고쳐요. 컷 위 "효과" 버튼으로 섬광·노이즈·아웃포커스를 얹어요.'],
-  ['#fileBtn', '6. 출간', '파일 메뉴의 "출간용 저장"으로 네이버·포스타입 규격과 홍보 카드를 만들어요.']
+  ['#layoutBtn', '6. 페이지 레이아웃', '여러 컷을 한 페이지에 모으는 컷 분할 24가지예요. 고르면 그 칸 모양에 맞춰 그림을 그려요.'],
+  ['#fileBtn', '7. 출간', '파일 메뉴의 "출간용 저장"으로 네이버·포스타입 규격과 홍보 카드를 만들어요.']
 ];
 function startTour(force=false){
   if (!force && LS.get('tourDone')) return;
@@ -3712,7 +4071,7 @@ function beatFromSource(src, word){
 }
 const SFX_REACT = { '움찔':'flinch', '파르르':'trembling', '덜덜':'trembling', '부들':'trembling', '두근':'blush', '화끈':'blush', '흠칫':'surprised' };
 /* where a line's text starts: "이름(태그) 속삭임: 대사" / "나레이션: 글" → the part after the colon */
-const KEY_LINE = /^(장면|배경|scene|비율|ratio|컷|필터|간격|연출|효과|틀|효과음|상태창|시스템|자막)\s*[:：]/i;
+const KEY_LINE = /^(장면|배경|scene|비율|ratio|컷|필터|간격|연출|효과|틀|레이아웃|layout|페이지|효과음|상태창|시스템|자막)\s*[:：]/i;
 const BOX_LINE = /^(나레이션|내레이션|독백|회상|편지|메모)\s*[:：]\s*(.*)$/;
 function lineText(l){
   const t = l.trim(); if (!t || KEY_LINE.test(t) || /^```/.test(t)) return null;
@@ -3806,7 +4165,7 @@ function directPass(panels, fixes, stage='all'){
     const sceneI = lines.findIndex(l=>/^(장면|배경|scene)\s*[:：]/i.test(l));
     const tags = sceneI<0 ? [] : lines[sceneI].replace(/^(장면|배경|scene)\s*[:：]\s*/i,'').split(',').map(t=>t.trim()).filter(Boolean);
     const special = lines.some(l=>/^컷\s*[:：]/.test(l) || /^```/.test(l) || /^상태창\s*[:：]/.test(l));
-    const chars = lines.filter(l=>!/^(장면|배경|scene|비율|ratio|컷|필터|간격|연출|효과|틀|나레이션|내레이션|독백|자막|상태창|효과음|회상|편지|메모)\s*[:：]/i.test(l) && /^[^:：]+(\(|$|\s*[:：])/.test(l));
+    const chars = lines.filter(l=>!/^(장면|배경|scene|비율|ratio|컷|필터|간격|연출|효과|틀|레이아웃|layout|페이지|나레이션|내레이션|독백|자막|상태창|효과음|회상|편지|메모)\s*[:：]/i.test(l) && /^[^:：]+(\(|$|\s*[:：])/.test(l));
     const talk = chars.filter(l=>/[:：]/.test(l));
     const boxes = lines.filter(l=>/^(나레이션|내레이션|독백|회상)\s*[:：]/.test(l));
     const ratio = (lines.find(l=>/^비율\s*[:：]/.test(l))||'').replace(/^비율\s*[:：]\s*/,'') || '세로';
@@ -4643,6 +5002,7 @@ function bindStudio(){
     if (matchMedia('(max-width:900px)').matches) $('#mswitch button[data-m="board"]').click();
   };
   $('#runAll').onclick = ()=>runAll();
+  $('#layoutBtn').onclick = ()=>openLayoutPicker(null);
   $('#redoAll').onclick = ()=>runAll({redo:true});
   $('#projBtn').onclick = openProjects;
   $('#projClose').onclick = ()=>{ $('#projModal').hidden = true; };
