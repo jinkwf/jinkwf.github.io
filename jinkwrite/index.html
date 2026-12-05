@@ -851,8 +851,10 @@ function favBtn(name){
     b.classList.remove("fpop");void b.offsetWidth;b.classList.add("fpop");favCount();if(state.fav)render()};
   return b;
 }
-/* SAFE / UNSAFE: 작품 옵션에 u:1 을 넣으면 UNSAFE 작품이 돼요 */
-const isU=e=>!!e.it[4].u;
+/* SAFE / UNSAFE: 여기 적은 작품만 SAFE, 나머지는 모두 UNSAFE예요.
+   새 SAFE 작품이 생기면 이름(카드 이름 그대로)을 이 목록에 추가하세요. */
+const SAFE_LIST=new Set(["연다비","하은우 & 하은호","연다비 l 하은우 l 하은호","박하인","차선태","@_0312","OPEN DOOR","서원림"]);
+const isU=e=>!SAFE_LIST.has(e.it[0]);
 const RATE_KEY="jink_rate";
 
 /* ---------- 도우미 ---------- */
@@ -980,7 +982,7 @@ function card(e,list,i,showDate){
   const th=$("div","thumb");
   if(img)loadImg(th,img,name);else th.textContent=name.trim()[0];
   if(isFresh(o))th.append($("span","badge","NEW"));
-  if(o.u)th.append($("span","rbadge","UNSAFE"));
+  th.append(isU(e)?$("span","rbadge","UNSAFE"):$("span","rbadge s","SAFE"));
   const pfs=sp(o.pf||[]);
   const pfTxt=pfs.length?pfs.slice(0,2).join(" · ")+(pfs.length>2?" 외 "+(pfs.length-2):""):"";
   const meta=showDate?fmt(o.added)+" 추가"+(pfTxt?" · "+pfTxt:""):(desc||pfTxt);
@@ -1071,7 +1073,7 @@ function openPop(list,i){
   const info=$("div","pinfo");
   const top=$("div"),cr=$("p","crumb");
   cr.append($("b",null,genresOf(e).join(" · ")),document.createTextNode(" › "+plain(c.name)+(e.w?" › "+e.w:"")));
-  if(o.u)cr.append($("span","rt","UNSAFE"));
+  cr.append(isU(e)?$("span","rt","UNSAFE"):$("span","rt s","SAFE"));
   const tt=$("div","ptitle");tt.append($("h2",null,name),favBtn(name));
   top.append(cr,tt);
   if(desc)top.append($("p","ds",desc));
