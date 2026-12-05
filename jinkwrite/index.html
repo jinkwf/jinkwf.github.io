@@ -175,6 +175,7 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 .fimg img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
 .ftext{position:relative;z-index:1;padding:0 52px;max-width:560px}
 .ftext .fl{display:inline-block;margin-bottom:14px;padding:3px 10px;border:1px solid rgba(255,255,255,.3);border-radius:999px;font:600 11.5px var(--f);letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.ftext .fl.nw{border-color:var(--new);background:var(--new);color:#fff}
 .ftext h2{font:800 clamp(28px,4vw,36px)/1.2 var(--f);letter-spacing:-.02em}
 .ftext .fs{margin-top:10px;font:600 16px/1.5 var(--f)}
 .ftext .ft{margin-top:6px;font-size:14px;color:rgba(255,255,255,.62)}
@@ -803,9 +804,9 @@ const FEATURED=[
   {name:"보육원게이트 시뮬레이션", sub:"등급 외 게이트가 터졌다. 게이트 내 생존자를 구출해라.", text:"#가이드버스 #시뮬레이션"},
   {name:"백지한", sub:"또 혼자 결정하지마. 이번에는 같이 남을지, 같이 죽을지 선택할 기회 정도는 줘.", text:"#가이드버스 #구원 #순애"},
   {name:"무서욱", sub:"상금 10억. 무성욕자 유혹하기", text:"#현대물"},
-  {name:"nightmare", sub:"악몽 탈출", text:"#공포 #탈출 #시뮬레이션"},
-  {name:"Pointer", sub:"반복되는 죽음, 그리고 학교에서의 탈출", text:"#공포 #탈출 #시뮬레이션"},
 ];
+/* 대표작 뒤에 '신규 등록작'이 자동으로 붙어요 (가장 최근에 added 날짜를 넣은 작품 순서) */
+const FEATURED_NEW=2;
 /* ▲▲▲ 작품 데이터 끝 ▲▲▲ */
 
 /* ---------- 데이터 정리 (건드리지 않아도 돼요) ---------- */
@@ -1172,6 +1173,7 @@ document.getElementById("lucky").onclick=()=>{
 (()=>{
   const box=document.getElementById("feature");
   const list=FEATURED.map(f=>({f,e:ALL.find(x=>x.it[0]===f.name)})).filter(x=>x.e);
+  fresh.filter(e=>!list.some(x=>x.e===e)).slice(0,FEATURED_NEW).forEach(e=>list.push({f:{isNew:true},e}));
   if(!list.length)return;
   const pops=list.map(x=>x.e);
   const slides=list.map(({f,e},i)=>{
@@ -1179,7 +1181,7 @@ document.getElementById("lucky").onclick=()=>{
     const im=$("div","fimg");im.setAttribute("aria-hidden","true");
     const src=f.img||e.it[3];if(src)loadImg(im,src,"",false);
     const tx=$("div","ftext");
-    tx.append($("span","fl","대표작"),$("h2",null,f.title||e.it[0]));
+    tx.append($("span","fl"+(f.isNew?" nw":""),f.isNew?"신규 등록":"대표작"),$("h2",null,f.title||e.it[0]));
     const sub=f.sub||e.it[1]||wname(e),txt=f.text||genresOf(e).filter(x=>x!==OTHER).map(x=>"#"+x).join(" ");
     if(sub)tx.append($("p","fs",sub));
     if(txt)tx.append($("p","ft",txt));
@@ -1191,7 +1193,7 @@ document.getElementById("lucky").onclick=()=>{
   let k=0,timer=0;
   const dots=$("div","fdots");
   const goTo=i=>{k=(i+slides.length)%slides.length;slides.forEach((s,j)=>s.classList.toggle("on",j===k));[...dots.children].forEach((d,j)=>d.classList.toggle("on",j===k))};
-  slides.forEach((_,i)=>{const d=$("button",i?"":"on");d.type="button";d.setAttribute("aria-label",(i+1)+"번째 대표작");d.onclick=()=>goTo(i);dots.append(d)});
+  slides.forEach((_,i)=>{const d=$("button",i?"":"on");d.type="button";d.setAttribute("aria-label",(i+1)+"번째 "+(list[i].f.isNew?"신규 등록작":"대표작"));d.onclick=()=>goTo(i);dots.append(d)});
   box.append(dots);
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   const play=()=>{clearInterval(timer);timer=setInterval(()=>goTo(k+1),6000)};
