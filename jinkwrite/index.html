@@ -212,6 +212,48 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 .pl a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
 .pl a:hover{color:var(--accent);border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- 사이트별 보기 · 찜 · SAFE/UNSAFE ---------- */
+.sites{padding:4px 0 18px}
+.sites-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.sites-h h4{font:700 15px var(--f)}
+.sites-h small{color:var(--muted);font-size:12.5px}
+.sitebar{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.sitebar::-webkit-scrollbar{display:none}
+.sitebar button{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:74px;padding:8px 4px 6px;border:1px solid transparent;border-radius:12px;background:none;font:500 12px/1.3 var(--f);color:var(--sub);cursor:pointer;transition:background .15s,border-color .15s}
+.sitebar button:hover{background:var(--soft)}
+.sitebar button.on{border-color:var(--ink);background:var(--soft)}
+.sitebar button small{font-size:11px;color:var(--muted)}
+.sitebar button.zero{opacity:.45}
+.pfi{display:inline-grid;place-items:center;flex:none;width:var(--sz,44px);height:var(--sz,44px);border-radius:calc(var(--sz,44px)*.26);background:var(--dot,#999);color:#fff;font:800 calc(var(--sz,44px)*.42)/1 var(--f);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pfi img{width:100%;height:100%;object-fit:cover;display:block}
+.pfi.all{background:var(--ink);font-size:calc(var(--sz,44px)*.3);letter-spacing:-.02em}
+.subbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px 0 0}
+.favtog{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font:600 14px var(--f);color:var(--ink);cursor:pointer}
+.favtog .h{color:#e5484d}
+.favtog.on{background:#e5484d;border-color:#e5484d;color:#fff}
+.favtog.on .h{color:#fff}
+.rate{display:inline-flex;margin-left:auto;padding:3px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.rate button{padding:5px 13px;border:0;border-radius:999px;background:none;font:700 12.5px var(--f);letter-spacing:.04em;color:var(--muted);cursor:pointer}
+.rate button.on{background:var(--ink);color:#fff}
+.rate button[data-r="S"].on{background:#1f8a5b}
+.rate button[data-r="U"].on{background:#d63638}
+.pw{position:relative;min-width:0}
+.fav{position:absolute;top:8px;right:8px;z-index:2;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;transition:transform .15s}
+.fav:hover{transform:scale(1.08)}
+.fav svg{width:17px;height:17px;fill:none;stroke:#3c434a;stroke-width:2}
+.fav.on svg{fill:#e5484d;stroke:#e5484d}
+.fav.fpop{animation:favpop .35s}
+@keyframes favpop{40%{transform:scale(1.3)}}
+.rbadge{position:absolute;left:8px;bottom:8px;padding:1px 7px;border-radius:3px;background:rgba(214,54,56,.92);color:#fff;font:800 10.5px/1.6 var(--f);letter-spacing:.06em}
+.rbadge.s{background:rgba(31,138,91,.9)}
+.ptitle{display:flex;align-items:flex-start;gap:10px}
+.ptitle h2{flex:1}
+.ptitle .fav{position:static;flex:none;box-shadow:none;border:1px solid var(--line);background:#fff;width:38px;height:38px;margin-top:2px}
+.crumb .rt{display:inline-block;margin-left:8px;padding:0 6px;border-radius:3px;background:#d63638;color:#fff;font:800 10.5px/1.6 var(--f);letter-spacing:.06em;vertical-align:1px}
+.crumb .rt.s{background:#1f8a5b}
+.pbtn .pfi{--sz:18px;border-radius:5px;font-size:9px;box-shadow:none}
+.tagcloud button .pfi{--sz:16px;border-radius:4px;font-size:8px;margin-right:5px;vertical-align:-3px;box-shadow:none}
+.chan a .pfi{--sz:22px;border-radius:6px;font-size:10px}
 /* ---------- 3D 갤러리 ---------- */
 .g3d-enter{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:10px 18px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font:600 14px var(--f);cursor:pointer;transition:transform .2s,background .2s}
 .g3d-enter:hover{transform:translateY(-1px);background:#000}
@@ -277,7 +319,15 @@ span.pbtn{color:var(--muted);background:var(--soft)}
     <div class="stats" id="stats"></div>
     <button class="g3d-enter js-3d" type="button">3D 갤러리 입장 <i>→</i></button>
   </section>
+  <section class="sites" aria-label="사이트별 보기">
+    <div class="sites-h"><h4>사이트별 보기</h4><small>아이콘을 누르면 그 사이트에 올라간 작품만 모아 보여드려요</small></div>
+    <div class="sitebar" id="sitebar"></div>
+  </section>
   <div class="tabs" id="tabs" role="tablist" aria-label="장르"></div>
+  <div class="subbar">
+    <button class="favtog" id="favtog" type="button" aria-pressed="false"><span class="h">♥</span>찜한 작품 <b id="favn">0</b></button>
+    <div class="rate" id="rate" role="group" aria-label="수위 필터"><button type="button" data-r="">전체</button><button type="button" data-r="S">SAFE</button><button type="button" data-r="U">UNSAFE</button></div>
+  </div>
 
   <div class="layout">
     <main id="main" aria-live="polite"></main>
@@ -776,6 +826,34 @@ VER_LINKS["하은우 & 하은호"].push({label:"Tingle 14ver",url:"https://tingl
 const PF_MAIN=[WH,TG,PO],PF_SUB=[IC,"로판AI","Caveduck",DM,TP,TK,"누아룸","젤로"],PFL=[...PF_MAIN,...PF_SUB];
 const DOT={WHIF:"#7B52E6",Tingle:"#E9468A",Postype:"#1d2327","INK Chat":"#FF9A3D","로판AI":"#E6B800",Caveduck:"#FF8C00",Doomchk:"#FF9CC4","티팟":"#20A98F","티키타":"#5B2AB5","누아룸":"linear-gradient(135deg,#FFD21F 50%,#111 50%)","젤로":"linear-gradient(135deg,#8B5CF6 50%,#111 50%)"};
 const sp=a=>[...a].sort((x,y)=>PFL.indexOf(x)-PFL.indexOf(y));
+/* 플랫폼 아이콘: 이미지 주소를 넣으면 그 아이콘이 쓰이고, 비워 두면 색 + 첫 글자로 보여요.
+   예) WHIF:"https://jinkwf.github.io/jinkwrite/icons/whif.png" */
+const PF_ICON={
+  WHIF:"",Tingle:"",Postype:"","INK Chat":"","로판AI":"",Caveduck:"",Doomchk:"","티팟":"","티키타":"","누아룸":"","젤로":""
+};
+const PF_ABBR={WHIF:"W",Tingle:"T",Postype:"P","INK Chat":"I","로판AI":"로",Caveduck:"C",Doomchk:"D","티팟":"티","티키타":"키","누아룸":"누","젤로":"젤"};
+function pfIcon(p,sz){
+  const s=$("span","pfi");if(sz)s.style.setProperty("--sz",sz+"px");
+  s.style.setProperty("--dot",DOT[p]||"#999");
+  if(PF_ICON[p]){const m=new Image();m.alt="";m.loading="lazy";m.src=PF_ICON[p];s.append(m)}else s.textContent=PF_ABBR[p]||p[0];
+  return s;
+}
+/* 찜 (이 브라우저에 저장돼요) */
+const FAV_KEY="jink_fav";
+const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem(FAV_KEY)||"[]")}catch(e){return []}})());
+const saveFav=()=>{try{localStorage.setItem(FAV_KEY,JSON.stringify([...FAV]))}catch(e){}};
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.3 4.4 6.7-1.7 4.7-9.2 9.3-9.2 9.3Z"/></svg>';
+function favBtn(name){
+  const b=$("button","fav");b.type="button";b.dataset.fav=name;b.innerHTML=HEART;
+  const set=()=>{const on=FAV.has(name);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",(on?"찜 해제: ":"찜하기: ")+name);b.title=on?"찜 해제":"찜하기"};set();
+  b.onclick=e=>{e.stopPropagation();FAV.has(name)?FAV.delete(name):FAV.add(name);saveFav();
+    document.querySelectorAll(".fav").forEach(x=>{if(x.dataset.fav===name){x.classList.toggle("on",FAV.has(name));x.setAttribute("aria-pressed",String(FAV.has(name)))}});
+    b.classList.remove("fpop");void b.offsetWidth;b.classList.add("fpop");favCount();if(state.fav)render()};
+  return b;
+}
+/* SAFE / UNSAFE: 작품 옵션에 u:1 을 넣으면 UNSAFE 작품이 돼요 */
+const isU=e=>!!e.it[4].u;
+const RATE_KEY="jink_rate";
 
 /* ---------- 도우미 ---------- */
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
@@ -809,7 +887,7 @@ CATS.forEach((c,ci)=>c.rows.forEach(r=>r.items.forEach(it=>ALL.push({it,c,ci,w:c
 const fresh=ALL.filter(e=>e.it[4].added).sort((a,b)=>b.it[4].added.localeCompare(a.it[4].added));
 
 /* ---------- 상태 ---------- */
-const state={genre:"",world:-1,plat:"",q:"",isNew:false};
+const state={genre:"",world:-1,plat:"",q:"",isNew:false,fav:false,rate:(()=>{try{return localStorage.getItem(RATE_KEY)||""}catch(e){return ""}})()};
 const main=document.getElementById("main"),q=document.getElementById("q");
 
 /* 숫자 요약 */
@@ -833,13 +911,33 @@ CATS.forEach((c,ci)=>{
   b.onclick=()=>setWorld(ci);li.append(b);catlist.append(li);
 });
 
+/* 사이트별 보기 (아이콘 바) */
+const sitebar=document.getElementById("sitebar");
+{
+  const all=$("button");all.type="button";all.dataset.p="";
+  const ai=$("span","pfi all","ALL");all.append(ai,$("span",null,"전체"),$("small",null,ALL.length));
+  all.onclick=()=>{state.plat="";go()};sitebar.append(all);
+  PFL.forEach(p=>{
+    const n=ALL.filter(e=>(e.it[4].pf||[]).includes(p)).length;
+    const b=$("button");b.type="button";b.dataset.p=p;if(!n)b.classList.add("zero");
+    b.append(pfIcon(p),$("span",null,p),$("small",null,n+"작품"));
+    b.onclick=()=>setPlat(p);sitebar.append(b);
+  });
+}
+/* 찜 · 수위 토글 */
+const favtog=document.getElementById("favtog"),favn=document.getElementById("favn"),rateEl=document.getElementById("rate");
+function favCount(){favn.textContent=ALL.filter(e=>FAV.has(e.it[0])).length}
+favCount();
+favtog.onclick=()=>{state.fav=!state.fav;if(state.fav)Object.assign(state,{isNew:false});go()};
+rateEl.querySelectorAll("button").forEach(b=>b.onclick=()=>{state.rate=b.dataset.r;try{localStorage.setItem(RATE_KEY,state.rate)}catch(e){}go()});
+
 /* 사이드바: 플랫폼 태그 */
 const cloud=document.getElementById("tagcloud");
 [["주 플랫폼",PF_MAIN],["부 플랫폼",PF_SUB]].forEach(([l,list])=>{
   cloud.append($("span","lbl",l));
   list.forEach(p=>{
     const n=ALL.filter(e=>(e.it[4].pf||[]).includes(p)).length;
-    const b=$("button",null,p);b.type="button";b.dataset.p=p;b.append($("small",null,n));
+    const b=$("button");b.type="button";b.dataset.p=p;b.append(pfIcon(p,16),document.createTextNode(p),$("small",null,n));
     b.onclick=()=>setPlat(p);cloud.append(b);
   });
 });
@@ -856,10 +954,10 @@ RECENT.forEach((e,i)=>{
 /* ---------- 필터 변경 ---------- */
 function go(){render();sync();if(main.getBoundingClientRect().top<0)main.scrollIntoView({behavior:"smooth",block:"start"})}
 function setGenre(g){Object.assign(state,{genre:g,world:-1,isNew:false});go()}
-function setNew(){Object.assign(state,{genre:"",world:-1,isNew:true});go()}
+function setNew(){Object.assign(state,{genre:"",world:-1,isNew:true,fav:false});go()}
 function setWorld(ci){Object.assign(state,{genre:"",world:ci,isNew:false});go()}
 function setPlat(p){state.plat=state.plat===p?"":p;go()}
-function reset(){Object.assign(state,{genre:"",world:-1,plat:"",q:"",isNew:false});q.value="";go()}
+function reset(){Object.assign(state,{genre:"",world:-1,plat:"",q:"",isNew:false,fav:false});q.value="";go()}
 q.addEventListener("input",()=>{state.q=q.value;render();sync()});
 document.getElementById("home").onclick=e=>{e.preventDefault();reset();scrollTo({top:0,behavior:"smooth"})};
 document.getElementById("mAll").onclick=e=>{e.preventDefault();reset();main.scrollIntoView({behavior:"smooth"})};
@@ -870,6 +968,9 @@ function sync(){
   [...tabs.children].forEach(b=>{const on=b.dataset.k===key;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
   catlist.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.ci===state.world));
   cloud.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.p===state.plat));
+  sitebar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.p===state.plat));
+  favtog.classList.toggle("on",state.fav);favtog.setAttribute("aria-pressed",String(state.fav));
+  rateEl.querySelectorAll("button").forEach(b=>{const on=b.dataset.r===state.rate;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
 }
 
 /* ---------- 본문 그리기 ---------- */
@@ -879,13 +980,15 @@ function card(e,list,i,showDate){
   const th=$("div","thumb");
   if(img)loadImg(th,img,name);else th.textContent=name.trim()[0];
   if(isFresh(o))th.append($("span","badge","NEW"));
+  if(o.u)th.append($("span","rbadge","UNSAFE"));
   const pfs=sp(o.pf||[]);
   const pfTxt=pfs.length?pfs.slice(0,2).join(" · ")+(pfs.length>2?" 외 "+(pfs.length-2):""):"";
   const meta=showDate?fmt(o.added)+" 추가"+(pfTxt?" · "+pfTxt:""):(desc||pfTxt);
   b.append(th,$("span","cat",wname(e)),$("h3",null,name));
   if(meta)b.append($("p","meta",meta));
   b.onclick=()=>openPop(list,i);
-  return b;
+  const w=$("div","pw");w.append(b,favBtn(name));
+  return w;
 }
 function section(c,title,rows,list,showDate){
   const s=$("section","world");
@@ -909,6 +1012,9 @@ function render(){
     const pl=e.it[4].pf||[];
     if(state.plat&&!pl.includes(state.plat))return false;
     if(state.genre&&!state.isNew&&!genresOf(e).includes(state.genre))return false;
+    if(state.fav&&!FAV.has(e.it[0]))return false;
+    if(state.rate==="S"&&isU(e))return false;
+    if(state.rate==="U"&&!isU(e))return false;
     if(!nq)return true;
     return norm(plain(e.c.name)).includes(nq)||norm(wname(e)).includes(nq)||norm(e.it[0]).includes(nq)||pl.some(n=>norm(n).includes(nq));
   };
@@ -918,8 +1024,9 @@ function render(){
     if(l.length)secs.push(section(null,"최근 추가된 작품",[{list:l}],list,true));
   }else{
     /* 첫 화면(필터 없음): 맨 위에 '최근 추가된 작품'을 먼저 보여 줘요 */
-    if(!state.genre&&state.world<0&&!state.plat&&!state.q&&fresh.length)
-      secs.push(section(null,"최근 추가된 작품",[{list:fresh.slice(0,NEW_MAX)}],list,true));
+    const fr=fresh.filter(ok).slice(0,NEW_MAX);
+    if(!state.genre&&state.world<0&&!state.plat&&!state.q&&!state.fav&&fr.length)
+      secs.push(section(null,"최근 추가된 작품",[{list:fr}],list,true));
     CATS.forEach((c,ci)=>{
       if(state.world>=0&&ci!==state.world)return;
       const rows=c.rows.map(r=>({t:r.t,note:r.note,list:r.items.map(it=>({it,c,ci,w:c.subWorld&&r.t?r.t:""})).filter(ok)})).filter(r=>r.list.length);
@@ -928,16 +1035,17 @@ function render(){
   }
   /* 제목줄 */
   const head=$("div","result-head");
-  const label=state.isNew?"최근 추가":state.world>=0?plain(CATS[state.world].name):state.genre||"전체 작품";
+  const label=state.fav?"♥ 찜한 작품":state.isNew?"최근 추가":state.world>=0?plain(CATS[state.world].name):state.genre||"전체 작품";
   head.append($("h2",null,label));
   const extra=[];
   if(state.plat)extra.push("#"+state.plat);
+  if(state.rate)extra.push(state.rate==="S"?"SAFE":"UNSAFE");
   if(state.q)extra.push("‘"+state.q+"’ 검색");
   head.append($("span",null,(extra.length?extra.join(" · ")+" · ":"")+list.length+"개 작품"));
-  if(state.isNew||state.genre||state.world>=0||state.plat||state.q){
+  if(state.isNew||state.genre||state.world>=0||state.plat||state.q||state.fav){
     const r=$("button",null,"필터 해제");r.type="button";r.onclick=reset;head.append(r);
   }
-  main.replaceChildren(head,...(secs.length?secs:[$("p","none","일치하는 작품이 없어요.")]));
+  main.replaceChildren(head,...(secs.length?secs:[$("p","none",state.fav&&!FAV.size?"아직 찜한 작품이 없어요. 카드 오른쪽 위의 ♡를 눌러 보세요.":"일치하는 작품이 없어요.")]));
 }
 
 /* ---------- 작품 상세 팝업 ---------- */
@@ -963,7 +1071,9 @@ function openPop(list,i){
   const info=$("div","pinfo");
   const top=$("div"),cr=$("p","crumb");
   cr.append($("b",null,genresOf(e).join(" · ")),document.createTextNode(" › "+plain(c.name)+(e.w?" › "+e.w:"")));
-  top.append(cr,$("h2",null,name));
+  if(o.u)cr.append($("span","rt","UNSAFE"));
+  const tt=$("div","ptitle");tt.append($("h2",null,name),favBtn(name));
+  top.append(cr,tt);
   if(desc)top.append($("p","ds",desc));
   info.append(top);
 
@@ -982,8 +1092,7 @@ function openPop(list,i){
     pfs.forEach(p=>{
       const url=PLAT_LINKS[name]&&PLAT_LINKS[name][p];
       const el=url?$("a","pbtn"):$("span","pbtn");
-      el.style.setProperty("--dot",DOT[p]||"#999");
-      el.append($("i"),document.createTextNode(p+(url?" ↗":"")));
+      el.append(pfIcon(p,18),document.createTextNode(p+(url?" ↗":"")));
       if(url){el.href=url;el.target="_blank";el.rel="noopener"}
       pl.append(el);
     });
