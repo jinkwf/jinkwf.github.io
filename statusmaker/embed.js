@@ -8,7 +8,7 @@
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]'); if (!a) return;
     const h = a.getAttribute('href');
-    if (!/^(\.\/|index\.html|builder\.html|review\.html|status\.html)(#.*)?$/.test(h)) return;
+    if (!/^(\.\/|index\.html|builder\.html|review\.html|status\.html|ktheme\.html|gif\.html)(#.*)?$/.test(h)) return;
     e.preventDefault();
     try { parent.go(h); } catch { location.href = h; }
   }, true);

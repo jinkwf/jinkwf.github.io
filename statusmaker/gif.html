@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIF 제작소</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#dde1e7;--text:#1d2330;--sub:#6b7280;--ac:#4f6ef7;--bad:#e5484d;--stage:#2b2f38}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0 8px 0 0}
+header a.home{color:var(--sub);text-decoration:none;font-size:13px}
+.spacer{flex:1}
+input,select,button,textarea{font:inherit;color:inherit}
+input:not([type=color]):not([type=checkbox]):not([type=range]):not([type=file]),select{border:1px solid var(--line);border-radius:6px;padding:4px 7px;background:#fff;width:100%}
+input[type=color]{width:32px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;flex:0 0 32px}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.sm{padding:2px 8px;font-size:12px}
+button.on{background:#eef1ff;border-color:var(--ac);color:var(--ac);font-weight:600}
+.wrap{display:grid;grid-template-columns:320px 1fr 300px;gap:14px;padding:14px 18px}
+.wrap>div{min-width:0}
+@media(max-width:1150px){.wrap{grid-template-columns:300px 1fr}.right{grid-column:1/-1}}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap}
+.row>label{font-size:12.5px;color:var(--sub);min-width:62px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.g2 label,.g3 label{font-size:12px;color:var(--sub);display:block}
+.hint{color:var(--sub);font-size:12px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--sub);font-size:13px;cursor:pointer}
+.drop.over{border-color:var(--ac);background:#f3f5ff}
+.tools{display:flex;gap:4px;flex-wrap:wrap}
+/* 작업판 */
+.stagecard{padding:0;overflow:hidden}
+.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line)}
+.stage{background:var(--stage);height:min(62vh,560px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;touch-action:none}
+.stage canvas{background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px;box-shadow:0 2px 16px #0006}
+.stage .empty{color:#aab;font-size:14px;text-align:center;line-height:1.8}
+.status{display:flex;gap:10px;align-items:center;padding:6px 10px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);flex-wrap:wrap}
+/* 타임라인 */
+.timeline{display:flex;gap:6px;overflow-x:auto;padding:10px;background:#fafbfc;min-height:128px;align-items:flex-start}
+.fr{flex:0 0 auto;border:2px solid transparent;border-radius:8px;background:#fff;padding:3px;cursor:pointer;position:relative;user-select:none}
+.fr canvas{display:block;height:72px;border-radius:4px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/10px 10px}
+.fr .no{position:absolute;left:6px;top:5px;background:#000a;color:#fff;font-size:10.5px;border-radius:4px;padding:0 4px}
+.fr input{width:64px!important;font-size:11px;padding:1px 4px!important;margin-top:3px;text-align:right}
+.fr.sel{border-color:#9fb0ff}
+.fr.cur{border-color:var(--ac);box-shadow:0 0 0 2px #4f6ef733}
+.fr.dragover{border-left:4px solid var(--bad)}
+.texts .t{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px}
+.texts .t.act{border-color:var(--ac)}
+.res img{max-width:100%;border-radius:8px;border:1px solid var(--line);background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/12px 12px}
+.bar{height:8px;background:#eef0f3;border-radius:4px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0}
+.big{font-size:20px;font-weight:700}
+kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="./">← 홈</a>
+  <h1>GIF 제작소</h1>
+  <span class="hint">사진 여러 장 또는 영상으로 GIF 만들기 · 프레임 편집 · 크기 선택</span>
+  <span class="spacer"></span>
+  <button id="undo" title="Ctrl+Z">↶ 되돌리기</button>
+  <button id="redo" title="Ctrl+Shift+Z">↷ 다시</button>
+  <button class="pri" id="make">GIF 만들기</button>
+</header>
+
+<div class="wrap">
+  <!-- 왼쪽: 불러오기 / 크기 / 설정 -->
+  <div class="left">
+    <div class="card">
+      <h2>1. 불러오기</h2>
+      <div class="drop" id="drop">사진(여러 장)이나 영상, GIF를 끌어다 놓거나<br><b>눌러서 선택</b></div>
+      <input type="file" id="file" multiple accept="image/*,video/*" hidden>
+      <div class="row" style="margin-top:8px">
+        <label>추가 방식</label>
+        <select id="addMode" style="width:auto"><option value="replace">새로 시작</option><option value="append">뒤에 이어 붙이기</option></select>
+      </div>
+      <div class="row">
+        <label>사진 맞춤</label>
+        <select id="fitMode" style="width:auto"><option value="contain">전체 보이기 (여백)</option><option value="cover">꽉 채우기 (잘림)</option></select>
+        <input type="color" id="fitBg" value="#ffffff" title="여백 색">
+      </div>
+      <div id="videoBox" hidden>
+        <div class="hint" style="margin:6px 0" id="vInfo"></div>
+        <video id="vid" muted playsinline style="width:100%;border-radius:8px;background:#000;max-height:180px"></video>
+        <div class="g3" style="margin-top:6px">
+          <div><label>시작(초)</label><input type="number" id="vStart" step="0.1" min="0" value="0"></div>
+          <div><label>끝(초)</label><input type="number" id="vEnd" step="0.1" min="0" value="3"></div>
+          <div><label>초당 프레임</label><input type="number" id="vFps" min="1" max="30" value="10"></div>
+        </div>
+        <div class="row">
+          <button class="sm" id="vSetStart">지금 위치 = 시작</button>
+          <button class="sm" id="vSetEnd">지금 위치 = 끝</button>
+        </div>
+        <div class="row"><span class="hint" id="vCount"></span><span class="spacer"></span><button class="pri sm" id="vExtract">프레임 뽑기</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 크기</h2>
+      <div class="row">
+        <label>프리셋</label>
+        <select id="sizePreset" style="flex:1">
+          <option value="orig">원본 (자른 영역 그대로)</option>
+          <option value="w800">가로 800px</option>
+          <option value="w640">가로 640px</option>
+          <option value="w480" selected>가로 480px</option>
+          <option value="w320">가로 320px</option>
+          <option value="w240">가로 240px</option>
+          <option value="w160">가로 160px (이모티콘)</option>
+          <option value="s360">정사각 360×360</option>
+          <option value="s240">정사각 240×240</option>
+          <option value="custom">직접 입력</option>
+        </select>
+      </div>
+      <div class="g2">
+        <div><label>가로(px)</label><input type="number" id="outW" min="16" max="2000"></div>
+        <div><label>세로(px)</label><input type="number" id="outH" min="16" max="2000"></div>
+      </div>
+      <div class="row"><label><input type="checkbox" id="lock" checked> 비율 고정</label><span class="spacer"></span><span class="hint" id="sizeInfo"></span></div>
+      <div class="hint">정사각 프리셋을 고르면 자르기 비율도 1:1로 맞춰져요.</div>
+    </div>
+
+    <div class="card">
+      <h2>3. 재생 · 화질</h2>
+      <div class="row">
+        <label>반복</label>
+        <select id="loop" style="width:auto"><option value="0">무한 반복</option><option value="-1">한 번만</option><option value="2">3번 재생</option></select>
+      </div>
+      <div class="row">
+        <label>전체 속도</label>
+        <input type="number" id="allDelay" value="100" min="20" step="10" style="width:80px">ms
+        <button class="sm" id="applyAll">모든 프레임에</button>
+      </div>
+      <div class="row">
+        <label>색 수</label>
+        <select id="colors" style="width:auto"><option>256</option><option>128</option><option>64</option><option>32</option><option>16</option></select>
+        <label style="min-width:0"><input type="checkbox" id="dither"> 디더링</label>
+      </div>
+      <div class="row"><label style="min-width:0"><input type="checkbox" id="localPal"> 프레임마다 색 계산 (더 선명, 용량 ↑)</label></div>
+      <div class="hint">용량을 줄이려면: 크기 ↓, 프레임 수 ↓, 색 수 ↓, 디더링 끄기.</div>
+    </div>
+  </div>
+
+  <!-- 가운데: 작업판 + 타임라인 -->
+  <div class="center">
+    <div class="card stagecard">
+      <div class="toolbar">
+        <div class="tools" id="modes">
+          <button data-mode="view" class="on" title="V">👁 보기</button>
+          <button data-mode="crop" title="C">✂ 자르기</button>
+          <button data-mode="brush" title="B">✎ 그리기</button>
+          <button data-mode="eraser" title="E">⌫ 지우개</button>
+          <button data-mode="text" title="T">T 글자 위치</button>
+        </div>
+        <span id="modeOpts" class="tools" style="align-items:center"></span>
+        <span class="spacer"></span>
+        <label class="hint"><input type="checkbox" id="onion"> 어니언 스킨</label>
+        <button id="play" title="Space">▶ 재생</button>
+      </div>
+      <div class="stage" id="stage"><div class="empty" id="empty">왼쪽에서 사진이나 영상을 불러오세요.<br><span style="font-size:12px">단축키: <kbd>Space</kbd> 재생 · <kbd>←</kbd><kbd>→</kbd> 프레임 이동 · <kbd>Del</kbd> 삭제 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</span></div><canvas id="cv" hidden></canvas></div>
+      <div class="status"><span id="stInfo">프레임 0장</span><span class="spacer"></span><span id="stTime"></span></div>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="toolbar">
+        <b style="font-size:13px">타임라인</b>
+        <span class="hint">클릭 선택 · Shift/Ctrl 여러 개 · 끌어서 순서 변경</span>
+        <span class="spacer"></span>
+        <button class="sm" id="fDup">복제</button>
+        <button class="sm" id="fDel">삭제</button>
+        <button class="sm" id="fLeft">◀ 앞으로</button>
+        <button class="sm" id="fRight">뒤로 ▶</button>
+        <button class="sm" id="fRev">역재생</button>
+        <button class="sm" id="fBoom">부메랑</button>
+        <button class="sm" id="fEvery">2장마다 1장 지우기</button>
+        <button class="sm" id="fBlank">빈 프레임</button>
+        <button class="sm" id="fSelAll">전체 선택</button>
+      </div>
+      <div class="timeline" id="tl"></div>
+      <div class="status">
+        <span>선택한 프레임 속도</span>
+        <input type="number" id="selDelay" value="100" min="20" step="10" style="width:80px">ms
+        <button class="sm" id="applySel">적용</button>
+        <span class="spacer"></span>
+        <span id="selInfo"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 오른쪽: 글자 + 결과 -->
+  <div class="right">
+    <div class="card">
+      <h2>글자 넣기 <button class="sm" id="tAdd">+ 글자 추가</button></h2>
+      <div class="texts" id="texts"><div class="hint">아직 글자가 없어요. 추가한 뒤 "T 글자 위치" 모드에서 작업판을 눌러 옮길 수 있어요.</div></div>
+    </div>
+    <div class="card res">
+      <h2>결과</h2>
+      <div id="prog" hidden><div class="bar"><i id="progBar"></i></div><div class="hint" id="progTxt"></div></div>
+      <div id="result"><div class="hint">"GIF 만들기"를 누르면 여기에 결과가 나와요.</div></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ================= 상태 ================= */
+const $ = s => document.querySelector(s);
+const MAX_BASE = 1280;          // 작업 해상도 긴 변 최대
+const MAX_FRAMES = 400;
+let frames = [];                // {src: canvas(베이스 크기), paint: canvas|null, delay: ms}
+let baseW = 0, baseH = 0;
+let crop = null;                // {x,y,w,h} 베이스 좌표
+let cropAspect = 0;             // 0 = 자유
+let texts = [];                 // {text,size,color,stroke,strokeW,x,y(0~1, 자른 영역 기준),from,to(1부터)}
+let actText = -1;
+let cur = 0, sel = new Set();
+let mode = 'view', brush = { color: '#ff3366', size: 8 }, eraserSize = 20;
+let playing = false, playTimer = 0;
+let undoStack = [], redoStack = [];
+let lastResult = null;
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); }
+const newCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const tick = () => new Promise(r => setTimeout(r, 0));
+const fmtBytes = n => n > 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB';
+
+/* ================= 되돌리기 (복사-후-수정 방식) ================= */
+function snap() { return { frames: frames.map(f => ({ ...f })), crop: crop && { ...crop }, texts: JSON.parse(JSON.stringify(texts)), cur, baseW, baseH }; }
+function pushUndo() { undoStack.push(snap()); if (undoStack.length > 40) undoStack.shift(); redoStack = []; updUndo(); }
+function restore(s) { frames = s.frames; crop = s.crop; texts = s.texts; baseW = s.baseW; baseH = s.baseH; cur = Math.min(s.cur, frames.length - 1); sel = new Set(frames.length ? [Math.max(0, cur)] : []); renderAll(); }
+function undo() { if (!undoStack.length) return; redoStack.push(snap()); restore(undoStack.pop()); updUndo(); }
+function redo() { if (!redoStack.length) return; undoStack.push(snap()); restore(redoStack.pop()); updUndo(); }
+function updUndo() { $('#undo').disabled = !undoStack.length; $('#redo').disabled = !redoStack.length; }
+
+/* ================= 불러오기 ================= */
+const drop = $('#drop');
+drop.onclick = () => $('#file').click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handleFiles([...e.dataTransfer.files]); };
+$('#file').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+
+async function handleFiles(files) {
+  if (!files.length) return;
+  const vids = files.filter(f => f.type.startsWith('video/'));
+  if (vids.length) { loadVideo(vids[0]); return; }
+  const imgs = files.filter(f => f.type.startsWith('image/')).sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+  if (!imgs.length) return toast('사진이나 영상 파일만 넣을 수 있어요.');
+  const list = [];   // {bitmap, delay}
+  for (const f of imgs) {
+    if (f.type === 'image/gif' && 'ImageDecoder' in window) {
+      try {
+        const dec = new ImageDecoder({ data: await f.arrayBuffer(), type: 'image/gif' });
+        await dec.tracks.ready; const n = dec.tracks.selectedTrack.frameCount;
+        for (let i = 0; i < n && list.length < MAX_FRAMES; i++) {
+          const { image } = await dec.decode({ frameIndex: i });
+          const c = newCanvas(image.displayWidth, image.displayHeight); c.getContext('2d').drawImage(image, 0, 0);
+          list.push({ bmp: c, delay: Math.max(20, Math.round((image.duration || 100000) / 1000)) }); image.close();
+        }
+        continue;
+      } catch (e) { /* 아래 일반 방식으로 */ }
+    }
+    try { list.push({ bmp: await createImageBitmap(f), delay: +$('#allDelay').value || 100 }); } catch { toast(f.name + ' 은(는) 열 수 없어요.'); }
+    if (list.length >= MAX_FRAMES) break;
+  }
+  if (!list.length) return;
+  addBitmaps(list);
+}
+
+function addBitmaps(list) {
+  pushUndo();
+  const append = $('#addMode').value === 'append' && frames.length;
+  if (!append) {
+    let w = list[0].bmp.width, h = list[0].bmp.height; const k = Math.min(1, MAX_BASE / Math.max(w, h));
+    baseW = Math.round(w * k); baseH = Math.round(h * k); frames = []; crop = { x: 0, y: 0, w: baseW, h: baseH };
+  }
+  const fit = $('#fitMode').value, bg = $('#fitBg').value;
+  for (const it of list) {
+    if (frames.length >= MAX_FRAMES) { toast(`프레임은 ${MAX_FRAMES}장까지예요.`); break; }
+    const c = newCanvas(baseW, baseH), g = c.getContext('2d'), b = it.bmp;
+    const k = fit === 'cover' ? Math.max(baseW / b.width, baseH / b.height) : Math.min(baseW / b.width, baseH / b.height);
+    const dw = b.width * k, dh = b.height * k;
+    if (fit === 'contain' && (Math.abs(dw - baseW) > 1 || Math.abs(dh - baseH) > 1)) { g.fillStyle = bg; g.fillRect(0, 0, baseW, baseH); }
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(b, (baseW - dw) / 2, (baseH - dh) / 2, dw, dh);
+    frames.push({ src: c, paint: null, delay: it.delay });
+  }
+  if (!append) { cur = 0; sel = new Set([0]); }
+  applyAspect(); renderAll();
+  toast(`프레임 ${list.length}장을 불러왔어요.`);
+}
+
+/* ---- 영상 ---- */
+const vid = $('#vid');
+function loadVideo(f) {
+  $('#videoBox').hidden = false;
+  if (vid._url) URL.revokeObjectURL(vid._url);
+  vid._url = URL.createObjectURL(f); vid.src = vid._url; vid.controls = true;
+  vid.onloadedmetadata = () => {
+    $('#vInfo').textContent = `${f.name} · ${vid.videoWidth}×${vid.videoHeight} · ${vid.duration.toFixed(1)}초`;
+    $('#vStart').value = 0; $('#vEnd').value = Math.min(vid.duration, 3).toFixed(1); vCount();
+  };
+}
+function vCount() {
+  const s = +$('#vStart').value, e = Math.min(+$('#vEnd').value, vid.duration || 0), fps = +$('#vFps').value || 10;
+  const n = Math.max(0, Math.floor((e - s) * fps));
+  $('#vCount').textContent = `${n}장 뽑힘${n > MAX_FRAMES ? ` (최대 ${MAX_FRAMES}장)` : ''} · 프레임당 ${Math.round(1000 / fps)}ms`;
+}
+['vStart', 'vEnd', 'vFps'].forEach(id => $('#' + id).oninput = vCount);
+$('#vSetStart').onclick = () => { $('#vStart').value = vid.currentTime.toFixed(2); vCount(); };
+$('#vSetEnd').onclick = () => { $('#vEnd').value = vid.currentTime.toFixed(2); vCount(); };
+const seek = t => new Promise(r => { const h = () => { vid.removeEventListener('seeked', h); r(); }; vid.addEventListener('seeked', h); vid.currentTime = t; });
+$('#vExtract').onclick = async () => {
+  if (!vid.duration) return toast('영상을 먼저 불러오세요.');
+  const s = Math.max(0, +$('#vStart').value), e = Math.min(+$('#vEnd').value, vid.duration), fps = Math.min(30, Math.max(1, +$('#vFps').value || 10));
+  if (e <= s) return toast('끝 시간이 시작보다 커야 해요.');
+  const n = Math.min(MAX_FRAMES, Math.max(1, Math.floor((e - s) * fps))), delay = Math.round(1000 / fps);
+  vid.pause(); const btn = $('#vExtract'); btn.disabled = true;
+  const list = [];
+  const k = Math.min(1, MAX_BASE / Math.max(vid.videoWidth, vid.videoHeight));
+  const w = Math.round(vid.videoWidth * k), h = Math.round(vid.videoHeight * k);
+  for (let i = 0; i < n; i++) {
+    await seek(Math.min(e - 0.001, s + i / fps));
+    const c = newCanvas(w, h); c.getContext('2d').drawImage(vid, 0, 0, w, h);
+    list.push({ bmp: c, delay }); btn.textContent = `뽑는 중 ${i + 1}/${n}`;
+  }
+  btn.disabled = false; btn.textContent = '프레임 뽑기';
+  addBitmaps(list);
+};
+
+/* ================= 그리기 (한 프레임 → 캔버스) ================= */
+function drawTexts(g, i, ox, oy, sx, sy, cw, ch) {
+  for (const t of texts) {
+    if (!t.text || i + 1 < t.from || i + 1 > t.to) continue;
+    const fs = t.size * sx;
+    g.font = `${t.bold ? 800 : 500} ${fs}px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    const lines = t.text.split('\n'), lh = fs * 1.2;
+    const cx = ox + t.x * cw, cy = oy + t.y * ch - (lines.length - 1) * lh / 2;
+    lines.forEach((ln, k) => {
+      if (t.strokeW > 0) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(ln, cx, cy + k * lh); }
+      g.fillStyle = t.color; g.fillText(ln, cx, cy + k * lh);
+    });
+  }
+}
+// 결과용: 자른 영역을 outW×outH로
+function renderFrame(i, W, H) {
+  const c = newCanvas(W, H), g = c.getContext('2d'), f = frames[i], r = crop;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(f.src, r.x, r.y, r.w, r.h, 0, 0, W, H);
+  if (f.paint) g.drawImage(f.paint, r.x, r.y, r.w, r.h, 0, 0, W, H);
+  drawTexts(g, i, 0, 0, W / r.w, H / r.h, W, H);
+  return c;
+}
+
+/* ================= 작업판 ================= */
+const cv = $('#cv'), cg = cv.getContext('2d'), stage = $('#stage');
+let view = { k: 1 };
+function fitStage() {
+  if (!frames.length) return;
+  const sw = stage.clientWidth - 30, sh = stage.clientHeight - 30;
+  view.k = Math.min(sw / baseW, sh / baseH, 4);
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = Math.round(baseW * view.k) + 'px'; cv.style.height = Math.round(baseH * view.k) + 'px';
+  cv.width = Math.round(baseW * view.k * dpr); cv.height = Math.round(baseH * view.k * dpr);
+  view.s = view.k * dpr;
+}
+function drawStage() {
+  const has = frames.length > 0;
+  $('#empty').hidden = has; cv.hidden = !has;
+  if (!has) return;
+  const f = frames[cur], s = view.s;
+  cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(0, 0, cv.width, cv.height);
+  cg.setTransform(s, 0, 0, s, 0, 0);
+  cg.drawImage(f.src, 0, 0);
+  if ($('#onion').checked && !playing && cur > 0) {
+    cg.globalAlpha = .35; const p = frames[cur - 1]; cg.drawImage(p.src, 0, 0); if (p.paint) cg.drawImage(p.paint, 0, 0); cg.globalAlpha = 1;
+  }
+  if (f.paint) cg.drawImage(f.paint, 0, 0);
+  drawTexts(cg, cur, crop.x, crop.y, 1, 1, crop.w, crop.h);
+  // 자른 영역 밖 어둡게
+  const r = crop;
+  if (r.x > 0 || r.y > 0 || r.w < baseW || r.h < baseH || mode === 'crop') {
+    cg.fillStyle = mode === 'crop' ? '#000a' : '#000c';
+    cg.beginPath(); cg.rect(0, 0, baseW, baseH); cg.rect(r.x, r.y + r.h, r.w, -r.h); cg.fill('evenodd');
+    cg.strokeStyle = '#fff'; cg.lineWidth = 1.5 / s; cg.setLineDash(mode === 'crop' ? [6 / s, 4 / s] : []); cg.strokeRect(r.x, r.y, r.w, r.h); cg.setLineDash([]);
+    if (mode === 'crop') { cg.fillStyle = '#fff'; for (const [hx, hy] of handles()) cg.fillRect(hx - 5 / s, hy - 5 / s, 10 / s, 10 / s); }
+  }
+  if (mode === 'text' && texts[actText]) {
+    const t = texts[actText]; cg.strokeStyle = '#4f6ef7'; cg.lineWidth = 2 / s;
+    const cx = r.x + t.x * r.w, cy = r.y + t.y * r.h; cg.beginPath(); cg.arc(cx, cy, 10 / s, 0, 7); cg.stroke();
+  }
+  $('#stInfo').textContent = `프레임 ${cur + 1} / ${frames.length} · 작업 크기 ${baseW}×${baseH} · 자른 영역 ${Math.round(r.w)}×${Math.round(r.h)}`;
+  const total = frames.reduce((a, f) => a + f.delay, 0);
+  $('#stTime').textContent = `총 길이 ${(total / 1000).toFixed(2)}초`;
+}
+const handles = () => { const r = crop; return [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]]; };
+const toBase = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / view.k, (e.clientY - b.top) / view.k]; };
+
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  if (!frames.length) return;
+  if (playing) togglePlay();
+  cv.setPointerCapture(e.pointerId);
+  const [x, y] = toBase(e);
+  if (mode === 'crop') {
+    pushUndo();
+    const tol = 12 / view.k, hs = handles();
+    const hi = hs.findIndex(([hx, hy]) => Math.abs(hx - x) < tol && Math.abs(hy - y) < tol);
+    if (hi >= 0) { const [ax, ay] = hs[3 - hi]; drag = { t: 'new', ax, ay }; }
+    else if (x > crop.x && x < crop.x + crop.w && y > crop.y && y < crop.y + crop.h) drag = { t: 'move', dx: x - crop.x, dy: y - crop.y };
+    else drag = { t: 'new', ax: x, ay: y };
+  } else if (mode === 'brush' || mode === 'eraser') {
+    pushUndo();
+    const f = frames[cur], p = newCanvas(baseW, baseH);   // 복사-후-수정: 이전 그림은 되돌리기용으로 남김
+    if (f.paint) p.getContext('2d').drawImage(f.paint, 0, 0);
+    f.paint = p; drag = { t: 'paint', lx: x, ly: y }; stroke(x, y, x, y);
+  } else if (mode === 'text') {
+    if (!texts[actText]) return toast('먼저 오른쪽에서 글자를 추가하세요.');
+    pushUndo(); drag = { t: 'text' }; moveText(x, y);
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const [x, y] = toBase(e);
+  if (drag.t === 'move') {
+    crop.x = Math.max(0, Math.min(baseW - crop.w, x - drag.dx)); crop.y = Math.max(0, Math.min(baseH - crop.h, y - drag.dy));
+  } else if (drag.t === 'new') {
+    let cx = Math.max(0, Math.min(baseW, x)), cy = Math.max(0, Math.min(baseH, y));
+    let w = Math.abs(cx - drag.ax), h = Math.abs(cy - drag.ay);
+    if (cropAspect) { if (w / h > cropAspect) w = h * cropAspect; else h = w / cropAspect; }
+    const nx = cx < drag.ax ? drag.ax - w : drag.ax, ny = cy < drag.ay ? drag.ay - h : drag.ay;
+    if (w > 4 && h > 4) crop = { x: Math.max(0, nx), y: Math.max(0, ny), w: Math.min(w, baseW), h: Math.min(h, baseH) };
+  } else if (drag.t === 'paint') { stroke(drag.lx, drag.ly, x, y); drag.lx = x; drag.ly = y; }
+  else if (drag.t === 'text') moveText(x, y);
+  drawStage();
+});
+cv.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const t = drag.t; drag = null;
+  if (t === 'paint') renderThumb(cur);
+  if (t === 'new' || t === 'move') { crop = { x: Math.round(crop.x), y: Math.round(crop.y), w: Math.round(crop.w), h: Math.round(crop.h) }; syncSize(); renderTimeline(); }
+  if (t === 'text') { renderTexts(); renderTimeline(); }
+  drawStage();
+});
+function stroke(x0, y0, x1, y1) {
+  const g = frames[cur].paint.getContext('2d');
+  g.lineCap = g.lineJoin = 'round';
+  g.globalCompositeOperation = mode === 'eraser' ? 'destination-out' : 'source-over';
+  g.strokeStyle = brush.color; g.lineWidth = mode === 'eraser' ? eraserSize : brush.size;
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 + .01, y1); g.stroke();
+  g.globalCompositeOperation = 'source-over';
+}
+function moveText(x, y) { const t = texts[actText]; t.x = Math.max(0, Math.min(1, (x - crop.x) / crop.w)); t.y = Math.max(0, Math.min(1, (y - crop.y) / crop.h)); }
+
+/* ---- 모드 ---- */
+const ASPECTS = [['자유', 0], ['1:1', 1], ['4:3', 4 / 3], ['3:4', 3 / 4], ['16:9', 16 / 9], ['9:16', 9 / 16]];
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  const o = $('#modeOpts');
+  if (m === 'crop') o.innerHTML = ASPECTS.map(([n, v]) => `<button class="sm ${cropAspect === v ? 'on' : ''}" data-asp="${v}">${n}</button>`).join('') + '<button class="sm" id="cropReset">전체</button>';
+  else if (m === 'brush') o.innerHTML = `<input type="color" id="bColor" value="${brush.color}"><input type="range" id="bSize" min="1" max="60" value="${brush.size}"><span class="hint" id="bSizeT">${brush.size}px</span><button class="sm" id="bClear">이 프레임 그림 지우기</button><button class="sm" id="bCopy">다음 프레임에 복사</button>`;
+  else if (m === 'eraser') o.innerHTML = `<input type="range" id="eSize" min="4" max="120" value="${eraserSize}"><span class="hint" id="eSizeT">${eraserSize}px</span><span class="hint">직접 그린 선만 지워져요</span>`;
+  else o.innerHTML = '';
+  stage.style.cursor = m === 'view' ? 'default' : m === 'text' ? 'move' : 'crosshair';
+  drawStage();
+}
+$('#modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); };
+$('#modeOpts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.asp !== undefined) { cropAspect = +b.dataset.asp; pushUndo(); applyAspect(); setMode('crop'); syncSize(); renderTimeline(); }
+  else if (b.id === 'cropReset') { pushUndo(); cropAspect = 0; crop = { x: 0, y: 0, w: baseW, h: baseH }; setMode('crop'); syncSize(); renderTimeline(); }
+  else if (b.id === 'bClear') { pushUndo(); frames[cur].paint = null; renderThumb(cur); drawStage(); }
+  else if (b.id === 'bCopy') {
+    if (cur >= frames.length - 1 || !frames[cur].paint) return toast('복사할 그림이나 다음 프레임이 없어요.');
+    pushUndo(); const n = frames[cur + 1], p = newCanvas(baseW, baseH), g = p.getContext('2d');
+    if (n.paint) g.drawImage(n.paint, 0, 0); g.drawImage(frames[cur].paint, 0, 0); n.paint = p; go(cur + 1); renderThumb(cur);
+  }
+});
+$('#modeOpts').addEventListener('input', e => {
+  if (e.target.id === 'bColor') brush.color = e.target.value;
+  if (e.target.id === 'bSize') { brush.size = +e.target.value; $('#bSizeT').textContent = brush.size + 'px'; }
+  if (e.target.id === 'eSize') { eraserSize = +e.target.value; $('#eSizeT').textContent = eraserSize + 'px'; }
+});
+function applyAspect() {
+  if (!crop || !cropAspect) return;
+  let { x, y, w, h } = crop; const cx = x + w / 2, cy = y + h / 2;
+  if (w / h > cropAspect) w = h * cropAspect; else h = w / cropAspect;
+  crop = { x: Math.round(Math.max(0, Math.min(baseW - w, cx - w / 2))), y: Math.round(Math.max(0, Math.min(baseH - h, cy - h / 2))), w: Math.round(w), h: Math.round(h) };
+}
+$('#onion').onchange = drawStage;
+
+/* ---- 재생 ---- */
+function togglePlay() {
+  playing = !playing; $('#play').textContent = playing ? '⏸ 멈춤' : '▶ 재생';
+  clearTimeout(playTimer);
+  if (playing) { const step = () => { if (!playing) return; go((cur + 1) % frames.length, true); playTimer = setTimeout(step, frames[cur].delay); }; playTimer = setTimeout(step, frames[cur]?.delay || 100); }
+  else renderTimeline();
+}
+$('#play').onclick = () => frames.length && togglePlay();
+
+/* ================= 타임라인 ================= */
+const thumbs = [];
+function renderThumb(i) {
+  const el = $('#tl').children[i]; if (!el) return;
+  const c = el.querySelector('canvas'), h = 72, w = Math.max(24, Math.round(h * crop.w / crop.h));
+  c.width = w * 2; c.height = h * 2; c.style.width = w + 'px';
+  const t = renderFrame(i, w * 2, h * 2); c.getContext('2d').drawImage(t, 0, 0);
+}
+function renderTimeline() {
+  const tl = $('#tl');
+  if (!frames.length) { tl.innerHTML = '<span class="hint">프레임이 여기에 나와요.</span>'; updSel(); return; }
+  tl.innerHTML = frames.map((f, i) => `<div class="fr ${i === cur ? 'cur' : ''} ${sel.has(i) ? 'sel' : ''}" draggable="true" data-i="${i}"><span class="no">${i + 1}</span><canvas></canvas><input type="number" min="20" step="10" value="${f.delay}" title="이 프레임 속도(ms)"></div>`).join('');
+  frames.forEach((_, i) => renderThumb(i));
+  tl.children[cur]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  updSel();
+}
+function updSel() {
+  $('#selInfo').textContent = sel.size > 1 ? `${sel.size}장 선택됨` : '';
+  ['fDup', 'fDel', 'fLeft', 'fRight', 'fRev', 'fBoom', 'fEvery', 'fBlank', 'fSelAll', 'applySel', 'make', 'applyAll'].forEach(id => $('#' + id).disabled = !frames.length);
+}
+function go(i, fromPlay) {
+  if (!frames.length) return;
+  cur = Math.max(0, Math.min(frames.length - 1, i));
+  if (!fromPlay) sel = new Set([cur]);
+  document.querySelectorAll('#tl .fr').forEach((el, k) => { el.classList.toggle('cur', k === cur); el.classList.toggle('sel', sel.has(k)); });
+  $('#tl').children[cur]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  updSel(); drawStage();
+}
+let lastClick = 0;
+$('#tl').addEventListener('click', e => {
+  const el = e.target.closest('.fr'); if (!el || e.target.tagName === 'INPUT') return;
+  const i = +el.dataset.i;
+  if (e.shiftKey) { const [a, b] = [Math.min(lastClick, i), Math.max(lastClick, i)]; for (let k = a; k <= b; k++) sel.add(k); cur = i; }
+  else if (e.ctrlKey || e.metaKey) { sel.has(i) && sel.size > 1 ? sel.delete(i) : sel.add(i); cur = i; }
+  else { sel = new Set([i]); cur = i; lastClick = i; }
+  if (playing) togglePlay();
+  document.querySelectorAll('#tl .fr').forEach((el, k) => { el.classList.toggle('cur', k === cur); el.classList.toggle('sel', sel.has(k)); });
+  updSel(); drawStage();
+});
+$('#tl').addEventListener('change', e => {
+  if (e.target.tagName !== 'INPUT') return;
+  const i = +e.target.closest('.fr').dataset.i; pushUndo();
+  frames[i].delay = Math.max(20, Math.round(+e.target.value || 100)); e.target.value = frames[i].delay; drawStage();
+});
+// 끌어서 순서 바꾸기
+let dragFrom = -1;
+$('#tl').addEventListener('dragstart', e => { const el = e.target.closest('.fr'); if (!el) return; dragFrom = +el.dataset.i; if (!sel.has(dragFrom)) { sel = new Set([dragFrom]); } e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
+$('#tl').addEventListener('dragover', e => { const el = e.target.closest('.fr'); if (!el || dragFrom < 0) return; e.preventDefault(); document.querySelectorAll('.fr.dragover').forEach(x => x.classList.remove('dragover')); el.classList.add('dragover'); });
+$('#tl').addEventListener('drop', e => {
+  e.preventDefault(); const el = e.target.closest('.fr'); if (!el || dragFrom < 0) return;
+  const to = +el.dataset.i; dragFrom = -1;
+  const idx = [...sel].sort((a, b) => a - b); if (idx.includes(to)) return renderTimeline();
+  pushUndo();
+  const moving = idx.map(i => frames[i]), curF = frames[cur], target = frames[to];
+  frames = frames.filter((_, i) => !sel.has(i));
+  const at = frames.indexOf(target); frames.splice(at, 0, ...moving);
+  sel = new Set(moving.map(f => frames.indexOf(f))); cur = frames.indexOf(curF);
+  renderTimeline(); drawStage();
+});
+$('#tl').addEventListener('dragend', () => { dragFrom = -1; document.querySelectorAll('.fr.dragover').forEach(x => x.classList.remove('dragover')); });
+
+const selIdx = () => [...sel].sort((a, b) => a - b);
+$('#fDup').onclick = () => { pushUndo(); const idx = selIdx(), last = idx[idx.length - 1]; const copies = idx.map(i => ({ ...frames[i] })); frames.splice(last + 1, 0, ...copies); sel = new Set(copies.map((_, k) => last + 1 + k)); cur = last + 1; renderTimeline(); drawStage(); };
+$('#fDel').onclick = delSel;
+function delSel() {
+  if (sel.size >= frames.length) return toast('프레임이 최소 1장은 있어야 해요.');
+  pushUndo(); const n = selIdx()[0]; frames = frames.filter((_, i) => !sel.has(i)); cur = Math.min(n, frames.length - 1); sel = new Set([cur]); renderTimeline(); drawStage();
+}
+function shift(d) {
+  const idx = selIdx(); if (d < 0 && idx[0] === 0 || d > 0 && idx[idx.length - 1] === frames.length - 1) return;
+  pushUndo(); const curF = frames[cur], moving = idx.map(i => frames[i]);
+  const order = d < 0 ? idx : idx.slice().reverse();
+  for (const i of order) [frames[i], frames[i + d]] = [frames[i + d], frames[i]];
+  sel = new Set(moving.map(f => frames.indexOf(f))); cur = frames.indexOf(curF); renderTimeline(); drawStage();
+}
+$('#fLeft').onclick = () => shift(-1);
+$('#fRight').onclick = () => shift(1);
+$('#fRev').onclick = () => {
+  pushUndo(); const idx = sel.size > 1 ? selIdx() : frames.map((_, i) => i);
+  const part = idx.map(i => frames[i]).reverse(); idx.forEach((i, k) => frames[i] = part[k]); renderTimeline(); drawStage();
+  toast(sel.size > 1 ? '선택한 프레임 순서를 뒤집었어요.' : '전체 순서를 뒤집었어요.');
+};
+$('#fBoom').onclick = () => { if (frames.length < 3) return toast('프레임이 3장 이상일 때 쓸 수 있어요.'); pushUndo(); frames = frames.concat(frames.slice(1, -1).reverse().map(f => ({ ...f }))); renderTimeline(); drawStage(); toast('앞→뒤→앞으로 돌아오게 만들었어요.'); };
+$('#fEvery').onclick = () => { if (frames.length < 2) return; pushUndo(); frames = frames.filter((_, i) => i % 2 === 0).map(f => ({ ...f, delay: f.delay * 2 })); cur = 0; sel = new Set([0]); renderTimeline(); drawStage(); toast('프레임 수를 절반으로 줄이고 속도는 그대로 맞췄어요.'); };
+$('#fBlank').onclick = () => { pushUndo(); const c = newCanvas(baseW, baseH), g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, baseW, baseH); frames.splice(cur + 1, 0, { src: c, paint: null, delay: frames[cur].delay }); go(cur + 1); renderTimeline(); toast('빈 프레임을 넣었어요. ✎ 그리기로 그려 보세요.'); };
+$('#fSelAll').onclick = () => { sel = new Set(frames.map((_, i) => i)); renderTimeline(); };
+$('#applySel').onclick = () => { pushUndo(); const d = Math.max(20, +$('#selDelay').value || 100); sel.forEach(i => frames[i].delay = d); renderTimeline(); drawStage(); };
+$('#applyAll').onclick = () => { pushUndo(); const d = Math.max(20, +$('#allDelay').value || 100); frames.forEach(f => f.delay = d); renderTimeline(); drawStage(); };
+
+/* ================= 글자 ================= */
+function renderTexts() {
+  const box = $('#texts');
+  if (!texts.length) { box.innerHTML = '<div class="hint">아직 글자가 없어요. 추가한 뒤 "T 글자 위치" 모드에서 작업판을 눌러 옮길 수 있어요.</div>'; return; }
+  box.innerHTML = texts.map((t, i) => `<div class="t ${i === actText ? 'act' : ''}" data-i="${i}">
+    <textarea rows="2" data-k="text" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:4px 7px">${t.text.replace(/</g, '&lt;')}</textarea>
+    <div class="row"><label style="min-width:0">크기</label><input type="number" data-k="size" value="${t.size}" style="width:60px">
+      <input type="color" data-k="color" value="${t.color}" title="글자색"><input type="color" data-k="stroke" value="${t.stroke}" title="테두리색">
+      <input type="number" data-k="strokeW" value="${t.strokeW}" min="0" max="20" style="width:48px" title="테두리 두께"></div>
+    <div class="row"><label style="min-width:0">프레임</label><input type="number" data-k="from" value="${t.from}" min="1" style="width:56px">~<input type="number" data-k="to" value="${t.to}" min="1" style="width:56px">
+      <label style="min-width:0"><input type="checkbox" data-k="bold" ${t.bold ? 'checked' : ''}> 굵게</label><span class="spacer"></span>
+      <button class="sm" data-act="pos" title="위·가운데·아래">위치</button><button class="sm" data-act="del">삭제</button></div></div>`).join('');
+}
+$('#tAdd').onclick = () => {
+  pushUndo();
+  texts.push({ text: '텍스트', size: Math.max(16, Math.round((crop ? crop.h : 400) / 10)), color: '#ffffff', stroke: '#000000', strokeW: 3, bold: true, x: .5, y: .85, from: 1, to: Math.max(1, frames.length || 1) });
+  actText = texts.length - 1; renderTexts(); setMode('text'); renderTimeline();
+};
+$('#texts').addEventListener('focusin', e => { const el = e.target.closest('.t'); if (el && +el.dataset.i !== actText) { actText = +el.dataset.i; document.querySelectorAll('#texts .t').forEach((x, k) => x.classList.toggle('act', k === actText)); drawStage(); } });
+let textEditT = 0;
+$('#texts').addEventListener('input', e => {
+  const el = e.target.closest('.t'), k = e.target.dataset.k; if (!el || !k) return;
+  const t = texts[+el.dataset.i];
+  if (!textEditT) pushUndo(); clearTimeout(textEditT); textEditT = setTimeout(() => { textEditT = 0; renderTimeline(); }, 600);
+  t[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? +e.target.value : e.target.value;
+  drawStage();
+});
+$('#texts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const i = +b.closest('.t').dataset.i;
+  pushUndo();
+  if (b.dataset.act === 'del') { texts.splice(i, 1); actText = Math.min(actText, texts.length - 1); }
+  if (b.dataset.act === 'pos') { const t = texts[i]; t.x = .5; t.y = t.y > .7 ? .15 : t.y < .3 ? .5 : .85; }
+  renderTexts(); renderTimeline(); drawStage();
+});
+
+/* ================= 크기 ================= */
+function outSize() { return [Math.max(16, +$('#outW').value || 16), Math.max(16, +$('#outH').value || 16)]; }
+function syncSize(src) {
+  if (!crop) return;
+  const p = $('#sizePreset').value, cw = crop.w, ch = crop.h;
+  let w, h;
+  if (p === 'orig') { w = cw; h = ch; }
+  else if (p[0] === 'w') { w = Math.min(+p.slice(1), Math.round(cw * 4)); h = w * ch / cw; }
+  else if (p[0] === 's') { w = h = +p.slice(1); }
+  else {
+    w = +$('#outW').value || cw; h = +$('#outH').value || ch;
+    if ($('#lock').checked) { if (src === 'h') w = h * cw / ch; else h = w * ch / cw; }
+  }
+  $('#outW').value = Math.round(w); $('#outH').value = Math.round(h);
+  const [W, H] = outSize();
+  $('#sizeInfo').textContent = Math.abs(W / H - cw / ch) > .02 ? '⚠ 자른 비율과 달라 늘어나요' : '';
+}
+$('#sizePreset').onchange = () => {
+  const p = $('#sizePreset').value;
+  if (p[0] === 's' && crop) { pushUndo(); cropAspect = 1; applyAspect(); renderTimeline(); drawStage(); }
+  syncSize();
+};
+$('#outW').oninput = () => { $('#sizePreset').value = 'custom'; syncSize('w'); };
+$('#outH').oninput = () => { $('#sizePreset').value = 'custom'; syncSize('h'); };
+$('#lock').onchange = () => syncSize();
+
+/* ================= GIF 인코더 ================= */
+// 미디언 컷 팔레트
+function medianCut(px, n) {
+  // px: Uint8Array RGB 샘플
+  const cnt = px.length / 3; let idx = new Uint32Array(cnt); for (let i = 0; i < cnt; i++) idx[i] = i;
+  const box = (a, b) => { let mn = [255, 255, 255], mx = [0, 0, 0]; for (let i = a; i < b; i++) { const o = idx[i] * 3; for (let c = 0; c < 3; c++) { const v = px[o + c]; if (v < mn[c]) mn[c] = v; if (v > mx[c]) mx[c] = v; } } const r = [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]]; const ax = r[0] >= r[1] && r[0] >= r[2] ? 0 : r[1] >= r[2] ? 1 : 2; return { a, b, ax, range: r[ax], score: r[ax] * Math.sqrt(b - a) }; };
+  const boxes = [box(0, cnt)];
+  while (boxes.length < n) {
+    let bi = -1, best = 0; boxes.forEach((b, i) => { if (b.b - b.a > 1 && b.range > 0 && b.score > best) { best = b.score; bi = i; } });
+    if (bi < 0) break;
+    const B = boxes[bi], sub = Array.from(idx.subarray(B.a, B.b)).sort((p, q) => px[p * 3 + B.ax] - px[q * 3 + B.ax]);
+    idx.set(sub, B.a); const m = B.a + (sub.length >> 1);
+    boxes.splice(bi, 1, box(B.a, m), box(m, B.b));
+  }
+  return boxes.map(b => { let s = [0, 0, 0]; for (let i = b.a; i < b.b; i++) { const o = idx[i] * 3; s[0] += px[o]; s[1] += px[o + 1]; s[2] += px[o + 2]; } const k = b.b - b.a || 1; return [Math.round(s[0] / k), Math.round(s[1] / k), Math.round(s[2] / k)]; });
+}
+function samplePixels(datas, max = 120000) {
+  const total = datas.reduce((a, d) => a + d.length / 4, 0), step = Math.max(1, Math.floor(total / max));
+  const out = new Uint8Array(Math.ceil(total / step) * 3 + 3); let o = 0;
+  for (const d of datas) for (let i = 0; i < d.length; i += 4 * step) { out[o++] = d[i]; out[o++] = d[i + 1]; out[o++] = d[i + 2]; }
+  return out.subarray(0, o);
+}
+function mapper(pal) {
+  const cache = new Int16Array(32768).fill(-1);
+  return (r, g, b) => {
+    const key = (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3); let v = cache[key];
+    if (v >= 0) return v;
+    let best = 1e9; for (let i = 0; i < pal.length; i++) { const p = pal[i], dr = p[0] - r, dg = p[1] - g, db = p[2] - b, d = dr * dr * 2 + dg * dg * 4 + db * db * 3; if (d < best) { best = d; v = i; } }
+    cache[key] = v; return v;
+  };
+}
+function indexize(d, w, h, pal, near, dither) {
+  const out = new Uint8Array(w * h);
+  if (!dither) { for (let i = 0, j = 0; j < out.length; i += 4, j++) out[j] = near(d[i], d[i + 1], d[i + 2]); return out; }
+  const buf = new Float32Array(w * h * 3); for (let i = 0, j = 0; j < w * h; i += 4, j++) { buf[j * 3] = d[i]; buf[j * 3 + 1] = d[i + 1]; buf[j * 3 + 2] = d[i + 2]; }
+  const cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const j = y * w + x, o = j * 3, r = cl(buf[o]), g = cl(buf[o + 1]), b = cl(buf[o + 2]);
+    const k = near(r | 0, g | 0, b | 0); out[j] = k; const p = pal[k], er = r - p[0], eg = g - p[1], eb = b - p[2];
+    const add = (xx, yy, f) => { if (xx < 0 || xx >= w || yy >= h) return; const q = (yy * w + xx) * 3; buf[q] += er * f; buf[q + 1] += eg * f; buf[q + 2] += eb * f; };
+    add(x + 1, y, 7 / 16); add(x - 1, y + 1, 3 / 16); add(x, y + 1, 5 / 16); add(x + 1, y + 1, 1 / 16);
+  }
+  return out;
+}
+class Bytes { constructor() { this.a = new Uint8Array(1 << 16); this.n = 0; } grow(k) { if (this.n + k > this.a.length) { const b = new Uint8Array(Math.max(this.a.length * 2, this.n + k)); b.set(this.a); this.a = b; } } b(v) { this.grow(1); this.a[this.n++] = v; } w(v) { this.b(v & 255); this.b(v >> 8 & 255); } s(str) { for (const c of str) this.b(c.charCodeAt(0)); } arr(x) { this.grow(x.length); this.a.set(x, this.n); this.n += x.length; } out() { return this.a.subarray(0, this.n); } }
+const TAB = new Int16Array(4096 * 256);
+function lzw(out, minSize, px) {
+  out.b(minSize);
+  const clear = 1 << minSize, eoi = clear + 1; let size = minSize + 1, next = eoi + 1;
+  const blk = new Uint8Array(255); let bl = 0, cur = 0, bits = 0;
+  const flush = () => { if (bl) { out.b(bl); out.arr(blk.subarray(0, bl)); bl = 0; } };
+  const emit = c => { cur |= c << bits; bits += size; while (bits >= 8) { blk[bl++] = cur & 255; cur >>>= 8; bits -= 8; if (bl === 255) flush(); } };
+  TAB.fill(0); emit(clear);
+  let pre = px[0];
+  for (let i = 1; i < px.length; i++) {
+    const k = px[i], key = pre << 8 | k, c = TAB[key];
+    if (c) { pre = c; continue; }
+    if (next > (1 << size) && size < 12) size++;
+    emit(pre);
+    if (next < 4096) TAB[key] = next++;
+    else { emit(clear); TAB.fill(0); next = eoi + 1; size = minSize + 1; }
+    pre = k;
+  }
+  if (next > (1 << size) && size < 12) size++;
+  emit(pre);
+  if (next < 4096) next++;
+  if (next > (1 << size) && size < 12) size++;
+  emit(eoi);
+  if (bits > 0) { blk[bl++] = cur & 255; if (bl === 255) flush(); }
+  flush(); out.b(0);
+}
+async function encodeGif(onProg) {
+  const [W, H] = outSize(), ncol = +$('#colors').value, dither = $('#dither').checked, local = $('#localPal').checked, loop = +$('#loop').value;
+  const datas = [];
+  for (let i = 0; i < frames.length; i++) { datas.push(renderFrame(i, W, H).getContext('2d').getImageData(0, 0, W, H).data); if (i % 5 === 0) { onProg(i / frames.length * .15, '프레임 그리는 중'); await tick(); } }
+  const padPal = p => { const a = p.slice(0, 256); while (a.length < 256) a.push([0, 0, 0]); return a; };
+  const palBytes = p => { const u = new Uint8Array(768); p.forEach((c, i) => u.set(c, i * 3)); return u; };
+  let gPal, gNear;
+  if (!local) { onProg(.16, '색 고르는 중'); await tick(); gPal = medianCut(samplePixels(datas), ncol); gNear = mapper(gPal); }
+  const o = new Bytes();
+  o.s('GIF89a'); o.w(W); o.w(H);
+  if (!local) { o.b(0xF7); o.b(0); o.b(0); o.arr(palBytes(padPal(gPal))); } else { o.b(0x70); o.b(0); o.b(0); }
+  if (loop !== -1) { o.b(0x21); o.b(0xFF); o.b(11); o.s('NETSCAPE2.0'); o.b(3); o.b(1); o.w(loop); o.b(0); }
+  for (let i = 0; i < frames.length; i++) {
+    let pal = gPal, near = gNear;
+    if (local) { pal = medianCut(samplePixels([datas[i]], 60000), ncol); near = mapper(pal); }
+    const idx = indexize(datas[i], W, H, pal, near, dither);
+    o.b(0x21); o.b(0xF9); o.b(4); o.b(0x04); o.w(Math.max(2, Math.round(frames[i].delay / 10))); o.b(0); o.b(0);
+    o.b(0x2C); o.w(0); o.w(0); o.w(W); o.w(H);
+    if (local) { o.b(0x87); o.arr(palBytes(padPal(pal))); } else o.b(0);
+    lzw(o, 8, idx);
+    onProg(.2 + .8 * (i + 1) / frames.length, `압축 중 ${i + 1}/${frames.length}`); await tick();
+  }
+  o.b(0x3B);
+  return new Blob([o.out()], { type: 'image/gif' });
+}
+
+$('#make').onclick = async () => {
+  if (!frames.length) return;
+  if (playing) togglePlay();
+  const btn = $('#make'); btn.disabled = true; $('#prog').hidden = false;
+  const t0 = performance.now();
+  try {
+    const blob = await encodeGif((p, m) => { $('#progBar').style.width = (p * 100).toFixed(1) + '%'; $('#progTxt').textContent = m; });
+    if (lastResult) URL.revokeObjectURL(lastResult);
+    const url = lastResult = URL.createObjectURL(blob), [W, H] = outSize();
+    const total = frames.reduce((a, f) => a + f.delay, 0);
+    $('#result').innerHTML = `<img src="${url}" alt="결과 GIF">
+      <div class="row"><span class="big">${fmtBytes(blob.size)}</span><span class="hint">${W}×${H} · ${frames.length}프레임 · ${(total / 1000).toFixed(2)}초 · ${((performance.now() - t0) / 1000).toFixed(1)}초 걸림</span></div>
+      ${blob.size > 10 * 1048576 ? '<div class="hint" style="color:var(--bad)">10MB가 넘어요. 올릴 곳의 용량 제한을 확인하세요.</div>' : ''}
+      <div class="row"><input id="fname" value="my.gif" style="flex:1"><button class="pri" id="dl">내려받기</button></div>`;
+    $('#dl').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = ($('#fname').value || 'my').replace(/\.gif$/i, '') + '.gif'; document.body.appendChild(a); a.click(); a.remove(); };
+  } catch (e) { console.error(e); toast('만드는 중 문제가 생겼어요: ' + e.message); }
+  btn.disabled = false; $('#prog').hidden = true;
+};
+
+/* ================= 전체 갱신 / 단축키 ================= */
+function renderAll() { fitStage(); syncSize(); renderTimeline(); renderTexts(); drawStage(); }
+$('#undo').onclick = undo; $('#redo').onclick = redo;
+window.addEventListener('resize', () => { fitStage(); drawStage(); });
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (k === ' ') { e.preventDefault(); frames.length && togglePlay(); }
+  else if (k === 'arrowleft') { e.preventDefault(); go(cur - 1); }
+  else if (k === 'arrowright') { e.preventDefault(); go(cur + 1); }
+  else if (k === 'delete' || k === 'backspace') { if (frames.length) delSel(); }
+  else if ({ v: 1, c: 1, b: 1, e: 1, t: 1 }[k]) setMode({ v: 'view', c: 'crop', b: 'brush', e: 'eraser', t: 'text' }[k]);
+});
+updUndo(); renderAll();
+</script>
+<script src="embed.js"></script>
+</body>
+</html>
