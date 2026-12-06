@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상태창 · 소개 페이지 생성기</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#dde1e7;--text:#1d2330;--sub:#6b7280;--ac:#4f6ef7;--bad:#e5484d;--warn:#d97706;--ok:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0 8px 0 0}
+.spacer{flex:1}
+select,input,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input:not([type]),textarea,select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;width:100%}
+input[type=color]{width:36px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;flex:0 0 36px}
+textarea{resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--ac)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.del{color:var(--bad)}
+button.sm{padding:2px 8px;font-size:12px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{padding:7px 11px;position:relative}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tab:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.tab .q{position:absolute;top:-6px;right:-6px;background:var(--warn);color:#fff;font-size:10px;border-radius:9px;padding:0 5px}
+.tabsep{width:1px;background:var(--line);margin:0 4px}
+main{display:grid;grid-template-columns:minmax(340px,440px) 1fr;gap:16px;padding:16px 20px 0}
+.wide{padding:0 20px 20px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+details.card>summary{font-weight:700;cursor:pointer;font-size:14px}
+details.card[open]>summary{margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row>label{flex:0 0 72px;color:var(--sub);font-size:12.5px}
+.hint{color:var(--sub);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:4px 10px;border-radius:14px}
+.chip.on{background:#eef1ff;border-color:var(--ac);color:var(--ac);font-weight:600}
+.item{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;background:#fafbfc}
+.vgrid{display:grid;grid-template-columns:1fr 1fr 88px auto;gap:6px;margin-bottom:6px}
+.themes{display:flex;gap:6px;flex-wrap:wrap}
+.theme{display:flex;align-items:center;gap:4px;padding:3px 8px;font-size:12px}
+.theme i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid #0002}
+.preview{border:1px solid var(--line);border-radius:8px;min-height:120px}
+.preview.check{background:repeating-conic-gradient(#eef0f3 0 25%,#fff 0 50%) 0 0/16px 16px}
+.preview.light{background:#fff}
+.preview.dark{background:#17181c}
+iframe{width:100%;border:0;display:block;min-height:120px;background:transparent}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:2px 8px;font-size:12px}
+.seg button.on{background:var(--ac);color:#fff}
+.out-head{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:12px 0 6px;flex-wrap:wrap}
+.count{font-weight:600}
+.count.over{color:var(--bad)}
+.count.fit{color:var(--ok)}
+.badge{font-size:12px;padding:2px 8px;border-radius:10px;background:#fff4e5;color:var(--warn)}
+.badge.err{background:#fde8e8;color:var(--bad)}
+.tblwrap{overflow-x:auto}
+table.pt{border-collapse:collapse;width:100%;font-size:12.5px;min-width:900px}
+table.pt th,table.pt td{border:1px solid var(--line);padding:3px;text-align:center}
+table.pt input,table.pt select{padding:3px 4px;font-size:12.5px}
+table.pt select{width:46px}
+.guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.guide{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fafbfc}
+.guide b{display:block;margin-bottom:4px}
+.guide ul{margin:0 0 6px;padding-left:18px}
+.guide li{word-break:break-all;font-size:12.5px}
+.guide a{color:var(--ac)}
+.guide .note{font-size:12px;color:var(--sub);margin:0 0 6px;white-space:pre-line}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a href="./" style="color:#6b7280;text-decoration:none;font-size:13px">← 홈</a>
+  <h1>상태창 · 소개 페이지 생성기</h1>
+  <label class="hint" for="platform">플랫폼</label>
+  <select id="platform" style="width:auto"></select>
+  <div class="tabs" id="tabs"></div>
+  <span class="spacer"></span>
+  <button class="sm" id="exportJson" title="설정을 JSON 파일로 저장">내보내기</button>
+  <button class="sm" id="importJson" title="JSON 파일에서 설정 불러오기">불러오기</button>
+  <input type="file" id="importFile" accept=".json,application/json" class="hide">
+</header>
+<div id="platNote" class="hint" style="padding:6px 20px 0"></div>
+
+<main>
+  <!-- 왼쪽: 입력 -->
+  <section>
+    <!-- 고정 콘텐츠 (HTML / JSX / 마크다운) -->
+    <div id="fixedEditor">
+      <div class="card">
+        <h2>소개 페이지 내용</h2>
+        <div class="row"><label>제목</label><input data-f="title"></div>
+        <div class="row"><label>부제</label><input data-f="subtitle"></div>
+        <div class="row"><label>이미지</label><input data-f="image" placeholder="https://... 또는 {{img::코드}} (비우면 생략)"></div>
+        <p class="hint" id="mdHint">마크다운 탭: 접기를 켠 섹션은 :::fold 로 만들고 내용을 모두 - 목록으로 바꿉니다. 물결표(~)는 ～로, 짝이 안 맞는 백틱은 ‵로, 주소는 인용구로 옮기는 등 마크다운 규칙을 자동 적용합니다.</p>
+      </div>
+      <div class="card">
+        <h2>섹션 <button class="sm" id="addSection">+ 섹션 추가</button></h2>
+        <div id="sections"></div>
+      </div>
+    </div>
+
+    <!-- 명령어 -->
+    <div id="cmdEditor" class="hide">
+      <div class="card">
+        <h2>프리셋 <span class="hint">눌러서 명령어로 추가</span></h2>
+        <div class="chips" id="presets"></div>
+      </div>
+      <div class="card">
+        <h2>명령어 목록 <span><button class="sm" id="dupCmd">복제</button> <button class="sm" id="addCmd">+ 빈 명령어</button></span></h2>
+        <div class="chips" id="cmdChips"></div>
+        <div class="row"><label>명령어</label><input data-c="name" placeholder="!상태창"></div>
+        <div class="row"><label>창 제목</label><input data-c="title" placeholder="상태창 (비우면 생략)"></div>
+        <div class="row"><label>배치</label>
+          <select data-c="layout">
+            <option value="list">한 줄에 하나씩</option>
+            <option value="inline">한 줄에 이어서 ( · 구분)</option>
+          </select>
+        </div>
+        <div class="row" id="mdStyleRow"><label>마크다운</label>
+          <select data-c="mdStyle">
+            <option value="list">목록 (- 이름: 값)</option>
+            <option value="block">코드블록 (```상태창 … ```)</option>
+          </select>
+        </div>
+        <div class="row"><label>압축 단계</label>
+          <select data-c="compress">
+            <option value="0">0 · 기본</option>
+            <option value="1">1 · 줄바꿈·글꼴 스타일 제거, 색상 축약</option>
+            <option value="2">2 · + 테두리 제거, 막대를 숫자로</option>
+            <option value="3">3 · 최소 (굵은 글씨 제거)</option>
+          </select>
+        </div>
+        <div class="row" style="justify-content:flex-end"><button class="sm del" id="delCmd">이 명령어 삭제</button></div>
+      </div>
+      <div class="card">
+        <h2>변수 <button class="sm" id="addVar">+ 변수 추가</button></h2>
+        <div class="vgrid hint"><span>이름</span><span>예시값</span><span>타입</span><span></span></div>
+        <div id="vars"></div>
+        <p class="hint">코드 틀에는 <b>{{이름}}</b> 자리로 들어가고, 미리보기와 글자수는 예시값으로 채워서 계산합니다.<br>
+        타입: 글자 · 숫자 · 막대(0~100 게이지) · 선택지(정해진 값 중 하나) · 목록(여러 개를 쉼표로)</p>
+      </div>
+    </div>
+
+    <div class="card" id="themeCard">
+      <h2>테마 <button class="sm hide" id="themeAll">이 색을 모든 명령어에 적용</button></h2>
+      <div class="themes" id="themes"></div>
+      <div class="row" style="margin-top:10px"><label>직접 선택</label>
+        <span class="hint">배경</span><input type="color" data-col="bg">
+        <span class="hint">글자</span><input type="color" data-col="fg">
+        <span class="hint">강조</span><input type="color" data-col="accent">
+      </div>
+    </div>
+  </section>
+
+  <!-- 오른쪽: 결과 -->
+  <section>
+    <div class="card">
+      <h2>미리보기
+        <span><span class="hint" id="pvHint"></span>
+        <span class="seg" id="pvBg"><button data-bg="check">체크</button><button data-bg="light">밝게</button><button data-bg="dark">어둡게</button></span></span>
+      </h2>
+      <div class="preview" id="pvWrap"><iframe id="pv" sandbox="allow-same-origin"></iframe></div>
+
+      <div class="out-head">
+        <strong id="codeLabel">① 코드</strong>
+        <span><span class="count" id="count"></span> <span id="warn"></span></span>
+        <span>
+          <button class="sm hide" id="resetCustom">자동 생성으로 되돌리기</button>
+          <button class="hide" id="compressBtn" title="제한 글자수에 맞을 때까지 스타일을 줄입니다">압축</button>
+          <button class="pri" id="copyCode">코드 복사</button>
+        </span>
+      </div>
+      <textarea id="code" rows="12" spellcheck="false"></textarea>
+      <p class="hint" id="codeHint"></p>
+
+      <div id="instrBox" class="hide">
+        <div class="out-head">
+          <strong>② 캐릭터 프롬프트에 붙일 지시문</strong>
+          <span class="count" id="instrCount"></span>
+          <span>
+            <label class="hint"><input type="checkbox" id="includeCode"> 지시문에 코드 틀 포함</label>
+            <button class="sm" id="copyAllInstr">모든 명령어 지시문 복사</button>
+            <button class="pri" id="copyInstr">지시문 복사</button>
+          </span>
+        </div>
+        <textarea id="instr" rows="9" readonly spellcheck="false"></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="wide">
+  <details class="card" id="guideBox" open>
+    <summary>가이드 모음집</summary>
+    <div class="guides" id="guides"></div>
+    <p class="hint">각 플랫폼 공식 가이드를 읽고 표의 지원 여부·제한에 반영했습니다 (2026년 12월 기준). 링크를 추가하려면 칸 아래 입력창에 주소를 넣고 Enter.</p>
+  </details>
+
+  <details class="card">
+    <summary>플랫폼별 지원 형식 · 제한 편집</summary>
+    <div class="row" style="justify-content:flex-end"><button class="sm" id="addPlat">+ 플랫폼</button> <button class="sm" id="resetPlat">기본값으로</button></div>
+    <div class="tblwrap"><table class="pt" id="platTable"></table></div>
+    <p class="hint">O 지원 · X 미지원(탭 비활성화) · ? 미확인(사용 가능, 주의 표시).
+      출력 제한 = 명령어 결과(예시값 채운 기준) · 지시문 제한 = ② 지시문 · 소개 제한 = HTML/JSX/마크다운 소개 (0이면 없음).
+      여기서 고친 내용은 이 브라우저에 저장되고, 내보내기 파일에도 들어갑니다.</p>
+  </details>
+
+  <div class="row" style="justify-content:flex-end">
+    <button class="sm del" id="resetAll">전체 초기화</button>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   기본 플랫폼 목록 (화면 아래 표에서도 추가·수정 가능)
+   html/jsx/md/cmdHtml/cmdJsx/cmdMd: 'O' 지원, 'X' 미지원, '?' 미확인
+   limit: 명령어 출력 글자수 / instrLimit: 지시문(명령어 내용) 글자수
+   pageLimit: 소개 글자수 / mdRules: 마크다운 특수문자 규칙 적용
+   ========================================================= */
+const PLATFORM_VER = 2;
+const PLATFORMS = [
+  { name: '제한 없음', html: 'O', jsx: 'O', md: 'O', cmdHtml: 'O', cmdJsx: 'O', cmdMd: 'O', limit: 0, instrLimit: 0, pageLimit: 0, mdRules: false,
+    note: '', guides: [] },
+  { name: '젤로', html: 'O', jsx: '?', md: 'O', cmdHtml: 'O', cmdJsx: '?', cmdMd: '?', limit: 500, instrLimit: 500, pageLimit: 50000, mdRules: false,
+    note: '상태창 변수 500자 · 명령어 내용(안 보임) 500자, 명령어 10개·이름 20자(띄어쓰기 없이)\n소개 100~50,000자, 마크다운 또는 HTML. HTML 스타일은 style="…"만 (<style>·@media·스크립트는 빠짐)\n상태창은 위젯(템플릿·인물별·직접 쓰기)으로도 만들 수 있음. 값이 많을수록 답변이 짧아짐',
+    guides: [
+      { t: '젤로 이용가이드', u: 'https://zellochat.kr/guide' },
+      { t: '1단계 · 세계관 (명령어·위젯)', u: 'https://zellochat.kr/guide/char-step1' },
+      { t: '3단계 · 소개글 (마크다운·HTML)', u: 'https://zellochat.kr/guide/char-step3' },
+    ] },
+  { name: '케이브덕', html: 'O', jsx: 'X', md: 'O', cmdHtml: 'O', cmdJsx: 'X', cmdMd: '?', limit: 0, instrLimit: 0, pageLimit: 15000, mdRules: false,
+    note: '사용자 별도 설명 15,000자 (태그·스타일·공백 포함). 인라인 style만, <style>·React/JSX 불가\n허용 태그: div p span b strong i em br hr img a / 불가: h1~h6 table ul ol li details\n위젯은 HTML + {{상태값}}, 분량은 비밀설정 글자수와 공유',
+    guides: [
+      { t: '케이브덕 가이드', u: 'https://docs.channel.io/caveduckdocs/ko' },
+      { t: '사용자 별도 설명 가이드', u: 'https://docs.caveduck.io/ko/articles/-%EC%82%AC%EC%9A%A9%EC%9E%90-%EB%B3%84%EB%8F%84-%EC%84%A4%EB%AA%85-%EA%B0%80%EC%9D%B4%EB%93%9C-97f264da' },
+      { t: '크리에이터 위젯 제작', u: 'https://docs.caveduck.io/ko/articles/-%ED%81%AC%EB%A6%AC%EC%97%90%EC%9D%B4%ED%84%B0-%EC%9C%84%EC%A0%AF-%EC%A0%9C%EC%9E%91-ba01eb34' },
+    ] },
+  { name: '누아룸', html: 'O', jsx: 'X', md: 'O', cmdHtml: 'O', cmdJsx: '?', cmdMd: '?', limit: 10000, instrLimit: 800, pageLimit: 50000, mdRules: false,
+    note: '상태창 HTML 카드 10,000자·폭 480px, {{항목}} 자리 사용 / JSX 카드 30,000자 (props 방식이라 {{ }} 틀과 다름)\nAI 답변 속 HTML은 글자 그대로 보이므로 상태창은 카드 기능에 넣을 것. OOC 프롬프트 800자\n작품 소개 50,000자 (HTML·마크다운), 인트로 2,000자, JSX는 인트로에서 실행 안 됨',
+    guides: [
+      { t: '누아룸 가이드', u: 'https://www.nuaroom.io/guide' },
+      { t: '상태창 카드 꾸미기 (HTML)', u: 'https://www.nuaroom.io/guide#studio-status-design' },
+      { t: '상태창 카드 꾸미기 (JSX)', u: 'https://www.nuaroom.io/guide#studio-status-jsx' },
+    ] },
+  { name: '나인테일즈', html: '?', jsx: 'O', md: 'O', cmdHtml: '?', cmdJsx: 'O', cmdMd: '?', limit: 0, instrLimit: 500, pageLimit: 0, mdRules: false,
+    note: '소개 페이지는 마크다운 일부 (### 소제목, - 목록, > 인용, **굵게})\n상태창은 "채팅 도구" (JSX 가져오기 / 직접 만들기), 변수는 {var.이름} 형식\n명령어 처리 프롬프트 500자, 캐릭터 프롬프트 30,000자',
+    guides: [
+      { t: '캐릭터 만들기', u: 'https://ninetales.ai/guide/how-to-create' },
+      { t: '캐릭터 시트 · 설정집', u: 'https://ninetales.ai/guide/character-sheet-lore' },
+    ] },
+  { name: '팅글', html: '?', jsx: '?', md: 'O', cmdHtml: '?', cmdJsx: '?', cmdMd: 'O', limit: 0, instrLimit: 0, pageLimit: 0, mdRules: false,
+    note: '마크다운은 소설 형식에서만 지원 (굵게·기울임·취소선·인용·코드블록·구분선)\n상태창은 ```상태창 코드블록 예시가 공식 안내 → 명령어 마크다운에서 "코드블록" 선택\n통합형 프롬프트 50,000자 + 설정집 10,000자',
+    guides: [
+      { t: '팅글 사용자 가이드', u: 'https://tingle-chat.notion.site/35ee6efc506a809d8a5eec146b78b123' },
+      { t: '마크다운 문법', u: 'https://tingle-chat.notion.site/42be6efc506a8051a540c38ad7aaf1c0' },
+    ] },
+  { name: '위프', html: 'X', jsx: 'X', md: 'O', cmdHtml: 'X', cmdJsx: 'X', cmdMd: 'O', limit: 0, instrLimit: 0, pageLimit: 0, mdRules: true,
+    note: '마크다운만 가능. 링크·이미지 링크·자동 링크·체크리스트·표 안 <br> 작동 안 함\n:::fold 제목 ~ ::: 접기 사용 가능 (안은 - 목록만, 빈 줄·코드블록 금지)\n~ → ～, 이모티콘 속 ` → ‵, 주소는 > 인용구 안에, {{img::…}} 코드는 따로 한 줄',
+    guides: [
+      { t: '위프 콘텐츠 정책', u: 'https://www.whif.io/policy/content' },
+    ] },
+  { name: '티키타', html: '?', jsx: '?', md: '?', cmdHtml: '?', cmdJsx: '?', cmdMd: '?', limit: 0, instrLimit: 0, pageLimit: 0, mdRules: false,
+    note: '가이드 링크 없음 · 지원 형식 확인 필요', guides: [] },
+];
+
+const TABS = [
+  { key: 'html',    label: 'HTML',          cmd: false, kind: 'html' },
+  { key: 'jsx',     label: 'JSX',           cmd: false, kind: 'jsx' },
+  { key: 'md',      label: '마크다운',      cmd: false, kind: 'md' },
+  { key: 'cmdHtml', label: '명령어 HTML',   cmd: true,  kind: 'html' },
+  { key: 'cmdJsx',  label: '명령어 JSX',    cmd: true,  kind: 'jsx' },
+  { key: 'cmdMd',   label: '명령어 마크다운', cmd: true, kind: 'md' },
+];
+
+const THEMES = [
+  { name: '다크 핑크',   bg: '#1e1f26', fg: '#e8e8ee', accent: '#ff8fab' },
+  { name: '다크 블루',   bg: '#161b26', fg: '#e6e9f0', accent: '#6ea8fe' },
+  { name: '퍼플 나이트', bg: '#1b1726', fg: '#eee6ff', accent: '#bb88ff' },
+  { name: '블랙 골드',   bg: '#111111', fg: '#eeeeee', accent: '#ddaa44' },
+  { name: '라이트 베이지', bg: '#f7f3ee', fg: '#3a332c', accent: '#b5835a' },
+  { name: '민트',       bg: '#eefaf6', fg: '#1f3b33', accent: '#22aa77' },
+  { name: '화이트 미니멀', bg: '#ffffff', fg: '#222222', accent: '#666666' },
+];
+
+const VTYPES = { text: '글자', num: '숫자', bar: '막대', choice: '선택지', list: '목록' };
+
+const PRESETS = [
+  { name: '!상태창', title: '상태창', layout: 'list', vars: [
+    { n: '시간', ex: '밤 11시', d: '현재 시각', t: 'text' },
+    { n: '현재위치', ex: '카페 2층', d: '지금 있는 장소', t: 'text' },
+    { n: '기분', ex: '설렘', d: '캐릭터의 기분', t: 'choice', opt: '좋음/설렘/보통/짜증/슬픔' },
+    { n: '호감도', ex: '72', d: '유저에 대한 호감도', t: 'bar' },
+    { n: '속마음', ex: '오늘은 좀 더 같이 있고 싶다', d: '캐릭터의 속마음 한 줄', t: 'text' },
+  ] },
+  { name: '!관계', title: '관계', layout: 'inline', vars: [
+    { n: '관계', ex: '썸', d: '현재 관계 한 단어', t: 'choice', opt: '모르는 사이/지인/친구/썸/연인' },
+    { n: '호감도', ex: '72', d: '', t: 'bar' },
+    { n: '신뢰도', ex: '55', d: '', t: 'bar' },
+    { n: '한마디', ex: '귀찮은데 신경 쓰이는 애', d: '캐릭터가 본 유저 한 줄 평', t: 'text' },
+  ] },
+  { name: '!기록', title: '기록', layout: 'list', vars: [
+    { n: '날짜', ex: '3일째', d: '이야기 속 날짜', t: 'text' },
+    { n: '사건', ex: '카페에서 재회, 비 때문에 같이 귀가', d: '지금까지 있었던 주요 사건', t: 'list' },
+    { n: '다음목표', ex: '주말 약속 잡기', d: '앞으로의 목표나 떡밥', t: 'text' },
+  ] },
+  { name: '!소지품', title: '소지품', layout: 'list', vars: [
+    { n: '돈', ex: '12000', d: '가진 돈(원)', t: 'num' },
+    { n: '아이템', ex: '우산, 휴대폰, 열쇠', d: '가진 물건', t: 'list' },
+  ] },
+  { name: '!스탯', title: '스탯', layout: 'inline', vars: [
+    { n: 'HP', ex: '80', d: '체력', t: 'bar' },
+    { n: 'MP', ex: '45', d: '마력', t: 'bar' },
+    { n: '레벨', ex: '7', d: '', t: 'num' },
+    { n: '상태이상', ex: '없음', d: '', t: 'choice', opt: '없음/독/출혈/기절' },
+  ] },
+];
+
+const STORE = 'status-gen-v1';
+const clone = o => JSON.parse(JSON.stringify(o));
+const mkCmd = (p, theme = THEMES[0]) => ({ mdStyle: 'list', ...clone(p), bg: theme.bg, fg: theme.fg, accent: theme.accent, compress: 0, custom: null, customMd: null });
+const DEFAULT = () => ({
+  platform: 1, tab: 'cmdHtml', cur: 0, includeCode: false, pvBg: 'check', platVer: PLATFORM_VER,
+  platforms: clone(PLATFORMS),
+  fixed: {
+    title: '캐릭터 이름', subtitle: '한 줄 소개를 적어주세요', image: '',
+    bg: '#1e1f26', fg: '#e8e8ee', accent: '#ff8fab', custom: null, customMd: null,
+    sections: [
+      { h: '기본 정보', b: '나이: 24\n직업: 카페 사장', fold: false },
+      { h: '성격', b: '겉으로는 무뚝뚝하지만 정이 많다.', fold: false },
+      { h: '🔒 비밀', b: '사실 유저를 예전부터 알고 있었다.\n20~22세 무렵 같은 동네에 살았다.', fold: true },
+    ],
+  },
+  cmds: [mkCmd(PRESETS[0]), mkCmd(PRESETS[1], THEMES[4])],
+});
+
+// 오래된 저장값이나 불러온 파일을 현재 구조에 맞춤
+function normalize(o) {
+  const d = DEFAULT();
+  if (!o || typeof o !== 'object' || !Array.isArray(o.cmds) || !o.cmds.length) throw new Error('형식이 맞지 않습니다');
+  const s = { ...d, ...o, fixed: { ...d.fixed, ...(o.fixed || {}) } };
+  if (!Array.isArray(s.platforms) || !s.platforms.length || (s.platVer || 0) < PLATFORM_VER) { s.platforms = d.platforms; s.platVer = PLATFORM_VER; }
+  const pd = PLATFORMS[0];
+  s.platforms = s.platforms.map(p => ({ ...pd, guides: [], ...p }));
+  if (!Array.isArray(s.fixed.sections)) s.fixed.sections = [];
+  s.fixed.sections = s.fixed.sections.map(x => ({ h: '', b: '', fold: false, ...x }));
+  s.cmds = s.cmds.map(c => ({ name: '', title: '', layout: 'list', mdStyle: 'list', bg: '#1e1f26', fg: '#e8e8ee', accent: '#ff8fab', compress: 0, custom: null, customMd: null, ...c,
+    vars: (c.vars || []).map(v => ({ n: '', ex: '', d: '', t: 'text', opt: '', ...v })) }));
+  if (!s.platforms[s.platform]) s.platform = 0;
+  if (!s.cmds[s.cur]) s.cur = 0;
+  if (!TABS.some(t => t.key === s.tab)) s.tab = 'cmdHtml';
+  return s;
+}
+
+let S;
+try { S = normalize(JSON.parse(localStorage.getItem(STORE))); } catch { S = DEFAULT(); }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch {} };
+
+/* ---------- 유틸 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const br = s => esc(s).replace(/\n/g, '<br>');
+const len = s => [...s].length;
+const tab = () => TABS.find(t => t.key === S.tab);
+const plat = () => S.platforms[S.platform] || S.platforms[0];
+const cmd = () => S.cmds[S.cur];
+const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#000000';
+const shortHex = s => s.replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3(?![0-9a-f])/gi, '#$1$2$3');
+const minify = s => shortHex(s.replace(/>\s*\n\s*</g, '><').replace(/;"/g, '"').trim());
+const validVars = c => c.vars.filter(v => v.n.trim());
+const colorTarget = () => tab().cmd ? cmd() : S.fixed;
+const customKey = t => t.kind === 'md' ? 'customMd' : 'custom';
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); }
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast(what + ' 복사됨');
+}
+
+/* ---------- 생성: 고정 HTML (h태그·표·목록 없이 div/p/b만: 케이브덕 등 호환) ---------- */
+function genFixed(f) {
+  const ac = color(f.accent), p = [];
+  p.push(`<div style="max-width:600px;margin:auto;padding:20px;background:${color(f.bg)};color:${color(f.fg)};border-radius:12px;line-height:1.6;box-sizing:border-box">`);
+  if (f.image) p.push(/^\{\{img::/.test(f.image) ? esc(f.image) : `<img src="${esc(f.image)}" alt="" style="display:block;max-width:100%;height:auto;border-radius:8px">`);
+  if (f.title) p.push(`<div style="margin-top:8px;font-size:22px;font-weight:700;color:${ac}">${esc(f.title)}</div>`);
+  if (f.subtitle) p.push(`<p style="margin:0;opacity:.7">${br(f.subtitle)}</p>`);
+  for (const s of f.sections) {
+    if (s.h) p.push(`<div style="margin:16px 0 4px;padding-left:8px;border-left:3px solid ${ac};font-size:17px;font-weight:700">${esc(s.h)}</div>`);
+    if (s.b) p.push(`<p style="margin:0">${br(s.b)}</p>`);
+  }
+  p.push('</div>');
+  return p.join('\n');
+}
+
+/* ---------- 마크다운 규칙 (위프 에디터 기준) ---------- */
+const URL_RE = /<?(https?:\/\/[^\s<>)]+)>?/g;
+function mdLine(line, opt = {}) {
+  if (/^\s*\{\{img::.*\}\}\s*$/.test(line)) return { line: line.trim(), urls: [] };   // 플랫폼 이미지 코드는 그대로
+  const urls = [];
+  let s = line;
+  s = s.replace(/^(\s*)- \[ \]\s?/, '$1- ☐ ').replace(/^(\s*)- \[[xX]\]\s?/, '$1- ☑ ');      // 체크리스트
+  s = s.replace(/\[!\[([^\]]*)\]\([^)]*\)\]\(([^)]*)\)/g, (_, a, u) => { urls.push(u); return a; }); // 이미지 링크
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, a, u) => { urls.push(u); return a; });              // 링크
+  if (!/^\s*>/.test(s)) s = s.replace(URL_RE, (_, u) => { urls.push(u); return ''; }).replace(/\s{2,}/g, ' ').trimEnd();
+  s = s.replace(/(?<!~)~(?!~)/g, '～');                                                       // 물결표
+  if (((s.match(/`/g) || []).length) % 2) s = s.replace(/`/g, '‵');                          // 짝 없는 백틱
+  s = s.replace(/(^|[\s(])([^\s`]*_[^\s`_]+_[^\s`]*)(?=$|[\s),.!?])/g, '$1`$2`');           // 밑줄 아이디
+  if (opt.inFold) s = s.replace(/^```.*$/, '');
+  return { line: s, urls };
+}
+function genMd(f) {
+  const out = [];
+  const push = (...l) => out.push(...l);
+  if (f.title) push('# ' + mdLine(f.title).line, '');
+  if (f.subtitle) { f.subtitle.split('\n').forEach(l => push(mdLine(l).line)); push(''); }
+  if (f.image) push(/^\{\{img::/.test(f.image) ? f.image.trim() : `![](${f.image.trim()})`, '');
+  let prevFold = false;
+  f.sections.forEach(s => {
+    if (s.fold) {
+      if (prevFold) push('---', '');
+      push(`:::fold ${mdLine(s.h || '접기').line}`);
+      s.b.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+        const r = mdLine(l, { inFold: true }); if (!r.line.trim()) return;
+        const t = r.line.replace(/^[-*]\s+/, '').replace(/^\d+\.\s+/, '');
+        push('- ' + t + (r.urls.length ? ' ' + r.urls.join(' ') : ''));
+      });
+      push(':::', '');
+      prevFold = true;
+    } else {
+      if (prevFold) { push('---', ''); }
+      prevFold = false;
+      if (s.h) push('## ' + mdLine(s.h).line);
+      const lines = s.b.split('\n');
+      lines.forEach((l, i) => {
+        const r = mdLine(l);
+        if (r.line.trim() || !r.urls.length) push(r.line);
+        if (r.urls.length) { r.urls.forEach(u => push('> ' + u)); if (i < lines.length - 1) push(''); }
+      });
+      push('');
+    }
+  });
+  // 인용구가 끝나면 빈 줄
+  const res = [];
+  out.forEach((l, i) => { res.push(l); if (/^>/.test(l) && out[i + 1] !== undefined && out[i + 1] !== '' && !/^>/.test(out[i + 1])) res.push(''); });
+  return res.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* ---------- 생성: 명령어 HTML 틀 ----------
+   압축 단계  0: 기본 / 1: 줄바꿈·글꼴 스타일 제거, 색 축약
+             2: + 테두리 제거, 막대→숫자 / 3: + 굵은 글씨 제거 */
+function genCmd(c, lv = +c.compress || 0) {
+  const ac = color(c.accent), inline = c.layout === 'inline';
+  const label = n => lv >= 3 ? `${n}:` : `<b>${n}</b>`;
+  const rows = validVars(c).map(v => {
+    const n = esc(v.n.trim()), ph = `{{${n}}}`;
+    if (v.t === 'bar') {
+      if (lv >= 2) return { bar: false, html: `${label(n)} ${ph}%` };
+      return { bar: true, html: `${label(n)} ${ph}<div style="background:#8884"><div style="width:${ph}%;height:5px;background:${ac}"></div></div>` };
+    }
+    return { bar: false, html: `${label(n)} ${ph}` };
+  });
+  let st = `padding:${lv >= 3 ? '8px' : '10px 12px'};background:${color(c.bg)};color:${color(c.fg)}`;
+  if (lv < 2) st += `;border-left:3px solid ${ac}`;
+  if (lv < 1) st += ';font-size:14px;line-height:1.6';
+  const p = [`<div style="${st}">`];
+  if (c.title) p.push((lv >= 2 ? `<b>${esc(c.title)}</b>` : `<b style="color:${ac}">${esc(c.title)}</b>`) + '<br>');
+  if (inline) {
+    const txt = rows.filter(r => !r.bar).map(r => r.html), bars = rows.filter(r => r.bar).map(r => r.html);
+    if (txt.length) p.push(txt.join(' · ') + (bars.length ? '<br>' : ''));
+    p.push(...bars);
+  } else {
+    rows.forEach((r, i) => p.push(r.html + (i < rows.length - 1 && !r.bar ? '<br>' : '')));
+  }
+  p.push('</div>');
+  const out = p.join('\n');
+  return lv >= 1 ? minify(out) : out;
+}
+
+/* ---------- 생성: 명령어 마크다운 틀 ---------- */
+function genCmdMd(c, lv = +c.compress || 0) {
+  const vs = validVars(c);
+  const val = v => `{{${v.n.trim()}}}` + (v.t === 'bar' ? '%' : '');
+  if (c.mdStyle === 'block') {
+    const l = ['```' + (c.title || '')];
+    if (c.layout === 'inline') l.push(vs.map(v => `${v.n.trim()} ${val(v)}`).join(' │ '));
+    else vs.forEach(v => l.push(`${v.n.trim()}: ${val(v)}`));
+    l.push('```');
+    return l.join('\n');
+  }
+  const lab = n => lv >= 1 ? n : `**${n}**`;
+  const l = [];
+  if (c.title) l.push(lv >= 1 ? `[${c.title}]` : `**${c.title}**`);
+  if (c.layout === 'inline') l.push(vs.map(v => `${lab(v.n.trim())} ${val(v)}`).join(' │ '));
+  else vs.forEach(v => l.push(`${lv >= 2 ? '' : '- '}${lab(v.n.trim())}: ${val(v)}`));
+  return l.join('\n');
+}
+
+/* ---------- 변수 채우기 (미리보기·글자수용) ---------- */
+function fill(code, vars, forHtml) {
+  return code.replace(/\{\{([^{}]+)\}\}/g, (m, name) => {
+    const v = vars.find(x => x.n.trim() === name.trim());
+    if (!v) return m;
+    return forHtml ? esc(v.ex) : v.ex;
+  });
+}
+
+/* ---------- 마크다운 미리보기 렌더러 (간단) ---------- */
+function mdInline(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, '<code style="background:#8883;padding:0 3px;border-radius:3px">$1</code>');
+  s = s.replace(/\*\*\*([^*]+)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
+  s = s.replace(/~~([^~]+)~~/g, '<s>$1</s>').replace(/(^|[^~])~([^~]+)~(?!~)/g, '$1<s>$2</s>');
+  s = s.replace(/!\[[^\]]*\]\(([^)]+)\)/g, '<img src="$1" style="max-width:100%">');
+  return s;
+}
+function mdRender(md) {
+  const L = md.split('\n'), o = [];
+  let i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) {
+      const buf = []; i++;
+      while (i < L.length && !/^```/.test(L[i])) buf.push(esc(L[i++]));
+      i++; o.push(`<pre style="background:#8882;padding:8px;border-radius:6px;white-space:pre-wrap;margin:6px 0">${buf.join('\n')}</pre>`); continue;
+    }
+    if (/^:::fold\s/.test(l)) { o.push(`<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${mdInline(l.replace(/^:::fold\s/, ''))}</summary>`); i++; continue; }
+    if (/^:::\s*$/.test(l)) { o.push('</details>'); i++; continue; }
+    const h = l.match(/^(#{1,3})\s+(.*)/);
+    if (h) { o.push(`<h${h[1].length} style="margin:10px 0 4px">${mdInline(h[2])}</h${h[1].length}>`); i++; continue; }
+    if (/^(---|\*\*\*)\s*$/.test(l)) { o.push('<hr style="border:0;border-top:1px solid #8886">'); i++; continue; }
+    if (/^>/.test(l)) {
+      const buf = [];
+      while (i < L.length && /^>/.test(L[i])) buf.push(mdInline(L[i++].replace(/^>+\s?/, '')));
+      o.push(`<blockquote style="margin:6px 0;padding-left:10px;border-left:3px solid #8888;opacity:.85">${buf.join('<br>')}</blockquote>`); continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s/.test(l)) {
+      const buf = [];
+      while (i < L.length && /^\s*([-*]|\d+\.)\s/.test(L[i])) {
+        const m = L[i].match(/^(\s*)([-*]|\d+\.)\s(.*)/);
+        const bullet = /\d/.test(m[2]) ? m[2] : '•';
+        buf.push(`<div style="padding-left:${m[1].length >= 2 ? 28 : 12}px;text-indent:-10px">${bullet} ${mdInline(m[3])}</div>`); i++;
+      }
+      o.push(`<div style="margin:4px 0">${buf.join('')}</div>`); continue;
+    }
+    if (/^\|/.test(l)) {
+      const rows = [];
+      while (i < L.length && /^\|/.test(L[i])) { if (!/^\|[\s:|-]+\|?\s*$/.test(L[i])) rows.push(L[i]); i++; }
+      o.push('<table style="border-collapse:collapse;margin:6px 0">' + rows.map((r, ri) => '<tr>' + r.replace(/^\||\|\s*$/g, '').split('|').map(c => `<${ri ? 'td' : 'th'} style="border:1px solid #8886;padding:3px 8px">${mdInline(c.trim())}</${ri ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table>');
+      continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const buf = [];
+    while (i < L.length && L[i].trim() && !/^(```|:::|#{1,3}\s|>|\||---|\*\*\*|\s*([-*]|\d+\.)\s)/.test(L[i])) buf.push(mdInline(L[i++]));
+    if (!buf.length) { o.push(mdInline(L[i++])); continue; }
+    o.push(`<p style="margin:4px 0">${buf.join('<br>')}</p>`);
+  }
+  return `<div style="line-height:1.6">${o.join('\n')}</div>`;
+}
+
+/* ---------- HTML → JSX 변환 ---------- */
+const VOID = new Set(['img', 'br', 'hr', 'input', 'meta', 'link', 'area', 'col', 'source', 'wbr', 'base', 'track', 'embed']);
+const ATTR = { class: 'className', for: 'htmlFor', tabindex: 'tabIndex', colspan: 'colSpan', rowspan: 'rowSpan', readonly: 'readOnly', maxlength: 'maxLength', cellpadding: 'cellPadding', cellspacing: 'cellSpacing', crossorigin: 'crossOrigin', srcset: 'srcSet', frameborder: 'frameBorder', allowfullscreen: 'allowFullScreen', contenteditable: 'contentEditable' };
+const camel = k => k.startsWith('--') ? k : k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const q = v => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+function styleObj(css) {
+  const parts = [];
+  css.replace(/\s+/g, ' ').match(/(?:[^;(]|\([^)]*\))+/g)?.forEach(decl => {
+    const i = decl.indexOf(':'); if (i < 0) return;
+    const k = decl.slice(0, i).trim(), v = decl.slice(i + 1).trim();
+    if (!k) return;
+    const key = /^[a-zA-Z]+$/.test(camel(k)) ? camel(k) : q(camel(k));
+    parts.push(`${key}:${q(v)}`);
+  });
+  return `{{${parts.join(',')}}}`;
+}
+function textJSX(t) {
+  return t.split(/(\{\{[^{}]+\}\})/).map((seg, i) => i % 2 ? seg
+    : seg.replace(/[{}<>]/g, c => ({ '{': "{'{'}", '}': "{'}'}", '<': '&lt;', '>': '&gt;' }[c]))).join('');
+}
+function nodeJSX(n) {
+  if (n.nodeType === 3) return textJSX(n.textContent);
+  if (n.nodeType !== 1) return '';
+  const tag = n.tagName.toLowerCase();
+  const attrs = [...n.attributes].map(a => {
+    const name = ATTR[a.name] || a.name;
+    if (a.name === 'style') return `style=${styleObj(a.value)}`;
+    if (a.value === '' && !['alt', 'value', 'src', 'href'].includes(a.name)) return name;
+    return a.value.includes('"') ? `${name}={${q(a.value)}}` : `${name}="${a.value}"`;
+  });
+  const open = `<${tag}${attrs.length ? ' ' + attrs.join(' ') : ''}`;
+  if (VOID.has(tag)) return open + ' />';
+  return `${open}>${[...n.childNodes].map(nodeJSX).join('')}</${tag}>`;
+}
+function toJSX(html) {
+  const doc = new DOMParser().parseFromString(`<!DOCTYPE html><body>${html}</body>`, 'text/html');
+  const nodes = [...doc.body.childNodes].filter(n => !(n.nodeType === 3 && !n.textContent.trim()) && n.nodeType !== 8);
+  const out = nodes.map(nodeJSX).join('\n').trim();
+  return nodes.length > 1 ? `<>\n${out}\n</>` : out;
+}
+
+/* ---------- 지시문 ---------- */
+function varRule(v) {
+  const opts = (v.opt || '').split('/').map(s => s.trim()).filter(Boolean);
+  switch (v.t) {
+    case 'num': return '숫자만';
+    case 'bar': return /0\s*~\s*100/.test(v.d) ? '숫자만' : '0~100 숫자만';
+    case 'choice': return opts.length ? `다음 중 하나: ${opts.join('/')}` : '정해진 값 중 하나';
+    case 'list': return '여러 개는 쉼표로 구분';
+    default: return '';
+  }
+}
+function genInstr(c, code, kind) {
+  const p = plat(), lim = +p.limit;
+  const fmt = { html: '형식', jsx: 'JSX 형식', md: '마크다운 형식' }[kind];
+  let s = `유저가 ${c.name || '!명령어'} 입력 시 ${S.includeCode ? '아래' : '지정된'} ${fmt}을 그대로 출력하고 {{ }} 안을 현재 상황에 맞게 채울 것. 코드 외 다른 말 금지.`;
+  if (lim) s += ` 출력 전체는 ${lim}자 이내.`;
+  if (kind === 'md' && p.mdRules) s += ' 값에 물결표 대신 ～ 사용.';
+  const vs = validVars(c);
+  if (vs.length) {
+    s += '\n[변수]';
+    for (const v of vs) {
+      const d = [v.d, varRule(v)].filter(Boolean).join(', ');
+      s += `\n- {{${v.n.trim()}}}: ${d || '현재 상황에 맞게'}${v.ex ? ` (예: ${v.ex})` : ''}`;
+    }
+  }
+  if (S.includeCode) s += `\n[형식]\n${code}`;
+  if (kind === 'md' && p.mdRules) s = s.replace(/(?<!~)~(?!~)/g, '～');
+  return s;
+}
+
+/* ---------- 결과 계산 ---------- */
+function compute(t = tab(), c = cmd(), lv) {
+  const ck = customKey(t);
+  let base;
+  if (t.cmd) base = c[ck] ?? (t.kind === 'md' ? genCmdMd(c, lv) : genCmd(c, lv));
+  else base = S.fixed[ck] ?? (t.kind === 'md' ? genMd(S.fixed) : genFixed(S.fixed));
+  const vars = t.cmd ? c.vars : [];
+  const code = t.kind === 'jsx' ? toJSX(base) : base;
+  const previewHtml = t.kind === 'md' ? mdRender(fill(base, vars, false)) : fill(base, vars, true);
+  return { base, code, filledCode: fill(code, vars, false), previewHtml };
+}
+
+/* ---------- 렌더 ---------- */
+function renderHeader() {
+  $('#platform').innerHTML = S.platforms.map((p, i) => `<option value="${i}">${esc(p.name || '(이름 없음)')}</option>`).join('');
+  $('#platform').value = S.platform;
+  const p = plat();
+  if (p[S.tab] === 'X') S.tab = (TABS.find(t => p[t.key] !== 'X') || TABS[0]).key;
+  $('#tabs').innerHTML = TABS.map((t, i) => {
+    const st = p[t.key];
+    return (i === 3 ? '<span class="tabsep"></span>' : '') + `<button class="tab${t.key === S.tab ? ' on' : ''}" data-tab="${t.key}" ${st === 'X' ? 'disabled title="이 플랫폼은 지원하지 않음"' : ''}>${t.label}${st === '?' ? '<span class="q" title="지원 여부 미확인">?</span>' : ''}</button>`;
+  }).join('');
+  $('#platNote').textContent = p.note ? `※ ${p.name}: ${p.note.replace(/\n/g, ' / ')}` : '';
+}
+
+function renderPlatTable() {
+  const sel = (i, k, v) => `<select data-pf="${i}" data-k="${k}">${['O', '?', 'X'].map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+  const num = (i, k, v) => `<input type="number" min="0" data-pf="${i}" data-k="${k}" value="${+v || 0}" style="width:70px">`;
+  $('#platTable').innerHTML = `<tr><th>플랫폼</th>${TABS.map(t => `<th>${t.label}</th>`).join('')}<th>출력 제한</th><th>지시문 제한</th><th>소개 제한</th><th>마크다운 규칙</th><th>비고</th><th></th></tr>` +
+    S.platforms.map((p, i) => `<tr>
+      <td><input data-pf="${i}" data-k="name" value="${esc(p.name)}" style="min-width:80px"></td>
+      ${TABS.map(t => `<td>${sel(i, t.key, p[t.key])}</td>`).join('')}
+      <td>${num(i, 'limit', p.limit)}</td><td>${num(i, 'instrLimit', p.instrLimit)}</td><td>${num(i, 'pageLimit', p.pageLimit)}</td>
+      <td><input type="checkbox" data-pf="${i}" data-k="mdRules"${p.mdRules ? ' checked' : ''}></td>
+      <td><textarea data-pf="${i}" data-k="note" rows="1" style="min-width:220px;font-family:inherit">${esc(p.note)}</textarea></td>
+      <td><button class="sm del" data-delplat="${i}" title="삭제">×</button></td></tr>`).join('');
+}
+
+function renderGuides() {
+  $('#guides').innerHTML = S.platforms.filter(p => p.name !== '제한 없음').map(p => {
+    const i = S.platforms.indexOf(p);
+    return `<div class="guide"><b>${esc(p.name)}</b>
+      ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+      <ul>${p.guides.map((g, gi) => `<li><a href="${esc(g.u)}" target="_blank" rel="noopener">${esc(g.t || g.u)}</a> <button class="sm del" data-delguide="${i}:${gi}" title="링크 삭제">×</button></li>`).join('') || '<li class="hint">링크 없음</li>'}</ul>
+      <input data-addguide="${i}" placeholder="링크 추가: 주소 입력 후 Enter">
+    </div>`;
+  }).join('');
+}
+
+function renderEditors() {
+  const t = tab();
+  $('#fixedEditor').classList.toggle('hide', t.cmd);
+  $('#cmdEditor').classList.toggle('hide', !t.cmd);
+  $('#instrBox').classList.toggle('hide', !t.cmd);
+  $('#compressBtn').classList.toggle('hide', !t.cmd);
+  $('#mdStyleRow').classList.toggle('hide', t.kind !== 'md');
+  $('#mdHint').classList.toggle('hide', t.kind !== 'md');
+  $('#themeCard').classList.toggle('hide', t.kind === 'md');
+  $('#themeAll').classList.toggle('hide', !t.cmd || S.cmds.length < 2);
+  $('#includeCode').checked = S.includeCode;
+  document.querySelectorAll('#pvBg button').forEach(b => b.classList.toggle('on', b.dataset.bg === S.pvBg));
+  $('#pvWrap').className = 'preview ' + S.pvBg;
+
+  const ct = colorTarget();
+  document.querySelectorAll('[data-col]').forEach(el => el.value = color(ct[el.dataset.col]));
+  $('#themes').innerHTML = THEMES.map((th, i) => `<button class="theme" data-theme="${i}"><i style="background:${th.bg}"></i><i style="background:${th.accent}"></i>${th.name}</button>`).join('');
+
+  document.querySelectorAll('[data-f]').forEach(el => el.value = S.fixed[el.dataset.f] ?? '');
+  $('#sections').innerHTML = S.fixed.sections.map((s, i) => `
+    <div class="item">
+      <div class="row"><input data-sec="${i}" data-k="h" value="${esc(s.h)}" placeholder="섹션 제목">
+        <label class="hint" title="마크다운 탭에서 :::fold 접기로 만듭니다"><input type="checkbox" data-sec="${i}" data-k="fold"${s.fold ? ' checked' : ''}> 접기</label>
+        <button class="sm" data-move="${i}" data-d="-1" title="위로">↑</button><button class="sm" data-move="${i}" data-d="1" title="아래로">↓</button>
+        <button class="sm del" data-delsec="${i}">삭제</button></div>
+      <div class="row" style="margin:0"><textarea data-sec="${i}" data-k="b" rows="3" placeholder="내용 (줄바꿈 가능)">${esc(s.b)}</textarea></div>
+    </div>`).join('');
+
+  $('#presets').innerHTML = PRESETS.map((p, i) => `<button class="chip" data-preset="${i}">+ ${esc(p.name)}</button>`).join('');
+  if (S.cur >= S.cmds.length) S.cur = 0;
+  const c = cmd();
+  $('#cmdChips').innerHTML = S.cmds.map((x, i) => `<button class="chip${i === S.cur ? ' on' : ''}" data-cmd="${i}">${esc(x.name || '(이름 없음)')}</button>`).join('');
+  document.querySelectorAll('[data-c]').forEach(el => el.value = c[el.dataset.c] ?? '');
+  $('#vars').innerHTML = c.vars.map((v, i) => `
+    <div class="item">
+      <div class="vgrid">
+        <input data-var="${i}" data-k="n" value="${esc(v.n)}" placeholder="호감도">
+        <input data-var="${i}" data-k="ex" value="${esc(v.ex)}" placeholder="예시값">
+        <select data-var="${i}" data-k="t">${Object.entries(VTYPES).map(([k, l]) => `<option value="${k}"${v.t === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <span><button class="sm" data-vmove="${i}" data-d="-1" title="위로">↑</button><button class="sm del" data-delvar="${i}" title="삭제">×</button></span>
+      </div>
+      ${v.t === 'choice' ? `<input data-var="${i}" data-k="opt" value="${esc(v.opt)}" placeholder="선택지를 / 로 구분 (예: 좋음/보통/나쁨)" style="margin-bottom:6px">` : ''}
+      <input data-var="${i}" data-k="d" value="${esc(v.d)}" placeholder="설명 (지시문에 들어감)">
+    </div>`).join('');
+}
+
+function setCount(el, n, lim) {
+  el.textContent = `${n.toLocaleString()}자${lim ? ` / ${lim.toLocaleString()}` : ''}`;
+  el.className = 'count' + (lim ? (n > lim ? ' over' : ' fit') : '');
+}
+
+function renderOutput() {
+  const t = tab(), c = cmd(), p = plat();
+  const r = compute();
+  const ta = $('#code');
+  if (document.activeElement !== ta) ta.value = r.code;
+  ta.readOnly = t.kind === 'jsx';
+  const ck = customKey(t);
+  $('#resetCustom').classList.toggle('hide', (t.cmd ? c[ck] : S.fixed[ck]) == null);
+  $('#codeLabel').textContent = (t.cmd ? '① 코드 틀' : '코드') + ` (${{ html: 'HTML', jsx: 'JSX', md: '마크다운' }[t.kind]})`;
+  $('#codeHint').textContent = t.kind === 'jsx'
+    ? 'JSX 탭은 HTML 결과를 자동 변환한 것이라 읽기 전용입니다. 직접 고치려면 HTML 탭에서 수정하세요.' + (t.cmd ? ' {{변수}} 자리는 AI가 값을 채운 뒤에 올바른 JSX가 됩니다.' : '')
+    : '코드를 직접 고쳐도 됩니다. 고치면 왼쪽 입력보다 수정본이 우선합니다.';
+
+  const n = len(r.filledCode), lim = t.cmd ? +p.limit || 0 : +p.pageLimit || 0;
+  setCount($('#count'), n, lim);
+  $('#count').title = t.cmd ? `변수를 예시값으로 채웠을 때 기준 (빈 틀: ${len(r.code)}자)` : '';
+  const warns = [];
+  if (t.cmd) warns.push('<span class="hint">예시값 채운 기준</span>');
+  if (lim && n > lim) warns.push(`<span class="badge err">${(n - lim).toLocaleString()}자 초과${t.cmd ? ' · 압축 버튼을 눌러보세요' : ''}</span>`);
+  if (p[t.key] === '?') warns.push(`<span class="badge">${esc(p.name)}에서 ${t.label} 지원 미확인</span>`);
+  if (t.cmd) {
+    const names = new Set(c.vars.map(v => v.n.trim()));
+    const unknown = [...new Set([...r.base.matchAll(/\{\{([^{}]+)\}\}/g)].map(m => m[1].trim()))].filter(x => !names.has(x) && !/^img::/.test(x));
+    if (unknown.length) warns.push(`<span class="badge">목록에 없는 변수: ${esc(unknown.join(', '))}</span>`);
+  }
+  $('#warn').innerHTML = warns.join(' ');
+
+  $('#pvHint').textContent = t.cmd ? '예시값을 넣은 모습' : (t.kind === 'md' ? '마크다운을 대략 그린 모습' : '');
+  const pv = $('#pv');
+  pv.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{background:transparent}body{margin:12px;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:${S.pvBg === 'dark' ? '#ddd' : '#222'}}</style></head><body>${r.previewHtml}</body></html>`;
+  pv.onload = () => { try { pv.style.height = Math.max(120, pv.contentDocument.documentElement.scrollHeight) + 'px'; } catch {} };
+
+  if (t.cmd) {
+    const ins = genInstr(c, r.code, t.kind);
+    $('#instr').value = ins;
+    setCount($('#instrCount'), len(ins), +p.instrLimit || 0);
+    $('#instrCount').title = p.instrLimit ? `${p.name} 지시문(명령어 내용) 제한 ${p.instrLimit}자` : '';
+  }
+}
+
+function render() { renderHeader(); renderPlatTable(); renderGuides(); renderEditors(); renderOutput(); save(); }
+function update() { renderOutput(); save(); }
+
+/* ---------- 압축 ---------- */
+function compress() {
+  const t = tab(), c = cmd(), lim = +plat().limit || 0, ck = customKey(t);
+  const before = len(compute().filledCode);
+  if (c[ck] != null) {
+    c[ck] = t.kind === 'md' ? c[ck].replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\n{2,}/g, '\n').trim() : minify(c[ck]);
+    render();
+    return toast(`직접 수정한 코드를 줄였습니다: ${before}자 → ${len(compute().filledCode)}자`);
+  }
+  let pick = 3;
+  if (!lim) pick = Math.max(1, +c.compress || 0);
+  else for (let lv = 1; lv <= 3; lv++) { if (len(compute(t, c, lv).filledCode) <= lim) { pick = lv; break; } }
+  c.compress = pick;
+  render();
+  const after = len(compute().filledCode);
+  if (lim && after > lim) toast(`최대로 줄여도 ${after - lim}자 초과예요. 변수 수나 예시값 길이를 줄여주세요.`);
+  else toast(`압축 ${pick}단계: ${before}자 → ${after}자`);
+}
+
+/* ---------- 내보내기 / 불러오기 ---------- */
+function exportJson() {
+  const blob = new Blob([JSON.stringify({ app: 'status-generator', version: 3, ...S }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `상태창설정_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('JSON 파일로 저장했어요');
+}
+$('#importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const o = JSON.parse(await f.text());
+    delete o.app; delete o.version;
+    S = normalize(o); render(); toast(`불러왔어요 (명령어 ${S.cmds.length}개)`);
+  } catch (err) { toast('불러오기 실패: ' + err.message); }
+};
+
+/* ---------- 이벤트 ---------- */
+$('#platform').onchange = e => { S.platform = +e.target.value; render(); };
+$('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && !b.disabled) { S.tab = b.dataset.tab; render(); } };
+
+const clearFixedCustom = () => { S.fixed.custom = null; S.fixed.customMd = null; };
+const clearCmdCustom = c => { c.custom = null; c.customMd = null; };
+
+document.addEventListener('input', e => {
+  const el = e.target, d = el.dataset;
+  if (d.addguide != null) return;
+  if (d.f) { S.fixed[d.f] = el.value; clearFixedCustom(); }
+  else if (d.sec) { S.fixed.sections[d.sec][d.k] = el.type === 'checkbox' ? el.checked : el.value; clearFixedCustom(); }
+  else if (d.col) { const ct = colorTarget(); ct[d.col] = el.value; ct.custom = null; }
+  else if (d.c) {
+    cmd()[d.c] = d.c === 'compress' ? +el.value : el.value;
+    clearCmdCustom(cmd());
+    if (d.c === 'name') $('#cmdChips').children[S.cur].textContent = el.value || '(이름 없음)';
+  }
+  else if (d.var) {
+    cmd().vars[d.var][d.k] = el.value;
+    if (d.k === 'n' || d.k === 't') clearCmdCustom(cmd());
+    if (d.k === 't') return render();
+  }
+  else if (d.pf) {
+    const p = S.platforms[d.pf];
+    p[d.k] = el.type === 'checkbox' ? el.checked : ['limit', 'instrLimit', 'pageLimit'].includes(d.k) ? Math.max(0, +el.value || 0) : el.value;
+    renderHeader(); renderEditors();
+    if (d.k === 'name' || d.k === 'note') { const a = document.activeElement; renderGuides(); a && a.focus(); }
+  }
+  else if (el.id === 'code') { const t = tab(), ck = customKey(t); if (t.cmd) cmd()[ck] = el.value; else S.fixed[ck] = el.value; }
+  else return;
+  update();
+});
+document.addEventListener('keydown', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.addguide != null && e.key === 'Enter') {
+    const u = el.value.trim(); if (!u) return;
+    if (!/^https?:\/\//.test(u)) return toast('http:// 또는 https:// 로 시작하는 주소를 넣어주세요');
+    S.platforms[+el.dataset.addguide].guides.push({ t: '', u });
+    render(); toast('가이드 링크를 추가했어요');
+  }
+});
+$('#code').addEventListener('blur', update);
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, c = cmd(), f = S.fixed;
+  const swap = (arr, i, j) => { if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+  const uniqueName = n => { let x = n, k = 2; while (S.cmds.some(m => m.name === x)) x = n + k++; return x; };
+  if (b.id === 'addSection') { f.sections.push({ h: '', b: '', fold: false }); clearFixedCustom(); }
+  else if (d.delsec != null) { f.sections.splice(+d.delsec, 1); clearFixedCustom(); }
+  else if (d.move != null) { swap(f.sections, +d.move, +d.move + +d.d); clearFixedCustom(); }
+  else if (d.cmd != null) { S.cur = +d.cmd; }
+  else if (d.preset != null) {
+    const p = PRESETS[+d.preset];
+    S.cmds.push({ ...mkCmd(p, { bg: c.bg, fg: c.fg, accent: c.accent }), name: uniqueName(p.name) });
+    S.cur = S.cmds.length - 1; toast(`${p.name} 프리셋을 추가했어요`);
+  }
+  else if (b.id === 'addCmd') { S.cmds.push({ ...mkCmd({ name: uniqueName('!새명령어'), title: '', layout: 'list', vars: [{ n: '', ex: '', d: '', t: 'text', opt: '' }] }, c) }); S.cur = S.cmds.length - 1; }
+  else if (b.id === 'dupCmd') { S.cmds.splice(S.cur + 1, 0, { ...clone(c), name: uniqueName(c.name) }); S.cur++; }
+  else if (b.id === 'delCmd') {
+    if (S.cmds.length === 1) return toast('명령어는 최소 1개 필요해요');
+    if (!confirm(`${c.name} 명령어를 삭제할까요?`)) return;
+    S.cmds.splice(S.cur, 1); S.cur = Math.max(0, S.cur - 1);
+  }
+  else if (b.id === 'addVar') { c.vars.push({ n: '', ex: '', d: '', t: 'text', opt: '' }); clearCmdCustom(c); }
+  else if (d.delvar != null) { c.vars.splice(+d.delvar, 1); clearCmdCustom(c); }
+  else if (d.vmove != null) { swap(c.vars, +d.vmove, +d.vmove + +d.d); clearCmdCustom(c); }
+  else if (d.theme != null) { const th = THEMES[+d.theme], ct = colorTarget(); Object.assign(ct, { bg: th.bg, fg: th.fg, accent: th.accent, custom: null }); }
+  else if (b.id === 'themeAll') { S.cmds.forEach(m => { m.bg = c.bg; m.fg = c.fg; m.accent = c.accent; m.custom = null; }); toast('모든 명령어에 적용했어요'); }
+  else if (d.bg) { S.pvBg = d.bg; }
+  else if (b.id === 'addPlat') { S.platforms.push({ ...clone(PLATFORMS[0]), name: '새 플랫폼', jsx: '?', md: '?', cmdJsx: '?', cmdMd: '?' }); }
+  else if (d.delplat != null) {
+    if (S.platforms.length === 1) return toast('플랫폼은 최소 1개 필요해요');
+    if (!confirm(`${S.platforms[+d.delplat].name} 플랫폼을 삭제할까요?`)) return;
+    S.platforms.splice(+d.delplat, 1); if (S.platform >= S.platforms.length) S.platform = 0;
+  }
+  else if (d.delguide != null) { const [pi, gi] = d.delguide.split(':').map(Number); S.platforms[pi].guides.splice(gi, 1); }
+  else if (b.id === 'resetPlat') { if (!confirm('플랫폼 목록과 가이드 링크를 기본값으로 되돌릴까요?')) return; S.platforms = clone(PLATFORMS); S.platform = Math.min(S.platform, S.platforms.length - 1); }
+  else if (b.id === 'resetCustom') { const ck = customKey(tab()); if (tab().cmd) c[ck] = null; else f[ck] = null; }
+  else if (b.id === 'compressBtn') return compress();
+  else if (b.id === 'copyCode') return copy($('#code').value, tab().cmd ? '코드 틀' : '코드');
+  else if (b.id === 'copyInstr') return copy($('#instr').value, '지시문');
+  else if (b.id === 'copyAllInstr') {
+    const t = tab();
+    return copy(S.cmds.map(x => genInstr(x, compute(t, x).code, t.kind)).join('\n\n'), `명령어 ${S.cmds.length}개 지시문`);
+  }
+  else if (b.id === 'exportJson') return exportJson();
+  else if (b.id === 'importJson') return $('#importFile').click();
+  else if (b.id === 'resetAll') { if (!confirm('입력한 내용을 모두 지우고 처음 상태로 돌릴까요?')) return; S = DEFAULT(); }
+  else return;
+  render();
+});
+$('#includeCode').onchange = e => { S.includeCode = e.target.checked; update(); };
+
+render();
+if (location.hash === '#guides') { $('#guideBox').open = true; $('#guideBox').scrollIntoView(); }
+</script>
+</body>
+</html>

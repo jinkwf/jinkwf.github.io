@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캐릭터 제작 툴</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#dde1e7;--text:#1d2330;--sub:#6b7280;--ac:#4f6ef7;--bad:#e5484d;--warn:#d97706;--ok:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0 8px 0 0}
+header a.home{color:var(--sub);text-decoration:none;font-size:13px}
+.spacer{flex:1}
+select,input,textarea,button{font:inherit;color:inherit}
+input:not([type=checkbox]),textarea,select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;width:100%}
+textarea{resize:vertical;min-height:38px}
+textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--ac)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.del{color:var(--bad)}
+button.sm{padding:2px 8px;font-size:12px}
+.wrap{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:16px 20px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+nav{position:sticky;top:70px;align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+nav button{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:7px 10px;margin-bottom:2px;white-space:normal}
+nav button.on{background:#eef1ff;color:var(--ac);font-weight:700}
+nav .dot{float:right;font-size:11px;color:var(--sub)}
+nav hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.card h3{font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.fld label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);margin-bottom:2px}
+.fld{margin-bottom:8px}
+.hint{color:var(--sub);font-size:12px}
+.tip{background:#f7f8ff;border:1px solid #e0e5ff;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#3b4366;margin-bottom:12px}
+.tip ul{margin:4px 0 0;padding-left:18px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:#fafbfc}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.cnt{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
+.cnt.over{color:var(--bad)}.cnt.fit{color:var(--ok)}
+.pill{font-size:11.5px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.st-idea{background:#f3f4f6}.st-review{background:#fff4e5;border-color:#f5d0a0}.st-fixed{background:#e8f7ee;border-color:#a7e0bd}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips label{border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:12.5px;background:#fff;cursor:pointer}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs img{width:90px;height:120px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+iframe.pv{width:100%;min-height:260px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="./">← 홈</a>
+  <h1>캐릭터 제작 툴</h1>
+  <select id="worldSel" style="width:auto" title="세계관"></select>
+  <select id="charSel" style="width:auto" title="캐릭터(봇)"></select>
+  <label class="hint">규격 기준</label>
+  <select id="specSel" style="width:auto"></select>
+  <span class="spacer"></span>
+  <a href="review.html"><button class="sm">검수하기 →</button></a>
+  <button class="sm" id="exportJson">내보내기</button>
+  <button class="sm" id="importJson">불러오기</button>
+  <input type="file" id="importFile" accept=".json" class="hide">
+</header>
+
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="charlib.js"></script>
+<script>
+let S = cbLoad();
+const W = () => S.worlds[S.cur.w];
+const C = () => W().chars[S.cur.c];
+const $ = s => document.querySelector(s);
+const esc = cesc;
+let step = +(location.hash.replace('#', '')) || 0;
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); } catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast(what + ' 복사됨');
+}
+const save = () => cbSave(S);
+const spec = () => specOf(S.specPlat);
+
+/* ---------- 단계 (협업 지침 8장 흐름) ---------- */
+const STEPS = [
+  { t: '1. 세계관', r: worldStep },
+  { t: '2. 캐릭터 설정집', r: sheetStep },
+  { t: '3. 관계 (양방향)', r: relStep },
+  { t: '4. 메인프롬프트', r: mainStep },
+  { t: '5-1. 키워드북', r: kwStep },
+  { t: '5-2. 명령어·상태창', r: cmdStep },
+  { t: '6. 도입부', r: introStep },
+  { t: '7. 소개 (텍스트·HTML)', r: profileStep },
+  { t: '8. 작가 코멘트·페르소나', r: extraStep },
+  { t: '9. 이미지·영상', r: mediaStep },
+  { t: '설정 변경 이력', r: changeStep },
+];
+
+/* ---------- 입력 헬퍼 ---------- */
+function cnt(text, max, key) {
+  const n = clen(text);
+  return `<span class="cnt${max ? (n > max ? ' over' : ' fit') : ''}" data-cnt="${key}">${n.toLocaleString()}자${max ? ' / ' + max.toLocaleString() : ''}</span>`;
+}
+function ta(path, val, { rows = 3, max = 0, label = '', ph = '', code = false } = {}) {
+  return `<div class="fld">${label || max ? `<label><span>${label}</span>${cnt(val, max, path)}</label>` : ''}
+    <textarea data-b="${path}" data-max="${max}" rows="${rows}" placeholder="${esc(ph)}"${code ? ' class="code"' : ''}>${esc(val)}</textarea></div>`;
+}
+function inp(path, val, { label = '', ph = '' } = {}) {
+  return `<div class="fld">${label ? `<label><span>${label}</span></label>` : ''}<input data-b="${path}" value="${esc(val)}" placeholder="${esc(ph)}"></div>`;
+}
+function getPath(o, p) { return p.split('.').reduce((a, k) => a?.[k], o); }
+function setPath(o, p, v) { const ks = p.split('.'); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; }
+function aiBtn(kind) { return `<button class="sm" data-ai="${kind}" title="지금까지의 설정과 작업 원칙을 묶어서 ChatGPT·Claude에 붙일 요청문을 복사합니다">AI 요청문 복사</button>`; }
+function specNote() { const sp = spec(); return sp.note ? `<p class="hint">※ ${esc(S.specPlat)}: ${esc(sp.note)}</p>` : ''; }
+
+/* ---------- 각 단계 화면 ---------- */
+function worldStep() {
+  const w = W();
+  return `<div class="card"><h2>세계관 공통 설정집 ${aiBtn('world')}</h2>
+    <div class="tip">기본 작업 단위는 세계관입니다. 플레이에 쓰일 만큼만, 장소·NPC·사건 위주로 정리하세요. 공통 세계관·제도는 작품 프롬프트·작품 키워드북에, 캐릭터 고유 내용은 캐릭터 프롬프트에 들어갑니다.</div>
+    <div class="fld"><label><span>세계관 이름</span></label><input data-w="name" value="${esc(w.name)}"></div>
+    <div class="grid2">${WORLD_FIELDS.map(f => `<div class="fld"><label><span>${f}</span>${cnt(w.common[f], 0, 'wc:' + f)}</label><textarea data-wc="${esc(f)}" rows="3">${esc(w.common[f] || '')}</textarea></div>`).join('')}</div></div>
+  <div class="card"><h2>이 세계관의 캐릭터(봇) <span><button class="sm" id="addChar">+ 캐릭터</button> <button class="sm" id="addWorld">+ 새 세계관</button></span></h2>
+    <table class="t"><tr><th>이름</th><th>나이</th><th>직업·소속</th><th>대상 플랫폼</th><th></th></tr>
+    ${w.chars.map((c, i) => `<tr><td><a href="#" data-pick="${i}">${esc(c.name)}</a>${c.multi ? ' <span class="pill">다인 봇</span>' : ''}</td><td>${esc(c.sheet['기본.나이'] || '')}</td><td>${esc(c.sheet['기본.직업·소속'] || '')}</td><td>${esc(c.platforms.join(', '))}</td>
+      <td><button class="sm" data-dupchar="${i}">복제</button> <button class="sm del" data-delchar="${i}">삭제</button></td></tr>`).join('')}</table>
+    <p class="hint">같은 세계관 캐릭터끼리 나이·연도·호칭·관계·사건 시점이 맞는지 이 표로 교차 확인하세요.</p>
+    <div class="row" style="justify-content:flex-end"><button class="sm del" id="delWorld">이 세계관 삭제</button></div></div>`;
+}
+
+function sheetStep() {
+  const c = C();
+  return `<div class="card"><h2>${esc(c.name)} · 캐릭터 설정집 ${aiBtn('sheet')}</h2>
+    <div class="tip">모든 칸을 기계적으로 채울 필요는 없어요. 설정 개수보다 설정 간 연결과 플레이 활용성이 우선입니다.
+      <ul><li>성격 형용사 대신 판단 기준·행동 방식·말투·갈등 반응을 구체적으로 ("다정함"이 아니라 누구에게, 어떻게, 어디까지)</li>
+      <li>결함은 순화하지 않기. 모든 결함에 트라우마 이유가 필요하지 않음</li>
+      <li>유저 개인 설정(이름·외형·성격)은 넣지 않고, 컨셉상 필요한 관계 위치만</li></ul></div>
+    <div class="row"><b>대상 플랫폼</b><div class="chips">${Object.keys(SPECS).map(p => `<label><input type="checkbox" data-plat="${p}"${c.platforms.includes(p) ? ' checked' : ''}> ${p}</label>`).join('')}</div></div>
+    <div class="row"><label><input type="checkbox" data-multi${c.multi ? ' checked' : ''}> 다인 봇 (한 봇에 2명 이상)</label></div></div>
+  ${SHEET_GROUPS.filter(g => !g.multi || c.multi).map(g => `<div class="card"><h3>${g.k}
+      <select data-status="${g.k}" style="width:auto" class="pill st-${c.status[g.k] || 'idea'}">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}"${(c.status[g.k] || 'idea') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></h3>
+    <div class="grid2">${g.f.map(f => { const key = g.k + '.' + f; return `<div class="fld"><label><span>${esc(f)}</span>${cnt(c.sheet[key], 0, 's:' + key)}</label><textarea data-sheet="${esc(key)}" rows="${/대사|말투|과거|감정선/.test(f) ? 3 : 2}">${esc(c.sheet[key] || '')}</textarea></div>`; }).join('')}</div></div>`).join('')}`;
+}
+
+function relStep() {
+  const c = C(), others = W().chars.filter(o => o.id !== c.id);
+  return `<div class="card"><h2>${esc(c.name)} · 같은 세계관 캐릭터와의 관계</h2>
+    <div class="tip">A가 B를 보는 시선과 B가 A를 보는 시선은 다를 수 있으니 양방향으로 따로 씁니다. 오른쪽은 상대 쪽에서 쓴 내용입니다 (그 캐릭터를 골라서 수정).</div>
+    ${others.length ? others.map(o => `<div class="item"><div class="grid2">
+      <div class="fld"><label><span>${esc(c.name)} → ${esc(o.name)}</span></label><textarea data-rel="${o.id}" rows="3" placeholder="호칭, 태도, 주도권, 이해관계">${esc(c.relations[o.id] || '')}</textarea></div>
+      <div class="fld"><label><span>${esc(o.name)} → ${esc(c.name)}</span></label><textarea rows="3" readonly style="background:#f6f7f9">${esc(o.relations[c.id] || '')}</textarea></div>
+    </div></div>`).join('') : '<p class="hint">이 세계관에 다른 캐릭터가 없어요. 1단계에서 캐릭터를 추가하세요.</p>'}</div>`;
+}
+
+function mainStep() {
+  const c = C(), sp = spec();
+  return `<div class="card"><h2>${esc(c.name)} · 메인프롬프트 ${aiBtn('main')}</h2>
+    <div class="tip">분배 질문: "이 정보가 수십 턴 동안 키워드북 호출 없이도 캐릭터 행동에 영향을 줘야 하는가?"
+      <ul><li><b>메인</b>: 성격·판단·행동·말투·관계 방식·감정선·결함·상시 금지·상시 UI·페이싱 기본값·다인 봇 등장 규칙</li>
+      <li><b>키워드북</b>: 생활·취미·장소·가족·NPC·과거·아이템·평판 같은 장면재료 (핵심 앵커는 메인에도 남기기)</li>
+      <li><b>명령어</b>: 실행 시 나오는 출력물 (휴대폰·SNS·기록·소문·업무현황)</li>
+      <li>상태창을 쓰면 출력형식·초기값·계승·증감 조건·전환 조건·금지를 메인에 명시</li></ul></div>
+    ${ta('main', c.main, { rows: 16, max: sp.main, label: 'AI 입력용 (유저는 {{user}}, 캐릭터는 {{char}})', code: true })}
+    ${specNote()}
+    <div class="row"><b>압축 도우미</b> <span class="hint">조사·공백을 줄이고 有/無/禁/必, → 같은 기호로 바꿉니다. 대사·인용문 줄은 공백을 유지합니다.</span></div>
+    <div class="row"><button class="sm" data-compress="1">가볍게 (줄바꿈·띄어쓰기 유지)</button><button class="sm" data-compress="2">강하게 (띄어쓰기 제거)</button>
+      <span class="hint" id="cmpInfo"></span></div></div>`;
+}
+
+function kwStep() {
+  const c = C(), sp = spec();
+  return `<div class="card"><h2>${esc(c.name)} · 키워드북 <span>${aiBtn('kw')} <button class="sm" id="addKw">+ 항목</button></span></h2>
+    <div class="tip">장면재료를 담습니다. 동시 호출(보통 최대 3개)을 고려하고, 과도한 범용 트리거는 피하세요. 항목마다 의미 단위 줄바꿈 3~6개.${sp.kwC ? ` ${esc(S.specPlat)} 권장 분량은 ${sp.kwC - 30}~${sp.kwC}자이되 억지로 늘리지 마세요.` : ''}</div>
+    <p class="hint">${c.keywords.length}개${sp.kwN ? ' / ' + sp.kwN + '개' : ''} ${sp.kwT ? `· 트리거 최대 ${sp.kwT}개` : ''}</p>
+    ${c.keywords.map((k, i) => { const tn = (k.trig || '').split(',').map(x => x.trim()).filter(Boolean).length; return `<div class="item">
+      <div class="row"><input data-b="keywords.${i}.title" value="${esc(k.title)}" placeholder="항목 이름" style="flex:1">
+        <span class="cnt${sp.kwT && tn > sp.kwT ? ' over' : ''}" data-trigcnt="${i}">트리거 ${tn}${sp.kwT ? '/' + sp.kwT : ''}</span>
+        <button class="sm del" data-del="keywords.${i}">삭제</button></div>
+      ${inp(`keywords.${i}.trig`, k.trig, { ph: '트리거 (쉼표로 구분)' })}
+      ${ta(`keywords.${i}.content`, k.content, { rows: 4, max: sp.kwC, label: '내용 (AI 입력용)', code: true })}</div>`; }).join('')}</div>`;
+}
+
+function cmdStep() {
+  const c = C(), sp = spec();
+  return `<div class="card"><h2>${esc(c.name)} · 명령어 <span>${aiBtn('cmd')} <button class="sm" id="addCmd">+ 명령어</button></span></h2>
+    <div class="tip">캐릭터의 직업·세계관·관계에 맞는 기능으로. 다른 캐릭터 명령어를 이름만 바꿔 복제하지 말고, 출력양식·내용·분량·실행 조건을 명확히. 명령어 실행만으로 확정되지 않은 관계·사건을 사실처럼 만들지 않기.<br>
+      상태창 틀과 지시문은 <a href="status.html" target="_blank">상태창 생성기</a>에서 만든 뒤 아래 전용프롬프트에 붙여 넣으세요.</div>
+    <p class="hint">${c.commands.length}개${sp.cmdN ? ' / ' + sp.cmdN + '개' : ''}</p>
+    ${c.commands.map((m, i) => `<div class="item">
+      <div class="row"><input data-b="commands.${i}.name" value="${esc(m.name)}" placeholder="!명령어" style="flex:0 0 160px"><input data-b="commands.${i}.desc" value="${esc(m.desc)}" placeholder="설명 (유저에게 보임)" style="flex:1"><button class="sm del" data-del="commands.${i}">삭제</button></div>
+      ${ta(`commands.${i}.prompt`, m.prompt, { rows: 5, max: sp.cmdP, label: '전용프롬프트 (AI 입력용)', code: true })}</div>`).join('')}</div>
+  <div class="card"><h2>상태창·수치 시스템 설계</h2>
+    <div class="tip">출력형식·초기값·계승·증감 조건·전환 조건·금지를 정해 메인프롬프트에 옮기세요. 자동 산출 값(랭킹 등)은 공식과 반영 항목을 명시하고, 날짜·시간·수치는 도입부와 맞추세요.</div>
+    ${ta('statusRule', c.statusRule || '', { rows: 6, label: '상태창 규칙 메모' })}</div>`;
+}
+
+function introStep() {
+  const c = C(), sp = spec();
+  return `<div class="card"><h2>${esc(c.name)} · 도입부(챕터) 후보 <span>${aiBtn('intro')} <button class="sm" id="addIntro">+ 도입부</button></span></h2>
+    <div class="tip">출력 순서: 상태창(사용 시) → 본문 → 유저 전달용 메시지(선택) → 비공개 프롬프트(선택).
+      <ul><li>도입부만 읽고도 AI가 상황·배경·관계를 이해할 수 있게. 대화만으로 장면을 구성하지 않기</li>
+      <li>첫 장면 톤은 캐릭터 고유의 거리감. 초반부터 다정·통찰 과다 금지</li>
+      <li>{{user}}의 행동·대사·감정·선택을 확정하지 말고, 유저가 반응할 수 있는 지점에서 끝내기</li></ul></div>
+    ${c.intros.map((it, i) => `<div class="item">
+      <div class="row"><input data-b="intros.${i}.title" value="${esc(it.title)}" placeholder="도입부 제목 (상황·장소·시간)" style="flex:1"><button class="sm del" data-del="intros.${i}">삭제</button></div>
+      ${ta(`intros.${i}.status`, it.status, { rows: 3, label: '상태창 (사용 시)', code: true })}
+      ${ta(`intros.${i}.body`, it.body, { rows: 10, max: sp.intro, label: '본문' })}
+      ${ta(`intros.${i}.msg`, it.msg, { rows: 2, label: '유저 전달용 메시지 (시작 전제·플레이 안내·주의사항)' })}
+      ${ta(`intros.${i}.priv`, it.priv, { rows: 3, max: sp.chapPriv, label: '비공개 프롬프트 (AI 입력용, 압축)', code: true })}</div>`).join('')}</div>`;
+}
+
+function profileStep() {
+  const c = C(), sp = spec();
+  return `<div class="card"><h2>${esc(c.name)} · 캐릭터 소개 ${aiBtn('profile')}</h2>
+    <div class="tip">후킹 문구·핵심 매력·플레이 가능성 중심. 내부 설정을 다 공개하지 말고 발견할 여지를 남기세요. 비밀설정·스포일러 노출 금지. 유저에게 보이는 글이라 {{char}} 대신 캐릭터 이름을 씁니다.</div>
+    ${ta('profile', c.profile, { rows: 10, max: sp.profile, label: '소개 텍스트' })}${specNote()}</div>
+  <div class="card"><h2>소개 HTML</h2>
+    <div class="tip">이미지·HTML은 GitHub Pages(jinkwf.github.io)에 프로젝트별 폴더로 호스팅하고 이미지는 절대 URL로. 올릴 곳의 제약(스크립트·외부 폰트·글자수)부터 확인하고, 모바일 기준 가독성 우선. 이메일은 주소를 노출하지 않고 클릭 시 작성창으로.<br>
+      간단한 소개 HTML·마크다운은 <a href="status.html" target="_blank">상태창·소개 생성기</a>의 HTML/마크다운 탭에서 만들 수 있어요.</div>
+    ${inp('htmlUrl', c.htmlUrl, { label: '호스팅 위치 (폴더·파일명 또는 URL)', ph: 'https://jinkwf.github.io/프로젝트/index.html' })}
+    ${ta('profileHtml', c.profileHtml, { rows: 10, max: sp.profileHtml, label: '소개 HTML 코드', code: true })}
+    <label class="hint">미리보기 (스크립트는 실행하지 않음)</label>
+    <iframe class="pv" id="htmlPv" sandbox></iframe></div>`;
+}
+
+function extraStep() {
+  const c = C(), sp = spec();
+  return `<div class="card"><h2>${esc(c.name)} · 작가 코멘트 ${aiBtn('comment')}</h2>
+    <div class="tip">플레이 포인트·명령어 활용·페르소나 작성 팁 중심. 소개와 겹치는 설명은 줄이고 자연스러운 문체로.</div>
+    ${ta('comment', c.comment, { rows: 6, max: sp.comment, label: '작가 코멘트' })}</div>
+  <div class="card"><h2>추천 페르소나 <span>${aiBtn('persona')} <button class="sm" id="addPer">+ 페르소나</button></span></h2>
+    <div class="tip">여러 명이면 이름만 다른 변형이 아니라 서로 다른 플레이 방향으로. 불필요한 관계·감정·결말을 미리 확정하지 않기. 압축 미적용.</div>
+    <p class="hint">${c.personas.length}명${sp.perN ? ' / ' + sp.perN + '명' : ''}</p>
+    ${c.personas.map((p, i) => `<div class="item">
+      <div class="row"><input data-b="personas.${i}.name" value="${esc(p.name)}" placeholder="페르소나 이름·컨셉" style="flex:1"><button class="sm del" data-del="personas.${i}">삭제</button></div>
+      ${ta(`personas.${i}.setting`, p.setting, { rows: 4, max: sp.perS, label: '설정' })}
+      ${ta(`personas.${i}.guide`, p.guide, { rows: 3, max: sp.perG, label: '플레이 가이드' })}</div>`).join('')}</div>`;
+}
+
+function mediaStep() {
+  const c = C();
+  return `<div class="card"><h2>${esc(c.name)} · 이미지·영상 <button class="sm" id="addMedia">+ 항목</button></h2>
+    <div class="tip">확정된 외형과 장면을 기준으로 만드세요. 직접 그렸거나 생성한 이미지만 (실존 인물·타인 그림 불가).</div>
+    <div class="thumbs">${c.media.filter(m => /\.(png|jpe?g|webp|gif)(\?|$)/i.test(m.url || '')).map(m => `<img src="${esc(m.url)}" alt="" title="${esc(m.memo || '')}">`).join('')}</div>
+    ${c.media.map((m, i) => `<div class="item"><div class="row">
+      <input data-b="media.${i}.url" value="${esc(m.url)}" placeholder="이미지·영상 URL" style="flex:2"><input data-b="media.${i}.memo" value="${esc(m.memo)}" placeholder="용도·장면·표정 메모" style="flex:2">
+      <button class="sm del" data-del="media.${i}">삭제</button></div></div>`).join('')}</div>`;
+}
+
+function changeStep() {
+  const c = C();
+  return `<div class="card"><h2>${esc(c.name)} · 설정 변경 이력 <button class="sm" id="addChange">+ 변경</button></h2>
+    <div class="tip">확정 설정이 바뀌면: ① 변경 전→후를 한 줄로 ② 영향받는 산출물 체크 ③ 반영을 마치면 "반영 완료" 체크. 미반영이 남아 있으면 검수에서 오류로 표시됩니다.</div>
+    ${c.changes.map((x, i) => `<div class="item">
+      <div class="row"><input data-b="changes.${i}.date" value="${esc(x.date)}" style="flex:0 0 120px"><input data-b="changes.${i}.before" value="${esc(x.before)}" placeholder="변경 전" style="flex:1"> → <input data-b="changes.${i}.after" value="${esc(x.after)}" placeholder="변경 후" style="flex:1">
+        <label class="hint"><input type="checkbox" data-done="${i}"${x.done ? ' checked' : ''}> 반영 완료</label><button class="sm del" data-del="changes.${i}">삭제</button></div>
+      <div class="chips">${ARTIFACTS.map(a => `<label><input type="checkbox" data-aff="${i}" value="${esc(a)}"${(x.affected || []).includes(a) ? ' checked' : ''}> ${a}</label>`).join('')}</div></div>`).join('')}
+    <div class="row"><button class="sm" id="copySummary">확정 설정 요약 복사</button><span class="hint">확정 표시된 설정집 항목 + 변경 이력을 정리해 복사합니다.</span></div></div>`;
+}
+
+/* ---------- AI 요청문 ---------- */
+const RULES = `[작업 원칙]
+- 제작자와 협업: 무조건 동의하지 말고 문제점·원인·대안 제시. 최종 판단은 제작자.
+- 아이디어·검토안·확정 설정을 구분해서 표시. 설정집은 제작자 확인 없이 임의 수정 금지. 요청하지 않은 후속 작업 금지.
+- 성격 형용사 나열 대신 판단 기준·행동 방식·말투·관계·갈등 반응을 구체화. 결함 순화 금지, 억지 트라우마 인과 금지.
+- 호감 페이싱: 초반은 캐릭터 고유 거리감. 급격히 마음 여는 전개·독심술식 서술·통찰형 클리셰 대사 금지.
+- AI 입력용은 조사·공백을 줄여 압축하되 주체·대상·조건·예외는 남길 것. 유저는 {{user}}, 캐릭터는 {{char}}.
+- 글자수 제한이 있으면 실제 문자열로 측정해서 보고. 측정하지 않은 글자수를 검증했다고 말하지 말 것.`;
+function sheetText(c) {
+  return SHEET_GROUPS.filter(g => !g.multi || c.multi).map(g => {
+    const lines = g.f.map(f => [f, (c.sheet[g.k + '.' + f] || '').trim()]).filter(([, v]) => v).map(([f, v]) => `- ${f}: ${v}`);
+    return lines.length ? `## ${g.k} (${STATUS[c.status[g.k] || 'idea']})\n${lines.join('\n')}` : '';
+  }).filter(Boolean).join('\n');
+}
+function worldText(w) {
+  const l = WORLD_FIELDS.map(f => [f, (w.common[f] || '').trim()]).filter(([, v]) => v).map(([f, v]) => `- ${f}: ${v}`);
+  return `# 세계관: ${w.name}\n${l.join('\n') || '(비어 있음)'}`;
+}
+function specText() {
+  const sp = spec();
+  const l = Object.entries(sp).filter(([k, v]) => SPEC_LABELS[k] && v).map(([k, v]) => `${SPEC_LABELS[k]} ${v}`);
+  return `[대상 플랫폼: ${S.specPlat}] ${l.join(' / ') || '규격 미확인 (제작자에게 확인)'}${sp.note ? '\n' + sp.note : ''}`;
+}
+const ASK = {
+  world: '위 세계관 공통 설정집을 검토해 줘. 플레이에 쓰일 만큼만 남기고, 빠졌거나 모순되는 부분과 보강안을 제안해 줘. 확정은 내가 함.',
+  sheet: '위 캐릭터 설정집을 검토해 줘. 형용사 나열이 아닌 판단·행동·말투·갈등 반응이 구체적인지, 결함이 순화되지 않았는지 보고 빈 곳에 대한 아이디어를 "아이디어"로 표시해 제안해 줘.',
+  main: '위 확정 설정으로 메인프롬프트를 작성해 줘. 메인/키워드북/명령어 분배 원칙을 지키고 AI 입력용으로 압축. 마지막에 실제 글자수를 측정해 알려 줘.',
+  kw: '위 설정에서 장면재료를 골라 키워드북 항목(항목 이름 / 트리거 / 내용)을 제안해 줘. 핵심 앵커는 메인에도 남아 있는지 확인. 각 항목 글자수 표기.',
+  cmd: '이 캐릭터의 직업·세계관·관계에 맞는 명령어를 제안해 줘. 출력양식·내용·분량·실행 조건을 명확히, 다른 캐릭터 명령어 복제 금지.',
+  intro: '도입부 후보를 써 줘. 순서: 상태창(사용 시) → 본문 → 유저 전달용 메시지 → 비공개 프롬프트. {{user}}의 행동·감정을 확정하지 말고 반응할 지점에서 끝내기.',
+  profile: '캐릭터 소개를 써 줘. 후킹·핵심 매력·플레이 가능성 중심, 비밀설정·스포일러 노출 금지, 유저에게 보이는 글이므로 압축하지 말 것.',
+  comment: '작가 코멘트를 써 줘. 플레이 포인트·명령어 활용·페르소나 팁 중심으로, 소개와 중복 줄이기.',
+  persona: '서로 다른 플레이 방향의 추천 페르소나를 제안해 줘 (설정 / 플레이 가이드). 관계·감정·결말을 미리 확정하지 말 것.',
+};
+function aiPrompt(kind) {
+  const c = C(), w = W();
+  const parts = [RULES, specText(), worldText(w), `# 캐릭터: ${c.name}${c.multi ? ' (다인 봇)' : ''}\n${sheetText(c) || '(설정집 비어 있음)'}`];
+  const rel = W().chars.filter(o => o.id !== c.id && (c.relations[o.id] || o.relations[c.id])).map(o => `- ${c.name}→${o.name}: ${c.relations[o.id] || '(없음)'}\n- ${o.name}→${c.name}: ${o.relations[c.id] || '(없음)'}`);
+  if (rel.length) parts.push('# 관계\n' + rel.join('\n'));
+  if (['kw', 'cmd', 'intro', 'profile', 'comment', 'persona'].includes(kind) && c.main.trim()) parts.push('# 현재 메인프롬프트\n' + c.main);
+  if (kind === 'intro' && c.statusRule) parts.push('# 상태창 규칙\n' + c.statusRule);
+  parts.push('[요청]\n' + ASK[kind]);
+  return parts.join('\n\n');
+}
+
+/* ---------- 렌더 ---------- */
+function renderTop() {
+  $('#worldSel').innerHTML = S.worlds.map((w, i) => `<option value="${i}">🌐 ${esc(w.name)}</option>`).join('');
+  $('#worldSel').value = S.cur.w;
+  $('#charSel').innerHTML = W().chars.map((c, i) => `<option value="${i}">👤 ${esc(c.name)}</option>`).join('');
+  $('#charSel').value = S.cur.c;
+  $('#specSel').innerHTML = Object.keys(SPECS).map(p => `<option>${p}</option>`).join('');
+  $('#specSel').value = S.specPlat;
+  const c = C();
+  const filled = [WORLD_FIELDS.some(f => W().common[f]), Object.values(c.sheet).some(Boolean), Object.values(c.relations).some(Boolean), !!c.main, c.keywords.length, c.commands.length, c.intros.length, !!(c.profile || c.profileHtml), !!(c.comment || c.personas.length), c.media.length, c.changes.length];
+  const pending = c.changes.filter(x => !x.done).length;
+  $('#nav').innerHTML = STEPS.map((s, i) => (i === STEPS.length - 1 ? '<hr>' : '') + `<button class="${i === step ? 'on' : ''}" data-step="${i}">${s.t}<span class="dot">${i === STEPS.length - 1 ? (pending ? `미반영 ${pending}` : '') : (filled[i] ? '●' : '')}</span></button>`).join('') +
+    `<hr><a href="review.html"><button>✔ 검수하기</button></a><a href="status.html" target="_blank"><button>▦ 상태창·소개 생성기</button></a>`;
+}
+function render() {
+  renderTop();
+  $('#main').innerHTML = STEPS[step].r();
+  const pv = $('#htmlPv'); if (pv) pv.srcdoc = C().profileHtml || '<p style="color:#999;font-family:sans-serif">HTML을 붙여 넣으면 여기에 보입니다.</p>';
+  save();
+}
+
+/* ---------- 이벤트 ---------- */
+function refreshCount(el, val) {
+  const key = el.dataset.b || (el.dataset.sheet && 's:' + el.dataset.sheet) || (el.dataset.wc && 'wc:' + el.dataset.wc);
+  const span = [...document.querySelectorAll('[data-cnt]')].find(s => s.dataset.cnt === key);
+  if (!span) return;
+  const max = +el.dataset.max || 0, n = clen(val);
+  span.textContent = `${n.toLocaleString()}자${max ? ' / ' + max.toLocaleString() : ''}`;
+  span.className = 'cnt' + (max ? (n > max ? ' over' : ' fit') : '');
+}
+document.addEventListener('input', e => {
+  const el = e.target, d = el.dataset, c = C();
+  if (d.b) { setPath(c, d.b, el.value); refreshCount(el, el.value); if (d.b === 'profileHtml') $('#htmlPv').srcdoc = el.value; const m = d.b.match(/^keywords\.(\d+)\.trig$/); if (m) { const tn = el.value.split(',').map(x => x.trim()).filter(Boolean).length, kt = spec().kwT, sp2 = document.querySelector(`[data-trigcnt="${m[1]}"]`); if (sp2) { sp2.textContent = `트리거 ${tn}${kt ? '/' + kt : ''}`; sp2.className = 'cnt' + (kt && tn > kt ? ' over' : ''); } } }
+  else if (d.sheet) { c.sheet[d.sheet] = el.value; refreshCount(el, el.value); if (d.sheet === '기본.이름' && el.value.trim()) { c.name = el.value.trim(); renderTop(); } }
+  else if (d.wc) { W().common[d.wc] = el.value; refreshCount(el, el.value); }
+  else if (d.w) { W()[d.w] = el.value; renderTop(); }
+  else if (d.rel) { c.relations[d.rel] = el.value; }
+  else return;
+  save();
+});
+document.addEventListener('change', e => {
+  const el = e.target, d = el.dataset, c = C();
+  if (d.status) { c.status[d.status] = el.value; render(); }
+  else if (d.plat) { c.platforms = el.checked ? [...new Set([...c.platforms, d.plat])] : c.platforms.filter(p => p !== d.plat); save(); }
+  else if (d.multi !== undefined && el.type === 'checkbox' && el.hasAttribute('data-multi')) { c.multi = el.checked; render(); }
+  else if (d.done) { c.changes[+d.done].done = el.checked; render(); }
+  else if (d.aff) { const x = c.changes[+d.aff]; x.affected = el.checked ? [...new Set([...(x.affected || []), el.value])] : (x.affected || []).filter(a => a !== el.value); save(); }
+});
+$('#worldSel').onchange = e => { S.cur = { w: +e.target.value, c: 0 }; render(); };
+$('#charSel').onchange = e => { S.cur.c = +e.target.value; render(); };
+$('#specSel').onchange = e => { S.specPlat = e.target.value; render(); };
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-pick]'); if (a) { e.preventDefault(); S.cur.c = +a.dataset.pick; step = 1; return render(); }
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, c = C(), w = W();
+  if (d.step != null) { step = +d.step; location.hash = step; window.scrollTo(0, 0); }
+  else if (d.ai) return copy(aiPrompt(d.ai), 'AI 요청문');
+  else if (d.del) { const [k, i] = d.del.split('.'); if (!confirm('삭제할까요?')) return; c[k].splice(+i, 1); }
+  else if (b.id === 'addKw') c.keywords.push({ title: '', trig: '', content: '' });
+  else if (b.id === 'addCmd') c.commands.push({ name: '!', desc: '', prompt: '' });
+  else if (b.id === 'addIntro') c.intros.push({ title: '', status: '', body: '', msg: '', priv: '' });
+  else if (b.id === 'addPer') c.personas.push({ name: '', setting: '', guide: '' });
+  else if (b.id === 'addMedia') c.media.push({ url: '', memo: '' });
+  else if (b.id === 'addChange') c.changes.unshift({ date: new Date().toISOString().slice(0, 10), before: '', after: '', affected: [], done: false });
+  else if (b.id === 'addChar') { w.chars.push(newChar(`캐릭터 ${w.chars.length + 1}`)); S.cur.c = w.chars.length - 1; }
+  else if (d.dupchar != null) { const o = JSON.parse(JSON.stringify(w.chars[+d.dupchar])); o.id = uid(); o.name += ' 복사본'; o.relations = {}; w.chars.push(o); }
+  else if (d.delchar != null) { if (w.chars.length === 1) return toast('캐릭터는 최소 1명 필요해요'); if (!confirm(`${w.chars[+d.delchar].name}을(를) 삭제할까요?`)) return; const gone = w.chars.splice(+d.delchar, 1)[0]; w.chars.forEach(o => delete o.relations[gone.id]); S.cur.c = 0; }
+  else if (b.id === 'addWorld') { S.worlds.push(newWorld()); S.cur = { w: S.worlds.length - 1, c: 0 }; }
+  else if (b.id === 'delWorld') { if (S.worlds.length === 1) return toast('세계관은 최소 1개 필요해요'); if (!confirm(`${w.name} 세계관과 캐릭터를 모두 삭제할까요?`)) return; S.worlds.splice(S.cur.w, 1); S.cur = { w: 0, c: 0 }; }
+  else if (d.compress) {
+    const before = clen(c.main); const prev = c.main;
+    c.main = compressText(c.main, +d.compress); render();
+    $('#cmpInfo').innerHTML = `${before.toLocaleString()}자 → ${clen(c.main).toLocaleString()}자 <button class="sm" id="undoCmp">되돌리기</button>`;
+    $('#undoCmp').onclick = () => { c.main = prev; render(); };
+    return;
+  }
+  else if (b.id === 'copySummary') {
+    const fixed = SHEET_GROUPS.filter(g => c.status[g.k] === 'fixed').map(g => `## ${g.k}\n` + g.f.map(f => [f, c.sheet[g.k + '.' + f]]).filter(([, v]) => v).map(([f, v]) => `- ${f}: ${v}`).join('\n')).join('\n');
+    const hist = c.changes.map(x => `- ${x.date} ${x.before} → ${x.after}${x.done ? '' : ' (미반영: ' + (x.affected || []).join(', ') + ')'}`).join('\n');
+    return copy(`# ${c.name} 확정 설정 요약\n${fixed || '(확정 표시된 항목 없음)'}\n\n# 변경 이력\n${hist || '(없음)'}`, '확정 설정 요약');
+  }
+  else if (b.id === 'exportJson') {
+    const blob = new Blob([JSON.stringify({ app: 'jink-char-builder', ...S }, null, 2)], { type: 'application/json' });
+    const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = `캐릭터제작_${W().name}_${new Date().toISOString().slice(0, 10)}.json`; a2.click();
+    return toast('JSON 파일로 저장했어요');
+  }
+  else if (b.id === 'importJson') return $('#importFile').click();
+  else return;
+  render();
+});
+$('#importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.worlds)) throw new Error('캐릭터 제작 툴 파일이 아니에요'); S = cbFix(o); render(); toast('불러왔어요'); }
+  catch (err) { toast('불러오기 실패: ' + err.message); }
+};
+window.addEventListener('hashchange', () => { const n = +(location.hash.replace('#', '')); if (!isNaN(n) && STEPS[n] && n !== step) { step = n; render(); } });
+
+render();
+</script>
+</body>
+</html>

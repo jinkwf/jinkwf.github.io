@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캐릭터 검수</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#dde1e7;--text:#1d2330;--sub:#6b7280;--ac:#4f6ef7;--bad:#e5484d;--warn:#d97706;--ok:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0 8px 0 0}
+header a.home{color:var(--sub);text-decoration:none;font-size:13px}
+.spacer{flex:1}
+select,input,textarea,button{font:inherit;color:inherit}
+select,textarea{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+textarea{width:100%;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.wrap{max-width:1100px;margin:auto;padding:16px 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.hint{color:var(--sub);font-size:12px}
+.sum{display:flex;gap:10px;flex-wrap:wrap}
+.sum div{flex:1;min-width:120px;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.sum b{display:block;font-size:22px}
+.err b{color:var(--bad)}.warn b{color:var(--warn)}.info b{color:var(--ac)}.ok b{color:var(--ok)}
+ul.issues{list-style:none;margin:0;padding:0}
+ul.issues li{padding:7px 10px;border-left:4px solid var(--line);margin-bottom:6px;background:#fafbfc;border-radius:0 6px 6px 0}
+li.err{border-left-color:var(--bad)!important}li.warn{border-left-color:var(--warn)!important}li.info{border-left-color:var(--ac)!important}
+li .area{font-weight:700;margin-right:6px}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+td.over{color:var(--bad);font-weight:700}td.fit{color:var(--ok)}
+.checks label{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="./">← 홈</a>
+  <h1>캐릭터 검수</h1>
+  <button class="on" data-mode="data">제작 툴 데이터 검수</button>
+  <button data-mode="text">글 붙여넣어 검수</button>
+  <span class="spacer"></span>
+  <a href="builder.html"><button>캐릭터 제작 툴로 →</button></a>
+</header>
+
+<div class="wrap">
+  <!-- 제작 툴 데이터 -->
+  <div id="modeData">
+    <div class="card">
+      <div class="row">
+        <label class="hint">세계관</label><select id="wSel"></select>
+        <label class="hint">캐릭터</label><select id="cSel"></select>
+        <label class="hint">대상 플랫폼</label><select id="pSel"></select>
+      </div>
+      <p class="hint">캐릭터 제작 툴에 저장된 내용을 협업 지침 13장 기준으로 검사합니다. 글자수는 실제 입력 문자열(공백·줄바꿈·기호 포함)로 측정합니다.</p>
+    </div>
+    <div class="card"><h2>요약</h2><div class="sum" id="sum"></div></div>
+    <div class="card"><h2>자동 검사 결과</h2><ul class="issues" id="issues"></ul></div>
+    <div class="card"><h2>글자수 측정표 <span class="hint" id="measureNote"></span></h2><table class="t" id="measure"></table></div>
+    <div class="card"><h2>같은 세계관 교차 검수 <span class="hint">나이·호칭·말투가 겹치거나 충돌하지 않는지 비교</span></h2><div style="overflow-x:auto"><table class="t" id="cross"></table></div></div>
+    <div class="card"><h2>제출 전 확인 (직접 체크) <span class="hint" id="checkCount"></span></h2><div class="checks" id="checks"></div></div>
+  </div>
+
+  <!-- 글 붙여넣기 -->
+  <div id="modeText" class="hide">
+    <div class="card">
+      <div class="row">
+        <label class="hint">플랫폼</label><select id="tPlat"></select>
+        <label class="hint">항목</label><select id="tKind"></select>
+        <label class="hint"><input type="checkbox" id="tAi" checked> AI 입력용 글</label>
+      </div>
+      <textarea id="tText" rows="14" placeholder="검수할 글(메인프롬프트, 키워드, 도입부, 소개 등)을 붙여 넣으세요"></textarea>
+    </div>
+    <div class="card"><h2>결과 <span id="tCount" class="hint"></span></h2><ul class="issues" id="tIssues"></ul></div>
+  </div>
+</div>
+
+<script src="charlib.js"></script>
+<script>
+const S = cbLoad();
+const $ = s => document.querySelector(s);
+const esc = cesc;
+let wi = S.cur.w, ci = S.cur.c, plat = (S.worlds[wi].chars[ci].platforms[0]) || S.specPlat || '위프';
+const W = () => S.worlds[wi], C = () => W().chars[ci];
+
+function fillSelects() {
+  $('#wSel').innerHTML = S.worlds.map((w, i) => `<option value="${i}">${esc(w.name)}</option>`).join(''); $('#wSel').value = wi;
+  $('#cSel').innerHTML = W().chars.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join(''); $('#cSel').value = ci;
+  $('#pSel').innerHTML = Object.keys(SPECS).map(p => `<option>${p}</option>`).join(''); $('#pSel').value = plat;
+}
+
+function measureRows(c, sp) {
+  const rows = [['메인프롬프트', c.main, sp.main], ['캐릭터 소개', c.profile, sp.profile], ['소개 HTML', c.profileHtml, sp.profileHtml], ['작가 코멘트', c.comment, sp.comment]];
+  c.keywords.forEach((k, i) => rows.push([`키워드 ${i + 1} ${k.title || ''}`, k.content, sp.kwC]));
+  c.commands.forEach((m, i) => rows.push([`명령어 ${m.name || i + 1}`, m.prompt, sp.cmdP]));
+  c.intros.forEach((it, i) => { rows.push([`도입부 ${i + 1} 본문`, it.body, sp.intro]); if (it.priv) rows.push([`도입부 ${i + 1} 비공개`, it.priv, sp.chapPriv]); });
+  c.personas.forEach((p, i) => { rows.push([`페르소나 ${i + 1} 설정`, p.setting, sp.perS]); rows.push([`페르소나 ${i + 1} 가이드`, p.guide, sp.perG]); });
+  return rows.filter(r => clen(r[1]) || r[2]);
+}
+
+function renderData() {
+  fillSelects();
+  const c = C(), w = W(), sp = specOf(plat);
+  const R = reviewChar(w, c, plat);
+  const n = lv => R.filter(r => r.lv === lv).length;
+  const checks = c.review[plat] || {};
+  const done = MANUAL_CHECKS.filter((_, i) => checks[i]).length;
+  $('#sum').innerHTML = `<div class="err"><b>${n('err')}</b>오류</div><div class="warn"><b>${n('warn')}</b>주의</div><div class="info"><b>${n('info')}</b>참고</div><div class="ok"><b>${done}/${MANUAL_CHECKS.length}</b>직접 확인</div>`;
+  const order = { err: 0, warn: 1, info: 2 };
+  $('#issues').innerHTML = R.length ? R.sort((a, b) => order[a.lv] - order[b.lv]).map(r => `<li class="${r.lv}"><span class="area">${esc(r.area)}</span>${esc(r.msg)}</li>`).join('') : '<li>자동 검사에서 문제를 찾지 못했어요. 아래 직접 확인 항목을 체크해 주세요.</li>';
+
+  $('#measureNote').textContent = sp.note || '';
+  $('#measure').innerHTML = '<tr><th>산출물</th><th>측정</th><th>제한</th><th>판정</th></tr>' + measureRows(c, sp).map(([a, t, m]) => {
+    const k = clen(t), st = m ? (k > m ? 'over' : 'fit') : '';
+    return `<tr><td>${esc(a)}</td><td class="${st}">${k.toLocaleString()}자</td><td>${m ? m.toLocaleString() + '자' : '-'}</td><td class="${st}">${m ? (k > m ? `${(k - m).toLocaleString()}자 초과` : '통과') : '제한 없음/미확인'}</td></tr>`;
+  }).join('');
+
+  const cols = [['나이', '기본.나이'], ['직업·소속', '기본.직업·소속'], ['말투', '표현.말투'], ['호칭', '표현.호칭(대상별)'], ['반말·존댓말', '표현.반말·존댓말 기준'], ['초반 거리감', '페이싱.초반 기본 거리감']];
+  $('#cross').innerHTML = `<tr><th>캐릭터</th>${cols.map(([l]) => `<th>${l}</th>`).join('')}</tr>` + w.chars.map(o => `<tr${o.id === c.id ? ' style="background:#f3f5ff"' : ''}><td><b>${esc(o.name)}</b></td>${cols.map(([, k]) => `<td>${esc((o.sheet[k] || '').slice(0, 80))}</td>`).join('')}</tr>`).join('');
+
+  $('#checks').innerHTML = MANUAL_CHECKS.map((t, i) => `<label><input type="checkbox" data-chk="${i}"${checks[i] ? ' checked' : ''}> ${esc(t)}</label>`).join('');
+  $('#checkCount').textContent = `${done}/${MANUAL_CHECKS.length} · ${plat} 기준으로 저장`;
+}
+
+/* 붙여넣기 검수 */
+const KINDS = { main: '메인프롬프트', kwC: '키워드 내용', cmdP: '명령어 전용프롬프트', intro: '도입부 본문', chapPriv: '챕터 비공개 프롬프트', profile: '캐릭터 소개', profileHtml: '소개 HTML', comment: '작가 코멘트', perS: '페르소나 설정', perG: '페르소나 플레이 가이드' };
+function mdIssues(t) {
+  const o = [];
+  if (/\[[^\]]+\]\([^)]+\)/.test(t)) o.push('링크 [글자](주소)는 작동 안 함 → > 인용구 안에 주소');
+  if (/(^|\s)<?https?:\/\/\S+/m.test(t) && !/^>.*https?:\/\//m.test(t)) o.push('주소를 그대로 붙이면 링크가 안 됨 → > 인용구 안에 넣기');
+  if (/-\s\[[ xX]\]/.test(t)) o.push('체크리스트 - [ ] 는 일반 목록으로 보임 → - ☐ 사용');
+  if (/^\|.*<br>/m.test(t)) o.push('표 안 <br> 줄바꿈은 작동 안 함');
+  if (/(?<!~)~(?!~)/.test(t)) o.push('물결표 ~ 는 취소선이 될 수 있음 → 범위는 ～ (전각)');
+  const folds = t.split('\n');
+  let inFold = false;
+  folds.forEach((l, i) => {
+    if (/^:::fold/.test(l)) { if (!/^:::fold \S/.test(l)) o.push(`${i + 1}번째 줄: :::fold 뒤에 띄어쓰기 한 칸 후 제목`); inFold = true; return; }
+    if (inFold && /^:::/.test(l)) { if (l !== ':::') o.push(`${i + 1}번째 줄: 닫는 줄은 ::: 만 (뒤에 공백 없이)`); inFold = false; return; }
+    if (inFold && !l.trim()) o.push(`${i + 1}번째 줄: 접기 안에 빈 줄`);
+    else if (inFold && !/^\s*- /.test(l)) o.push(`${i + 1}번째 줄: 접기 안 내용은 - 목록으로만`);
+    if (inFold && /^```/.test(l)) o.push(`${i + 1}번째 줄: 접기 안에 코드 블록 금지`);
+  });
+  for (let i = 1; i < folds.length; i++) if (/^>/.test(folds[i - 1]) && folds[i].trim() && !/^>/.test(folds[i])) o.push(`${i + 1}번째 줄: 인용구 끝나고 빈 줄 필요`);
+  return o;
+}
+function renderText() {
+  const t = $('#tText').value, p = $('#tPlat').value, k = $('#tKind').value, sp = specOf(p), m = sp[k] || 0, n = clen(t);
+  $('#tCount').innerHTML = `${n.toLocaleString()}자${m ? ` / ${m.toLocaleString()}자` : ''} · 줄 ${t ? t.split('\n').length : 0}개`;
+  const out = [];
+  if (m && n > m) out.push(['err', `${(n - m).toLocaleString()}자 초과`]);
+  varIssues(t, $('#tAi').checked).forEach(x => out.push(['warn', x]));
+  clicheIssues(t).forEach(x => out.push(['warn', x]));
+  if (!$('#tAi').checked && /\{\{char\}\}/.test(t)) out.push(['info', '유저에게 보이는 글에는 {{char}} 대신 캐릭터 이름을 쓰는 것이 기본']);
+  if (sp.md) mdIssues(t).forEach(x => out.push(['warn', x]));
+  if (sp.md && /<\w+[^>]*>/.test(t)) out.push(['warn', `${p}는 마크다운만 가능한데 HTML 태그가 있음`]);
+  $('#tIssues').innerHTML = t.trim() ? (out.length ? out.map(([lv, msg]) => `<li class="${lv}">${esc(msg)}</li>`).join('') : '<li>자동 검사에서 문제를 찾지 못했어요.</li>') : '<li class="hint">글을 붙여 넣으면 바로 검사합니다.</li>';
+}
+
+$('#tPlat').innerHTML = Object.keys(SPECS).map(p => `<option>${p}</option>`).join('');
+$('#tKind').innerHTML = Object.entries(KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+['#tText', '#tPlat', '#tKind', '#tAi'].forEach(s => $(s).addEventListener('input', renderText));
+$('#tKind').addEventListener('change', () => { $('#tAi').checked = ['main', 'kwC', 'cmdP', 'chapPriv'].includes($('#tKind').value); renderText(); });
+
+$('#wSel').onchange = e => { wi = +e.target.value; ci = 0; renderData(); };
+$('#cSel').onchange = e => { ci = +e.target.value; renderData(); };
+$('#pSel').onchange = e => { plat = e.target.value; renderData(); };
+document.addEventListener('change', e => {
+  const i = e.target.dataset.chk; if (i == null) return;
+  const c = C(); c.review[plat] = c.review[plat] || {}; c.review[plat][i] = e.target.checked;
+  cbSave(S); renderData();
+});
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
+  $('#modeData').classList.toggle('hide', b.dataset.mode !== 'data');
+  $('#modeText').classList.toggle('hide', b.dataset.mode !== 'text');
+  if (b.dataset.mode === 'text') renderText();
+});
+renderData();
+</script>
+</body>
+</html>

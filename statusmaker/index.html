@@ -3,493 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>상태창 · 소개 페이지 생성기</title>
+<title>캐릭터 제작 작업실</title>
 <style>
-:root{--bg:#f5f6f8;--panel:#fff;--line:#dde1e7;--text:#1d2330;--sub:#6b7280;--ac:#4f6ef7;--bad:#e5484d;--warn:#d97706}
+:root{--bg:#f5f6f8;--panel:#fff;--line:#dde1e7;--text:#1d2330;--sub:#6b7280;--ac:#4f6ef7}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header h1{font-size:17px;margin:0 12px 0 0}
-select,input,textarea,button{font:inherit;color:inherit}
-input[type=text],input:not([type]),textarea,select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;width:100%}
-input[type=color]{width:36px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff}
-textarea{resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
-button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
-button:hover{border-color:var(--ac)}
-button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-button.del{color:var(--bad)}
-button.sm{padding:2px 8px;font-size:12px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tab{padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;position:relative}
-.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.tab:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
-.tab .q{position:absolute;top:-6px;right:-6px;background:var(--warn);color:#fff;font-size:10px;border-radius:9px;padding:0 5px}
-main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:16px;padding:16px 20px}
-@media(max-width:860px){main{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
-.card h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
-.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.row>label{flex:0 0 72px;color:var(--sub);font-size:12.5px}
-.hint{color:var(--sub);font-size:12px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.chip{padding:4px 10px;border-radius:14px;border:1px solid var(--line);background:#fff}
-.chip.on{background:#eef1ff;border-color:var(--ac);color:var(--ac);font-weight:600}
-.item{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;background:#fafbfc}
-.item .row:last-child{margin-bottom:0}
-.vgrid{display:grid;grid-template-columns:1fr 1fr 70px auto;gap:6px;margin-bottom:6px}
-.preview{border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#eef0f3 0 25%,#fff 0 50%) 0 0/16px 16px;min-height:120px}
-iframe{width:100%;border:0;display:block;min-height:120px}
-.out-head{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:12px 0 6px;flex-wrap:wrap}
-.count{font-weight:600}
-.count.over{color:var(--bad)}
-.badge{font-size:12px;padding:2px 8px;border-radius:10px;background:#fff4e5;color:var(--warn)}
-.badge.err{background:#fde8e8;color:var(--bad)}
-table.pt{border-collapse:collapse;width:100%;font-size:13px}
-table.pt th,table.pt td{border:1px solid var(--line);padding:5px 8px;text-align:center}
-table.pt td:first-child,table.pt td:last-child{text-align:left}
-.O{color:#16a34a;font-weight:700}.X{color:var(--bad);font-weight:700}.Q{color:var(--warn);font-weight:700}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}
-.toast.on{opacity:1}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:1040px;margin:auto;padding:28px 20px 60px}
+.hero{background:linear-gradient(135deg,#1e1f26,#2b2f45);color:#eef;border-radius:16px;padding:28px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:26px}
+.hero p{margin:0;opacity:.8}
+.hero .prog{margin-top:14px;font-size:13px;opacity:.9}
+.hero .prog a{color:#ffb3c7}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 12px;cursor:pointer}
+.chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+h2{font-size:17px;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+a.tool{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:inherit;transition:.15s}
+a.tool:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 6px 18px #4f6ef71a}
+a.tool .ic{font-size:24px}
+a.tool b{display:block;margin:6px 0 2px;font-size:16px}
+a.tool span{font-size:13px;color:var(--sub)}
+a.tool .cat{float:right;font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 8px;color:var(--sub)}
+ol.flow{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+ol.flow li a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:inherit;font-size:14px}
+ol.flow li a:hover{border-color:var(--ac)}
+ol.flow small{display:block;color:var(--sub);font-size:12px}
 .hide{display:none!important}
+footer{margin-top:40px;color:var(--sub);font-size:12px;text-align:center}
 </style>
 </head>
 <body>
-<header>
-  <h1>상태창 · 소개 페이지 생성기</h1>
-  <label class="hint" for="platform">플랫폼</label>
-  <select id="platform" style="width:auto"></select>
-  <div class="tabs" id="tabs"></div>
-  <span id="platNote" class="hint"></span>
-</header>
+<div class="wrap">
+  <div class="hero">
+    <h1>캐릭터 제작 작업실</h1>
+    <p>세계관 정리부터 설정집, 메인프롬프트, 키워드북, 상태창, 도입부, 소개, 검수까지 한 곳에서.</p>
+    <div class="prog" id="prog"></div>
+  </div>
 
-<main>
-  <!-- 왼쪽: 입력 -->
-  <section>
-    <!-- 고정 콘텐츠 (HTML / JSX) -->
-    <div id="fixedEditor">
-      <div class="card">
-        <h2>소개 페이지 내용</h2>
-        <div class="row"><label>제목</label><input data-f="title"></div>
-        <div class="row"><label>부제</label><input data-f="subtitle"></div>
-        <div class="row"><label>이미지 URL</label><input data-f="image" placeholder="https://... (비우면 생략)"></div>
-        <div class="row"><label>색상</label>
-          <span class="hint">배경</span><input type="color" data-f="bg">
-          <span class="hint">글자</span><input type="color" data-f="fg">
-          <span class="hint">강조</span><input type="color" data-f="accent">
-        </div>
-      </div>
-      <div class="card">
-        <h2>섹션 <button class="sm" id="addSection">+ 섹션 추가</button></h2>
-        <div id="sections"></div>
-      </div>
-    </div>
+  <div class="chips" id="chips">
+    <button class="on" data-cat="all">전체</button>
+    <button data-cat="make">제작</button>
+    <button data-cat="check">검수</button>
+    <button data-cat="gen">생성기</button>
+    <button data-cat="guide">가이드</button>
+    <button data-cat="ours">우리가 만든 도구</button>
+  </div>
 
-    <!-- 명령어 (명령어 HTML / JSX) -->
-    <div id="cmdEditor" class="hide">
-      <div class="card">
-        <h2>명령어 목록 <span><button class="sm" id="dupCmd">복제</button> <button class="sm" id="addCmd">+ 명령어 추가</button></span></h2>
-        <div class="chips" id="cmdChips"></div>
-        <div class="row"><label>명령어</label><input data-c="name" placeholder="!상태창"></div>
-        <div class="row"><label>창 제목</label><input data-c="title" placeholder="상태창 (비우면 생략)"></div>
-        <div class="row"><label>배치</label>
-          <select data-c="layout">
-            <option value="list">한 줄에 하나씩</option>
-            <option value="inline">한 줄에 이어서 ( · 구분)</option>
-          </select>
-        </div>
-        <div class="row"><label>색상</label>
-          <span class="hint">배경</span><input type="color" data-c="bg">
-          <span class="hint">글자</span><input type="color" data-c="fg">
-          <span class="hint">강조</span><input type="color" data-c="accent">
-        </div>
-        <div class="row" style="justify-content:flex-end"><button class="sm del" id="delCmd">이 명령어 삭제</button></div>
-      </div>
-      <div class="card">
-        <h2>변수 <button class="sm" id="addVar">+ 변수 추가</button></h2>
-        <div class="vgrid hint"><span>이름</span><span>예시값</span><span>표시</span><span></span></div>
-        <div id="vars"></div>
-        <p class="hint">코드 틀에는 <b>{{이름}}</b> 자리로 들어가고, 미리보기와 글자수는 예시값으로 채워서 계산합니다. 「막대」는 0~100 숫자용 게이지입니다.</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>플랫폼별 지원 형식</h2>
-      <table class="pt" id="platTable"></table>
-      <p class="hint">O 지원 · X 미지원(탭 비활성화) · ? 미확인(사용 가능, 주의 표시). 목록은 index.html 안의 <code>PLATFORMS</code> 배열에서 고치면 됩니다.</p>
-    </div>
+  <section data-sec="make">
+    <h2>제작 흐름</h2>
+    <ol class="flow">
+      <li><a href="builder.html#0">1. 세계관<small>시대·세력·장소·NPC·사건</small></a></li>
+      <li><a href="builder.html#1">2. 캐릭터 설정집<small>기본·성격·표현·관계·페이싱</small></a></li>
+      <li><a href="builder.html#2">3. 관계<small>같은 세계관 캐릭터, 양방향</small></a></li>
+      <li><a href="builder.html#3">4. 메인프롬프트<small>분배·압축·글자수</small></a></li>
+      <li><a href="builder.html#4">5. 키워드북·명령어<small>장면재료와 출력물</small></a></li>
+      <li><a href="status.html">5+. 상태창<small>명령어 틀·지시문 생성</small></a></li>
+      <li><a href="builder.html#6">6. 도입부<small>상태창→본문→메시지→비공개</small></a></li>
+      <li><a href="builder.html#7">7. 소개<small>텍스트·HTML</small></a></li>
+      <li><a href="builder.html#8">8. 코멘트·페르소나<small>플레이 포인트</small></a></li>
+      <li><a href="builder.html#9">9. 이미지·영상<small>확정 외형 기준</small></a></li>
+      <li><a href="review.html">✔ 검수<small>글자수·변수·체크리스트</small></a></li>
+    </ol>
   </section>
 
-  <!-- 오른쪽: 결과 -->
-  <section>
-    <div class="card">
-      <h2>미리보기 <span class="hint" id="pvHint"></span></h2>
-      <div class="preview"><iframe id="pv" sandbox="allow-same-origin"></iframe></div>
+  <h2 id="toolsTitle">도구</h2>
+  <div class="grid">
+    <a class="tool" data-cat="make" href="builder.html"><span class="cat">제작</span><div class="ic">🛠</div><b>캐릭터 제작 툴</b><span>세계관 단위로 여러 캐릭터를 만들고, 단계마다 AI 요청문을 복사해 협업해요.</span></a>
+    <a class="tool" data-cat="check" href="review.html"><span class="cat">검수</span><div class="ic">✔</div><b>캐릭터 검수</b><span>플랫폼 규격 글자수, 변수 표기, 미반영 변경, 양방향 관계, 제출 전 체크리스트.</span></a>
+    <a class="tool" data-cat="gen" href="status.html"><span class="cat">생성기</span><div class="ic">▦</div><b>상태창 · 소개 페이지 생성기</b><span>HTML · JSX · 마크다운, 명령어 상태창 틀과 프롬프트 지시문.</span></a>
+    <a class="tool" data-cat="guide" href="status.html#guides"><span class="cat">가이드</span><div class="ic">📚</div><b>가이드 모음집</b><span>젤로 · 케이브덕 · 누아룸 · 나인테일즈 · 팅글 · 위프 · 티키타 공식 가이드와 규격.</span></a>
+    <a class="tool" data-cat="ours" href="https://jinkwf.github.io/jinksseeworld/"><span class="cat">우리가 만든 도구</span><div class="ic">🎲</div><b>진크스씨월드</b><span>NSFW 에셋 랜덤 프롬프트 생성기</span></a>
+    <a class="tool" data-cat="ours" href="https://jinkwf.github.io/jinjinzara/"><span class="cat">우리가 만든 도구</span><div class="ic">🖌</div><b>진진자라 웹툰공방</b><span>캐릭터와 대본을 세로 스크롤 웹툰으로 만드는 도구</span></a>
+  </div>
 
-      <div class="out-head">
-        <strong id="codeLabel">① 코드</strong>
-        <span><span class="count" id="count"></span> <span id="warn"></span></span>
-        <span>
-          <button class="sm hide" id="resetCustom">자동 생성으로 되돌리기</button>
-          <button class="pri" id="copyCode">코드 복사</button>
-        </span>
-      </div>
-      <textarea id="code" rows="12" spellcheck="false"></textarea>
-      <p class="hint" id="codeHint"></p>
-
-      <div id="instrBox" class="hide">
-        <div class="out-head">
-          <strong>② 캐릭터 프롬프트에 붙일 지시문</strong>
-          <span>
-            <label class="hint"><input type="checkbox" id="includeCode"> 지시문에 코드 틀 포함</label>
-            <button class="sm" id="copyAllInstr">모든 명령어 지시문 복사</button>
-            <button class="pri" id="copyInstr">지시문 복사</button>
-          </span>
-        </div>
-        <textarea id="instr" rows="8" readonly spellcheck="false"></textarea>
-      </div>
-    </div>
-    <div class="row" style="justify-content:flex-end">
-      <button class="sm del" id="resetAll">전체 초기화</button>
-    </div>
-  </section>
-</main>
-<div class="toast" id="toast"></div>
-
+  <footer>작업 내용은 이 브라우저에 저장됩니다. 다른 기기로 옮기려면 각 도구의 내보내기 / 불러오기를 쓰세요.</footer>
+</div>
 <script>
-/* =========================================================
-   플랫폼 목록 — 여기만 고치면 됩니다.
-   html / jsx / cmdHtml / cmdJsx 값:
-     'O' = 지원, 'X' = 미지원(탭 비활성화), '?' = 미확인
-   limit: 명령어(상태창) 출력 글자수 제한 (0 = 없음)
-   ========================================================= */
-const PLATFORMS = [
-  { name: '제한 없음', html: 'O', jsx: 'O', cmdHtml: 'O', cmdJsx: 'O', limit: 0,   note: '' },
-  { name: '젤로',     html: 'O', jsx: '?', cmdHtml: 'O', cmdJsx: '?', limit: 500, note: '상태창 변수 500자' },
-  // { name: '다른 플랫폼', html: 'O', jsx: 'X', cmdHtml: 'O', cmdJsx: 'X', limit: 1000, note: '' },
-];
-
-const TABS = [
-  { key: 'html',    label: 'HTML',        cmd: false, jsx: false },
-  { key: 'jsx',     label: 'JSX',         cmd: false, jsx: true  },
-  { key: 'cmdHtml', label: '명령어 HTML', cmd: true,  jsx: false },
-  { key: 'cmdJsx',  label: '명령어 JSX',  cmd: true,  jsx: true  },
-];
-
-const STORE = 'status-gen-v1';
-const DEFAULT = () => ({
-  platform: 1, tab: 'cmdHtml', cur: 0, includeCode: false,
-  fixed: {
-    title: '캐릭터 이름', subtitle: '한 줄 소개를 적어주세요', image: '',
-    bg: '#1e1f26', fg: '#e8e8ee', accent: '#ff8fab', custom: null,
-    sections: [
-      { h: '기본 정보', b: '나이: 24\n직업: 카페 사장' },
-      { h: '성격', b: '겉으로는 무뚝뚝하지만 정이 많다.' },
-    ],
-  },
-  cmds: [
-    { name: '!상태창', title: '상태창', layout: 'list', bg: '#1e1f26', fg: '#e8e8ee', accent: '#ff8fab', custom: null,
-      vars: [
-        { n: '시간', ex: '밤 11시', d: '현재 시각', t: 'text' },
-        { n: '현재위치', ex: '카페 2층', d: '지금 있는 장소', t: 'text' },
-        { n: '호감도', ex: '72', d: '유저에 대한 호감도 0~100', t: 'bar' },
-        { n: '속마음', ex: '오늘은 좀 더 같이 있고 싶다', d: '캐릭터의 속마음 한 줄', t: 'text' },
-      ] },
-    { name: '!관계', title: '관계', layout: 'inline', bg: '#f7f3ee', fg: '#3a332c', accent: '#b5835a', custom: null,
-      vars: [
-        { n: '관계', ex: '썸', d: '현재 관계 한 단어', t: 'text' },
-        { n: '신뢰도', ex: '55', d: '0~100', t: 'bar' },
-      ] },
-  ],
-});
-
-let S;
-try { S = JSON.parse(localStorage.getItem(STORE)) || DEFAULT(); } catch { S = DEFAULT(); }
-if (!PLATFORMS[S.platform]) S.platform = 0;
-const save = () => localStorage.setItem(STORE, JSON.stringify(S));
-
-/* ---------- 유틸 ---------- */
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const br = s => esc(s).replace(/\n/g, '<br>');
-const len = s => [...s].length;
-const tab = () => TABS.find(t => t.key === S.tab);
-const plat = () => PLATFORMS[S.platform];
-const cmd = () => S.cmds[S.cur];
-const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#000000';
-
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1400); }
-async function copy(text, what) {
-  try { await navigator.clipboard.writeText(text); }
-  catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-  toast(what + ' 복사됨');
-}
-
-/* ---------- 생성: 고정 HTML ---------- */
-function genFixed(f) {
-  const ac = color(f.accent), p = [];
-  p.push(`<div style="max-width:600px;margin:auto;padding:20px;background:${color(f.bg)};color:${color(f.fg)};border-radius:12px;line-height:1.6">`);
-  if (f.image) p.push(`<img src="${esc(f.image)}" alt="" style="width:100%;border-radius:8px">`);
-  if (f.title) p.push(`<h2 style="margin:8px 0 0;color:${ac}">${esc(f.title)}</h2>`);
-  if (f.subtitle) p.push(`<p style="margin:0;opacity:.7">${br(f.subtitle)}</p>`);
-  for (const s of f.sections) {
-    if (s.h) p.push(`<h3 style="margin:16px 0 4px;padding-left:8px;border-left:3px solid ${ac}">${esc(s.h)}</h3>`);
-    if (s.b) p.push(`<p style="margin:0">${br(s.b)}</p>`);
-  }
-  p.push('</div>');
-  return p.join('\n');
-}
-
-/* ---------- 생성: 명령어 HTML 틀 (짧게) ---------- */
-function genCmd(c) {
-  const ac = color(c.accent), inline = c.layout === 'inline';
-  const items = c.vars.filter(v => v.n.trim()).map(v => {
-    const ph = `{{${esc(v.n.trim())}}}`;
-    let s = `<b>${esc(v.n.trim())}</b> ${ph}`;
-    if (v.t === 'bar') s += `<div style="height:5px;background:#8884"><div style="width:${ph}%;height:5px;background:${ac}"></div></div>`;
-    return s;
-  });
-  const p = [`<div style="padding:10px 12px;background:${color(c.bg)};color:${color(c.fg)};border-left:3px solid ${ac};font-size:14px;line-height:1.6">`];
-  if (c.title) p.push(`<b style="color:${ac}">${esc(c.title)}</b><br>`);
-  if (inline) {
-    // 막대가 있는 항목은 줄을 차지하므로 텍스트 항목만 · 로 잇고 막대는 아래에 둔다
-    const txt = items.filter((_, i) => c.vars.filter(v => v.n.trim())[i].t !== 'bar');
-    const bars = items.filter((_, i) => c.vars.filter(v => v.n.trim())[i].t === 'bar');
-    if (txt.length) p.push(txt.join(' · ') + (bars.length ? '<br>' : ''));
-    p.push(...bars);
-  } else {
-    items.forEach((s, i) => p.push(s + (i < items.length - 1 && !s.endsWith('</div>') ? '<br>' : '')));
-  }
-  p.push('</div>');
-  return p.join('\n');
-}
-
-/* ---------- 변수 채우기 (미리보기·글자수용) ---------- */
-function fill(code, vars, forHtml) {
-  return code.replace(/\{\{([^{}]+)\}\}/g, (m, name) => {
-    const v = vars.find(x => x.n.trim() === name.trim());
-    if (!v) return m;
-    return forHtml ? esc(v.ex) : v.ex;
-  });
-}
-
-/* ---------- HTML → JSX 변환 ---------- */
-const VOID = new Set(['img', 'br', 'hr', 'input', 'meta', 'link', 'area', 'col', 'source', 'wbr', 'base', 'track', 'embed']);
-const ATTR = { class: 'className', for: 'htmlFor', tabindex: 'tabIndex', colspan: 'colSpan', rowspan: 'rowSpan', readonly: 'readOnly', maxlength: 'maxLength', cellpadding: 'cellPadding', cellspacing: 'cellSpacing', crossorigin: 'crossOrigin', srcset: 'srcSet', frameborder: 'frameBorder', allowfullscreen: 'allowFullScreen', contenteditable: 'contentEditable' };
-const camel = k => k.startsWith('--') ? k : k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-const q = v => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-
-function styleObj(css) {
-  const parts = [];
-  // url(...) 안의 ; 를 보호하며 분리
-  css.replace(/\s+/g, ' ').match(/(?:[^;(]|\([^)]*\))+/g)?.forEach(decl => {
-    const i = decl.indexOf(':'); if (i < 0) return;
-    const k = decl.slice(0, i).trim(), v = decl.slice(i + 1).trim();
-    if (!k) return;
-    const key = /^[a-zA-Z]+$/.test(camel(k)) ? camel(k) : q(camel(k));
-    parts.push(`${key}:${q(v)}`);
-  });
-  return `{{${parts.join(',')}}}`;
-}
-
-function textJSX(t) {
-  // {{변수}} 자리는 그대로 두고, 나머지 { } < > 만 JSX 안전하게
-  return t.split(/(\{\{[^{}]+\}\})/).map((seg, i) => i % 2 ? seg
-    : seg.replace(/[{}<>]/g, c => ({ '{': "{'{'}", '}': "{'}'}", '<': '&lt;', '>': '&gt;' }[c]))).join('');
-}
-
-function nodeJSX(n) {
-  if (n.nodeType === 3) return textJSX(n.textContent);
-  if (n.nodeType !== 1) return '';
-  const tag = n.tagName.toLowerCase();
-  const attrs = [...n.attributes].map(a => {
-    const name = ATTR[a.name] || a.name;
-    if (a.name === 'style') return `style=${styleObj(a.value)}`;
-    if (a.value === '' && !['alt', 'value', 'src', 'href'].includes(a.name)) return name;
-    return a.value.includes('"') ? `${name}={${q(a.value)}}` : `${name}="${a.value}"`;
-  });
-  const open = `<${tag}${attrs.length ? ' ' + attrs.join(' ') : ''}`;
-  if (VOID.has(tag)) return open + ' />';
-  return `${open}>${[...n.childNodes].map(nodeJSX).join('')}</${tag}>`;
-}
-
-function toJSX(html) {
-  const doc = new DOMParser().parseFromString(`<!DOCTYPE html><body>${html}</body>`, 'text/html');
-  const nodes = [...doc.body.childNodes].filter(n => !(n.nodeType === 3 && !n.textContent.trim()) && n.nodeType !== 8);
-  const out = nodes.map(nodeJSX).join('\n').trim();
-  return nodes.length > 1 ? `<>\n${out}\n</>` : out;
-}
-
-/* ---------- 지시문 ---------- */
-function genInstr(c, code, jsx) {
-  const lim = plat().limit;
-  const fmt = jsx ? 'JSX 형식' : '형식';
-  let s = `유저가 ${c.name || '!명령어'} 입력 시 ${S.includeCode ? '아래' : '지정된'} ${fmt}을 그대로 출력하고 {{ }} 안을 현재 상황에 맞게 채울 것. 코드 외 다른 말 금지.`;
-  if (lim) s += ` 출력 전체는 ${lim}자 이내.`;
-  const vs = c.vars.filter(v => v.n.trim());
-  if (vs.length) {
-    s += '\n[변수]';
-    for (const v of vs) {
-      const d = [v.d, v.t === 'bar' ? (/0\s*~\s*100/.test(v.d) ? '숫자만' : '0~100 숫자만') : ''].filter(Boolean).join(', ');
-      s += `\n- {{${v.n.trim()}}}: ${d || '현재 상황에 맞게'}${v.ex ? ` (예: ${v.ex})` : ''}`;
-    }
-  }
-  if (S.includeCode) s += `\n[형식]\n${code}`;
-  return s;
-}
-
-/* ---------- 현재 탭 결과 계산 ---------- */
-function compute(t = tab(), c = cmd()) {
-  const base = t.cmd ? (c.custom ?? genCmd(c)) : (S.fixed.custom ?? genFixed(S.fixed));
-  const vars = t.cmd ? c.vars : [];
-  const code = t.jsx ? toJSX(base) : base;
-  const filledCode = fill(code, vars, false);
-  const previewHtml = fill(base, vars, true);
-  return { base, code, filledCode, previewHtml };
-}
-
-/* ---------- 렌더 ---------- */
-function renderHeader() {
-  $('#platform').innerHTML = PLATFORMS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
-  $('#platform').value = S.platform;
-  const p = plat();
-  if (p[S.tab] === 'X') S.tab = (TABS.find(t => p[t.key] !== 'X') || TABS[0]).key;
-  $('#tabs').innerHTML = TABS.map(t => {
-    const st = p[t.key];
-    return `<button class="tab${t.key === S.tab ? ' on' : ''}" data-tab="${t.key}" ${st === 'X' ? 'disabled title="이 플랫폼은 지원하지 않음"' : ''}>${t.label}${st === '?' ? '<span class="q" title="지원 여부 미확인">?</span>' : ''}</button>`;
-  }).join('');
-  $('#platNote').textContent = p.note ? `※ ${p.note}` : '';
-  const mk = v => `<span class="${v === '?' ? 'Q' : v}">${esc(v)}</span>`;
-  $('#platTable').innerHTML = `<tr><th>플랫폼</th>${TABS.map(t => `<th>${t.label}</th>`).join('')}<th>비고</th></tr>` +
-    PLATFORMS.map(p => `<tr><td>${esc(p.name)}</td>${TABS.map(t => `<td>${mk(p[t.key])}</td>`).join('')}<td>${esc(p.note)}</td></tr>`).join('');
-}
-
-function renderEditors() {
-  const t = tab();
-  $('#fixedEditor').classList.toggle('hide', t.cmd);
-  $('#cmdEditor').classList.toggle('hide', !t.cmd);
-  $('#instrBox').classList.toggle('hide', !t.cmd);
-  $('#includeCode').checked = S.includeCode;
-
-  document.querySelectorAll('[data-f]').forEach(el => el.value = S.fixed[el.dataset.f] ?? '');
-  $('#sections').innerHTML = S.fixed.sections.map((s, i) => `
-    <div class="item">
-      <div class="row"><input data-sec="${i}" data-k="h" value="${esc(s.h)}" placeholder="섹션 제목">
-        <button class="sm" data-move="${i}" data-d="-1" title="위로">↑</button><button class="sm" data-move="${i}" data-d="1" title="아래로">↓</button>
-        <button class="sm del" data-delsec="${i}">삭제</button></div>
-      <div class="row"><textarea data-sec="${i}" data-k="b" rows="3" placeholder="내용 (줄바꿈 가능)">${esc(s.b)}</textarea></div>
-    </div>`).join('');
-
-  if (S.cur >= S.cmds.length) S.cur = 0;
-  const c = cmd();
-  $('#cmdChips').innerHTML = S.cmds.map((x, i) => `<button class="chip${i === S.cur ? ' on' : ''}" data-cmd="${i}">${esc(x.name || '(이름 없음)')}</button>`).join('');
-  document.querySelectorAll('[data-c]').forEach(el => el.value = c[el.dataset.c] ?? '');
-  $('#vars').innerHTML = c.vars.map((v, i) => `
-    <div class="item">
-      <div class="vgrid">
-        <input data-var="${i}" data-k="n" value="${esc(v.n)}" placeholder="호감도">
-        <input data-var="${i}" data-k="ex" value="${esc(v.ex)}" placeholder="예시값">
-        <select data-var="${i}" data-k="t"><option value="text"${v.t !== 'bar' ? ' selected' : ''}>글자</option><option value="bar"${v.t === 'bar' ? ' selected' : ''}>막대</option></select>
-        <span><button class="sm" data-vmove="${i}" data-d="-1">↑</button><button class="sm del" data-delvar="${i}">×</button></span>
-      </div>
-      <input data-var="${i}" data-k="d" value="${esc(v.d)}" placeholder="설명 (지시문에 들어감)">
-    </div>`).join('');
-}
-
-function renderOutput() {
-  const t = tab(), c = cmd(), p = plat();
-  const r = compute();
-  const ta = $('#code');
-  if (document.activeElement !== ta) ta.value = r.code;
-  ta.readOnly = t.jsx;
-  const custom = t.cmd ? c.custom != null : S.fixed.custom != null;
-  $('#resetCustom').classList.toggle('hide', !custom);
-  $('#codeLabel').textContent = (t.cmd ? '① 코드 틀' : '코드') + (t.jsx ? ' (JSX)' : ' (HTML)');
-  $('#codeHint').textContent = t.jsx
-    ? 'JSX 탭은 HTML 결과를 자동 변환한 것이라 읽기 전용입니다. 직접 고치려면 HTML 탭에서 수정하세요.' + (t.cmd ? ' {{변수}} 자리는 AI가 값을 채운 뒤에 올바른 JSX가 됩니다.' : '')
-    : '코드를 직접 고쳐도 됩니다. 고치면 왼쪽 입력보다 수정본이 우선합니다.';
-
-  const n = len(r.filledCode), lim = t.cmd ? p.limit : 0;
-  const cnt = $('#count');
-  cnt.textContent = `${n.toLocaleString()}자${lim ? ` / ${lim}` : ''}`;
-  cnt.className = 'count' + (lim && n > lim ? ' over' : '');
-  cnt.title = t.cmd ? `변수를 예시값으로 채웠을 때 기준 (빈 틀: ${len(r.code)}자)` : '';
-  const warns = [];
-  if (t.cmd) warns.push('<span class="hint">예시값 채운 기준</span>');
-  if (lim && n > lim) warns.push(`<span class="badge err">${n - lim}자 초과</span>`);
-  if (p[t.key] === '?') warns.push(`<span class="badge">${esc(p.name)}에서 ${t.label} 지원 미확인</span>`);
-  if (t.cmd) {
-    const names = new Set(c.vars.map(v => v.n.trim()));
-    const unknown = [...new Set([...r.base.matchAll(/\{\{([^{}]+)\}\}/g)].map(m => m[1].trim()))].filter(x => !names.has(x));
-    if (unknown.length) warns.push(`<span class="badge">목록에 없는 변수: ${esc(unknown.join(', '))}</span>`);
-  }
-  $('#warn').innerHTML = warns.join(' ');
-
-  $('#pvHint').textContent = t.cmd ? '변수에 예시값을 넣은 모습' : '';
-  const pv = $('#pv');
-  pv.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:12px;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}</style></head><body>${r.previewHtml}</body></html>`;
-  pv.onload = () => { try { pv.style.height = Math.max(120, pv.contentDocument.documentElement.scrollHeight) + 'px'; } catch {} };
-
-  if (t.cmd) $('#instr').value = genInstr(c, r.code, t.jsx);
-}
-
-function render() { renderHeader(); renderEditors(); renderOutput(); save(); }
-function update() { renderOutput(); save(); }
-
-/* ---------- 이벤트 ---------- */
-$('#platform').onchange = e => { S.platform = +e.target.value; render(); };
-$('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && !b.disabled) { S.tab = b.dataset.tab; render(); } };
-
-document.addEventListener('input', e => {
-  const el = e.target, d = el.dataset;
-  if (d.f) { S.fixed[d.f] = el.value; S.fixed.custom = null; }
-  else if (d.sec) { S.fixed.sections[d.sec][d.k] = el.value; S.fixed.custom = null; }
-  else if (d.c) {
-    cmd()[d.c] = el.value; cmd().custom = null;
-    if (d.c === 'name') $('#cmdChips').children[S.cur].textContent = el.value || '(이름 없음)';
-  }
-  else if (d.var) { cmd().vars[d.var][d.k] = el.value; if (d.k !== 'd' && d.k !== 'ex') cmd().custom = null; }
-  else if (el.id === 'code') {
-    if (tab().cmd) cmd().custom = el.value; else S.fixed.custom = el.value;
-  }
-  else return;
-  update();
-});
-document.addEventListener('change', e => { if (e.target.matches('select[data-c],select[data-var]')) update(); });
-$('#code').addEventListener('blur', update);
-
-document.addEventListener('click', e => {
+const chips = document.getElementById('chips');
+chips.onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  const d = b.dataset, c = cmd(), f = S.fixed;
-  const swap = (arr, i, j) => { if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
-  if (b.id === 'addSection') { f.sections.push({ h: '', b: '' }); f.custom = null; }
-  else if (d.delsec != null) { f.sections.splice(+d.delsec, 1); f.custom = null; }
-  else if (d.move != null) { swap(f.sections, +d.move, +d.move + +d.d); f.custom = null; }
-  else if (d.cmd != null) { S.cur = +d.cmd; }
-  else if (b.id === 'addCmd') { S.cmds.push({ name: '!새명령어', title: '', layout: 'list', bg: c.bg, fg: c.fg, accent: c.accent, custom: null, vars: [{ n: '', ex: '', d: '', t: 'text' }] }); S.cur = S.cmds.length - 1; }
-  else if (b.id === 'dupCmd') { S.cmds.splice(S.cur + 1, 0, { ...JSON.parse(JSON.stringify(c)), name: c.name + '2' }); S.cur++; }
-  else if (b.id === 'delCmd') {
-    if (S.cmds.length === 1) return toast('명령어는 최소 1개 필요');
-    if (!confirm(`${c.name} 명령어를 삭제할까요?`)) return;
-    S.cmds.splice(S.cur, 1); S.cur = Math.max(0, S.cur - 1);
+  chips.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  const cat = b.dataset.cat;
+  document.querySelectorAll('a.tool').forEach(a => a.classList.toggle('hide', cat !== 'all' && a.dataset.cat !== cat));
+  document.querySelector('[data-sec="make"]').classList.toggle('hide', !['all', 'make'].includes(cat));
+};
+try {
+  const s = JSON.parse(localStorage.getItem('jink-char-builder-v1'));
+  if (s && s.worlds) {
+    const n = s.worlds.reduce((a, w) => a + w.chars.length, 0);
+    const w = s.worlds[s.cur?.w || 0], c = w && w.chars[s.cur?.c || 0];
+    const esc = t => String(t).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+    document.getElementById('prog').innerHTML = `세계관 ${s.worlds.length}개 · 캐릭터 ${n}명 저장됨${c ? ` · 마지막 작업: <a href="builder.html">${esc(w.name)} / ${esc(c.name)} 이어서 하기</a>` : ''}`;
   }
-  else if (b.id === 'addVar') { c.vars.push({ n: '', ex: '', d: '', t: 'text' }); c.custom = null; }
-  else if (d.delvar != null) { c.vars.splice(+d.delvar, 1); c.custom = null; }
-  else if (d.vmove != null) { swap(c.vars, +d.vmove, +d.vmove + +d.d); c.custom = null; }
-  else if (b.id === 'resetCustom') { if (tab().cmd) c.custom = null; else f.custom = null; }
-  else if (b.id === 'copyCode') return copy($('#code').value, tab().cmd ? '코드 틀' : '코드');
-  else if (b.id === 'copyInstr') return copy($('#instr').value, '지시문');
-  else if (b.id === 'copyAllInstr') {
-    const t = tab();
-    const all = S.cmds.map(x => genInstr(x, compute(t, x).code, t.jsx)).join('\n\n');
-    return copy(all, `명령어 ${S.cmds.length}개 지시문`);
-  }
-  else if (b.id === 'resetAll') { if (!confirm('입력한 내용을 모두 지우고 처음 상태로 돌릴까요?')) return; S = DEFAULT(); }
-  else return;
-  render();
-});
-$('#includeCode').onchange = e => { S.includeCode = e.target.checked; update(); };
-
-render();
+} catch {}
 </script>
 </body>
 </html>
