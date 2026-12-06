@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>드라이런 (테스트 플레이)</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#dde1e7;--text:#1d2330;--sub:#6b7280;--ac:#4f6ef7;--bad:#e5484d;--warn:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0 8px 0 0}
+header a.home{color:var(--sub);text-decoration:none;font-size:13px}
+.spacer{flex:1}
+input,select,button,textarea{font:inherit;color:inherit}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff;width:100%}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.sm{padding:2px 8px;font-size:12px}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr) 330px;gap:14px;padding:14px 18px;align-items:start}
+@media(max-width:1150px){.wrap{grid-template-columns:280px minmax(0,1fr)}.right{grid-column:1/-1}}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fld{margin:6px 0}.fld>label{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
+.hint{color:var(--sub);font-size:12px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.via{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.via label{border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:pointer;font-size:12.5px}
+.via label.on{border-color:var(--ac);background:#f3f5ff}
+.via small{display:block;color:var(--sub);font-size:11px}
+/* 대화 */
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;height:calc(100vh - 90px);min-height:520px}
+.chat .top{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:#fafbfc}
+.m{max-width:88%;position:relative}
+.m .who{font-size:11.5px;color:var(--sub);margin-bottom:2px;display:flex;gap:6px;align-items:center}
+.m .bub{padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);overflow-wrap:anywhere}
+.m.user{align-self:flex-end}.m.user .bub{background:#eef1ff;border-color:#d6ddff}
+.m.user .who{justify-content:flex-end}
+.m.sys .bub{background:#fffbea;border-color:#f3e3a3;font-size:12.5px}
+.m .acts{display:none;gap:4px}.m:hover .acts{display:flex}
+.m .acts button{padding:0 6px;font-size:11px}
+.m .flags{margin-top:4px;font-size:11.5px;color:var(--warn)}
+.m .fired{margin-top:3px;font-size:11px;color:var(--sub)}
+.htmlblk{margin:6px 0;overflow:auto}
+.input{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;align-items:flex-end}
+.input textarea{flex:1;resize:vertical;min-height:44px}
+.paste{border-top:2px solid var(--ac);background:#fafbff;padding:10px 12px}
+.paste textarea{margin-top:6px}
+.perr{color:var(--bad);font-size:12.5px;margin:4px 0 0}
+.empty{color:var(--sub);text-align:center;margin:auto;line-height:1.9}
+/* 오른쪽 */
+.insp pre{white-space:pre-wrap;background:#f6f7f9;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11.5px;max-height:340px;overflow:auto;margin:6px 0 0}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px dashed #eef0f3}
+.kv b{font-weight:600}
+.tag{display:inline-block;background:#eef1ff;color:#3446c4;border-radius:10px;padding:0 8px;font-size:11.5px;margin:2px 2px 0 0}
+.tag.off{background:#f1f2f4;color:var(--sub)}
+.chk{font-size:12.5px;margin:3px 0}.chk.warn{color:var(--warn)}.chk.err{color:var(--bad)}.chk.ok{color:#1f8a4c}
+.cmdlist button{margin:2px 2px 0 0}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid #4f6ef7;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="./">← 홈</a>
+  <h1>드라이런</h1>
+  <span class="hint">올리기 전에 만든 캐릭터와 직접 대화해 보며 프롬프트·키워드북·명령어·도입부를 시험해요</span>
+  <span class="spacer"></span>
+  <a href="builder.html"><button class="sm">제작 툴에서 고치기 →</button></a>
+</header>
+
+<div class="wrap">
+  <div class="left">
+    <div class="card">
+      <h2>캐릭터</h2>
+      <div class="fld"><label>세계관</label><select id="worldSel"></select></div>
+      <div class="fld"><label>캐릭터(봇)</label><select id="charSel"></select></div>
+      <div class="fld"><label>도입부</label><select id="introSel"></select></div>
+      <div class="fld"><label>내 페르소나</label><select id="perSel"></select></div>
+      <div class="fld" id="perCustom"><label>페르소나 이름 · 설정</label>
+        <input id="perName" placeholder="이름 ({{user}} 자리에 들어가요)">
+        <textarea id="perText" rows="3" placeholder="나이·관계·성격 등 (선택)" style="margin-top:4px"></textarea></div>
+      <div class="fld"><label>규격 기준 플랫폼</label><select id="platSel"></select></div>
+      <p class="hint" id="charInfo"></p>
+    </div>
+    <div class="card">
+      <h2>대답 방식</h2>
+      <div class="via" id="via"></div>
+      <div id="apiBox"></div>
+    </div>
+    <div class="card">
+      <h2>키워드북 호출 규칙</h2>
+      <div class="row"><span class="hint">최근</span><input type="number" id="kwScan" min="1" max="10" value="3" style="width:56px"><span class="hint">개 메시지에서 트리거 찾기</span></div>
+      <div class="row"><span class="hint">동시 호출 최대</span><input type="number" id="kwMax" min="1" max="10" value="3" style="width:56px"><span class="hint">개</span></div>
+      <p class="hint">플랫폼마다 방식이 조금 달라요. 보통 최근 대화에 트리거 단어가 나오면 그 항목이 이번 턴 프롬프트에 붙어요.</p>
+    </div>
+  </div>
+
+  <div class="center">
+    <div class="chat">
+      <div class="top">
+        <b id="chatTitle">대화</b><span class="hint" id="chatSub"></span><span class="spacer"></span>
+        <button class="sm" id="restart" title="도입부부터 다시">↺ 처음부터</button>
+        <button class="sm" id="copyLog">대화 복사</button>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div id="pasteBox"></div>
+      <div class="input">
+        <textarea id="inp" rows="2" placeholder="유저로 말하기… (!명령어도 돼요 · Enter 보내기, Shift+Enter 줄바꿈)"></textarea>
+        <button class="pri" id="send">보내기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card cmdlist"><h2>명령어</h2><div id="cmds"></div></div>
+    <div class="card insp">
+      <h2>이번 턴에 들어간 것 <button class="sm" id="copySys">지침 복사</button></h2>
+      <div id="insp"></div>
+    </div>
+    <div class="card"><h2>점검</h2><div id="checks"></div></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="charlib.js"></script>
+<script src="charai.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = cesc;
+let B = cbLoad();
+const DR_STORE = 'jink-dryrun-v1';
+let D; try { D = JSON.parse(localStorage.getItem(DR_STORE)) || {}; } catch { D = {}; }
+D = { cur: { w: B.cur.w, c: B.cur.c }, plat: B.specPlat || '위프', kwScan: 3, kwMax: 3, sessions: {}, ...D };
+if (!B.worlds[D.cur.w]) D.cur = { w: 0, c: 0 };
+if (!B.worlds[D.cur.w].chars[D.cur.c]) D.cur.c = 0;
+const W = () => B.worlds[D.cur.w], C = () => W().chars[D.cur.c];
+const saveD = () => { try { localStorage.setItem(DR_STORE, JSON.stringify(D)); } catch { toast('대화가 길어서 일부를 저장하지 못했어요'); } };
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); }
+async function copy(text, what) { try { await navigator.clipboard.writeText(text); } catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); } toast(what + ' 복사됨'); }
+
+/* ---------- 세션 (캐릭터별 대화) ---------- */
+function sess() {
+  const c = C();
+  if (!D.sessions[c.id]) D.sessions[c.id] = { intro: c.intros.length ? 0 : -1, per: c.personas.length ? 0 : -1, perName: '', perText: '', msgs: [] };
+  const s = D.sessions[c.id];
+  if (!s.msgs.length) s.msgs = introMsgs(s);
+  return s;
+}
+function introMsgs(s) {
+  const it = C().intros[s.intro];
+  if (!it) return [];
+  const out = [];
+  if ((it.msg || '').trim()) out.push({ role: 'sys', text: it.msg.trim() });
+  const body = [it.status, it.body].map(x => (x || '').trim()).filter(Boolean).join('\n\n');
+  if (body) out.push({ role: 'assistant', text: body, intro: true });
+  return out;
+}
+function persona(s) {
+  const c = C();
+  if (s.per >= 0 && c.personas[s.per]) { const p = c.personas[s.per]; return { name: (p.name || '').split(/[\s(（·,/]/)[0] || '유저', text: [p.setting, p.guide].filter(Boolean).join('\n') }; }
+  return { name: s.perName.trim() || '유저', text: s.perText.trim() };
+}
+const fill = (t, s) => String(t || '').replaceAll('{{user}}', persona(s).name).replaceAll('{{char}}', C().name);
+
+/* ---------- 이번 턴 프롬프트 조립 ---------- */
+function triggers(k) { return (k.trig || '').split(',').map(x => x.trim()).filter(Boolean); }
+function pickKeywords(s, userText) {
+  const k = (+D.kwScan || 3) - (userText ? 1 : 0);
+  const recent = k > 0 ? s.msgs.filter(m => m.role !== 'sys').slice(-k).map(m => m.text) : [];
+  if (userText) recent.push(userText);
+  const hay = recent.join('\n');
+  const hits = [];
+  C().keywords.forEach(k => { const t = triggers(k).find(t => hay.includes(t)); if (t) hits.push({ k, t, pos: hay.lastIndexOf(t) }); });
+  hits.sort((a, b) => b.pos - a.pos);   // 최근에 나온 것부터
+  return { used: hits.slice(0, +D.kwMax || 3), dropped: hits.slice(+D.kwMax || 3) };
+}
+function findCmd(userText) {
+  const t = (userText || '').trim(); if (!t.startsWith('!')) return null;
+  const head = t.split(/\s/)[0];
+  return C().commands.find(m => (m.name || '').trim() === head) || null;
+}
+function buildSystem(s, userText) {
+  const c = C(), w = W(), p = persona(s), it = c.intros[s.intro];
+  const kw = pickKeywords(s, userText), cmd = findCmd(userText);
+  const parts = [`[드라이런 · 캐릭터 채팅 플랫폼 시뮬레이션]
+너는 캐릭터 채팅 플랫폼에서 아래 설정의 캐릭터(${c.name})를 연기한다. 유저는 ${p.name}다.
+- ${p.name}의 행동·대사·감정·선택을 대신 정하지 않는다.
+- 설정에 없는 메타 설명이나 "AI로서" 같은 말은 하지 않는다. 캐릭터의 다음 답만 쓴다.
+- 상태창 규칙이 있으면 그대로 따른다.`];
+  parts.push('# 메인프롬프트\n' + (c.main.trim() || '(비어 있음)'));
+  if (c.statusRule && !c.main.includes(c.statusRule.slice(0, 40))) parts.push('# 상태창 규칙\n' + c.statusRule);
+  parts.push(`# 유저 페르소나: ${p.name}\n${p.text || '(설정 없음)'}`);
+  if (it && (it.priv || '').trim()) parts.push('# 도입부 비공개 프롬프트\n' + it.priv.trim());
+  if (kw.used.length) parts.push('# 키워드북 (이번 턴 호출)\n' + kw.used.map(x => `## ${x.k.title}\n${x.k.content}`).join('\n\n'));
+  if (cmd) parts.push(`# 명령어 실행: ${cmd.name}\n유저가 명령어 ${cmd.name}를 입력했다. 아래 지시에 따라 출력한다.\n${cmd.prompt}`);
+  const text = fill(parts.join('\n\n'), s);
+  return { text, kw, cmd, mainLen: clen(c.main), wname: w.name };
+}
+function apiMessages(s, userText) {
+  const out = [];
+  s.msgs.filter(m => m.role !== 'sys').forEach(m => out.push({ role: m.role, content: fill(m.text, s) }));
+  out.push({ role: 'user', content: userText });
+  // 첫 메시지는 user 여야 함: 도입부가 assistant로 시작하면 앞에 안내 한 줄
+  if (out[0].role === 'assistant') out.unshift({ role: 'user', content: '(대화 시작)' });
+  // 같은 역할이 연속이면 합치기
+  const merged = [];
+  out.forEach(m => { const last = merged[merged.length - 1]; if (last && last.role === m.role) last.content += '\n\n' + m.content; else merged.push({ ...m }); });
+  return merged;
+}
+function pasteRequest(s, userText, sys) {
+  const p = persona(s);
+  const log = s.msgs.filter(m => m.role !== 'sys').map(m => `[${m.role === 'user' ? p.name : C().name}]\n${fill(m.text, s)}`).join('\n\n');
+  return `${sys.text}
+
+# 지금까지의 대화
+${log || '(아직 없음)'}
+
+# ${p.name}의 이번 입력
+${userText}
+
+[출력] 위 설정대로 ${C().name}의 다음 답만 써라. 머리말·설명·이름표 없이 본문만.`;
+}
+
+/* ---------- 렌더링 (마크다운 + 상태창 HTML) ---------- */
+function mdInline(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, '<code style="background:#8883;padding:0 3px;border-radius:3px">$1</code>');
+  s = s.replace(/\*\*\*([^*]+)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\n]+)\*/g, '<i style="opacity:.8">$1</i>');
+  s = s.replace(/~~([^~]+)~~/g, '<s>$1</s>');
+  return s;
+}
+function mdBlock(md) {
+  const L = md.split('\n'), o = []; let i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) { const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(esc(L[i++])); i++; o.push(`<pre style="background:#8882;padding:8px;border-radius:6px;white-space:pre-wrap;margin:6px 0">${b.join('\n')}</pre>`); continue; }
+    if (/^:::fold\s/.test(l)) { o.push(`<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${mdInline(l.replace(/^:::fold\s/, ''))}</summary>`); i++; continue; }
+    if (/^:::\s*$/.test(l)) { o.push('</details>'); i++; continue; }
+    const h = l.match(/^(#{1,3})\s+(.*)/); if (h) { o.push(`<div style="font-weight:700;font-size:${18 - h[1].length * 1.5}px;margin:8px 0 2px">${mdInline(h[2])}</div>`); i++; continue; }
+    if (/^(---|\*\*\*)\s*$/.test(l)) { o.push('<hr style="border:0;border-top:1px solid #8886">'); i++; continue; }
+    if (/^>/.test(l)) { const b = []; while (i < L.length && /^>/.test(L[i])) b.push(mdInline(L[i++].replace(/^>+\s?/, ''))); o.push(`<blockquote style="margin:6px 0;padding-left:10px;border-left:3px solid #8888;opacity:.85">${b.join('<br>')}</blockquote>`); continue; }
+    if (/^\|/.test(l)) { const rows = []; while (i < L.length && /^\|/.test(L[i])) { if (!/^\|[\s:|-]+\|?\s*$/.test(L[i])) rows.push(L[i]); i++; } o.push('<table style="border-collapse:collapse;margin:6px 0">' + rows.map((r, ri) => '<tr>' + r.replace(/^\||\|\s*$/g, '').split('|').map(c => `<td style="border:1px solid #8886;padding:3px 8px${ri ? '' : ';font-weight:700'}">${mdInline(c.trim())}</td>`).join('') + '</tr>').join('') + '</table>'); continue; }
+    if (!l.trim()) { o.push('<div style="height:6px"></div>'); i++; continue; }
+    o.push(`<div>${mdInline(l)}</div>`); i++;
+  }
+  return o.join('');
+}
+function sanitize(html) {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+  doc.querySelectorAll('script,iframe,object,embed,link,meta,form,base').forEach(n => n.remove());
+  doc.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
+  return doc.body.firstChild.innerHTML;
+}
+function renderText(t) {
+  // "<"로 시작하는 줄 묶음은 HTML(상태창 등)로, 나머지는 마크다운으로
+  const L = t.split('\n'), out = []; let i = 0;
+  while (i < L.length) {
+    if (/^\s*<[a-zA-Z!]/.test(L[i])) {
+      const b = []; let depth = 0;
+      do { const ln = L[i++]; b.push(ln); depth += (ln.match(/<(div|table|section|ul|ol|details|span|p)\b/gi) || []).length - (ln.match(/<\/(div|table|section|ul|ol|details|span|p)>/gi) || []).length; }
+      while (i < L.length && (depth > 0 || /^\s*</.test(L[i])));
+      out.push(`<div class="htmlblk">${sanitize(b.join('\n'))}</div>`);
+    } else { const b = []; while (i < L.length && !/^\s*<[a-zA-Z!]/.test(L[i])) b.push(L[i++]); out.push(mdBlock(b.join('\n'))); }
+  }
+  return out.join('');
+}
+
+/* ---------- 점검 ---------- */
+function checkReply(text, s) {
+  const out = [], p = persona(s);
+  clicheIssues(text).forEach(x => out.push(x));
+  const left = text.match(/\{\{[^}]*\}\}/g); if (left) out.push(`변수가 그대로 나옴: ${[...new Set(left)].join(', ')}`);
+  if (p.name && p.name !== '유저') {
+    const re = new RegExp(`${p.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(은|는|이|가)[^.!?\\n"”]{0,40}(했다|말했다|웃었다|대답했다|고개를 끄덕였다|생각했다|느꼈다)`);
+    if (re.test(text)) out.push(`${p.name}의 행동·감정을 대신 정한 문장이 있어요 (도입부·대화 원칙)`);
+  }
+  if (/(AI|인공지능|언어 모델)(로서|입니다)/.test(text)) out.push('캐릭터 밖의 AI 말투가 섞였어요');
+  return out;
+}
+
+/* ---------- 화면 ---------- */
+let lastSys = null, busy = false, pending = null;  // pending: 붙여넣기 대기 { userText, req, sys, err }
+function renderSetup() {
+  const s0 = B.worlds;
+  $('#worldSel').innerHTML = s0.map((w, i) => `<option value="${i}">${esc(w.name)}</option>`).join(''); $('#worldSel').value = D.cur.w;
+  $('#charSel').innerHTML = W().chars.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join(''); $('#charSel').value = D.cur.c;
+  const c = C(), s = sess();
+  $('#introSel').innerHTML = c.intros.map((it, i) => `<option value="${i}">${esc(it.title || '도입부 ' + (i + 1))}</option>`).join('') + '<option value="-1">도입부 없이 시작</option>';
+  $('#introSel').value = s.intro;
+  $('#perSel').innerHTML = c.personas.map((p, i) => `<option value="${i}">${esc(p.name || '페르소나 ' + (i + 1))}</option>`).join('') + '<option value="-1">직접 입력</option>';
+  $('#perSel').value = s.per;
+  $('#perCustom').hidden = s.per >= 0; $('#perName').value = s.perName; $('#perText').value = s.perText;
+  $('#platSel').innerHTML = Object.keys(SPECS).map(p => `<option>${p}</option>`).join(''); $('#platSel').value = D.plat;
+  $('#kwScan').value = D.kwScan; $('#kwMax').value = D.kwMax;
+  const sp = specOf(D.plat), n = clen(c.main);
+  $('#charInfo').innerHTML = `메인 ${n.toLocaleString()}자${sp.main ? ' / ' + sp.main.toLocaleString() : ''} · 키워드 ${c.keywords.length} · 명령어 ${c.commands.length} · 도입부 ${c.intros.length}` + (!c.main.trim() ? '<br><b style="color:var(--bad)">메인프롬프트가 비어 있어요. 제작 툴에서 먼저 써 주세요.</b>' : '');
+  const cfg = aiCfg();
+  $('#via').innerHTML = `<label class="${cfg.via === 'paste' ? 'on' : ''}"><input type="radio" name="via" value="paste"${cfg.via === 'paste' ? ' checked' : ''}> 📋 복사·붙여넣기<small>요청문 → claude.ai → 답 붙여넣기</small></label>
+    <label class="${cfg.via === 'api' ? 'on' : ''}"><input type="radio" name="via" value="api"${cfg.via === 'api' ? ' checked' : ''}> ⚡ API 연결<small>보내면 바로 답 (요금 발생)</small></label>`;
+  $('#apiBox').innerHTML = cfg.via === 'api' ? `<div class="fld"><label>API 키 ${aiKey() ? '· 저장됨 ✓' : ''}</label><input type="password" id="aiKey" value="${esc(aiKey())}" placeholder="sk-ant-..." autocomplete="off"></div>
+    <div class="fld"><label>모델</label><select id="aiModel">${AI_MODELS.map(([v, l]) => `<option value="${v}"${cfg.model === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+    <p class="hint">키는 제작 툴과 같이 쓰고, 이 브라우저에만 저장돼요.</p>`
+    : `<p class="hint" style="margin:8px 0 0">보내기를 누르면 이번 턴 요청문(설정 + 지금까지 대화 + 내 입력)이 만들어져요. claude.ai에 붙여 넣고 답을 다시 붙여 넣으면 대화가 이어져요.</p>`;
+  $('#cmds').innerHTML = c.commands.length ? c.commands.map(m => `<button class="sm" data-cmd="${esc(m.name)}" title="${esc(m.desc || '')}">${esc(m.name)}</button>`).join('') + '<p class="hint" style="margin:6px 0 0">누르면 입력칸에 들어가요.</p>' : '<p class="hint">명령어가 없어요.</p>';
+}
+function renderMsgs() {
+  const s = sess(), p = persona(s), box = $('#msgs');
+  $('#chatTitle').textContent = C().name; $('#chatSub').textContent = `· ${W().name} · ${p.name}(으)로 대화`;
+  if (!s.msgs.length && !pending) { box.innerHTML = `<div class="empty">아직 대화가 없어요.<br>${C().intros.length ? '도입부를 고르거나' : '제작 툴에서 도입부를 쓰거나'} 바로 말을 걸어 보세요.</div>`; return; }
+  box.innerHTML = s.msgs.map((m, i) => {
+    if (m.role === 'sys') return `<div class="m sys"><div class="who">유저 전달용 메시지</div><div class="bub">${mdBlock(fill(m.text, s))}</div></div>`;
+    const who = m.role === 'user' ? p.name : C().name + (m.intro ? ' · 도입부' : '');
+    const flags = m.role === 'assistant' && !m.intro ? checkReply(fill(m.text, s), s) : [];
+    return `<div class="m ${m.role}" data-i="${i}"><div class="who">${esc(who)}${m.len ? ` · ${m.len.toLocaleString()}자` : ''}<span class="acts"><button data-edit="${i}">고치기</button><button data-del="${i}">여기부터 지우기</button>${m.role === 'assistant' && i === s.msgs.length - 1 && !m.intro ? '<button data-regen>다시 받기</button>' : ''}</span></div>
+      <div class="bub">${renderText(fill(m.text, s))}</div>
+      ${m.fired ? `<div class="fired">${m.fired}</div>` : ''}${flags.length ? `<div class="flags">⚠ ${flags.map(esc).join('<br>⚠ ')}</div>` : ''}</div>`;
+  }).join('') + (busy ? `<div class="m assistant"><div class="who">${esc(C().name)}</div><div class="bub"><span class="spin"></span> 답을 쓰는 중…</div></div>` : '');
+  box.scrollTop = box.scrollHeight;
+}
+function renderPaste() {
+  const b = $('#pasteBox');
+  if (!pending) { b.innerHTML = ''; return; }
+  b.innerHTML = `<div class="paste">
+    <div class="row"><b>① 요청문 복사</b><button class="pri sm" id="pCopy">📋 이번 턴 요청문 복사</button><a href="https://claude.ai/new" target="_blank" rel="noopener"><button class="sm">claude.ai 열기 ↗</button></a><span class="hint">${clen(pending.req).toLocaleString()}자</span><span class="spacer"></span><button class="sm" id="pCancel">취소</button></div>
+    <div><b>② ${esc(C().name)}의 답 붙여넣기</b>
+      <textarea id="pIn" rows="5" placeholder="AI 답을 그대로 붙여 넣으세요">${esc(pending.ans || '')}</textarea>
+      ${pending.err ? `<p class="perr">${esc(pending.err)}</p>` : ''}
+      <div class="row"><button class="pri" id="pApply">대화에 넣기</button></div></div></div>`;
+}
+function renderInsp(sys) {
+  const s = sess(), c = C(), sp = specOf(D.plat);
+  sys = sys || lastSys || buildSystem(s, '');
+  const allK = c.keywords.map(k => `<span class="tag ${sys.kw.used.some(x => x.k === k) ? '' : 'off'}" title="트리거: ${esc(k.trig || '')}">${esc(k.title || '(이름 없음)')}</span>`).join('');
+  $('#insp').innerHTML = `
+    <div class="kv"><span>메인프롬프트</span><b>${sys.mainLen.toLocaleString()}자${sp.main ? ' / ' + sp.main.toLocaleString() : ''}</b></div>
+    <div class="kv"><span>호출된 키워드</span><b>${sys.kw.used.length}개${sys.kw.dropped.length ? ` (+${sys.kw.dropped.length}개 밀려남)` : ''}</b></div>
+    <div>${allK || '<span class="hint">키워드북이 비어 있어요</span>'}</div>
+    ${sys.kw.used.length ? `<p class="hint" style="margin:4px 0 0">${sys.kw.used.map(x => `"${esc(x.t)}" → ${esc(x.k.title)}`).join(' · ')}</p>` : ''}
+    <div class="kv"><span>명령어</span><b>${sys.cmd ? esc(sys.cmd.name) : '없음'}</b></div>
+    <div class="kv"><span>전체 지침</span><b>${clen(sys.text).toLocaleString()}자</b></div>
+    <details><summary class="hint" style="cursor:pointer;margin-top:6px">지침 전문 보기</summary><pre>${esc(sys.text)}</pre></details>`;
+  // 점검
+  const ch = [];
+  const add = (lv, m) => ch.push(`<div class="chk ${lv}">${lv === 'ok' ? '✓' : lv === 'err' ? '✗' : '⚠'} ${esc(m)}</div>`);
+  if (!c.main.trim()) add('err', '메인프롬프트가 비어 있어요');
+  if (sp.main && sys.mainLen > sp.main) add('err', `메인프롬프트가 ${D.plat} 한도(${sp.main}자)를 넘어요`);
+  varIssues(c.main, true).forEach(x => add('warn', '메인: ' + x));
+  c.keywords.forEach(k => { if (!triggers(k).length) add('warn', `키워드 "${k.title}"에 트리거가 없어 호출되지 않아요`); if (sp.kwC && clen(k.content) > sp.kwC) add('warn', `키워드 "${k.title}" ${clen(k.content)}자 (한도 ${sp.kwC})`); });
+  c.commands.forEach(m => { if (sp.cmdP && clen(m.prompt) > sp.cmdP) add('warn', `명령어 ${m.name} ${clen(m.prompt)}자 (한도 ${sp.cmdP})`); });
+  const fired = new Set(s.msgs.flatMap(m => m.kws || []));
+  const never = c.keywords.filter(k => !fired.has(k.title));
+  if (s.msgs.some(m => m.role === 'user') && c.keywords.length) add(never.length ? 'warn' : 'ok', never.length ? `이 대화에서 한 번도 안 불린 키워드: ${never.map(k => k.title).join(', ')}` : '모든 키워드가 한 번 이상 불렸어요');
+  const used = new Set(s.msgs.filter(m => m.cmd).map(m => m.cmd));
+  if (c.commands.length) add(c.commands.every(m => used.has(m.name)) ? 'ok' : 'warn', `명령어 시험: ${c.commands.map(m => (used.has(m.name) ? '✓' : '·') + m.name).join(' ')}`);
+  const flagged = s.msgs.filter(m => m.role === 'assistant' && !m.intro && checkReply(fill(m.text, s), s).length).length;
+  if (s.msgs.some(m => m.role === 'assistant' && !m.intro)) add(flagged ? 'warn' : 'ok', flagged ? `주의 표시가 붙은 답 ${flagged}개 (대화에서 ⚠ 확인)` : '답에서 눈에 띄는 문제를 못 찾았어요');
+  $('#checks').innerHTML = ch.join('') || '<p class="hint">대화를 해 보면 여기에 점검 결과가 쌓여요.</p>';
+}
+function renderAll() { renderSetup(); renderMsgs(); renderPaste(); renderInsp(); $('#send').disabled = busy || !!pending; }
+
+/* ---------- 보내기 ---------- */
+async function send(userText, regen) {
+  const s = sess();
+  userText = (userText || '').trim(); if (!userText) return;
+  if (!C().main.trim() && !confirm('메인프롬프트가 비어 있어요. 그래도 해 볼까요?')) return;
+  const sys = buildSystem(s, userText); lastSys = sys;
+  const meta = { kws: sys.kw.used.map(x => x.k.title), cmd: sys.cmd ? sys.cmd.name : '' };
+  const fired = [meta.kws.length ? '키워드: ' + meta.kws.join(', ') : '', meta.cmd ? '명령어: ' + meta.cmd : ''].filter(Boolean).join(' · ');
+  if (!regen) s.msgs.push({ role: 'user', text: userText, cmd: meta.cmd });
+  $('#inp').value = '';
+  const history = { ...s, msgs: s.msgs.slice(0, -1) };
+  if (aiCfg().via === 'paste') {
+    pending = { userText, sys, meta, fired, req: pasteRequest(history, userText, sys) };
+    saveD(); renderAll(); copy(pending.req, '이번 턴 요청문'); return;
+  }
+  busy = true; renderAll();
+  try {
+    const r = await callClaudeChat({ system: sys.text, messages: apiMessages(history, fill(userText, s)) });
+    s.msgs.push({ role: 'assistant', text: r.text.trim(), len: clen(r.text.trim()), kws: meta.kws, fired });
+    if (r.cut) toast('답이 길어서 중간에 잘렸어요');
+  } catch (e) { toast(e.message); s.msgs.push({ role: 'sys', text: '⚠ ' + e.message }); }
+  busy = false; saveD(); renderAll();
+}
+function applyPaste() {
+  const t = ($('#pIn').value || '').trim();
+  if (!t) { pending.err = '붙여 넣은 답이 비어 있어요.'; return renderPaste(); }
+  const clean = t.replace(/^\s*\[[^\]\n]{1,20}\]\s*\n/, '');   // 이름표 제거
+  sess().msgs.push({ role: 'assistant', text: clean, len: clen(clean), kws: pending.meta.kws, fired: pending.fired });
+  pending = null; saveD(); renderAll();
+}
+
+/* ---------- 이벤트 ---------- */
+$('#send').onclick = () => send($('#inp').value);
+$('#inp').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy && !pending) send($('#inp').value); } });
+$('#inp').addEventListener('input', () => { const s = sess(); renderInsp(buildSystem(s, $('#inp').value)); });
+$('#worldSel').onchange = e => { D.cur = { w: +e.target.value, c: 0 }; pending = null; lastSys = null; saveD(); renderAll(); };
+$('#charSel').onchange = e => { D.cur.c = +e.target.value; pending = null; lastSys = null; saveD(); renderAll(); };
+$('#introSel').onchange = e => { const s = sess(); s.intro = +e.target.value; if (!s.msgs.some(m => m.role === 'user') || confirm('도입부를 바꾸면 대화를 처음부터 다시 시작해요. 괜찮을까요?')) { s.msgs = introMsgs(s); pending = null; } saveD(); renderAll(); };
+$('#perSel').onchange = e => { sess().per = +e.target.value; saveD(); renderAll(); };
+$('#perName').oninput = e => { sess().perName = e.target.value; saveD(); renderMsgs(); };
+$('#perText').oninput = e => { sess().perText = e.target.value; saveD(); };
+$('#platSel').onchange = e => { D.plat = e.target.value; saveD(); renderAll(); };
+$('#kwScan').onchange = e => { D.kwScan = Math.max(1, +e.target.value || 3); saveD(); renderInsp(); };
+$('#kwMax').onchange = e => { D.kwMax = Math.max(1, +e.target.value || 3); saveD(); renderInsp(); };
+$('#via').onchange = e => { const cfg = aiCfg(); cfg.via = e.target.value; aiSaveCfg(cfg); renderSetup(); };
+$('#apiBox').addEventListener('change', e => {
+  if (e.target.id === 'aiKey') { aiSetKey(e.target.value, aiCfg().remember); renderSetup(); }
+  if (e.target.id === 'aiModel') { const cfg = aiCfg(); cfg.model = e.target.value; aiSaveCfg(cfg); }
+});
+$('#restart').onclick = () => { if (!confirm('도입부부터 다시 시작할까요? 지금 대화는 지워져요.')) return; const s = sess(); s.msgs = introMsgs(s); pending = null; lastSys = null; saveD(); renderAll(); };
+$('#copyLog').onclick = () => { const s = sess(), p = persona(s); copy(s.msgs.map(m => m.role === 'sys' ? `(안내) ${m.text}` : `[${m.role === 'user' ? p.name : C().name}]\n${fill(m.text, s)}`).join('\n\n'), '대화'); };
+$('#copySys').onclick = () => copy((lastSys || buildSystem(sess(), '')).text, '지침');
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const s = sess();
+  if (b.dataset.cmd) { $('#inp').value = b.dataset.cmd + ' '; $('#inp').focus(); renderInsp(buildSystem(s, $('#inp').value)); }
+  else if (b.dataset.del != null) { const i = +b.dataset.del; if (!confirm('이 메시지부터 끝까지 지울까요?')) return; s.msgs.splice(i); pending = null; saveD(); renderAll(); }
+  else if (b.dataset.edit != null) { const i = +b.dataset.edit, m = s.msgs[i]; const t = prompt('메시지 고치기', m.text); if (t == null) return; m.text = t; m.len = m.role === 'assistant' ? clen(t) : m.len; saveD(); renderAll(); }
+  else if (b.dataset.regen != null) { const last = s.msgs.pop(); const u = [...s.msgs].reverse().find(m => m.role === 'user'); if (!u) { s.msgs.push(last); return; } send(u.text, true); }
+  else if (b.id === 'pCopy') copy(pending.req, '이번 턴 요청문');
+  else if (b.id === 'pCancel') { const last = s.msgs[s.msgs.length - 1]; if (last && last.role === 'user' && last.text === pending.userText) { s.msgs.pop(); $('#inp').value = pending.userText; } pending = null; saveD(); renderAll(); }
+  else if (b.id === 'pApply') applyPaste();
+});
+document.addEventListener('input', e => { if (e.target.id === 'pIn' && pending) pending.ans = e.target.value; });
+window.addEventListener('storage', e => { if (e.key === CB_STORE) { B = cbLoad(); renderAll(); } });   // 제작 툴에서 고치면 바로 반영
+window.addEventListener('focus', () => { const nb = cbLoad(); if (JSON.stringify(nb) !== JSON.stringify(B)) { B = nb; if (!B.worlds[D.cur.w] || !W().chars[D.cur.c]) D.cur = { w: 0, c: 0 }; renderAll(); } });
+renderAll();
+</script>
+<script src="embed.js"></script>
+</body>
+</html>

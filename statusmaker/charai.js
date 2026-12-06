@@ -71,6 +71,32 @@ async function callClaude({ system, user, schema, signal }) {
   catch { throw new Error('AI 답을 읽지 못했어요. 다시 시도해 주세요.'); }
 }
 
+/* 대화용 호출 (드라이런): 일반 텍스트 답 */
+async function callClaudeChat({ system, messages, signal, maxTokens = 8000 }) {
+  const key = aiKey();
+  if (!key) throw new Error('API 키를 먼저 입력하세요.');
+  const cfg = aiCfg();
+  const body = { model: cfg.model, max_tokens: maxTokens, system, messages, output_config: { effort: cfg.effort } };
+  const headers = { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' };
+  if (cfg.model !== 'claude-haiku-5-5') { headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; body.fallbacks = 'default'; }
+  for (let attempt = 0; ; attempt++) {
+    let res;
+    try { res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers, body: JSON.stringify(body), signal }); }
+    catch (e) { if (e.name === 'AbortError') throw e; throw new Error('API에 연결하지 못했어요. (' + e.message + ')'); }
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      if (data.stop_reason === 'refusal') throw new Error('AI가 이 답을 거절했어요.');
+      const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+      return { text, usage: data.usage || {}, cut: data.stop_reason === 'max_tokens' };
+    }
+    const msg = data?.error?.message || res.statusText;
+    if (res.status === 400 && body.fallbacks && /fallback|beta/i.test(msg)) { delete body.fallbacks; delete headers['anthropic-beta']; continue; }
+    if ((res.status === 429 || res.status === 529 || res.status >= 500) && attempt < 3) { await new Promise(r => setTimeout(r, (+res.headers.get('retry-after') || 0) * 1000 || 4000 * (attempt + 1))); continue; }
+    if (res.status === 401) throw new Error('API 키가 올바르지 않아요. (401)');
+    throw new Error(`API 오류 (${res.status}): ${msg}`);
+  }
+}
+
 /* ---------- 스키마 도우미 ---------- */
 const sStr = { type: 'string' };
 const sObj = (props, req = Object.keys(props)) => ({ type: 'object', properties: props, required: req, additionalProperties: false });

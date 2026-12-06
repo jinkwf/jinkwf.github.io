@@ -500,7 +500,7 @@ function renderTop() {
   const filled = [!!(W().draft || '').trim(), WORLD_FIELDS.some(f => W().common[f]), Object.values(c.sheet).some(Boolean), Object.values(c.relations).some(Boolean), !!c.main, c.keywords.length, c.commands.length, c.intros.length, !!(c.profile || c.profileHtml), !!(c.comment || c.personas.length), c.media.length, c.changes.length];
   const pending = c.changes.filter(x => !x.done).length;
   $('#nav').innerHTML = STEPS.map((s, i) => (i === STEPS.length - 1 ? '<hr>' : '') + `<button class="${i === step ? 'on' : ''}" data-step="${i}">${s.t}<span class="dot">${i === STEPS.length - 1 ? (pending ? `미반영 ${pending}` : '') : (filled[i] ? '●' : '')}</span></button>`).join('') +
-    `<hr><a href="review.html"><button>✔ 검수하기</button></a><a href="status.html" target="_blank"><button>▦ 상태창·소개 생성기</button></a>`;
+    `<hr><a href="review.html"><button>✔ 검수하기</button></a><a href="dryrun.html"><button>💭 드라이런 (대화해 보기)</button></a><a href="status.html" target="_blank"><button>▦ 상태창·소개 생성기</button></a>`;
 }
 function render() {
   renderTop();
