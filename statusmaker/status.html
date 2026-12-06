@@ -226,7 +226,7 @@ table.pt select{width:46px}
    limit: 명령어 출력 글자수 / instrLimit: 지시문(명령어 내용) 글자수
    pageLimit: 소개 글자수 / mdRules: 마크다운 특수문자 규칙 적용
    ========================================================= */
-const PLATFORM_VER = 2;
+const PLATFORM_VER = 3;
 const PLATFORMS = [
   { name: '제한 없음', html: 'O', jsx: 'O', md: 'O', cmdHtml: 'O', cmdJsx: 'O', cmdMd: 'O', limit: 0, instrLimit: 0, pageLimit: 0, mdRules: false,
     note: '', guides: [] },
@@ -268,8 +268,13 @@ const PLATFORMS = [
     guides: [
       { t: '위프 콘텐츠 정책', u: 'https://www.whif.io/policy/content' },
     ] },
-  { name: '티키타', html: '?', jsx: '?', md: '?', cmdHtml: '?', cmdJsx: '?', cmdMd: '?', limit: 0, instrLimit: 0, pageLimit: 0, mdRules: false,
-    note: '가이드 링크 없음 · 지원 형식 확인 필요', guides: [] },
+  { name: '티키타', html: 'O', jsx: 'X', md: 'O', cmdHtml: 'O', cmdJsx: 'X', cmdMd: '?', limit: 10240, instrLimit: 0, pageLimit: 50000, mdRules: false,
+    note: '상태창 = 변수 디자인 HTML: {{변수이름}} 자리, 코드 10,240바이트, 높이 300px 넘으면 잘림(가로 배치), <style> 불가·style="…"만\n변수 최대 10개, 이름 10자 띄어쓰기 없이. 값 갱신 지시는 스토리 설정에 [[var:이름=설명]] 형식\n스토리 소개 마크다운/HTML 50,000자 (<style>·@media 불가, flex-wrap). 작품 글자 수 30,000자',
+    guides: [
+      { t: '티키타 크리에이터 가이드', u: 'https://tikita.ai/ko/creator-guidebook#home' },
+      { t: '변수 디자인 (상태창 HTML)', u: 'https://tikita.ai/ko/creator-guidebook#e5' },
+      { t: '스토리 소개 쓰기', u: 'https://tikita.ai/ko/creator-guidebook#o3' },
+    ] },
 ];
 
 const TABS = [
@@ -915,7 +920,9 @@ document.addEventListener('click', e => {
 $('#includeCode').onchange = e => { S.includeCode = e.target.checked; update(); };
 
 render();
-if (location.hash === '#guides') { $('#guideBox').open = true; $('#guideBox').scrollIntoView(); }
+const openGuides = () => { if (location.hash === '#guides') { $('#guideBox').open = true; $('#guideBox').scrollIntoView(); } };
+openGuides(); window.addEventListener('hashchange', openGuides);
 </script>
+<script src="embed.js"></script>
 </body>
 </html>
