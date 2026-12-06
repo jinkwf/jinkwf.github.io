@@ -62,6 +62,14 @@ button.sm{padding:2px 8px;font-size:12px}
 .cmdlist button{margin:2px 2px 0 0}
 .spin{display:inline-block;width:11px;height:11px;border:2px solid #4f6ef7;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+#ed{position:fixed;inset:0;background:#0006;z-index:8;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+#ed[hidden]{display:none}
+.edbox{background:#fff;border-radius:12px;padding:16px;width:min(1000px,100%)}
+.edgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:700px){.edgrid{grid-template-columns:1fr}}
+.ecnt{color:var(--ac);margin-left:4px}
+.left.drop{outline:3px dashed var(--ac);outline-offset:4px;border-radius:10px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 </style>
@@ -79,6 +87,13 @@ button.sm{padding:2px 8px;font-size:12px}
   <div class="left">
     <div class="card">
       <h2>캐릭터</h2>
+      <div class="via" id="srcSw" style="margin-bottom:6px"></div>
+      <div id="customBar" hidden>
+        <div class="row"><button class="pri sm" id="fileBtn">📂 파일 불러오기</button><button class="sm" id="edBtn">✏️ 직접 입력·고치기</button></div>
+        <div class="row"><button class="sm" id="newCustom">+ 새 캐릭터</button><button class="sm" id="toBuilder" title="이 캐릭터를 제작 툴에 새 세계관으로 넣어요">제작 툴로 보내기</button><button class="sm" id="delCustom">삭제</button></div>
+        <input type="file" id="fileIn" accept=".txt,.md,.markdown,.json,.docx,.png" multiple hidden>
+        <p class="hint" style="margin:2px 0 6px">txt · md · docx · 제작 툴 JSON · 캐릭터 카드(PNG/JSON)를 올릴 수 있어요. 여기에 파일을 끌어다 놓아도 돼요.</p>
+      </div>
       <div class="fld"><label>세계관</label><select id="worldSel"></select></div>
       <div class="fld"><label>캐릭터(봇)</label><select id="charSel"></select></div>
       <div class="fld"><label>도입부</label><select id="introSel"></select></div>
@@ -127,6 +142,26 @@ button.sm{padding:2px 8px;font-size:12px}
     <div class="card"><h2>점검</h2><div id="checks"></div></div>
   </div>
 </div>
+<div id="ed" hidden>
+  <div class="edbox">
+    <div class="row"><b style="font-size:15px">캐릭터 직접 입력</b><span class="hint">입력하는 대로 저장돼요</span><span class="spacer"></span><button class="pri" id="edClose">다 했어요</button></div>
+    <div class="edgrid">
+      <div class="fld"><label>캐릭터 이름</label><input data-e="name"></div>
+      <div class="fld"><label>세계관 이름</label><input data-ew="name"></div>
+    </div>
+    <div class="fld"><label>메인프롬프트 <span class="ecnt" data-ec="main"></span></label><textarea data-e="main" rows="9" class="mono" placeholder="플랫폼에 넣는 메인(캐릭터) 프롬프트를 그대로 붙여 넣으세요. {{user}}, {{char}} 그대로 써도 돼요."></textarea></div>
+    <div class="fld"><label>상태창 규칙 (선택)</label><textarea data-e="statusRule" rows="3" class="mono"></textarea></div>
+    <div class="edgrid">
+      <div class="fld"><label>키워드북 <span class="ecnt" data-ec="kw"></span></label><textarea data-et="keywords" rows="10" class="mono" placeholder="## 항목 이름&#10;트리거: 고아원, 어린 시절&#10;내용...&#10;&#10;## 다음 항목&#10;트리거: 담배&#10;내용..."></textarea></div>
+      <div class="fld"><label>명령어 <span class="ecnt" data-ec="cmd"></span></label><textarea data-et="commands" rows="10" class="mono" placeholder="## !상태&#10;설명: 상태창 보기&#10;출력 지시 프롬프트...&#10;&#10;## !폰&#10;설명: 휴대폰 보기&#10;..."></textarea></div>
+    </div>
+    <div class="edgrid">
+      <div class="fld"><label>도입부 <span class="ecnt" data-ec="intro"></span></label><textarea data-et="intros" rows="9" class="mono" placeholder="## 도입부 제목&#10;본문...&#10;비공개: (선택) 비공개 프롬프트&#10;&#10;## 두 번째 도입부&#10;..."></textarea></div>
+      <div class="fld"><label>추천 페르소나 <span class="ecnt" data-ec="per"></span></label><textarea data-et="personas" rows="9" class="mono" placeholder="## 페르소나 이름&#10;설정..."></textarea></div>
+    </div>
+    <p class="hint">목록은 "## 제목"으로 항목을 나눠요. 키워드는 "트리거:" 줄, 명령어는 "설명:" 줄을 넣어 주세요.</p>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script src="charlib.js"></script>
@@ -137,10 +172,16 @@ const esc = cesc;
 let B = cbLoad();
 const DR_STORE = 'jink-dryrun-v1';
 let D; try { D = JSON.parse(localStorage.getItem(DR_STORE)) || {}; } catch { D = {}; }
-D = { cur: { w: B.cur.w, c: B.cur.c }, plat: B.specPlat || '위프', kwScan: 3, kwMax: 3, sessions: {}, ...D };
-if (!B.worlds[D.cur.w]) D.cur = { w: 0, c: 0 };
-if (!B.worlds[D.cur.w].chars[D.cur.c]) D.cur.c = 0;
-const W = () => B.worlds[D.cur.w], C = () => W().chars[D.cur.c];
+D = { cur: { w: B.cur.w, c: B.cur.c }, plat: B.specPlat || '위프', kwScan: 3, kwMax: 3, sessions: {}, src: 'builder', ccur: { w: 0, c: 0 }, custom: null, ...D };
+function custom() {
+  if (!D.custom || !Array.isArray(D.custom.worlds) || !D.custom.worlds.length) D.custom = { worlds: [{ ...newWorld('직접 입력'), chars: [newChar('새 캐릭터')] }] };
+  return D.custom;
+}
+const SRC = () => D.src === 'custom' ? custom() : B;
+const CUR = () => D.src === 'custom' ? D.ccur : D.cur;
+function fixCur() { const s = SRC(), c = CUR(); if (!s.worlds[c.w]) { c.w = 0; c.c = 0; } if (!s.worlds[c.w].chars[c.c]) c.c = 0; }
+fixCur();
+const W = () => SRC().worlds[CUR().w], C = () => W().chars[CUR().c];
 const saveD = () => { try { localStorage.setItem(DR_STORE, JSON.stringify(D)); } catch { toast('대화가 길어서 일부를 저장하지 못했어요'); } };
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); }
 async function copy(text, what) { try { await navigator.clipboard.writeText(text); } catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); } toast(what + ' 복사됨'); }
@@ -288,9 +329,13 @@ function checkReply(text, s) {
 /* ---------- 화면 ---------- */
 let lastSys = null, busy = false, pending = null;  // pending: 붙여넣기 대기 { userText, req, sys, err }
 function renderSetup() {
-  const s0 = B.worlds;
-  $('#worldSel').innerHTML = s0.map((w, i) => `<option value="${i}">${esc(w.name)}</option>`).join(''); $('#worldSel').value = D.cur.w;
-  $('#charSel').innerHTML = W().chars.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join(''); $('#charSel').value = D.cur.c;
+  fixCur();
+  const s0 = SRC().worlds;
+  $('#srcSw').innerHTML = `<label class="${D.src !== 'custom' ? 'on' : ''}"><input type="radio" name="src" value="builder"${D.src !== 'custom' ? ' checked' : ''}> 🛠 제작 툴에서<small>제작 툴에 저장된 캐릭터</small></label>
+    <label class="${D.src === 'custom' ? 'on' : ''}"><input type="radio" name="src" value="custom"${D.src === 'custom' ? ' checked' : ''}> 📂 파일·직접 입력<small>파일을 올리거나 붙여 넣기</small></label>`;
+  $('#customBar').hidden = D.src !== 'custom';
+  $('#worldSel').innerHTML = s0.map((w, i) => `<option value="${i}">${esc(w.name)}</option>`).join(''); $('#worldSel').value = CUR().w;
+  $('#charSel').innerHTML = W().chars.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join(''); $('#charSel').value = CUR().c;
   const c = C(), s = sess();
   $('#introSel').innerHTML = c.intros.map((it, i) => `<option value="${i}">${esc(it.title || '도입부 ' + (i + 1))}</option>`).join('') + '<option value="-1">도입부 없이 시작</option>';
   $('#introSel').value = s.intro;
@@ -400,8 +445,8 @@ function applyPaste() {
 $('#send').onclick = () => send($('#inp').value);
 $('#inp').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy && !pending) send($('#inp').value); } });
 $('#inp').addEventListener('input', () => { const s = sess(); renderInsp(buildSystem(s, $('#inp').value)); });
-$('#worldSel').onchange = e => { D.cur = { w: +e.target.value, c: 0 }; pending = null; lastSys = null; saveD(); renderAll(); };
-$('#charSel').onchange = e => { D.cur.c = +e.target.value; pending = null; lastSys = null; saveD(); renderAll(); };
+$('#worldSel').onchange = e => { Object.assign(CUR(), { w: +e.target.value, c: 0 }); pending = null; lastSys = null; saveD(); renderAll(); };
+$('#charSel').onchange = e => { CUR().c = +e.target.value; pending = null; lastSys = null; saveD(); renderAll(); };
 $('#introSel').onchange = e => { const s = sess(); s.intro = +e.target.value; if (!s.msgs.some(m => m.role === 'user') || confirm('도입부를 바꾸면 대화를 처음부터 다시 시작해요. 괜찮을까요?')) { s.msgs = introMsgs(s); pending = null; } saveD(); renderAll(); };
 $('#perSel').onchange = e => { sess().per = +e.target.value; saveD(); renderAll(); };
 $('#perName').oninput = e => { sess().perName = e.target.value; saveD(); renderMsgs(); };
@@ -430,7 +475,163 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'pIn' && pending) pending.ans = e.target.value; });
 window.addEventListener('storage', e => { if (e.key === CB_STORE) { B = cbLoad(); renderAll(); } });   // 제작 툴에서 고치면 바로 반영
-window.addEventListener('focus', () => { const nb = cbLoad(); if (JSON.stringify(nb) !== JSON.stringify(B)) { B = nb; if (!B.worlds[D.cur.w] || !W().chars[D.cur.c]) D.cur = { w: 0, c: 0 }; renderAll(); } });
+window.addEventListener('focus', () => { const nb = cbLoad(); if (JSON.stringify(nb) !== JSON.stringify(B)) { B = nb; if (D.src !== 'custom') renderAll(); } });
+
+/* ---------- 직접 입력 · 파일 ---------- */
+function splitSections(t) {
+  const out = []; let cur = null;
+  String(t || '').replace(/\r/g, '').split('\n').forEach(l => {
+    const m = l.match(/^#{2,3}\s+(.*)$/);
+    if (m) { cur = { title: m[1].trim(), lines: [] }; out.push(cur); }
+    else if (cur) cur.lines.push(l);
+    else if (l.trim()) { cur = { title: '', lines: [l] }; out.push(cur); }
+  });
+  return out.map(x => ({ title: x.title, body: x.lines.join('\n').trim() }));
+}
+const takeLine = (body, re) => { let v = ''; const rest = body.split('\n').filter(l => { const m = l.match(re); if (m && !v) { v = m[1].trim(); return false; } return true; }); return [v, rest.join('\n').trim()]; };
+const LIST = {
+  keywords: {
+    to: a => a.map(k => `## ${k.title || ''}\n트리거: ${k.trig || ''}\n${k.content || ''}`).join('\n\n'),
+    from: t => splitSections(t).map(x => { const [trig, content] = takeLine(x.body, /^(?:트리거|키워드|keys?)\s*[:：]\s*(.*)$/i); return { title: x.title, trig, content }; }),
+  },
+  commands: {
+    to: a => a.map(m => `## ${m.name || '!'}\n설명: ${m.desc || ''}\n${m.prompt || ''}`).join('\n\n'),
+    from: t => splitSections(t).map(x => { const [desc, prompt] = takeLine(x.body, /^설명\s*[:：]\s*(.*)$/); return { name: x.title.startsWith('!') ? x.title : '!' + x.title, desc, prompt }; }),
+  },
+  intros: {
+    to: a => a.map(i => `## ${i.title || ''}\n${[i.status, i.body].filter(Boolean).join('\n\n')}${i.priv ? '\n비공개: ' + i.priv.replace(/\n/g, ' ') : ''}`).join('\n\n'),
+    from: t => splitSections(t).map(x => { const [priv, body] = takeLine(x.body, /^비공개\s*[:：]\s*(.*)$/); return { title: x.title, status: '', body, msg: '', priv }; }),
+  },
+  personas: {
+    to: a => a.map(p => `## ${p.name || ''}\n${[p.setting, p.guide].filter(Boolean).join('\n')}`).join('\n\n'),
+    from: t => splitSections(t).map(x => ({ name: x.title, setting: x.body, guide: '' })),
+  },
+};
+function openEditor() {
+  const c = C(), w = W();
+  document.querySelectorAll('#ed [data-e]').forEach(el => el.value = c[el.dataset.e] || '');
+  document.querySelectorAll('#ed [data-ew]').forEach(el => el.value = w[el.dataset.ew] || '');
+  document.querySelectorAll('#ed [data-et]').forEach(el => el.value = LIST[el.dataset.et].to(c[el.dataset.et] || []));
+  edCounts(); $('#ed').hidden = false;
+}
+function edCounts() {
+  const c = C(), sp = specOf(D.plat);
+  const set = (k, t) => { const el = document.querySelector(`[data-ec="${k}"]`); if (el) el.textContent = t; };
+  set('main', `${clen(c.main).toLocaleString()}자${sp.main ? ' / ' + sp.main.toLocaleString() : ''}`);
+  set('kw', `${c.keywords.length}개`); set('cmd', `${c.commands.length}개`); set('intro', `${c.intros.length}개`); set('per', `${c.personas.length}명`);
+}
+$('#ed').addEventListener('input', e => {
+  const el = e.target, c = C();
+  if (el.dataset.e) c[el.dataset.e] = el.value;
+  else if (el.dataset.ew) W()[el.dataset.ew] = el.value;
+  else if (el.dataset.et) c[el.dataset.et] = LIST[el.dataset.et].from(el.value).filter(x => Object.values(x).some(v => String(v).trim()));
+  edCounts(); saveD();
+});
+$('#edClose').onclick = () => { $('#ed').hidden = true; const s = sess(); if (!s.msgs.some(m => m.role === 'user')) { s.intro = C().intros.length ? Math.min(Math.max(0, s.intro), C().intros.length - 1) : -1; s.msgs = introMsgs(s); } lastSys = null; saveD(); renderAll(); };
+$('#ed').addEventListener('click', e => { if (e.target.id === 'ed') $('#edClose').click(); });
+
+// 텍스트(txt/md/docx) → 캐릭터: "# 메인프롬프트", "# 키워드북" 같은 큰 제목으로 나눔. 제목이 없으면 전체를 메인으로
+const HEADS = [[/메인|캐릭터\s*프롬프트|시스템|프롬프트|설정/, 'main'], [/키워드|로어|lore/i, 'keywords'], [/명령어|커맨드|command/i, 'commands'], [/도입|첫\s*메시지|인트로|greeting|챕터/i, 'intros'], [/페르소나|persona/i, 'personas'], [/상태창/, 'statusRule']];
+function charFromText(text, fname) {
+  const c = newChar((fname || '새 캐릭터').replace(/\.[^.]+$/, ''));
+  const lines = String(text).replace(/\r/g, '').split('\n'), parts = []; let cur = null;
+  lines.forEach(l => {
+    const m = l.match(/^#\s+(.+)$/) || l.match(/^\[(.{1,20})\]\s*$/) || l.match(/^【(.{1,20})】\s*$/);
+    const key = m && HEADS.find(([re]) => re.test(m[1]));
+    if (key) { cur = { k: key[1], lines: [] }; parts.push(cur); }
+    else if (/^이름\s*[:：]/.test(l) && !cur) c.name = l.split(/[:：]/)[1].trim() || c.name;
+    else { if (!cur) { cur = { k: 'main', lines: [] }; parts.push(cur); } cur.lines.push(l); }
+  });
+  parts.forEach(p => { const t = p.lines.join('\n').trim(); if (!t) return;
+    if (p.k === 'main' || p.k === 'statusRule') c[p.k] = (c[p.k] ? c[p.k] + '\n\n' : '') + t;
+    else { let list = LIST[p.k].from(t); if (p.k === 'intros' && list.length === 1 && !list[0].title) list[0].title = '도입부'; c[p.k] = c[p.k].concat(list); } });
+  const nm = c.main.match(/(?:^|\n)\s*(?:이름|Name)\s*[:：]\s*([^\n,/(]{1,20})/i); if (nm && c.name === (fname || '').replace(/\.[^.]+$/, '')) c.name = nm[1].trim();
+  return c;
+}
+// 캐릭터 카드 (TavernAI V2/V3 형식 JSON 또는 PNG)
+function charFromCard(j) {
+  const d = j.data || j, c = newChar(d.name || '카드 캐릭터');
+  c.main = [['설명', d.description], ['성격', d.personality], ['상황', d.scenario], ['지시', d.system_prompt], ['대화 예시', d.mes_example], ['추가 지시', d.post_history_instructions]].filter(([, v]) => (v || '').trim()).map(([k, v]) => `# ${k}\n${v.trim()}`).join('\n\n');
+  c.intros = [d.first_mes, ...(d.alternate_greetings || [])].filter(Boolean).map((t, i) => ({ title: i ? `다른 인사 ${i}` : '첫 메시지', status: '', body: t, msg: '', priv: '' }));
+  c.keywords = ((d.character_book || {}).entries || []).map(e => ({ title: e.comment || e.name || (e.keys || [])[0] || '항목', trig: (e.keys || []).concat(e.secondary_keys || []).join(', '), content: e.content || '' }));
+  c.profile = d.creator_notes || '';
+  return c;
+}
+async function unzipEntry(buf, name) {
+  const u = new Uint8Array(buf), v = new DataView(buf);
+  let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('docx 파일을 읽지 못했어요');
+  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true), dec = new TextDecoder();
+  for (let i = 0; i < n; i++) {
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), fl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const fname = dec.decode(u.subarray(p + 46, p + 46 + fl));
+    if (fname === name) {
+      const start = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), data = u.subarray(start, start + csize);
+      if (method === 0) return dec.decode(data);
+      const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(ds).text();
+    }
+    p += 46 + fl + xl + cl;
+  }
+  throw new Error('docx 안에서 본문을 찾지 못했어요');
+}
+async function docxText(buf) {
+  const xml = await unzipEntry(buf, 'word/document.xml');
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  return [...doc.getElementsByTagNameNS(W_NS, 'p')].map(p => {
+    let t = ''; p.querySelectorAll('*').forEach(n => { if (n.localName === 't') t += n.textContent; else if (n.localName === 'tab') t += '\t'; else if (n.localName === 'br') t += '\n'; });
+    const st = p.getElementsByTagNameNS(W_NS, 'pStyle')[0], lvl = st && (st.getAttribute('w:val') || '').match(/(?:Heading|제목)\s*(\d)/i);
+    return lvl && t.trim() ? '#'.repeat(+lvl[1] === 1 ? 1 : 2) + ' ' + t : t;
+  }).join('\n');
+}
+function pngCard(buf) {
+  const u = new Uint8Array(buf), v = new DataView(buf), dec = new TextDecoder('latin1');
+  let p = 8;
+  while (p < u.length) {
+    const len = v.getUint32(p), type = dec.decode(u.subarray(p + 4, p + 8));
+    if (type === 'tEXt') { const d = u.subarray(p + 8, p + 8 + len), z = d.indexOf(0), key = dec.decode(d.subarray(0, z));
+      if (key === 'chara' || key === 'ccv3') { const b64 = dec.decode(d.subarray(z + 1)); const bin = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(bin)); } }
+    if (type === 'IEND') break; p += 12 + len;
+  }
+  throw new Error('이 PNG에는 캐릭터 카드 정보가 없어요');
+}
+async function importFiles(files) {
+  const cust = custom(); let added = 0, lastW = null;
+  for (const f of files) {
+    try {
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      let chars = [], worlds = null;
+      if (ext === 'json') {
+        const j = JSON.parse(await f.text());
+        if (Array.isArray(j.worlds)) worlds = cbFix(j).worlds;
+        else if (j.spec || j.data || j.first_mes || j.description) chars = [charFromCard(j)];
+        else throw new Error('알 수 없는 JSON 형식이에요');
+      } else if (ext === 'png') chars = [charFromCard(pngCard(await f.arrayBuffer()))];
+      else if (ext === 'docx') chars = [charFromText(await docxText(await f.arrayBuffer()), f.name)];
+      else chars = [charFromText(await f.text(), f.name)];
+      if (worlds) { worlds.forEach(w => cust.worlds.push(w)); added += worlds.reduce((a, w) => a + w.chars.length, 0); lastW = cust.worlds.length - 1; }
+      else { const w = { ...newWorld(f.name.replace(/\.[^.]+$/, '')), chars }; cust.worlds.push(w); added += chars.length; lastW = cust.worlds.length - 1; }
+    } catch (e) { toast(`${f.name}: ${e.message}`); }
+  }
+  // 처음 만든 빈 기본 칸은 정리
+  cust.worlds = cust.worlds.filter((w, i) => !(w.name === '직접 입력' && w.chars.length === 1 && !w.chars[0].main && !w.chars[0].keywords.length && i !== lastW));
+  if (lastW != null) { D.src = 'custom'; D.ccur = { w: cust.worlds.length - 1, c: 0 }; }
+  pending = null; lastSys = null; saveD(); renderAll();
+  if (added) toast(`캐릭터 ${added}명을 불러왔어요. ✏️로 내용을 확인하세요`);
+}
+$('#srcSw').addEventListener('change', e => { D.src = e.target.value; pending = null; lastSys = null; saveD(); renderAll(); });
+$('#fileBtn').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = e => { importFiles([...e.target.files]); e.target.value = ''; };
+$('#edBtn').onclick = openEditor;
+$('#newCustom').onclick = () => { const cust = custom(); cust.worlds.push({ ...newWorld('직접 입력'), chars: [newChar('새 캐릭터')] }); D.ccur = { w: cust.worlds.length - 1, c: 0 }; saveD(); renderAll(); openEditor(); };
+$('#delCustom').onclick = () => { const cust = custom(), w = W(); if (!confirm(`"${C().name}"을(를) 직접 입력 목록에서 지울까요?`)) return; w.chars.splice(CUR().c, 1); if (!w.chars.length) cust.worlds.splice(CUR().w, 1); D.ccur = { w: 0, c: 0 }; pending = null; saveD(); renderAll(); };
+$('#toBuilder').onclick = () => { const w = JSON.parse(JSON.stringify(W())); w.id = uid(); w.chars = [JSON.parse(JSON.stringify(C()))]; w.chars[0].id = uid(); B = cbLoad(); B.worlds.push(w); cbSave(B); toast(`제작 툴에 "${w.name}" 세계관으로 넣었어요`); };
+const left = document.querySelector('.left');
+left.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); left.classList.add('drop'); } });
+left.addEventListener('dragleave', e => { if (!left.contains(e.relatedTarget)) left.classList.remove('drop'); });
+left.addEventListener('drop', e => { e.preventDefault(); left.classList.remove('drop'); importFiles([...e.dataTransfer.files]); });
+
 renderAll();
 </script>
 <script src="embed.js"></script>

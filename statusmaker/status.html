@@ -92,6 +92,18 @@ table.pt select{width:46px}
 <main>
   <!-- 왼쪽: 입력 -->
   <section>
+    <!-- 통째로 붙여넣기 -->
+    <details class="card" id="bulkBox" open>
+      <summary style="cursor:pointer;font-weight:700;font-size:14px">📥 통째로 붙여넣기 <span class="hint" style="font-weight:400">있는 내용을 한 번에 넣으면 칸에 알아서 나눠 넣어요</span></summary>
+      <p class="hint" style="margin:8px 0 6px">상태창 예시, 명령어·변수 목록, 이미 만든 HTML(<code>{{변수}}</code> 포함), 소개글 무엇이든 붙여 넣으세요. 명령어 여러 개도 한 번에 돼요.</p>
+      <textarea id="bulkIn" rows="9" placeholder="예)&#10;!상태창&#10;시간: 밤 11시 (현재 시각)&#10;호감도: 72 - 유저에 대한 호감도&#10;기분: 설렘 [좋음/설렘/보통/짜증]&#10;소지품: 우산, 휴대폰&#10;&#10;!관계&#10;관계: 썸&#10;신뢰도: 55"></textarea>
+      <div class="row" style="margin-top:6px;flex-wrap:wrap"><label>어디에</label>
+        <select id="bulkTarget" style="width:auto;min-width:0"><option value="auto">알아서 판단</option><option value="cmd">명령어(상태창)</option><option value="fixed">소개 페이지</option></select>
+        <select id="bulkMode" style="width:auto;min-width:0"><option value="add">명령어 추가</option><option value="replace">명령어 모두 바꾸기</option></select></div>
+      <div class="row"><span class="hint">같은 이름의 명령어는 새 내용으로 바뀌어요.</span><span class="spacer"></span><button class="pri" id="bulkGo">나눠서 넣기</button></div>
+      <div id="bulkRes" class="hint"></div>
+    </details>
+
     <!-- 고정 콘텐츠 (HTML / JSX / 마크다운) -->
     <div id="fixedEditor">
       <div class="card">
@@ -917,6 +929,134 @@ document.addEventListener('click', e => {
   else return;
   render();
 });
+
+/* ---------- 통째로 붙여넣기 → 칸 나누기 ---------- */
+const isHtml = t => /<(div|table|span|p|b|section|br|img|style)\b[^>]*>/i.test(t);
+const BULLET = /^\s*(?:[-*•·▸▶►▹◆◇■□●○★☆♡♥│|>]+|\d+[.)])\s*/;
+function guessType(n, ex) {
+  const v = String(ex || '').trim();
+  if (/\[[^\]]*\/[^\]]*\]/.test(v) || /^[^,]+(\/[^,/]+){2,}$/.test(v)) return 'choice';
+  if (/^-?\d+(\.\d+)?\s*%?$/.test(v)) return ((/(도|율|률|게이지|HP|MP|SP|체력|마력|스태미나|친밀|애정|호감|신뢰|흥분|갈증|피로|스트레스)$/i.test(n.trim()) || /%/.test(v)) && +v.replace('%', '') <= 100) ? 'bar' : 'num';
+  if (/^\d+\s*\/\s*\d+$/.test(v)) return 'bar';
+  if (/(사건|아이템|목록|소지품|인벤|기록|일정|할\s*일|떡밥|메모)/.test(n) && /,|、/.test(v)) return 'list';
+  return 'text';
+}
+function parseVarLine(line) {
+  let l = line.replace(BULLET, '').replace(/^[\p{Extended_Pictographic}️‍]+\s*/u, '').trim();
+  if (!l || /^(```|---|===)/.test(l)) return null;
+  // 표: | 이름 | 예시 | 설명 |
+  if (/^\|.*\|/.test(line.trim())) {
+    const c = line.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+    if (c.every(x => /^:?-+:?$/.test(x)) || /^(변수|이름|항목)$/.test(c[0])) return null;
+    return mkVar(c[0], c[1] || '', c[2] || '');
+  }
+  const m = l.match(/^([^:：=|]{1,24}?)\s*[:：=|]\s*(.*)$/);
+  if (!m) { const ph = l.match(/^\{\{\s*([^}]+?)\s*\}\}$/); return ph ? mkVar(ph[1], '', '') : null; }
+  let [, n, rest] = m, d = '';
+  const dm = rest.match(/^(.*?)\s*(?:\(([^()]*)\)|\s[-–—]\s(.+)|\s\/\/\s*(.+)|\s#\s*(.+))\s*$/);
+  if (dm && (dm[2] || dm[3] || dm[4] || dm[5])) { rest = dm[1]; d = dm[2] || dm[3] || dm[4] || dm[5]; }
+  return mkVar(n, rest, d);
+}
+function mkVar(n, ex, d) {
+  n = n.replace(/[{}*_`]/g, '').trim(); ex = String(ex).trim(); let opt = '';
+  if (/^\{\{.*\}\}$/.test(ex)) ex = '';
+  const om = ex.match(/\[([^\]]*\/[^\]]*)\]/); if (om) { opt = om[1].split('/').map(x => x.trim()).join('/'); ex = ex.replace(om[0], '').trim() || opt.split('/')[0]; }
+  const t = guessType(n, om ? '[a/b]' : ex);
+  if (t === 'choice' && !opt) { opt = ex; ex = ex.split('/')[0].trim(); }
+  if (t === 'bar') ex = ex.replace('%', '').replace(/\s*\/\s*\d+$/, '').trim();
+  return n ? { n, ex, d: d.trim(), t, opt } : null;
+}
+// "[시간: 밤 | 장소: 카페]" 처럼 한 줄에 여러 개
+function splitInline(line) {
+  const t = line.trim().replace(/^[\[【(]|[\]】)]$/g, '');
+  const parts = t.split(/\s*(?:\||｜|·|\/\/|\s\/\s|,\s(?=[^,:：]{1,12}[:：]))\s*/);
+  return parts.length >= 2 && parts.filter(x => /^[^:：]{1,16}[:：]/.test(x)).length >= 2 ? parts : [line];
+}
+function parseCmds(text) {
+  const blocks = []; let cur = null;
+  const start = (name, title) => { cur = { name, title, lines: [] }; blocks.push(cur); };
+  text.replace(/\r/g, '').split('\n').forEach(line => {
+    const t = line.trim();
+    const cm = t.match(/^(?:#{1,3}\s*)?(?:명령어\s*[:：]\s*)?(![^\s:：(\[]+)\s*(?:[:：(\[-]\s*([^)\]]*))?[)\]]?\s*$/);
+    if (cm) return start(cm[1], (cm[2] || '').trim());
+    const hm = t.match(/^(?:#{1,3}\s+|【|\[)\s*([^\]】:：]{1,20}?)\s*(?:】|\])?\s*$/);
+    if (hm && !/[:：=]/.test(t) && cur && cur.lines.some(l => l.trim())) return start('!' + hm[1].replace(/\s+/g, ''), hm[1]);
+    if (hm && !/[:：=]/.test(t) && !cur) return start('!' + hm[1].replace(/\s+/g, ''), hm[1]);
+    if (!cur) start('', '');
+    cur.lines.push(line);
+  });
+  return blocks.map(b => {
+    const body = b.lines.join('\n').trim();
+    if (!body) return null;
+    let vars, custom = null;
+    if (isHtml(body)) {
+      const names = [...new Set([...body.matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)].map(m => m[1]).filter(n => !/^(user|char|img::)/i.test(n)))];
+      vars = names.map(n => ({ n, ex: '', d: '', t: 'text', opt: '' }));
+      custom = body.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{{$1}}');
+    } else vars = body.split('\n').flatMap(splitInline).map(parseVarLine).filter(Boolean);
+    if (!vars.length && !custom) return null;
+    const seen = new Set(); vars = vars.filter(v => !seen.has(v.n) && seen.add(v.n));
+    return { name: b.name, title: b.title, vars, custom, layout: vars.length > 5 || vars.some(v => v.t === 'list') ? 'list' : 'list' };
+  }).filter(Boolean);
+}
+function parseFixed(text) {
+  const out = { sections: [] }; let cur = null;
+  if (isHtml(text)) {
+    const doc = new DOMParser().parseFromString(text, 'text/html');
+    out.custom = text.trim();
+    const h = doc.querySelector('h1,h2,h3,b,strong'); if (h) out.title = h.textContent.trim().slice(0, 40);
+    const img = doc.querySelector('img'); if (img) out.image = img.getAttribute('src') || '';
+    return out;
+  }
+  const lines = text.replace(/\r/g, '').split('\n');
+  const head = l => { const m = l.trim().match(/^(?:#{1,3}\s+(.+)|【\s*(.+?)\s*】|\[\s*([^\]]{1,20})\s*\]|[■▶◆●★]\s*(.+)|(.{1,16})\s*[:：]\s*$)$/); return m ? (m[1] || m[2] || m[3] || m[4] || m[5]).trim() : null; };
+  lines.forEach(l => {
+    const t = l.trim();
+    if (/^https?:\/\/\S+\.(png|jpe?g|gif|webp)(\?\S*)?$/i.test(t) || /^\{\{img::[^}]+\}\}$/.test(t)) { if (!out.image) { out.image = t; return; } }
+    const h = head(l);
+    if (h && (out.title || cur)) { cur = { h, b: '', fold: /비밀|🔒|스포|히든|숨김/.test(h) }; out.sections.push(cur); return; }
+    if (!out.title && t) { out.title = (h || t).replace(/^#+\s*/, '').slice(0, 60); return; }
+    if (!cur && out.title && !out.subtitle && t && t.length <= 60) { out.subtitle = t; return; }
+    if (!cur) { if (!t) return; cur = { h: '소개', b: '', fold: false }; out.sections.push(cur); }
+    cur.b += (cur.b ? '\n' : '') + l;
+  });
+  out.sections.forEach(s => s.b = s.b.trim());
+  out.sections = out.sections.filter(s => s.h || s.b);
+  return out;
+}
+function bulkApply() {
+  const text = $('#bulkIn').value;
+  if (!text.trim()) return toast('붙여 넣은 내용이 없어요');
+  let target = $('#bulkTarget').value;
+  if (target === 'auto') {
+    const flat = text.split('\n').filter(l => l.trim()).flatMap(splitInline);
+    const varLines = flat.filter(l => parseVarLine(l)).length;
+    target = /(^|\n)\s*(#{1,3}\s*)?!\S/.test(text) || /\{\{\s*(?!user|char|img::)[^}]+\}\}/i.test(text) || (varLines >= 2 && varLines >= flat.length * 0.5) ? 'cmd' : 'fixed';
+  }
+  if (target === 'cmd') {
+    const found = parseCmds(text);
+    if (!found.length) return $('#bulkRes').textContent = '명령어나 변수를 찾지 못했어요. "이름: 예시값" 줄로 써 보세요.';
+    const base = cmd() || {};
+    if ($('#bulkMode').value === 'replace') S.cmds = [];
+    let firstIdx = -1;
+    found.forEach((f, i) => {
+      const name = f.name || (found.length === 1 && S.cmds.length ? '' : '!상태창');
+      const c = { ...mkCmd({ name: name || '!상태창', title: f.title || (name || '!상태창').slice(1), layout: f.layout, vars: f.vars }, { bg: base.bg || THEMES[0].bg, fg: base.fg || THEMES[0].fg, accent: base.accent || THEMES[0].accent }), custom: f.custom };
+      const at = S.cmds.findIndex(m => m.name === c.name);
+      if (at >= 0) { S.cmds[at] = c; if (firstIdx < 0) firstIdx = at; } else { S.cmds.push(c); if (firstIdx < 0) firstIdx = S.cmds.length - 1; }
+    });
+    S.cur = Math.max(0, firstIdx);
+    if (!tab().cmd) S.tab = 'cmdHtml';
+    $('#bulkRes').innerHTML = '✓ ' + found.map(f => `<b>${esc(f.name || '!상태창')}</b> 변수 ${f.vars.length}개 (${esc(f.vars.map(v => v.n + (v.t !== 'text' ? '·' + VTYPES[v.t] : '')).join(', '))})${f.custom ? ' · 붙여 넣은 HTML 디자인 유지' : ''}`).join('<br>✓ ') + '<br>종류·예시값이 틀린 곳만 아래에서 고쳐 주세요.';
+  } else {
+    const f = parseFixed(text);
+    Object.assign(S.fixed, { title: f.title || S.fixed.title, subtitle: f.subtitle || '', image: f.image || '', sections: f.sections.length ? f.sections : S.fixed.sections, custom: f.custom || null, customMd: null });
+    if (tab().cmd) S.tab = 'html';
+    $('#bulkRes').innerHTML = `✓ 소개 페이지: 제목 "${esc(S.fixed.title)}"${f.subtitle ? `, 부제` : ''}${f.image ? ', 이미지' : ''}, 섹션 ${f.sections.length}개${f.custom ? ' · 붙여 넣은 HTML을 그대로 씀' : ''}`;
+  }
+  render(); toast('나눠서 넣었어요');
+}
+$('#bulkGo').onclick = bulkApply;
 $('#includeCode').onchange = e => { S.includeCode = e.target.checked; update(); };
 
 render();
