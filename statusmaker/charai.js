@@ -14,7 +14,7 @@ const AI_EFFORTS = [['low', '빠르게'], ['medium', '보통'], ['high', '꼼꼼
 
 function aiCfg() {
   let c = {}; try { c = JSON.parse(localStorage.getItem(AI_CFG_STORE)) || {}; } catch {}
-  return { model: 'claude-opus-5-5', effort: 'medium', remember: true, scope: 'all',
+  return { via: 'paste', model: 'claude-opus-5-5', effort: 'medium', remember: true, scope: 'all',
     steps: ['world', 'sheet', 'rel', 'main'], ...c };
 }
 function aiSaveCfg(c) { localStorage.setItem(AI_CFG_STORE, JSON.stringify(c)); }
@@ -126,7 +126,7 @@ const STEP_IMPL = {
     apply(ctx, d) {
       const { w } = ctx;
       if (d.name && d.name.trim()) w.name = d.name.trim();
-      WORLD_FIELDS.forEach((f, i) => { const v = (d.common?.['w' + i] || '').trim(); if (v || ctx.mode !== 'update') w.common[f] = v; });
+      WORLD_FIELDS.forEach((f, i) => { const v = (d.common?.['w' + i] ?? d.common?.[f] ?? '').trim(); if (v || ctx.mode !== 'update') w.common[f] = v; });
       const list = (d.characters || []).filter(x => x.name && x.name.trim());
       list.forEach((x, i) => {
         const name = x.name.trim();
@@ -163,7 +163,7 @@ const STEP_IMPL = {
       const { c, mode } = ctx; let n = 0;
       const keys = this.keys(c);
       Object.entries(d.sheet || {}).forEach(([sk, v]) => {
-        const k = keys[+sk.slice(1)]; if (!k) return;
+        const k = /^s\d+$/.test(sk) ? keys[+sk.slice(1)] : keys.includes(sk) ? sk : null; if (!k) return;
         v = (v || '').trim();
         if (!v && mode === 'update') return;
         if (c.sheet[k] !== v) n++;
@@ -285,37 +285,77 @@ statusRule: 상태창을 쓰는 캐릭터라면 출력형식·초기값·계승�
 };
 
 /* ---------- 실행 ---------- */
-// opts: { S, wi, steps:[id], mode:'create'|'update', change, onlyChar: ci|null, log(fn), signal, onStep() }
-async function runGeneration(opts) {
-  const { S, wi, mode, change, log, signal, onStep } = opts;
+// 단계×대상 작업을 차례로 만든다. 캐릭터 대상은 그 단계에 들어설 때 정함 (세계관 단계에서 새 캐릭터가 생길 수 있어서)
+function* genTasks({ S, wi, steps, mode, change, onlyChar }) {
   const w = S.worlds[wi];
-  localStorage.setItem(AI_BACKUP_STORE, JSON.stringify(S));
-  const order = GEN_STEPS.filter(s => opts.steps.includes(s.id));
-  let inTok = 0, outTok = 0;
-  for (const st of order) {
+  for (const st of GEN_STEPS.filter(s => steps.includes(s.id))) {
     const impl = STEP_IMPL[st.id];
-    const targets = st.scope === 'world' ? [null] : opts.onlyChar != null ? [w.chars[opts.onlyChar]] : w.chars.slice();
+    const targets = st.scope === 'world' ? [null] : onlyChar != null ? [w.chars[onlyChar]] : w.chars.slice();
     for (const c of targets) {
-      if (signal?.aborted) throw new DOMException('중단', 'AbortError');
       const ci = c ? w.chars.indexOf(c) : S.cur.c;
       const ctx = { S, w, wi, c, ci, mode, change };
-      const label = st.label + (c ? ` · ${c.name}` : '');
-      const why = impl.skip && impl.skip(ctx);
-      if (why) { log({ label, state: 'skip', note: why }); continue; }
-      const id = log({ label, state: 'run' });
-      try {
-        const { json, usage } = await callClaude({ system: AI_SYSTEM, user: impl.prompt(ctx), schema: impl.schema(ctx), signal });
-        inTok += usage.input_tokens || 0; outTok += usage.output_tokens || 0;
-        let note = impl.apply(ctx, json);
-        if (c && note.startsWith(c.name + ': ')) note = note.slice(c.name.length + 2);
-        log({ id, label, state: 'done', note });
-        onStep && onStep();
-      } catch (e) {
-        log({ id, label, state: e.name === 'AbortError' ? 'skip' : 'err', note: e.name === 'AbortError' ? '중단됨' : e.message });
-        throw e;
-      }
+      yield { st, impl, ctx, label: st.label + (c ? ` · ${c.name}` : ''), skip: impl.skip ? impl.skip(ctx) : '' };
+    }
+  }
+}
+function estimateTasks(S, wi, steps, onlyChar) {
+  const n = onlyChar != null ? 1 : Math.max(1, S.worlds[wi].chars.length);
+  return GEN_STEPS.filter(s => steps.includes(s.id)).reduce((a, s) => a + (s.scope === 'world' ? 1 : n), 0);
+}
+function applyTask(t, json) {
+  let note = t.impl.apply(t.ctx, json);
+  const c = t.ctx.c;
+  if (c && note.startsWith(c.name + ': ')) note = note.slice(c.name.length + 2);
+  return note;
+}
+function aiBackup(S) { localStorage.setItem(AI_BACKUP_STORE, JSON.stringify(S)); }
+
+// API 방식: 끝까지 자동으로
+async function runGeneration(opts) {
+  const { S, log, signal, onStep } = opts;
+  aiBackup(S);
+  let inTok = 0, outTok = 0;
+  for (const t of genTasks(opts)) {
+    if (signal?.aborted) throw new DOMException('중단', 'AbortError');
+    if (t.skip) { log({ label: t.label, state: 'skip', note: t.skip }); continue; }
+    const id = log({ label: t.label, state: 'run' });
+    try {
+      const { json, usage } = await callClaude({ system: AI_SYSTEM, user: t.impl.prompt(t.ctx), schema: t.impl.schema(t.ctx), signal });
+      inTok += usage.input_tokens || 0; outTok += usage.output_tokens || 0;
+      log({ id, label: t.label, state: 'done', note: applyTask(t, json) });
+      onStep && onStep();
+    } catch (e) {
+      log({ id, label: t.label, state: e.name === 'AbortError' ? 'skip' : 'err', note: e.name === 'AbortError' ? '중단됨' : e.message });
+      throw e;
     }
   }
   return { inTok, outTok };
+}
+
+// 복사·붙여넣기 방식: 요청문 → (claude.ai 등) → 답 붙여넣기
+function pastePrompt(t) {
+  const schema = t.impl.schema(t.ctx);
+  return `${AI_SYSTEM}
+
+${t.impl.prompt(t.ctx)}
+
+[답변 형식 — 꼭 지켜 주세요]
+아래 JSON 스키마에 맞는 JSON 하나만 \`\`\`json 코드블록 하나로 답해라. 앞뒤 설명 문장 금지.
+모든 키를 빠짐없이 넣고(키 이름은 스키마 그대로), 쓸 내용이 없으면 빈 문자열 "". 값 안의 줄바꿈은 \\n으로.
+스키마:
+${JSON.stringify(schema)}`;
+}
+function parsePasted(text) {
+  let t = (text || '').trim();
+  if (!t) throw new Error('붙여 넣은 답이 비어 있어요.');
+  const m = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (m) t = m[1];
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b < a) throw new Error('답에서 JSON을 찾지 못했어요. AI 답 전체(코드블록 포함)를 복사해 붙여 넣으세요.');
+  try { return JSON.parse(t.slice(a, b + 1)); }
+  catch {
+    // 흔한 실수: 문자열 안의 실제 줄바꿈 → \n
+    try { return JSON.parse(t.slice(a, b + 1).replace(/"(?:[^"\\]|\\.)*"/g, s => s.replace(/\r?\n/g, '\\n'))); }
+    catch (e) { throw new Error('JSON 형식이 깨져 있어요. 답이 중간에 끊기지 않았는지 확인하거나, AI에게 "JSON만 다시 보내 줘"라고 해 보세요.'); }
+  }
 }
 function aiRestoreBackup() { try { return JSON.parse(localStorage.getItem(AI_BACKUP_STORE)); } catch { return null; } }

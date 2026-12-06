@@ -60,6 +60,18 @@ iframe.pv{width:100%;min-height:260px;border:1px solid var(--line);border-radius
 .genlog .lg.done{background:#effaf3}.genlog .lg.err{background:#fff0f0;color:#b42318}.genlog .lg.run{background:#eef1ff}
 .spin{display:inline-block;width:11px;height:11px;border:2px solid #4f6ef7;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.via{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+@media(max-width:700px){.via{grid-template-columns:1fr}}
+.via label{border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;display:block}
+.via label.on{border-color:var(--ac);background:#f3f5ff}
+.via input{width:auto!important;display:inline!important;margin:0 4px 0 0!important;vertical-align:-1px}
+.via label{text-align:left!important}
+.via small{display:block;color:#6b7280;font-size:12px;margin-top:2px}
+.paste{margin-top:12px;border:2px solid var(--ac);border-radius:10px;padding:12px;background:#fafbff}
+.pstep{display:flex;gap:10px;margin-top:10px}.pstep>div{flex:1;min-width:0}
+.pstep .no{flex:0 0 24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.pstep textarea{width:100%;margin-top:6px}
+.perr{color:#b42318;font-size:13px;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -165,15 +177,84 @@ function draftStep() {
     <div class="tip">형식 없이 원하는 대로 쓰세요. 세계관, 캐릭터 몇 명, 성격·말투·관계, 떠오르는 장면, 꼭 넣고 싶은 대사, 하지 말았으면 하는 것까지 다 괜찮아요.<br>
       아래 버튼을 누르면 이 글을 바탕으로 <b>세계관 → 캐릭터 설정집 → 관계 → 메인프롬프트</b> 순서로 AI가 칸을 채워요. 앞 단계 결과를 다음 단계가 이어받습니다.</div>
     ${ta('@draft', w.draft || '', { rows: 18, label: '자유 작성 (세계관 단위)', ph: '예) 1990년대 홍콩 뒷골목. 삼합회 2인자 "류"와 그를 쫓는 형사 "한"... 류는 웃으면서 협박하는 타입, 말끝을 흐림. 한은 류의 옛 친구...' })}</div>
-  ${aiSettingsCard()}
+  ${aiCfg().via === 'api' ? aiSettingsCard() : ''}
   <div class="card"><h2>자동 작성</h2>
+    ${viaSwitch()}
     <p class="hint">만들 단계 (위에서부터 차례로)</p>
     ${genPicker('g')}
-    <div class="row"><button class="pri" id="runGen"${aiRun ? ' disabled' : ''}>✨ 세계관부터 자동 작성</button>
+    <div class="row"><button class="pri" id="runGen"${aiRun || ps ? ' disabled' : ''}>✨ 세계관부터 ${aiCfg().via === 'paste' ? '차례로 작성 시작' : '자동 작성'}</button>
       <button class="sm" id="stopGen"${aiRun ? '' : ' hidden'}>중단</button>
       <span class="spacer"></span>${bak ? '<button class="sm" id="undoGen" title="마지막 자동 작성 직전 상태로">↶ 자동 작성 전으로 되돌리기</button>' : ''}</div>
     <p class="hint">이미 채워진 칸은 새로 쓴 내용으로 바뀌어요 (직전 상태는 되돌리기로 복구 가능). 결과는 "검토안"으로 표시되니 각 단계에서 확인하고 확정하세요.</p>
-    ${genLogBox()}</div>`;
+    ${genLogBox()}${pasteBox('create')}</div>`;
+}
+function viaSwitch() {
+  const v = aiCfg().via;
+  return `<div class="via">
+    <label class="${v === 'paste' ? 'on' : ''}"><input type="radio" name="via" data-via="paste"${v === 'paste' ? ' checked' : ''}> <b>📋 복사·붙여넣기</b><small>요청문을 복사해 claude.ai 같은 AI 채팅에 붙이고, 답을 다시 붙여 넣어요. API 요금 없음.</small></label>
+    <label class="${v === 'api' ? 'on' : ''}"><input type="radio" name="via" data-via="api"${v === 'api' ? ' checked' : ''}> <b>⚡ API 연결</b><small>API 키를 넣으면 버튼 한 번에 끝까지 자동. 쓴 만큼 API 요금이 나와요.</small></label></div>`;
+}
+
+/* ---- 복사·붙여넣기 진행 ---- */
+let ps = null;   // { mode, change, steps, onlyChar, wi, it, cur, prompt, n, est, answer, err }
+function pasteBox(mode) {
+  if (!ps || ps.mode !== mode) return '';
+  if (!ps.cur) return '';
+  return `<div class="paste">
+    <div class="row"><b>${ps.n} / 약 ${ps.est}단계 · ${esc(ps.cur.label)}</b><span class="spacer"></span><button class="sm" id="pasteStop">그만하기</button></div>
+    <div class="pstep"><span class="no">1</span><div>요청문을 복사해 AI 채팅에 붙여 넣으세요. <span class="hint">(${clen(ps.prompt).toLocaleString()}자 · 매 단계 앞 결과가 담겨 있어서 새 대화에 붙여도 돼요)</span>
+      <div class="row"><button class="pri" id="pasteCopy">📋 요청문 복사</button><a href="https://claude.ai/new" target="_blank" rel="noopener"><button class="sm">claude.ai 새 대화 열기 ↗</button></a><button class="sm" id="pastePeek">${ps.peek ? '요청문 접기' : '요청문 보기'}</button></div>
+      ${ps.peek ? `<textarea class="code" rows="8" readonly>${esc(ps.prompt)}</textarea>` : ''}</div></div>
+    <div class="pstep"><span class="no">2</span><div>AI 답을 통째로 복사해서 여기에 붙여 넣으세요 (코드블록 포함해도 돼요).
+      <textarea id="pasteIn" class="code" rows="7" placeholder='{"...": "..."} 또는 \`\`\`json ... \`\`\`'>${esc(ps.answer || '')}</textarea>
+      ${ps.err ? `<p class="perr">✗ ${esc(ps.err)}</p>` : ''}
+      <div class="row"><button class="pri" id="pasteApply">칸 채우고 다음 단계 →</button><button class="sm" id="pasteSkip">이 단계 건너뛰기</button></div></div></div></div>`;
+}
+function finishUpdate(w, change, steps, onlyChar) {
+  const today = new Date().toISOString().slice(0, 10);
+  const aff = GEN_STEPS.filter(g => steps.includes(g.id)).map(g => g.label);
+  const targets = onlyChar != null ? [w.chars[onlyChar]] : w.chars;
+  targets.forEach(c => c.changes.unshift({ date: today, before: '(자동 반영)', after: change.replace(/\s+/g, ' ').slice(0, 200), affected: aff, done: true }));
+  w.draft = ((w.draft || '').trim() + `\n\n[추가·변경 ${today}]\n` + change).trim();
+  w.pendingChange = '';
+}
+function genPrecheck(mode) {
+  const cfg = aiCfg(), w = W();
+  if (!cfg.steps.length) { toast('만들 단계를 하나 이상 고르세요'); return null; }
+  let change = '';
+  if (mode === 'create' && !(w.draft || '').trim()) { toast('자유 작성 칸에 먼저 글을 써 주세요'); return null; }
+  if (mode === 'update') { change = (w.pendingChange || '').trim(); if (!change) { toast('추가·변경할 내용을 먼저 써 주세요'); return null; } }
+  const filled = mode === 'create' && (WORLD_FIELDS.some(f => w.common[f]) || w.chars.some(c => c.main || Object.values(c.sheet).some(Boolean)));
+  if (filled && !confirm('이미 작성된 칸이 있어요. 새로 쓴 내용으로 바꿀까요? (직전 상태는 되돌리기로 복구할 수 있어요)')) return null;
+  return { cfg, w, change, wi: S.cur.w, onlyChar: cfg.scope === 'one' ? S.cur.c : null };
+}
+function startPaste(mode) {
+  const pc = genPrecheck(mode); if (!pc) return;
+  aiBackup(S); logState.items = [];
+  const opts = { S, wi: pc.wi, steps: pc.cfg.steps.slice(), mode, change: pc.change, onlyChar: pc.onlyChar };
+  ps = { ...opts, it: genTasks(opts), n: 0, est: estimateTasks(S, pc.wi, opts.steps, pc.onlyChar) };
+  pasteNext();
+}
+function pasteNext() {
+  for (;;) {
+    const r = ps.it.next();
+    if (r.done) return pasteFinish();
+    const t = r.value;
+    if (t.skip) { genLog({ label: t.label, state: 'skip', note: t.skip }); continue; }
+    ps.cur = t; ps.prompt = pastePrompt(t); ps.n++; ps.answer = ''; ps.err = ''; ps.peek = false;
+    ps.est = Math.max(ps.est, ps.n);
+    break;
+  }
+  save(); render(); drawLog();
+  const box = document.querySelector('.paste'); if (box) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function pasteFinish() {
+  const w = S.worlds[ps.wi];
+  if (ps.mode === 'update') finishUpdate(w, ps.change, ps.steps, ps.onlyChar);
+  ps = null;
+  genLog({ label: '완료', state: 'done', note: '각 단계에서 확인하고 확정하세요' });
+  toast('모든 단계를 채웠어요');
+  save(); render(); drawLog();
 }
 
 const logState = { items: [] };
@@ -188,28 +269,15 @@ function drawLog() {
   box.innerHTML = logState.items.map(x => `<div class="lg ${x.state}">${ic[x.state]} <b>${esc(x.label)}</b>${x.note ? ` <span>${esc(x.note)}</span>` : ''}</div>`).join('');
 }
 async function startGen(mode) {
-  const cfg = aiCfg();
+  if (aiCfg().via === 'paste') return startPaste(mode);
   if (!aiKey()) { toast('API 키를 먼저 넣어 주세요'); const el = $('#aiKey'); if (el) el.focus(); else { step = 0; render(); } return; }
-  if (!cfg.steps.length) return toast('만들 단계를 하나 이상 고르세요');
-  const w = W();
-  let change = '';
-  if (mode === 'create' && !(w.draft || '').trim()) return toast('자유 작성 칸에 먼저 글을 써 주세요');
-  if (mode === 'update') { change = (w.pendingChange || '').trim(); if (!change) return toast('추가·변경할 내용을 먼저 써 주세요'); }
-  const filled = mode === 'create' && (WORLD_FIELDS.some(f => w.common[f]) || w.chars.some(c => c.main || Object.values(c.sheet).some(Boolean)));
-  if (filled && !confirm('이미 작성된 칸이 있어요. 새로 쓴 내용으로 바꿀까요? (직전 상태는 되돌리기로 복구할 수 있어요)')) return;
+  const pc = genPrecheck(mode); if (!pc) return;
+  const { cfg, w, change, wi, onlyChar } = pc;
   aiRun = new AbortController(); logState.items = [];
   render();
-  const wi = S.cur.w, onlyChar = cfg.scope === 'one' ? S.cur.c : null;
   try {
     const r = await runGeneration({ S, wi, steps: cfg.steps, mode, change, onlyChar, signal: aiRun.signal, log: genLog, onStep: () => { save(); renderTop(); } });
-    if (mode === 'update') {
-      const today = new Date().toISOString().slice(0, 10);
-      const aff = GEN_STEPS.filter(g => cfg.steps.includes(g.id)).map(g => g.label);
-      const targets = onlyChar != null ? [w.chars[onlyChar]] : w.chars;
-      targets.forEach(c => c.changes.unshift({ date: today, before: '(자동 반영)', after: change.replace(/\s+/g, ' ').slice(0, 200), affected: aff, done: true }));
-      w.draft = ((w.draft || '').trim() + `\n\n[추가·변경 ${today}]\n` + change).trim();
-      w.pendingChange = '';
-    }
+    if (mode === 'update') finishUpdate(w, change, cfg.steps, onlyChar);
     genLog({ label: '완료', state: 'done', note: `입력 ${r.inTok.toLocaleString()} · 출력 ${r.outTok.toLocaleString()} 토큰 사용` });
     toast('자동 작성을 마쳤어요. 각 단계에서 확인하세요');
   } catch (e) {
@@ -358,13 +426,14 @@ function changeStep() {
     <div class="tip">바꾸거나 더하고 싶은 내용을 자유롭게 쓰세요. 버튼을 누르면 <b>세계관 → 캐릭터 설정집 → 관계 → 메인프롬프트 …</b> 순서로 이미 쓴 내용을 바탕으로 바뀐 부분만 반영해 다시 써요.
       변경 내용은 자유 작성 원문 끝에 날짜와 함께 붙고, 아래 변경 이력에도 "반영 완료"로 남아요.</div>
     ${ta('@pendingChange', w.pendingChange || '', { rows: 6, label: '추가·변경할 내용', ph: '예) 류의 나이를 34살로. 한과는 경찰학교 동기가 아니라 같은 고아원 출신으로 변경. 새 캐릭터 "메이" 추가 - 류의 이복동생, 의사.' })}
+    ${viaSwitch()}
     <p class="hint">다시 쓸 단계</p>
     ${genPicker('c')}
-    <div class="row"><button class="pri" id="runChg"${aiRun ? ' disabled' : ''}>↻ 세계관부터 다시 반영</button>
+    <div class="row"><button class="pri" id="runChg"${aiRun || ps ? ' disabled' : ''}>↻ 세계관부터 다시 반영</button>
       <button class="sm" id="stopGen"${aiRun ? '' : ' hidden'}>중단</button>
       <span class="spacer"></span>${aiRestoreBackup() ? '<button class="sm" id="undoGen">↶ 반영 전으로 되돌리기</button>' : ''}</div>
-    <p class="hint">${aiKey() ? 'AI 연결됨 · 모델과 키는 "0. 자유 작성"에서 바꿀 수 있어요.' : '⚠ API 키가 없어요. "0. 자유 작성" 단계에서 먼저 넣어 주세요.'}</p>
-    ${genLogBox()}</div>
+    ${aiCfg().via === 'api' ? `<p class="hint">${aiKey() ? 'AI 연결됨 · 모델과 키는 "0. 자유 작성"에서 바꿀 수 있어요.' : '⚠ API 키가 없어요. "0. 자유 작성" 단계에서 먼저 넣어 주세요.'}</p>` : ''}
+    ${genLogBox()}${pasteBox('update')}</div>
   <div class="card"><h2>${esc(c.name)} · 설정 변경 이력 <button class="sm" id="addChange">+ 변경</button></h2>
     <div class="tip">확정 설정이 바뀌면: ① 변경 전→후를 한 줄로 ② 영향받는 산출물 체크 ③ 반영을 마치면 "반영 완료" 체크. 미반영이 남아 있으면 검수에서 오류로 표시됩니다.</div>
     ${c.changes.map((x, i) => `<div class="item">
@@ -451,6 +520,7 @@ function refreshCount(el, val) {
 }
 document.addEventListener('input', e => {
   const el = e.target, d = el.dataset, c = C();
+  if (el.id === 'pasteIn') { if (ps) ps.answer = el.value; return; }
   if (d.b) { if (d.b[0] === '@') W()[d.b.slice(1)] = el.value; else setPath(c, d.b, el.value); refreshCount(el, el.value); if (d.b === 'profileHtml') $('#htmlPv').srcdoc = el.value; const m = d.b.match(/^keywords\.(\d+)\.trig$/); if (m) { const tn = el.value.split(',').map(x => x.trim()).filter(Boolean).length, kt = spec().kwT, sp2 = document.querySelector(`[data-trigcnt="${m[1]}"]`); if (sp2) { sp2.textContent = `트리거 ${tn}${kt ? '/' + kt : ''}`; sp2.className = 'cnt' + (kt && tn > kt ? ' over' : ''); } } }
   else if (d.sheet) { c.sheet[d.sheet] = el.value; refreshCount(el, el.value); if (d.sheet === '기본.이름' && el.value.trim()) { c.name = el.value.trim(); renderTop(); } }
   else if (d.wc) { W().common[d.wc] = el.value; refreshCount(el, el.value); }
@@ -465,6 +535,7 @@ document.addEventListener('change', e => {
   if (el.id === 'aiModel' || el.id === 'aiEffort') { const cfg = aiCfg(); cfg[el.id === 'aiModel' ? 'model' : 'effort'] = el.value; aiSaveCfg(cfg); return; }
   if (d.gen) { const cfg = aiCfg(); cfg.steps = el.checked ? [...new Set([...cfg.steps, d.gen])] : cfg.steps.filter(x => x !== d.gen); cfg.steps = GEN_STEPS.map(g => g.id).filter(id => cfg.steps.includes(id)); aiSaveCfg(cfg); return; }
   if (d.gscope) { const cfg = aiCfg(); cfg.scope = d.gscope; aiSaveCfg(cfg); return; }
+  if (d.via) { const cfg = aiCfg(); cfg.via = d.via; aiSaveCfg(cfg); const items = logState.items; render(); logState.items = items; drawLog(); return; }
   if (d.status) { c.status[d.status] = el.value; render(); }
   else if (d.plat) { c.platforms = el.checked ? [...new Set([...c.platforms, d.plat])] : c.platforms.filter(p => p !== d.plat); save(); }
   else if (d.multi !== undefined && el.type === 'checkbox' && el.hasAttribute('data-multi')) { c.multi = el.checked; render(); }
@@ -484,6 +555,15 @@ document.addEventListener('click', e => {
   else if (b.id === 'runGen') return startGen('create');
   else if (b.id === 'runChg') return startGen('update');
   else if (b.id === 'stopGen') { if (aiRun) aiRun.abort(); return; }
+  else if (b.id === 'pasteCopy') return copy(ps.prompt, `${ps.cur.label} 요청문`);
+  else if (b.id === 'pastePeek') { ps.peek = !ps.peek; }
+  else if (b.id === 'pasteApply') {
+    ps.answer = $('#pasteIn').value;
+    try { const json = parsePasted(ps.answer); const note = applyTask(ps.cur, json); genLog({ label: ps.cur.label, state: 'done', note }); return pasteNext(); }
+    catch (err) { ps.err = err.message; }
+  }
+  else if (b.id === 'pasteSkip') { genLog({ label: ps.cur.label, state: 'skip', note: '건너뜀' }); return pasteNext(); }
+  else if (b.id === 'pasteStop') { if (!confirm('여기서 그만할까요? 지금까지 채운 칸은 그대로 남아요.')) return; genLog({ label: ps.cur.label, state: 'skip', note: '여기서 그만함' }); ps = null; const items = logState.items; render(); logState.items = items; return drawLog(); }
   else if (b.id === 'aiKeyDel') { aiSetKey(''); toast('키를 지웠어요'); }
   else if (b.id === 'undoGen') { const bak = aiRestoreBackup(); if (!bak || !confirm('마지막 자동 작성 직전 상태로 되돌릴까요? 그 뒤에 고친 내용도 사라져요.')) return; S = cbFix(bak); localStorage.removeItem(AI_BACKUP_STORE); toast('되돌렸어요'); }
   else if (d.del) { const [k, i] = d.del.split('.'); if (!confirm('삭제할까요?')) return; c[k].splice(+i, 1); }
@@ -517,7 +597,7 @@ document.addEventListener('click', e => {
   }
   else if (b.id === 'importJson') return $('#importFile').click();
   else return;
-  render();
+  render(); drawLog();
 });
 $('#importFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
