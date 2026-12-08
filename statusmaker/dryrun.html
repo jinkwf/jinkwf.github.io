@@ -62,6 +62,8 @@ button.sm{padding:2px 8px;font-size:12px}
 .cmdlist button{margin:2px 2px 0 0}
 .spin{display:inline-block;width:11px;height:11px;border:2px solid #4f6ef7;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.cp summary{cursor:pointer;font-size:14px}
+.cp textarea{margin-top:4px}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 #ed{position:fixed;inset:0;background:#0006;z-index:8;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
 #ed[hidden]{display:none}
@@ -80,7 +82,7 @@ button.sm{padding:2px 8px;font-size:12px}
   <h1>드라이런</h1>
   <span class="hint">올리기 전에 만든 캐릭터와 직접 대화해 보며 프롬프트·키워드북·명령어·도입부를 시험해요</span>
   <span class="spacer"></span>
-  <a href="builder.html"><button class="sm">제작 툴에서 고치기 →</button></a>
+  <a href="builder.html"><button class="sm">maker에서 고치기 →</button></a>
 </header>
 
 <div class="wrap">
@@ -90,9 +92,9 @@ button.sm{padding:2px 8px;font-size:12px}
       <div class="via" id="srcSw" style="margin-bottom:6px"></div>
       <div id="customBar" hidden>
         <div class="row"><button class="pri sm" id="fileBtn">📂 파일 불러오기</button><button class="sm" id="edBtn">✏️ 직접 입력·고치기</button></div>
-        <div class="row"><button class="sm" id="newCustom">+ 새 캐릭터</button><button class="sm" id="toBuilder" title="이 캐릭터를 제작 툴에 새 세계관으로 넣어요">제작 툴로 보내기</button><button class="sm" id="delCustom">삭제</button></div>
+        <div class="row"><button class="sm" id="newCustom">+ 새 캐릭터</button><button class="sm" id="toBuilder" title="이 캐릭터를 maker에 새 세계관으로 넣어요">maker로 보내기</button><button class="sm" id="delCustom">삭제</button></div>
         <input type="file" id="fileIn" accept=".txt,.md,.markdown,.json,.docx,.png" multiple hidden>
-        <p class="hint" style="margin:2px 0 6px">txt · md · docx · 제작 툴 JSON · 캐릭터 카드(PNG/JSON)를 올릴 수 있어요. 여기에 파일을 끌어다 놓아도 돼요.</p>
+        <p class="hint" style="margin:2px 0 6px">txt · md · docx · maker JSON · 캐릭터 카드(PNG/JSON)를 올릴 수 있어요. 여기에 파일을 끌어다 놓아도 돼요.</p>
       </div>
       <div class="fld"><label>세계관</label><select id="worldSel"></select></div>
       <div class="fld"><label>캐릭터(봇)</label><select id="charSel"></select></div>
@@ -118,6 +120,13 @@ button.sm{padding:2px 8px;font-size:12px}
   </div>
 
   <div class="center">
+    <details class="card cp" id="cpBox" open>
+      <summary><b>📝 캐릭터 프롬프트 (공통)</b> <span class="hint" id="cpInfo"></span></summary>
+      <p class="hint" style="margin:6px 0">여기에 캐릭터 프롬프트를 붙여 넣으면 드라이런이 이걸 보고 대답해요. 어떤 캐릭터를 골라도 함께 들어가요. {{user}}, {{char}} 그대로 써도 돼요.</p>
+      <textarea id="cp" rows="7" class="mono" placeholder="플랫폼에 넣을 캐릭터 프롬프트를 통째로 붙여 넣으세요."></textarea>
+      <div class="row"><select id="cpMode" style="width:auto"><option value="add">캐릭터 메인프롬프트 앞에 함께 넣기</option><option value="only">이것만 쓰기 (캐릭터 메인프롬프트는 빼기)</option></select>
+        <span class="spacer"></span><button class="sm" id="cpClear">비우기</button></div>
+    </details>
     <div class="chat">
       <div class="top">
         <b id="chatTitle">대화</b><span class="hint" id="chatSub"></span><span class="spacer"></span>
@@ -172,7 +181,7 @@ const esc = cesc;
 let B = cbLoad();
 const DR_STORE = 'jink-dryrun-v1';
 let D; try { D = JSON.parse(localStorage.getItem(DR_STORE)) || {}; } catch { D = {}; }
-D = { cur: { w: B.cur.w, c: B.cur.c }, plat: B.specPlat || '위프', kwScan: 3, kwMax: 3, sessions: {}, src: 'builder', ccur: { w: 0, c: 0 }, custom: null, ...D };
+D = { cur: { w: B.cur.w, c: B.cur.c }, plat: B.specPlat || '위프', kwScan: 3, kwMax: 3, sessions: {}, cp: '', cpMode: 'add', src: 'builder', ccur: { w: 0, c: 0 }, custom: null, ...D };
 function custom() {
   if (!D.custom || !Array.isArray(D.custom.worlds) || !D.custom.worlds.length) D.custom = { worlds: [{ ...newWorld('직접 입력'), chars: [newChar('새 캐릭터')] }] };
   return D.custom;
@@ -235,14 +244,17 @@ function buildSystem(s, userText) {
 - ${p.name}의 행동·대사·감정·선택을 대신 정하지 않는다.
 - 설정에 없는 메타 설명이나 "AI로서" 같은 말은 하지 않는다. 캐릭터의 다음 답만 쓴다.
 - 상태창 규칙이 있으면 그대로 따른다.`];
-  parts.push('# 메인프롬프트\n' + (c.main.trim() || '(비어 있음)'));
+  const cp = (D.cp || '').trim(), useMain = !(cp && D.cpMode === 'only');
+  if (cp) parts.push('# 캐릭터 프롬프트\n' + cp);
+  if (useMain && c.main.trim()) parts.push('# 메인프롬프트\n' + c.main.trim());
+  if (!cp && !c.main.trim()) parts.push('# 메인프롬프트\n(비어 있음)');
   if (c.statusRule && !c.main.includes(c.statusRule.slice(0, 40))) parts.push('# 상태창 규칙\n' + c.statusRule);
   parts.push(`# 유저 페르소나: ${p.name}\n${p.text || '(설정 없음)'}`);
   if (it && (it.priv || '').trim()) parts.push('# 도입부 비공개 프롬프트\n' + it.priv.trim());
   if (kw.used.length) parts.push('# 키워드북 (이번 턴 호출)\n' + kw.used.map(x => `## ${x.k.title}\n${x.k.content}`).join('\n\n'));
   if (cmd) parts.push(`# 명령어 실행: ${cmd.name}\n유저가 명령어 ${cmd.name}를 입력했다. 아래 지시에 따라 출력한다.\n${cmd.prompt}`);
   const text = fill(parts.join('\n\n'), s);
-  return { text, kw, cmd, mainLen: clen(c.main), wname: w.name };
+  return { text, kw, cmd, mainLen: clen(c.main), cpLen: clen(cp), useMain, wname: w.name };
 }
 function apiMessages(s, userText) {
   const out = [];
@@ -331,7 +343,7 @@ let lastSys = null, busy = false, pending = null;  // pending: 붙여넣기 대�
 function renderSetup() {
   fixCur();
   const s0 = SRC().worlds;
-  $('#srcSw').innerHTML = `<label class="${D.src !== 'custom' ? 'on' : ''}"><input type="radio" name="src" value="builder"${D.src !== 'custom' ? ' checked' : ''}> 🛠 제작 툴에서<small>제작 툴에 저장된 캐릭터</small></label>
+  $('#srcSw').innerHTML = `<label class="${D.src !== 'custom' ? 'on' : ''}"><input type="radio" name="src" value="builder"${D.src !== 'custom' ? ' checked' : ''}> 🛠 maker에서<small>maker에 저장된 캐릭터</small></label>
     <label class="${D.src === 'custom' ? 'on' : ''}"><input type="radio" name="src" value="custom"${D.src === 'custom' ? ' checked' : ''}> 📂 파일·직접 입력<small>파일을 올리거나 붙여 넣기</small></label>`;
   $('#customBar').hidden = D.src !== 'custom';
   $('#worldSel').innerHTML = s0.map((w, i) => `<option value="${i}">${esc(w.name)}</option>`).join(''); $('#worldSel').value = CUR().w;
@@ -345,20 +357,20 @@ function renderSetup() {
   $('#platSel').innerHTML = Object.keys(SPECS).map(p => `<option>${p}</option>`).join(''); $('#platSel').value = D.plat;
   $('#kwScan').value = D.kwScan; $('#kwMax').value = D.kwMax;
   const sp = specOf(D.plat), n = clen(c.main);
-  $('#charInfo').innerHTML = `메인 ${n.toLocaleString()}자${sp.main ? ' / ' + sp.main.toLocaleString() : ''} · 키워드 ${c.keywords.length} · 명령어 ${c.commands.length} · 도입부 ${c.intros.length}` + (!c.main.trim() ? '<br><b style="color:var(--bad)">메인프롬프트가 비어 있어요. 제작 툴에서 먼저 써 주세요.</b>' : '');
+  $('#charInfo').innerHTML = `메인 ${n.toLocaleString()}자${sp.main ? ' / ' + sp.main.toLocaleString() : ''} · 키워드 ${c.keywords.length} · 명령어 ${c.commands.length} · 도입부 ${c.intros.length}` + (!c.main.trim() && !(D.cp || '').trim() ? '<br><b style="color:var(--bad)">메인프롬프트가 비어 있어요. maker에서 먼저 써 주세요.</b>' : '');
   const cfg = aiCfg();
   $('#via').innerHTML = `<label class="${cfg.via === 'paste' ? 'on' : ''}"><input type="radio" name="via" value="paste"${cfg.via === 'paste' ? ' checked' : ''}> 📋 복사·붙여넣기<small>요청문 → claude.ai → 답 붙여넣기</small></label>
     <label class="${cfg.via === 'api' ? 'on' : ''}"><input type="radio" name="via" value="api"${cfg.via === 'api' ? ' checked' : ''}> ⚡ API 연결<small>보내면 바로 답 (요금 발생)</small></label>`;
   $('#apiBox').innerHTML = cfg.via === 'api' ? `<div class="fld"><label>API 키 ${aiKey() ? '· 저장됨 ✓' : ''}</label><input type="password" id="aiKey" value="${esc(aiKey())}" placeholder="sk-ant-..." autocomplete="off"></div>
     <div class="fld"><label>모델</label><select id="aiModel">${AI_MODELS.map(([v, l]) => `<option value="${v}"${cfg.model === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
-    <p class="hint">키는 제작 툴과 같이 쓰고, 이 브라우저에만 저장돼요.</p>`
+    <p class="hint">키는 maker와 같이 쓰고, 이 브라우저에만 저장돼요.</p>`
     : `<p class="hint" style="margin:8px 0 0">보내기를 누르면 이번 턴 요청문(설정 + 지금까지 대화 + 내 입력)이 만들어져요. claude.ai에 붙여 넣고 답을 다시 붙여 넣으면 대화가 이어져요.</p>`;
   $('#cmds').innerHTML = c.commands.length ? c.commands.map(m => `<button class="sm" data-cmd="${esc(m.name)}" title="${esc(m.desc || '')}">${esc(m.name)}</button>`).join('') + '<p class="hint" style="margin:6px 0 0">누르면 입력칸에 들어가요.</p>' : '<p class="hint">명령어가 없어요.</p>';
 }
 function renderMsgs() {
   const s = sess(), p = persona(s), box = $('#msgs');
   $('#chatTitle').textContent = C().name; $('#chatSub').textContent = `· ${W().name} · ${p.name}(으)로 대화`;
-  if (!s.msgs.length && !pending) { box.innerHTML = `<div class="empty">아직 대화가 없어요.<br>${C().intros.length ? '도입부를 고르거나' : '제작 툴에서 도입부를 쓰거나'} 바로 말을 걸어 보세요.</div>`; return; }
+  if (!s.msgs.length && !pending) { box.innerHTML = `<div class="empty">아직 대화가 없어요.<br>${C().intros.length ? '도입부를 고르거나' : 'maker에서 도입부를 쓰거나'} 바로 말을 걸어 보세요.</div>`; return; }
   box.innerHTML = s.msgs.map((m, i) => {
     if (m.role === 'sys') return `<div class="m sys"><div class="who">유저 전달용 메시지</div><div class="bub">${mdBlock(fill(m.text, s))}</div></div>`;
     const who = m.role === 'user' ? p.name : C().name + (m.intro ? ' · 도입부' : '');
@@ -384,7 +396,8 @@ function renderInsp(sys) {
   sys = sys || lastSys || buildSystem(s, '');
   const allK = c.keywords.map(k => `<span class="tag ${sys.kw.used.some(x => x.k === k) ? '' : 'off'}" title="트리거: ${esc(k.trig || '')}">${esc(k.title || '(이름 없음)')}</span>`).join('');
   $('#insp').innerHTML = `
-    <div class="kv"><span>메인프롬프트</span><b>${sys.mainLen.toLocaleString()}자${sp.main ? ' / ' + sp.main.toLocaleString() : ''}</b></div>
+    ${sys.cpLen ? `<div class="kv"><span>캐릭터 프롬프트 (공통)</span><b>${sys.cpLen.toLocaleString()}자</b></div>` : ''}
+    <div class="kv"><span>메인프롬프트</span><b>${sys.useMain ? sys.mainLen.toLocaleString() + '자' + (sp.main ? ' / ' + sp.main.toLocaleString() : '') : '빼고 씀'}</b></div>
     <div class="kv"><span>호출된 키워드</span><b>${sys.kw.used.length}개${sys.kw.dropped.length ? ` (+${sys.kw.dropped.length}개 밀려남)` : ''}</b></div>
     <div>${allK || '<span class="hint">키워드북이 비어 있어요</span>'}</div>
     ${sys.kw.used.length ? `<p class="hint" style="margin:4px 0 0">${sys.kw.used.map(x => `"${esc(x.t)}" → ${esc(x.k.title)}`).join(' · ')}</p>` : ''}
@@ -394,7 +407,9 @@ function renderInsp(sys) {
   // 점검
   const ch = [];
   const add = (lv, m) => ch.push(`<div class="chk ${lv}">${lv === 'ok' ? '✓' : lv === 'err' ? '✗' : '⚠'} ${esc(m)}</div>`);
-  if (!c.main.trim()) add('err', '메인프롬프트가 비어 있어요');
+  const cpT = (D.cp || '').trim();
+  if (!c.main.trim() && !cpT) add('err', '프롬프트가 비어 있어요. 위 "캐릭터 프롬프트" 칸에 붙여 넣거나 maker에서 메인프롬프트를 써 주세요');
+  if (cpT) { varIssues(cpT, true).forEach(x => add('warn', '캐릭터 프롬프트: ' + x)); if (sp.main && clen(cpT) > sp.main) add('warn', `캐릭터 프롬프트 ${clen(cpT).toLocaleString()}자 (${D.plat} 메인 한도 ${sp.main.toLocaleString()}자)`); }
   if (sp.main && sys.mainLen > sp.main) add('err', `메인프롬프트가 ${D.plat} 한도(${sp.main}자)를 넘어요`);
   varIssues(c.main, true).forEach(x => add('warn', '메인: ' + x));
   c.keywords.forEach(k => { if (!triggers(k).length) add('warn', `키워드 "${k.title}"에 트리거가 없어 호출되지 않아요`); if (sp.kwC && clen(k.content) > sp.kwC) add('warn', `키워드 "${k.title}" ${clen(k.content)}자 (한도 ${sp.kwC})`); });
@@ -408,13 +423,22 @@ function renderInsp(sys) {
   if (s.msgs.some(m => m.role === 'assistant' && !m.intro)) add(flagged ? 'warn' : 'ok', flagged ? `주의 표시가 붙은 답 ${flagged}개 (대화에서 ⚠ 확인)` : '답에서 눈에 띄는 문제를 못 찾았어요');
   $('#checks').innerHTML = ch.join('') || '<p class="hint">대화를 해 보면 여기에 점검 결과가 쌓여요.</p>';
 }
-function renderAll() { renderSetup(); renderMsgs(); renderPaste(); renderInsp(); $('#send').disabled = busy || !!pending; }
+function renderCp() {
+  if ($('#cp').value !== (D.cp || '')) $('#cp').value = D.cp || '';
+  $('#cpMode').value = D.cpMode || 'add';
+  const n = clen((D.cp || '').trim());
+  $('#cpInfo').textContent = n ? `${n.toLocaleString()}자 · ${D.cpMode === 'only' ? '이것만 씀' : '함께 들어감'}` : '비어 있음';
+}
+$('#cp').addEventListener('input', e => { D.cp = e.target.value; saveD(); renderCp(); lastSys = null; renderInsp(); });
+$('#cpMode').onchange = e => { D.cpMode = e.target.value; saveD(); renderCp(); lastSys = null; renderInsp(); };
+$('#cpClear').onclick = () => { if (D.cp && !confirm('캐릭터 프롬프트 칸을 비울까요?')) return; D.cp = ''; saveD(); renderCp(); lastSys = null; renderInsp(); };
+function renderAll() { renderCp(); renderSetup(); renderMsgs(); renderPaste(); renderInsp(); $('#send').disabled = busy || !!pending; }
 
 /* ---------- 보내기 ---------- */
 async function send(userText, regen) {
   const s = sess();
   userText = (userText || '').trim(); if (!userText) return;
-  if (!C().main.trim() && !confirm('메인프롬프트가 비어 있어요. 그래도 해 볼까요?')) return;
+  if (!C().main.trim() && !(D.cp || '').trim() && !confirm('프롬프트가 비어 있어요. 그래도 해 볼까요?')) return;
   const sys = buildSystem(s, userText); lastSys = sys;
   const meta = { kws: sys.kw.used.map(x => x.k.title), cmd: sys.cmd ? sys.cmd.name : '' };
   const fired = [meta.kws.length ? '키워드: ' + meta.kws.join(', ') : '', meta.cmd ? '명령어: ' + meta.cmd : ''].filter(Boolean).join(' · ');
@@ -474,7 +498,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'pApply') applyPaste();
 });
 document.addEventListener('input', e => { if (e.target.id === 'pIn' && pending) pending.ans = e.target.value; });
-window.addEventListener('storage', e => { if (e.key === CB_STORE) { B = cbLoad(); renderAll(); } });   // 제작 툴에서 고치면 바로 반영
+window.addEventListener('storage', e => { if (e.key === CB_STORE) { B = cbLoad(); renderAll(); } });   // maker에서 고치면 바로 반영
 window.addEventListener('focus', () => { const nb = cbLoad(); if (JSON.stringify(nb) !== JSON.stringify(B)) { B = nb; if (D.src !== 'custom') renderAll(); } });
 
 /* ---------- 직접 입력 · 파일 ---------- */
@@ -626,7 +650,7 @@ $('#fileIn').onchange = e => { importFiles([...e.target.files]); e.target.value 
 $('#edBtn').onclick = openEditor;
 $('#newCustom').onclick = () => { const cust = custom(); cust.worlds.push({ ...newWorld('직접 입력'), chars: [newChar('새 캐릭터')] }); D.ccur = { w: cust.worlds.length - 1, c: 0 }; saveD(); renderAll(); openEditor(); };
 $('#delCustom').onclick = () => { const cust = custom(), w = W(); if (!confirm(`"${C().name}"을(를) 직접 입력 목록에서 지울까요?`)) return; w.chars.splice(CUR().c, 1); if (!w.chars.length) cust.worlds.splice(CUR().w, 1); D.ccur = { w: 0, c: 0 }; pending = null; saveD(); renderAll(); };
-$('#toBuilder').onclick = () => { const w = JSON.parse(JSON.stringify(W())); w.id = uid(); w.chars = [JSON.parse(JSON.stringify(C()))]; w.chars[0].id = uid(); B = cbLoad(); B.worlds.push(w); cbSave(B); toast(`제작 툴에 "${w.name}" 세계관으로 넣었어요`); };
+$('#toBuilder').onclick = () => { const w = JSON.parse(JSON.stringify(W())); w.id = uid(); w.chars = [JSON.parse(JSON.stringify(C()))]; w.chars[0].id = uid(); B = cbLoad(); B.worlds.push(w); cbSave(B); toast(`maker에 "${w.name}" 세계관으로 넣었어요`); };
 const left = document.querySelector('.left');
 left.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); left.classList.add('drop'); } });
 left.addEventListener('dragleave', e => { if (!left.contains(e.relatedTarget)) left.classList.remove('drop'); });

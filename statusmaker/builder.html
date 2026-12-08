@@ -2,8 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script src="lock.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>캐릭터 제작 툴</title>
+<title>maker</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#dde1e7;--text:#1d2330;--sub:#6b7280;--ac:#4f6ef7;--bad:#e5484d;--warn:#d97706;--ok:#16a34a}
 *{box-sizing:border-box}
@@ -77,7 +78,7 @@ iframe.pv{width:100%;min-height:260px;border:1px solid var(--line);border-radius
 <body>
 <header>
   <a class="home" href="./">← 홈</a>
-  <h1>캐릭터 제작 툴</h1>
+  <h1>maker</h1>
   <select id="worldSel" style="width:auto" title="세계관"></select>
   <select id="charSel" style="width:auto" title="캐릭터(봇)"></select>
   <label class="hint">규격 기준</label>
@@ -601,7 +602,7 @@ document.addEventListener('click', e => {
 });
 $('#importFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.worlds)) throw new Error('캐릭터 제작 툴 파일이 아니에요'); S = cbFix(o); render(); toast('불러왔어요'); }
+  try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.worlds)) throw new Error('maker 파일이 아니에요'); S = cbFix(o); render(); toast('불러왔어요'); }
   catch (err) { toast('불러오기 실패: ' + err.message); }
 };
 window.addEventListener('hashchange', () => { const n = +(location.hash.replace('#', '')); if (!isNaN(n) && STEPS[n] && n !== step) { step = n; render(); } });
