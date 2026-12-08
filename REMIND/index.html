@@ -198,7 +198,7 @@ button,input{font:inherit;color:inherit}
 const $=s=>document.querySelector(s);
 const fnv=s=>{let h=0x811c9dc5;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
 const KEY='remind_v1';
-const DEF=()=>({intro:false,clues:[],codes:{},won:{},fails:{},net:false,my:false,blog:false,end:null,t0:0,snd:true,assist:false,loop:37,cur:'remind.co.kr',back:[],seen:[]});
+const DEF=()=>({wrong:{},taps:{},intro:false,clues:[],codes:{},won:{},fails:{},net:false,my:false,blog:false,end:null,t0:0,snd:true,assist:false,loop:37,cur:'remind.co.kr',back:[],seen:[]});
 let S=DEF();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -252,7 +252,7 @@ const has=id=>S.clues.includes(id);
 
 /* ---------- 코드 ---------- */
 const CODES={
- '6b6763c0':{k:'r2',need:'g1',t:'검증 2 · 검증실이 열렸습니다'},
+ 'b99f1f48':{k:'r2',need:'g1',t:'검증 2 · 검증실이 열렸습니다'},
  '8892004e':{k:'r3',need:'g2',t:'검증 3 · 기억의 던전이 열렸습니다'},
  '5cfdbf06':{k:'r4',need:'g3',t:'검증 4 · 얼굴 방이 열렸습니다'},
  '7e6cbd':{k:'r5',need:'g4',t:'검증 5 · 노래 방이 열렸습니다'},
@@ -319,8 +319,11 @@ function viewRoom(){
  $('#ab').innerHTML=`<div class="roomart">${ROOMSVG}${ROOM.map(o=>`<span class="hot ${has(o.id)||(o.id==='door'&&S.seen.includes('door'))?'done':''}" data-obj="${o.id}" style="left:${o.x}%;top:${o.y}%"></span>`).join('')}</div>
  <div class="obj">${ROOM.map(o=>`<button data-obj="${o.id}" class="${has(o.id)?'done':''}">${o.n}</button>`).join('')}</div>
  <div class="card desc" id="desc"><p class="muted">둘러볼 곳을 누르세요. 깜빡이는 원이 아직 보지 않은 곳이에요.</p></div>`}
+const TEASE={tally:['서랍이 뻑뻑하다. 무언가 걸려 있는 것처럼 열리다 만다.'],fork:['베개가 이상하게 딱딱하다. 한쪽만.'],mirror:['거울 속 방은 이 방과 똑같다. 아주 조금, 무언가 빠진 것 같다.','거울에 입김을 불어 본다. 뿌옇게 흐려졌다가 금세 걷힌다.']};
 function inspect(id){
  const o=ROOM.find(x=>x.id===id);let t=o.t;
+ const n=(S.taps[id]=(S.taps[id]||0)+1);save();
+ if(TEASE[id]&&n<=TEASE[id].length&&!has(id)){$('#desc').innerHTML=`<p><b>${o.n}</b><br>${TEASE[id][n-1]}</p><p class="muted" style="margin-top:6px">…한 번 더 살펴볼까.</p>`;sfx('tap');return}
  if(id==='door'){if(!S.seen.includes('door')){S.seen.push('door');save()}t=S.end==='C'?'문이 열려 있다. 그 너머도 하얗다.':`문 옆 패널: <b>최종 검증 통과 시 개방</b><br><span class="muted">현재 검증 ${nWon()}/5 · 문고리는 차갑고, 움직이지 않는다.</span>`}
  else clue(id);
  $('#desc').innerHTML=`<p><b>${o.n}</b><br>${t}</p>`;
@@ -352,11 +355,11 @@ function doCode(v){
 
 /* ---------- 검증(게임) 목록 ---------- */
 const TESTS=[
- {k:'g1',n:'하얀 방 · 슬라이딩 퍼즐',d:'흩어진 사진 조각을 맞추세요.',hint:'',riddle:''},
- {k:'g2',n:'검증실 · 주사위 대결',d:'시스템과 주사위로 겨룹니다. 3판 2선승.',hint:'사진에서 본 것을 J.ai에게 말해 보세요.',riddle:'오늘은 몇 번째 아침인가요? 그리고 오늘은 몇 월 며칠인가요? (숫자 두 개를 이어서)'},
- {k:'g3',n:'기억의 던전 · RPG',d:'세 층의 기억을 지나 보스를 쓰러뜨리세요.',hint:'영수증이나 재회 프로토콜, 37번째 아침에 대해 J.ai에게 물어보세요.',riddle:'영수증에 찍힌 날짜 (YYMMDD)'},
- {k:'g4',n:'얼굴 방 · 카드 짝 맞추기',d:'모든 카드의 짝을 찾으세요.',hint:'일기에서 알게 된 것, 지워진 이름을 J.ai에게 말해 보세요.',riddle:'기억을 맡긴 날 (YYMMDD)'},
- {k:'g5',n:'노래 방 · 건반',d:'일곱 음의 노래를 연주하세요.',hint:'J.ai에게 정체를 물어보세요.',riddle:'베개 밑 소리굽쇠의 숫자, 두 번'}
+ {k:'g1',n:'하얀 방 · 슬라이딩 퍼즐',d:'흩어진 사진 조각을 맞추세요.'},
+ {k:'g2',n:'검증실 · 주사위 대결',d:'시스템과 주사위로 겨룹니다. 3판 2선승.',riddle:'멈춘 시각 뒤에, 지나간 아침의 수를.',h:['방 안에서 숫자 두 개를 찾으세요. 하나는 벽에, 하나는 닫힌 곳 안에.','시계의 네 자리, 그리고 줄의 개수.']},
+ {k:'g3',n:'기억의 던전 · RPG',d:'세 층의 기억을 지나 보스를 쓰러뜨리세요.',riddle:'영수증의 찢긴 날은, 이 단말기가 나를 부르는 이름에 적혀 있다.',h:['단말기는 나를 이름 대신 번호로 부른다. 로그를 보세요.','RM- 뒤의 여섯 자리.']},
+ {k:'g4',n:'얼굴 방 · 카드 짝 맞추기',d:'모든 카드의 짝을 찾으세요.',riddle:'기억을 맡긴 날. 그날 나는 지울 이름과 함께, 남길 말도 적었다.',h:['내가 남긴 말은 보호자만 들어갈 수 있는 곳에 봉인되어 있다. 내부망을 살펴보세요.','remind.co.kr/my — 보호자 아이디는 로그에, 비밀번호는 방 안의 ‘기준’에.']},
+ {k:'g5',n:'노래 방 · 건반',d:'일곱 음의 노래를 연주하세요.',riddle:'조율사는 아침마다 같은 음을 두 번 맞춘다.',h:['조율사가 남긴 기록을 읽어 보세요.','그가 맞추는 음의 진동수, 두 번.']}
 ];
 const open=i=>i===0||!!S.codes['r'+(i+1)];
 function viewTests(){
@@ -364,9 +367,15 @@ function viewTests(){
  $('#ab').innerHTML=`<div class="pad"><p class="muted" style="margin-bottom:12px">RE:MIND 기억 검증 프로그램 · 세션 #${S.loop}<br>모든 검증을 통과하면 최종 질문이 주어집니다.</p></div><div class="list">${TESTS.map((t,i)=>`<div class="li ${open(i)?'':'lock'}" data-test="${i}"><div class="bd" style="background:${S.won[t.k]?'#1f8a5b':open(i)?'var(--ac)':'#aab0bd'}">${S.won[t.k]?'✓':i+1}</div><div class="m"><b>${t.n}</b><small>${S.won[t.k]?'통과':open(i)?t.d:'잠김 · 검증 코드 필요'}</small></div><span>›</span></div>`).join('')}</div>`}
 function openTest(i){
  const t=TESTS[i];
- if(!open(i)){head(t.n,'tests');$('#ab').innerHTML=`<div class="pad"><div class="card"><b>🔒 잠긴 검증</b><p style="font-size:14px;line-height:1.75;margin-top:6px">${S.won['g'+i]?'J.ai의 검증 코드가 필요합니다.<br><span class="muted">'+t.hint+'</span>':'이전 검증을 먼저 통과하세요.'}</p></div>${S.won['g'+i]?`<div class="card"><button class="btn gh" data-riddle="${i}">코드를 받지 못했나요?</button><div id="rd" style="margin-top:10px"></div></div>`:''}</div>`;return}
+ if(!open(i)){head(t.n,'tests');lockView(i);return}
  [g1,g2,g3,g4,g5][i]();
 }
+function lockView(i){const t=TESTS[i],w=(S.wrong['r'+(i+1)]||0),prev=S.won['g'+i];
+ $('#ab').innerHTML=`<div class="pad"><div class="card"><b>🔒 잠긴 검증</b>${prev?`<p class="muted" style="margin:6px 0 4px">문 옆 패널에 새겨진 문장</p><p class="hand" style="margin-bottom:12px">“${t.riddle}”</p>
+ <form data-form="lock" data-i="${i}" class="field"><input name="c" inputmode="numeric" maxlength="8" placeholder="6자리" autocomplete="off"><button class="btn ac">열기</button><div class="err"></div></form>`:'<p class="muted" style="margin-top:6px">이전 검증을 먼저 통과하세요.</p>'}</div>
+ ${prev&&w>=4?`<div class="card"><b>보조 해석 1</b><p style="font-size:14px;line-height:1.7;margin-top:4px">${t.h[0]}</p></div>`:''}
+ ${prev&&w>=8?`<div class="card"><b>보조 해석 2</b><p style="font-size:14px;line-height:1.7;margin-top:4px">${t.h[1]}</p></div>`:''}
+ ${prev&&w>0&&w<8?`<p class="muted" style="text-align:center">오답 ${w}회 · ${w<4?4-w:8-w}회 더 틀리면 보조 해석이 열립니다.</p>`:''}</div>`}
 function gameHead(i){head(TESTS[i].n,'tests')}
 function won(k,html){
  if(!S.won[k]){S.won[k]=Date.now();save();sfx('win');vib([60,40,120])}
@@ -382,7 +391,7 @@ let P1=null;
 function g1(){
  gameHead(0);
  if(S.won.g1){won('g1',fragHTML('f1'));return}
- if(!P1){let s=[0,1,2,3,4,5,6,7,8],b=8,prev=-1;for(let n=0;n<34;n++){const nb=nbrs(b).filter(x=>x!==prev);const m=nb[Math.floor(Math.random()*nb.length)];[s[b],s[m]]=[s[m],s[b]];prev=b;b=m}if(s.join('')==='012345678')[s[7],s[8]]=[s[8],s[7]];P1={s,moves:0}}
+ if(!P1){let s=[0,1,2,3,4,5,6,7,8],b=8,prev=-1;for(let n=0;n<70;n++){const nb=nbrs(b).filter(x=>x!==prev);const m=nb[Math.floor(Math.random()*nb.length)];[s[b],s[m]]=[s[m],s[b]];prev=b;b=m}if(s.join('')==='012345678')[s[7],s[8]]=[s[8],s[7]];P1={s,moves:0}}
  drawP1();
 }
 function nbrs(i){const r=Math.floor(i/3),c=i%3,o=[];if(r>0)o.push(i-3);if(r<2)o.push(i+3);if(c>0)o.push(i-1);if(c<2)o.push(i+1);return o}
@@ -390,7 +399,7 @@ function solvable(s){let inv=0;const a=s.filter(x=>x!==8);for(let i=0;i<a.length
 function drawP1(hl){
  $('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>사진 조각을 맞추세요</b><span class="muted">이동 ${P1.moves}</span></div>
  <div class="board">${P1.s.map((v,i)=>v===8?`<div class="tile blank"></div>`:`<div class="tile ${hl===i?'hint':''}" data-tile="${i}" style="background-image:url(&quot;${PURL}&quot;);background-position:${(v%3)*50}% ${Math.floor(v/3)*50}%"></div>`).join('')}</div>
- <div style="display:flex;gap:8px;margin-top:14px"><button class="btn gh" data-p1="hint">힌트 (한 수)</button><button class="btn gh" data-p1="new">다시 섞기</button></div>
+ <div style="display:flex;gap:8px;margin-top:14px"><button class="btn gh" data-p1="hint" ${P1.moves<120?'disabled':''}>${P1.moves<120?'힌트 ('+(120-P1.moves)+'수 뒤)':'힌트 (한 수)'}</button><button class="btn gh" data-p1="new">다시 섞기</button></div>
  <p class="muted" style="text-align:center;margin-top:10px">빈칸 옆 조각을 누르면 움직여요.</p></div>`}
 function moveTile(i){if(!P1)return;const b=P1.s.indexOf(8);if(!nbrs(b).includes(i))return;[P1.s[b],P1.s[i]]=[P1.s[i],P1.s[b]];P1.moves++;sfx('tap');drawP1();if(P1.s.join('')==='012345678'){P1=null;setTimeout(()=>{won('g1',fragHTML('f1'));clue('photo')},350)}}
 function hintP1(){if(!P1)return;const goal='012345678',start=P1.s.join('');const q=[start],prev={[start]:null};let found=false;
@@ -415,21 +424,21 @@ function drawD2(){
  <div class="res">${D2.msg}</div>
  ${D2.sysd?`<button class="btn ac" data-d2="next">${D2.me>=2||D2.sys>=2?'결과 보기':'다음 판'}</button>`:`<div style="display:flex;gap:8px"><button class="btn gh" data-d2="roll" ${D2.rolls>=3?'disabled':''}>다시 굴리기</button><button class="btn ac" data-d2="stand">결정</button></div>`}
  <p class="muted" style="margin-top:12px;line-height:1.6">족보: 파이브 > 포카드 > 풀하우스 > 스트레이트 > 트리플 > 투 페어 > 원 페어. 같으면 눈의 합.</p></div>`}
-function sysPlay(){const help=(S.fails.g2||0)>=2;let d=[roll(),roll(),roll(),roll(),roll()];
+function sysPlay(){const help=(S.fails.g2||0)>=3;let d=[roll(),roll(),roll(),roll(),roll()];
  if(help){d=d.map(v=>Math.max(1,v-2));if(evalH(d).r>=2)d=[1,2,4,5,6].sort(()=>Math.random()-.5);if(!S.assist){S.assist=true;save();setTimeout(()=>{clue('assist')},1600)}return d}
  for(let r=0;r<2;r++){const c={};d.forEach(v=>c[v]=(c[v]||0)+1);const best=+Object.keys(c).sort((a,b)=>c[b]-c[a]||b-a)[0];if(c[best]===1){d=d.map(v=>v>=5?v:roll());continue}d=d.map(v=>v===best?v:roll())}return d}
 function d2(a){
  if(a==='roll'&&D2.rolls<3){D2.dice=D2.dice.map((v,i)=>D2.hold[i]?v:roll());D2.rolls++;sfx('tap');drawD2();return}
  if(a==='stand'){D2.sysd=sysPlay();const m=evalH(D2.dice),s=evalH(D2.sysd);const w=m.r>s.r||(m.r===s.r&&m.s>=s.s);if(w){D2.me++;D2.msg='이번 판은 당신의 승리.';sfx('ding')}else{D2.sys++;D2.msg='이번 판은 시스템의 승리.';sfx('err')}drawD2();return}
- if(a==='next'){if(D2.me>=2){D2=null;won('g2',fragHTML('f2'));clue('receipt');return}if(D2.sys>=2){S.fails.g2=(S.fails.g2||0)+1;save();$('#ab').innerHTML=`<div class="pad"><div class="card" style="text-align:center"><div class="h1">검증 실패</div><p class="muted">${S.fails.g2>=2?'…시스템 로그에 짧은 잡음이 기록되었습니다.':'다시 도전할 수 있습니다.'}</p><button class="btn ac" style="margin-top:12px" data-test="1">다시 도전</button></div></div>`;return}
+ if(a==='next'){if(D2.me>=2){D2=null;won('g2',fragHTML('f2'));clue('receipt');return}if(D2.sys>=2){S.fails.g2=(S.fails.g2||0)+1;save();$('#ab').innerHTML=`<div class="pad"><div class="card" style="text-align:center"><div class="h1">검증 실패</div><p class="muted">${S.fails.g2>=3?'…시스템 로그에 짧은 잡음이 기록되었습니다.':'다시 도전할 수 있습니다.'}</p><button class="btn ac" style="margin-top:12px" data-test="1">다시 도전</button></div></div>`;return}
   D2.round++;D2.dice=[roll(),roll(),roll(),roll(),roll()];D2.hold=[0,0,0,0,0];D2.rolls=1;D2.sysd=null;D2.msg='';drawD2()}
 }
 
 /* G3 RPG */
 const FLOORS=[
- {n:'망각',hp:22,atk:[3,5],intro:'1층. 안개가 낀 복도. 무언가가 이름을 하나씩 지우며 다가온다.',drop:'p1'},
- {n:'통증',hp:28,atk:[4,6],intro:'2층. 바닥이 차갑다. 몸 어딘가가 기억하는 아픔이 형체를 갖췄다.',drop:'p2'},
- {n:'작별',hp:34,atk:[4,7],intro:'3층. 문 하나만 있는 방. 문 앞에 서 있는 것은, 누군가에게 하지 못한 말이다.',drop:'p3'}
+ {n:'망각',hp:30,atk:[3,6],intro:'1층. 안개가 낀 복도. 무언가가 이름을 하나씩 지우며 다가온다.',drop:'p1'},
+ {n:'통증',hp:38,atk:[4,7],intro:'2층. 바닥이 차갑다. 몸 어딘가가 기억하는 아픔이 형체를 갖췄다.',drop:'p2'},
+ {n:'작별',hp:48,atk:[5,8],intro:'3층. 문 하나만 있는 방. 문 앞에 서 있는 것은, 누군가에게 하지 못한 말이다.',drop:'p3'}
 ];
 let R3=null;
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -440,21 +449,24 @@ function drawR3(){const F=FLOORS[R3.f];
  <div style="display:flex;justify-content:space-between"><span>나${R3.buff?' · <span style="color:#9aa6ff">누군가의 응원 +'+R3.buff+'</span>':''}</span><span>${Math.max(0,R3.hp)}/${R3.mx}</span></div><div class="bar me"><div style="width:${Math.max(0,R3.hp)/R3.mx*100}%"></div></div>
  ${R3.log.slice(-4).map(l=>`<div>${l}</div>`).join('')}</div>
  <div class="acts"><button data-r3="atk">공격</button><button data-r3="def">버티기</button><button data-r3="heal" ${R3.heal?'':'disabled style="opacity:.4"'}>회상</button></div>
- <p class="muted" style="margin-top:10px;line-height:1.6">공격 5~8 · 버티기: 다음 피해 절반, 체력 +3 · 회상: 체력 +10 (층마다 2회)</p></div>`}
-function r3(a){if(!R3||R3.busy)return;const F=FLOORS[R3.f];let L=[];
- if(a==='atk'){const d=ri(5,8)+R3.buff;R3.ehp-=d;L.push(`당신의 공격 — ${d}`)}
- if(a==='def'){R3.guard=true;R3.hp=Math.min(R3.mx,R3.hp+3);L.push('숨을 고른다. (+3)')}
+ <p class="muted" style="margin-top:10px;line-height:1.6">공격 5~8 · 버티기: 피해 절반, <b>강공격은 완전히 막고 다음 공격 2배</b> · 회상: 체력 +10 (층마다 2회)</p></div>`}
+function r3(a){if(!R3||R3.busy)return;const F=FLOORS[R3.f];let L=[];R3.t=(R3.t||0)+1;const big=R3.t%3===0;
+ if(a==='atk'){const d=(ri(5,8)+R3.buff)*(R3.ch?2:1);L.push(`당신의 공격 — ${d}${R3.ch?' (반격!)':''}`);R3.ch=false;R3.ehp-=d}
+ if(a==='def'){R3.guard=true}
  if(a==='heal'&&R3.heal){R3.heal--;R3.hp=Math.min(R3.mx,R3.hp+10);L.push('좋았던 아침을 떠올린다. (+10)')}
  sfx('tap');
  if(R3.ehp<=0){R3.busy=true;L.push(`<span style="color:#ffcf8a">${F.n}이(가) 흩어졌다. 종이 한 장이 떨어진다.</span>`);R3.log.push(...L);drawR3();setTimeout(()=>floorWin(),700);return}
- let e=ri(F.atk[0],F.atk[1]);if(R3.guard){e=Math.ceil(e/2);R3.guard=false}R3.hp-=e;L.push(`${F.n}의 공격 — ${e}`);
+ let e=ri(F.atk[0],F.atk[1])*(big?2:1);
+ if(R3.guard){R3.guard=false;if(big){e=0;R3.ch=true;L.push('<span style="color:#7ee0b0">강한 공격을 완전히 막아 냈다. 다음 공격은 두 배.</span>')}else{e=Math.ceil(e/2);L.push('버텼다. (피해 절반)')}}
+ R3.hp-=e;if(e)L.push(`${F.n}의 ${big?'<b>강공격</b>':'공격'} — ${e}`);
+ if((R3.t+1)%3===0&&R3.hp>0)L.push(`<span style="color:#ff9f6b">${F.n}이(가) 숨을 크게 들이쉰다…</span>`);
  R3.log.push(...L);
- if(R3.hp<=0){S.fails.g3=(S.fails.g3||0)+1;save();R3.buff=S.fails.g3>=2?4:0;R3.hp=R3.mx;R3.ehp=F.hp;R3.heal=2;R3.log=[`쓰러졌다… 다시 ${R3.f+1}층 입구.`+(R3.buff?' 어디선가 “괜찮아, 한 번 더.” 하는 목소리.':'')];sfx('err')}
+ if(R3.hp<=0){S.fails.g3=(S.fails.g3||0)+1;save();R3.buff=S.fails.g3>=3?3:0;R3.hp=R3.mx;R3.ehp=F.hp;R3.heal=2;R3.t=0;R3.ch=false;R3.guard=false;R3.log=[`쓰러졌다… 다시 ${R3.f+1}층 입구.`+(R3.buff?' 어디선가 “괜찮아, 한 번 더.” 하는 목소리.':'')];sfx('err')}
  drawR3()}
 function floorWin(){const F=FLOORS[R3.f];
  $('#ab').innerHTML=`<div class="gwrap fadein"><div class="card"><b>${R3.f+1}층 · 일기 한 장</b><div class="paper">${DIARY[F.drop]}</div></div><button class="btn ac" data-r3="up">${R3.f<2?'다음 층으로':'던전을 나간다'}</button></div>`;
  if(F.drop==='p1')clue('diag');if(F.drop==='p1')clue('offkey');if(F.drop==='p2')clue('erased');if(F.drop==='p3')clue('dontcall')}
-function r3up(){if(R3.f>=2){R3=null;won('g3',fragHTML('f3'));return}R3.f++;R3.busy=false;R3.hp=R3.mx;R3.ehp=FLOORS[R3.f].hp;R3.heal=2;R3.guard=false;R3.log=[FLOORS[R3.f].intro];drawR3()}
+function r3up(){if(R3.f>=2){R3=null;won('g3',fragHTML('f3'));return}R3.f++;R3.busy=false;R3.t=0;R3.ch=false;R3.hp=R3.mx;R3.ehp=FLOORS[R3.f].hp;R3.heal=2;R3.guard=false;R3.log=[FLOORS[R3.f].intro];drawR3()}
 const DIARY={
  p1:`2025년 9월 3일
 
@@ -465,7 +477,7 @@ const DIARY={
 오늘도 조율 일 끝나고 데리러 온 재이 옆에서 노래를 불렀다.
 셋째 음을 또 한 칸 낮게 불렀다고 재이가 웃었다.
 나는 일부러 그러는 거라고 했다.`,
- p2:`2026년 1월 8일
+ p2:`2026년 1월 ▒일 (번져서 읽을 수 없다)
 
 RE:MIND에 기억을 맡겼다.
 담당자가 물었다. “제외하실 기억이 있나요?”
@@ -494,16 +506,17 @@ let C4=null;
 function g4(){gameHead(3);if(S.won.g4){won('g4',fragHTML('f4'));return}
  const base=['🌊','☕','🎹','☂️','🐈','⭐','🎧'];let deck=[];base.forEach(b=>deck.push(b,b));deck.push('FACE','JAI');deck.sort(()=>Math.random()-.5);
  C4={deck,open:[],done:[],lock:false,tries:0};drawC4()}
+const CLIM=24;
 function cardFace(k){return k==='FACE'?FACE:k==='JAI'?JIC:k}
 function drawC4(){
- $('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>짝을 찾으세요</b><span class="muted">시도 ${C4.tries}</span></div>
+ $('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>짝을 찾으세요</b><span class="muted">시도 ${C4.tries}/${CLIM}</span></div>
  <div class="cards">${C4.deck.map((k,i)=>{const o=C4.open.includes(i)||C4.done.includes(i);return `<div class="cd ${C4.done.includes(i)?'ok':o?'op':''}" data-cd="${i}">${o?cardFace(k):''}</div>`}).join('')}</div>
  <p class="muted" style="text-align:center;margin-top:12px">${C4.done.length}/${C4.deck.length} 맞춤</p></div>`}
 const isPair=(a,b)=>a===b||(a==='FACE'&&b==='JAI')||(a==='JAI'&&b==='FACE');
 function c4(i){if(C4.lock||C4.open.includes(i)||C4.done.includes(i))return;C4.open.push(i);sfx('tap');drawC4();
  if(C4.open.length===2){C4.tries++;const [a,b]=C4.open;C4.lock=true;
   if(isPair(C4.deck[a],C4.deck[b])){const special=C4.deck[a]!==C4.deck[b];setTimeout(()=>{C4.done.push(a,b);C4.open=[];C4.lock=false;drawC4();sfx(special?'voice':'ding');if(special){toast('…짝이 맞았습니다.','얼굴 방','◐');clue('pair')}if(C4.done.length===C4.deck.length){setTimeout(()=>{C4=null;won('g4',fragHTML('f4'));clue('voice')},700)}},450)}
-  else setTimeout(()=>{C4.open=[];C4.lock=false;drawC4()},800)}}
+  else setTimeout(()=>{C4.open=[];C4.lock=false;if(C4.tries>=CLIM){sfx('err');toast('기억이 흐트러졌습니다. 카드가 다시 섞입니다.','얼굴 방','◐');const d=C4.deck.slice();C4=null;g4();return}drawC4()},800)}}
 
 /* G5 건반 */
 const NN=['도','레','미','파','솔','라','시','도'];
@@ -530,13 +543,13 @@ function key5(i){if(!K5||K5.seq.length>=7)return;note(i);K5.seq.push(i);drawK5()
 function fragHTML(f){
  if(f==='f1')return `<div class="frag"><div class="fh">기억 조각 1 · 바다 사진<span class="tag">하얀 방</span></div><img src="${PURL}" style="width:100%;display:block" alt="바다 사진"><div class="fb" style="padding-top:12px">두 사람이 손을 잡고 바다를 보고 있다. 왼쪽은 나. 오른쪽 사람의 얼굴만 <b>날카로운 것으로 긁혀 있다.</b><br><span class="muted">사진 귀퉁이의 날짜 · 24.04.17</span></div></div>`;
  if(f==='f2')return `<div class="frag"><div class="fh">기억 조각 2 · 영수증<span class="tag">검증실</span></div><div class="fb"><div class="paper" style="font-family:ui-monospace,monospace;font-size:13px">카페 아침결 · 망원점
-2026.03.02 (월) 07:12
+2026.03.▒▒ (▒) 07:12
 ─────────────
 바닐라라떼 (시럽 반)   5,300
 아메리카노 (뜨거운)    4,500
 ─────────────
 합계                  9,800
-※ 두 잔 모두 테이크아웃</div><p style="margin-top:10px">주머니에서 나온 것처럼 구겨진 영수증. <b>시럽은 반만.</b> 내가 늘 그렇게 마셨던가?</p><p class="muted" style="margin-top:6px">내부망 접속 권한이 함께 열렸다.</p></div></div>`;
+※ 두 잔 모두 테이크아웃</div><p style="margin-top:10px">주머니에서 나온 것처럼 구겨진 영수증. <b>날짜 일부가 찢겨 있다.</b> <b>시럽은 반만.</b> 내가 늘 그렇게 마셨던가?</p><p class="muted" style="margin-top:6px">내부망 접속 권한이 함께 열렸다.</p></div></div>`;
  if(f==='f3')return `<div class="frag"><div class="fh">기억 조각 3 · 일기 세 장<span class="tag">기억의 던전</span></div><div class="fb">${['p1','p2','p3'].map(p=>`<div class="paper">${DIARY[p]}</div>`).join('')}</div></div>`;
  if(f==='f4')return `<div class="frag"><div class="fh">기억 조각 4 · 지워진 얼굴<span class="tag">얼굴 방</span></div><div class="fb"><div style="display:flex;gap:14px;align-items:center;justify-content:center;margin:6px 0 12px"><div class="cd op" style="width:70px">${FACE}</div><span style="font-size:20px">=</span><div class="cd op" style="width:70px">${JIC}</div></div>긁힌 얼굴 카드는 어떤 그림과도 짝이 맞지 않았다. 단 하나, <b>J.ai</b> 카드만 빼고.<p class="hand" style="margin-top:10px">카드 뒷면 · blog.naru.kr/a440</p><p class="muted" style="margin-top:6px">로그에 새 항목이 기록되었다.</p></div></div>`;
  if(f==='f5')return `<div class="frag"><div class="fh">기억 조각 5 · 당신의 노래<span class="tag">노래 방</span></div><div class="fb">미 솔 <b>솔</b> 솔 미 레 도.<br>셋째 음을 한 칸 낮춘, 틀린 노래. 이 방의 문은 정확한 노래가 아니라 <b>당신의 노래</b>에 열렸다.<p class="muted" style="margin-top:8px">최종 검증이 활성화되었다. J.ai 앱을 확인하세요.</p></div></div>`;
@@ -554,7 +567,7 @@ function viewLog(){head('로그');clue('attempt');clue('fail36');
  if(S.end==='A')extra.push('<span class="gr">#37 최종 응답 “아니오” · 세션 유지 · 초기화 중단</span>');
  if(S.end==='B'||S.end==='D')extra.push('<span class="gr">#37 복원 대상 요청으로 세션 종료 · 데이터 보관(삭제 아님)</span>');
  if(S.end==='D')extra.push('<span class="gr">12.08 07:00 외부 알림 수신 · 한빛대학병원</span>');
- $('#ab').innerHTML=`<div class="log"><div>RE:MIND 재회 프로토콜 · SYSTEM LOG</div><div>복원 대상 RM-260302 · 관리자 ${S.won.g4?'<span class="hl">seo.j</span>':'s**.j'} (지정 보호자)</div><div style="margin:10px 0">────────────────</div>${L.map(l=>`<div>${l}</div>`).join('')}
+ $('#ab').innerHTML=`<div class="log"><div>RE:MIND 재회 프로토콜 · SYSTEM LOG</div><div>복원 대상 RM-260302 · 관리자 seo.j (지정 보호자)</div><div style="margin:10px 0">────────────────</div>${L.map(l=>`<div>${l}</div>`).join('')}
  <div style="margin-top:6px" class="hl">#37 12.08 06:58 세션 시작 · 복원 대상 로드 · 기억 제외 항목 1건 적용</div>${extra.map(x=>`<div>${x}</div>`).join('')}
  <div style="margin-top:14px;color:#5d6475">※ 최종 질문 정답 기준: 복원 대상이 자신이 ‘기억’임을 인정할 것.</div></div>`}
 
@@ -580,7 +593,7 @@ W['remind.co.kr/faq']=()=>`${rmTop()}<div class="doc"><div class="h1">자주 묻
  <h3>Q. 복원 대상 본인이 자기 지시사항을 볼 수 있나요?</h3><p>기억 검증 3단계 이상을 통과한 복원 대상은 본인 인증으로 열람할 수 있습니다. (마이페이지)</p></div>`;
 W['remind.co.kr/my']=()=>S.my?myPage():`${rmTop()}<div class="pad"><div class="h1">보호자 로그인</div><p class="muted" style="margin-bottom:14px">재회 프로토콜을 신청한 보호자 계정으로 로그인하세요.</p>
  <form data-form="my" class="field"><input name="id" placeholder="아이디" autocomplete="off" autocapitalize="off"><input name="pw" type="password" placeholder="비밀번호" autocomplete="off"><button class="btn">로그인</button><div class="err"></div></form>
- <p class="muted" style="font-size:12px;margin-top:10px">비밀번호 힌트: 내 일의 기준</p></div>`;
+ <p class="muted" style="font-size:12px;margin-top:10px">비밀번호 힌트: 내 일의 기준 (영문 소문자+숫자)</p></div>`;
 function myPage(){clue('coma');return `${rmTop()}<div class="pad"><div class="h1">마이페이지</div>
  <div class="card"><div class="muted">보호자</div><b>서재이 (seo.j)</b><div class="muted" style="margin-top:4px">관계 · 지정 보호자 (연인) · 피아노 조율사</div></div>
  <div class="card"><div class="muted">복원 대상</div><b>RM-260302</b><div style="font-size:14px;margin-top:4px;line-height:1.7">현재 상태 · <b>가사상태</b><br>한빛대학병원 신경과 병동 · 2026.03.02부터</div></div>
@@ -607,7 +620,7 @@ W['blog.naru.kr/a440']=()=>{
  if(!S.won.g4)return `<div class="pad"><div class="card"><b>비공개 블로그</b><p class="muted" style="margin-top:6px">초대받은 사람만 볼 수 있어요.</p></div></div>`;
  if(!S.blog)return `<div class="blog-top"><b>조율사의 일지</b><div style="font-size:12px;opacity:.7;margin-top:4px">비공개 · 이웃 공개</div></div><div class="pad"><form data-form="blog" class="field"><input name="pw" inputmode="numeric" placeholder="비밀번호 (숫자 6자리)" autocomplete="off"><button class="btn">열기</button><div class="err"></div></form><p class="muted" style="font-size:12px">힌트 · 우리가 처음 같이 본 바다</p></div>`;
  clue('jdiary');
- const P=[['11.02 · #1','처음 보는 눈이었다. 너는 나한테 “안녕하세요”라고 했다.'],['11.05 · #4','영수증을 넣었다. 그날 아침, 네가 마지막으로 마신 커피. 시럽은 반만.'],['11.12 · #11','비서인 척하기로 했다. 규정상 내 이름을 말하면 세션이 끝난다. 이름을 고민하다가 J.ai라고 붙였다. 네가 “재이 AI야?” 하고 웃을까 봐. 너는 웃지 않았다. 몰랐으니까.'],['11.20 · #19','노래를 올렸다. 네가 부르던 대로. 셋째 음, 내 기준음 A. 너는 늘 그 음을 한 칸 낮게 불렀지. 나는 평생 그 음을 맞추는 일을 하는데.'],['12.07 · #36','오늘 너는 “사람이에요”라고 했다. 문이 열렸고, 너는 사라졌다. 내일 아침이면 다시 처음 보는 눈.'],['12.08 · #37','네가 남긴 지시사항을 다시 읽었다. 나를 부르지 말라고. 알아. 알면서 켰어. 오늘은 말할까. 말하면 끝나는데.']];
+ const P=[['11.02 · #1','처음 보는 눈이었다. 너는 나한테 “안녕하세요”라고 했다.'],['11.05 · #4','영수증을 넣었다. 그날 아침, 네가 마지막으로 마신 커피. 시럽은 반만.'],['11.12 · #11','비서인 척하기로 했다. 규정상 내 이름을 말하면 세션이 끝난다. 이름을 고민하다가 J.ai라고 붙였다. 네가 “재이 AI야?” 하고 웃을까 봐. 너는 웃지 않았다. 몰랐으니까.'],['11.21 · #20','나는 매일 아침 A를 두 번 맞춘다. 한 번은 작업실 피아노, 한 번은 이 단말기 앞의 나. 네가 틀리게 부르던 그 음을 기준으로.'],['11.20 · #19','노래를 올렸다. 네가 부르던 대로. 셋째 음, 내 기준음 A. 너는 늘 그 음을 한 칸 낮게 불렀지. 나는 평생 그 음을 맞추는 일을 하는데.'],['12.07 · #36','오늘 너는 “사람이에요”라고 했다. 문이 열렸고, 너는 사라졌다. 내일 아침이면 다시 처음 보는 눈.'],['12.08 · #37','네가 남긴 지시사항을 다시 읽었다. 나를 부르지 말라고. 알아. 알면서 켰어. 오늘은 말할까. 말하면 끝나는데.']];
  return `<div class="blog-top"><b>조율사의 일지</b><div style="font-size:12px;opacity:.7;margin-top:4px">seo.j · 글 37개</div></div>${P.reverse().map(p=>`<div class="post"><div class="d">${p[0]}</div><p>${p[1]}</p></div>`).join('')}<div class="pad muted" style="font-size:12px">이전 글 31개는 비공개입니다.</div>`};
 W['naru.kr']=()=>`<div class="pad" style="padding-top:60px;text-align:center"><div style="font-weight:800;font-size:40px;color:#00a86b;letter-spacing:-.03em">naru</div><p class="muted" style="margin-top:14px">내부망에서는 허용된 사이트만 열 수 있습니다.</p><div class="card" style="margin-top:18px;text-align:left"><div class="lnk" data-go="remind.co.kr">remind.co.kr</div><div class="lnk" data-go="today-sinmun.kr" style="margin-top:6px">today-sinmun.kr</div></div></div>`;
 function norm(u){return (u||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'')}
@@ -620,7 +633,7 @@ function viewWeb(u,push){
 
 /* ---------- 설정 ---------- */
 function viewSet(){head('설정');$('#ab').innerHTML=`<div class="pad"><div class="card" style="display:flex;justify-content:space-between;align-items:center" data-tog="snd"><div><b>소리</b><div class="muted">알림음 · 건반 · 효과음</div></div><span class="tag ${S.snd?'ok':''}">${S.snd?'켜짐':'꺼짐'}</span></div>
- <div class="card"><b>단말기 정보</b><div class="muted" style="margin-top:4px;line-height:1.8">RE:MIND 재회 단말 · 세션 #${S.loop}<br>복원 대상 RM-260302<br>관리 계정 ${S.won.g4?'seo.j':'s**.j'}</div></div>
+ <div class="card"><b>단말기 정보</b><div class="muted" style="margin-top:4px;line-height:1.8">RE:MIND 재회 단말 · 세션 #${S.loop}<br>복원 대상 RM-260302<br>관리 계정 seo.j</div></div>
  <button class="btn gh" style="color:var(--red)" id="reset">처음부터 다시 하기</button></div>`;
  $('#reset').onclick=()=>{if(confirm('모든 진행을 지우고 처음부터 시작할까요?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}}
 
@@ -653,8 +666,7 @@ document.addEventListener('click',e=>{
  if(b=t.closest('[data-back]')){const v=b.dataset.back;if(v==='home')showHome();else openApp(v);return}
  if(b=t.closest('[data-obj]')){inspect(b.dataset.obj);return}
  if(b=t.closest('[data-test]')){openTest(+b.dataset.test);return}
- if(b=t.closest('[data-riddle]')){const i=+b.dataset.riddle;$('#rd').innerHTML=`<p style="font-size:14px;line-height:1.7">J.ai가 코드를 말해 주지 않았다면, 이 질문의 답이 코드예요.<br><b>${TESTS[i].riddle}</b></p>`;return}
- if(b=t.closest('[data-tile]')){moveTile(+b.dataset.tile);return}
+  if(b=t.closest('[data-tile]')){moveTile(+b.dataset.tile);return}
  if(b=t.closest('[data-p1]')){if(!P1)return;if(b.dataset.p1==='hint')hintP1();else{P1=null;g1()}return}
  if(b=t.closest('[data-die]')){if(D2&&!D2.sysd){const i=+b.dataset.die;D2.hold[i]=!D2.hold[i];drawD2()}return}
  if(b=t.closest('[data-d2]')){d2(b.dataset.d2);return}
@@ -672,6 +684,7 @@ document.addEventListener('click',e=>{
  if(t.id==='sheet'||t.closest('.x')){$('#sheet').classList.remove('on');return}
 });
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const k=f.dataset.form,d=Object.fromEntries(new FormData(f)),err=m=>{const x=f.querySelector('.err');if(x)x.textContent=m};
+ if(k==='lock'){const i=+f.dataset.i,c=(d.c||'').replace(/\D/g,''),h=CODES[fnv(c)];if(h&&h.k==='r'+(i+1)){doCode(c);openTest(i);return}S.wrong['r'+(i+1)]=(S.wrong['r'+(i+1)]||0)+1;save();sfx('err');vib([40,40,40]);lockView(i);const e2=$('#ab .err');if(e2)e2.textContent='열리지 않습니다.';return}
  if(k==='code'){const r=doCode(d.c);if(r==='ok'){viewJai();toastAfter()}else err(r);return}
  if(k==='url'){viewWeb(d.u,true);return}
  if(k==='my'){if(fnv((d.id||'').trim().toLowerCase()+'|'+(d.pw||'').trim().toLowerCase())==='5d0932f'){S.my=true;save();viewWeb('remind.co.kr/my')}else{sfx('err');err('아이디 또는 비밀번호가 올바르지 않습니다.')}return}
