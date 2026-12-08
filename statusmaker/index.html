@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script src="lock.js" data-manual></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>캐릭터 제작 작업실</title>
 <style>
@@ -17,6 +18,8 @@ aside button{all:unset;display:flex;gap:10px;align-items:center;padding:8px 18px
 aside button:hover{background:#ffffff10}
 aside button.on{background:#4f6ef733;color:#fff;box-shadow:inset 3px 0 0 #8ea2ff}
 aside .sub{padding-left:42px;font-size:13px;color:#a9afc6}
+aside .mk{display:none}aside.mk-open .mk{display:block}
+#makerTog .caret{float:right;opacity:.6;font-size:11px;margin-top:2px}
 aside .foot{margin-top:auto;padding:14px 18px;font-size:11.5px;color:#7d849f}
 main{flex:1;min-width:0;height:100vh;display:flex;flex-direction:column}
 .topbar{display:none;align-items:center;gap:10px;padding:10px 14px;background:var(--side);color:#fff}
@@ -56,14 +59,14 @@ ol.flow small{display:block;color:var(--sub);font-size:12px}
   <div class="brand" data-go="">캐릭터 제작 작업실<small>세계관부터 검수까지 한 곳에서</small></div>
   <button data-go="">🏠 홈</button>
   <div class="grp">제작</div>
-  <button data-go="builder.html">🛠 maker 🔒</button>
-  <button class="sub" data-go="builder.html#0">0. 자유 작성 → AI 자동</button>
-  <button class="sub" data-go="builder.html#1">1. 세계관</button>
-  <button class="sub" data-go="builder.html#2">2. 캐릭터 설정집</button>
-  <button class="sub" data-go="builder.html#4">4. 메인프롬프트</button>
-  <button class="sub" data-go="builder.html#7">6. 도입부</button>
-  <button class="sub" data-go="builder.html#8">7. 소개</button>
-  <button class="sub" data-go="builder.html#11">추가 및 변경</button>
+  <button data-go="builder.html" id="makerTog">🛠 maker <span id="mkLk">🔒</span><span id="mkCaret" class="caret">▸</span></button>
+  <button class="sub mk" data-go="builder.html#0">0. 자유 작성 → AI 자동</button>
+  <button class="sub mk" data-go="builder.html#1">1. 세계관</button>
+  <button class="sub mk" data-go="builder.html#2">2. 캐릭터 설정집</button>
+  <button class="sub mk" data-go="builder.html#4">4. 메인프롬프트</button>
+  <button class="sub mk" data-go="builder.html#7">6. 도입부</button>
+  <button class="sub mk" data-go="builder.html#8">7. 소개</button>
+  <button class="sub mk" data-go="builder.html#11">추가 및 변경</button>
   <div class="grp">검수</div>
   <button data-go="review.html">✔ 캐릭터 검수</button>
   <button data-go="dryrun.html">💭 드라이런 (테스트 플레이)</button>
@@ -164,15 +167,35 @@ function show(href) {
   } else { refreshProg(); $('#extBar').classList.add('hide'); }
   document.querySelectorAll('aside button[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === (href || '')));
   const on = document.querySelector('aside button.on');
-  $('#topTitle').textContent = on ? on.textContent.trim() : '캐릭터 제작 작업실';
+  $('#topTitle').textContent = on ? on.textContent.replace(/[▸▾🔒]/gu, '').trim() : '캐릭터 제작 작업실';
   $('#side').classList.remove('open');
 }
 window.go = href => { const h = toHash(href); if (location.hash.replace('#', '') === h) show(href); else location.hash = h; };
 window.addEventListener('hashchange', () => show(fromHash(location.hash)));
 
+/* maker 토글: 잠금을 풀어야 하위 단계가 보임 */
+const LOCKED = h => /^builder\.html|^\.\.\/jinjinzara\//.test(h || '');
+function setMk(open) {
+  const ok = jinkLock.ok();
+  $('#side').classList.toggle('mk-open', ok && open);
+  $('#mkLk').textContent = ok ? '' : '🔒';
+  $('#mkCaret').textContent = ok && open ? '▾' : '▸';
+}
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-go]');
-  if (t) { e.preventDefault(); go(t.dataset.go); return; }
+  if (t) {
+    e.preventDefault();
+    const href = t.dataset.go;
+    if (t.id === 'makerTog') {
+      if (!jinkLock.ok()) return jinkLock.ask('maker', () => { setMk(true); go(href); });
+      const open = !$('#side').classList.contains('mk-open');
+      setMk(open); if (open) go(href);
+      return;
+    }
+    if (LOCKED(href) && !jinkLock.ok()) return jinkLock.ask(href.startsWith('builder') ? 'maker' : '진진자라 웹툰공방', () => { if (href.startsWith('builder')) setMk(true); go(href); });
+    if (href.startsWith('builder')) setMk(true);
+    go(href); return;
+  }
   if (e.target.id === 'menuBtn') $('#side').classList.toggle('open');
   else if ($('#side').classList.contains('open') && !e.target.closest('aside')) $('#side').classList.remove('open');
 });
@@ -188,6 +211,7 @@ function refreshProg() {
   } catch {}
 }
 
+setMk(fromHash(location.hash).startsWith('builder'));
 show(fromHash(location.hash));
 </script>
 </body>
