@@ -61,6 +61,21 @@ button.on{background:#eef1ff;border-color:var(--ac);color:var(--ac);font-weight:
 kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
+#guide{position:fixed;inset:0;background:rgba(15,20,30,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+#guide[hidden]{display:none}
+#guide .gbox{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#guide h3{margin:0 0 4px;font-size:18px}
+#guide .gstep{font-size:12px;color:var(--mut,#778);margin-bottom:10px}
+#guide .gbody{font-size:14px;line-height:1.65}
+#guide .gbody ul{padding-left:18px;margin:6px 0}
+#guide .gbody li{margin:3px 0}
+#guide .gbody .tip{background:#f4f7ff;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}
+#guide .gdots{display:flex;gap:5px;justify-content:center;margin:14px 0 10px}
+#guide .gdots i{width:7px;height:7px;border-radius:50%;background:#d5dae5;cursor:pointer}
+#guide .gdots i.on{background:var(--ac)}
+#guide .gnav{display:flex;align-items:center;gap:8px}
+.upbtns{display:flex;gap:4px}
+.upbtns button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 </style>
 </head>
 <body>
@@ -69,6 +84,7 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
   <h1>GIF 제작소</h1>
   <span class="hint">사진 여러 장 또는 영상으로 GIF 만들기 · 프레임 편집 · 크기 선택</span>
   <span class="spacer"></span>
+  <button id="help" title="사용법 다시 보기">❓ 사용법</button>
   <button id="undo" title="Ctrl+Z">↶ 되돌리기</button>
   <button id="redo" title="Ctrl+Shift+Z">↷ 다시</button>
   <button class="pri" id="make">GIF 만들기</button>
@@ -128,6 +144,24 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
         <div><label>세로(px)</label><input type="number" id="outH" min="16" max="2000"></div>
       </div>
       <div class="row"><label><input type="checkbox" id="lock" checked> 비율 고정</label><span class="spacer"></span><span class="hint" id="sizeInfo"></span></div>
+      <div class="row">
+        <label>업스케일</label>
+        <div class="upbtns"><button class="sm" data-up="1">×1</button><button class="sm" data-up="2">×2</button><button class="sm" data-up="3">×3</button><button class="sm" data-up="4">×4</button></div>
+        <span class="hint">자른 영역 기준</span>
+      </div>
+      <div class="row">
+        <label>확대 방식</label>
+        <select id="scaleMode" style="flex:1">
+          <option value="smooth">부드럽게 (사진·영상)</option>
+          <option value="pixel">픽셀 그대로 (도트·이모티콘)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>선명하게</label>
+        <input type="range" id="sharpen" min="0" max="100" step="5" value="0" style="flex:1">
+        <span class="hint" id="sharpV" style="min-width:34px;text-align:right">0</span>
+      </div>
+      <div class="hint" id="upInfo"></div>
       <div class="hint">정사각 프리셋을 고르면 자르기 비율도 1:1로 맞춰져요.</div>
     </div>
 
@@ -143,12 +177,22 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
         <button class="sm" id="applyAll">모든 프레임에</button>
       </div>
       <div class="row">
+        <label>화질 프리셋</label>
+        <select id="qPreset" style="flex:1">
+          <option value="best">선명하게 (추천)</option>
+          <option value="small">용량 줄이기</option>
+          <option value="pixel">도트·픽셀아트</option>
+          <option value="custom">직접 설정</option>
+        </select>
+      </div>
+      <div class="row">
         <label>색 수</label>
         <select id="colors" style="width:auto"><option>256</option><option>128</option><option>64</option><option>32</option><option>16</option></select>
-        <label style="min-width:0"><input type="checkbox" id="dither"> 디더링</label>
+        <label style="min-width:0">디더링</label>
+        <select id="dither" style="width:auto"><option value="0">없음</option><option value="0.5">약하게</option><option value="0.85">보통</option></select>
       </div>
-      <div class="row"><label style="min-width:0"><input type="checkbox" id="localPal"> 프레임마다 색 계산 (더 선명, 용량 ↑)</label></div>
-      <div class="hint">용량을 줄이려면: 크기 ↓, 프레임 수 ↓, 색 수 ↓, 디더링 끄기.</div>
+      <div class="row"><label style="min-width:0"><input type="checkbox" id="localPal" checked> 프레임마다 색 계산 (더 선명, 용량 ↑)</label></div>
+      <div class="hint">GIF는 한 장에 256색까지만 쓸 수 있어서 그라데이션·피부·하늘이 계단처럼 깨지기 쉬워요. 그럴 땐 디더링을 <b>약하게</b>, 프레임마다 색 계산을 켜 두세요.<br>용량을 줄이려면: 크기 ↓, 프레임 수 ↓, 색 수 ↓, 디더링 없음.</div>
     </div>
   </div>
 
@@ -212,6 +256,20 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
 </div>
 <div id="toast"></div>
 
+<div id="guide" hidden>
+  <div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <h3 id="gTitle"></h3>
+    <div class="gstep" id="gStep"></div>
+    <div class="gbody" id="gBody"></div>
+    <div class="gdots" id="gDots"></div>
+    <div class="gnav">
+      <label style="min-width:0;font-size:12px"><input type="checkbox" id="gNoMore"> 다시 보지 않기</label>
+      <span class="spacer" style="flex:1"></span>
+      <button id="gPrev">이전</button>
+      <button class="pri" id="gNext">다음</button>
+    </div>
+  </div>
+</div>
 <script>
 /* ================= 상태 ================= */
 const $ = s => document.querySelector(s);
@@ -354,12 +412,40 @@ function drawTexts(g, i, ox, oy, sx, sy, cw, ch) {
   }
 }
 // 결과용: 자른 영역을 outW×outH로
+// 크기 바꾸기: 픽셀 그대로면 최근접, 부드럽게면 크게 줄일 때 반씩 나눠서 줄임(계단·뭉개짐 방지)
+function scaleTo(g, src, r, W, H, pixel) {
+  if (pixel) { g.imageSmoothingEnabled = false; g.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, W, H); g.imageSmoothingEnabled = true; return; }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  let cur = src, x = r.x, y = r.y, w = r.w, h = r.h;
+  while (w / 2 >= W * 1.05 && h / 2 >= H * 1.05) {
+    const nw = Math.max(W, Math.round(w / 2)), nh = Math.max(H, Math.round(h / 2)), t = newCanvas(nw, nh), tg = t.getContext('2d');
+    tg.imageSmoothingQuality = 'high'; tg.drawImage(cur, x, y, w, h, 0, 0, nw, nh);
+    cur = t; x = 0; y = 0; w = nw; h = nh;
+  }
+  g.drawImage(cur, x, y, w, h, 0, 0, W, H);
+}
+// 언샤프 마스크 (3×3 가우시안 기준)
+function sharpenCanvas(g, W, H, amt) {
+  if (amt <= 0) return;
+  const im = g.getImageData(0, 0, W, H), d = im.data, s = new Uint8ClampedArray(d), a = amt * 1.6, row = W * 4;
+  for (let y = 0; y < H; y++) {
+    const y0 = (y > 0 ? y - 1 : y) * row, y1 = y * row, y2 = (y < H - 1 ? y + 1 : y) * row;
+    for (let x = 0; x < W; x++) {
+      const xl = (x > 0 ? x - 1 : x) * 4, xc = x * 4, xr = (x < W - 1 ? x + 1 : x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const blur = (s[y0 + xl + c] + 2 * s[y0 + xc + c] + s[y0 + xr + c] + 2 * s[y1 + xl + c] + 4 * s[y1 + xc + c] + 2 * s[y1 + xr + c] + s[y2 + xl + c] + 2 * s[y2 + xc + c] + s[y2 + xr + c]) / 16;
+        const v = s[y1 + xc + c]; d[y1 + xc + c] = v + a * (v - blur);
+      }
+    }
+  }
+  g.putImageData(im, 0, 0);
+}
 function renderFrame(i, W, H) {
-  const c = newCanvas(W, H), g = c.getContext('2d'), f = frames[i], r = crop;
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(f.src, r.x, r.y, r.w, r.h, 0, 0, W, H);
-  if (f.paint) g.drawImage(f.paint, r.x, r.y, r.w, r.h, 0, 0, W, H);
-  drawTexts(g, i, 0, 0, W / r.w, H / r.h, W, H);
+  const c = newCanvas(W, H), g = c.getContext('2d'), f = frames[i], r = crop, pixel = $('#scaleMode').value === 'pixel';
+  scaleTo(g, f.src, r, W, H, pixel);
+  if (f.paint) scaleTo(g, f.paint, r, W, H, pixel);
+  sharpenCanvas(g, W, H, (+$('#sharpen').value || 0) / 100);
+  drawTexts(g, i, 0, 0, W / r.w, H / r.h, W, H);   // 글자는 최종 크기에서 바로 그려서 늘 선명
   return c;
 }
 
@@ -641,7 +727,7 @@ function syncSize(src) {
   const p = $('#sizePreset').value, cw = crop.w, ch = crop.h;
   let w, h;
   if (p === 'orig') { w = cw; h = ch; }
-  else if (p[0] === 'w') { w = Math.min(+p.slice(1), Math.round(cw * 4)); h = w * ch / cw; }
+  else if (p[0] === 'w') { w = +p.slice(1); h = w * ch / cw; }
   else if (p[0] === 's') { w = h = +p.slice(1); }
   else {
     w = +$('#outW').value || cw; h = +$('#outH').value || ch;
@@ -650,7 +736,22 @@ function syncSize(src) {
   $('#outW').value = Math.round(w); $('#outH').value = Math.round(h);
   const [W, H] = outSize();
   $('#sizeInfo').textContent = Math.abs(W / H - cw / ch) > .02 ? '⚠ 자른 비율과 달라 늘어나요' : '';
+  const k = W / cw;
+  $('#upInfo').innerHTML = k > 1.02
+    ? `↗ 원본보다 <b>${k.toFixed(1)}배</b> 크게 만들어요. ${$('#scaleMode').value === 'pixel' ? '도트가 그대로 커져요.' : '사진이면 <b>선명하게</b>를 20~40 정도 올리면 덜 흐려져요.'}`
+    : k < .98 ? `↘ 원본(${cw}×${ch})보다 작게 줄여요.` : '원본 크기 그대로예요.';
+  document.querySelectorAll('[data-up]').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.up - k) < .02));
 }
+document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
+  if (!crop) return toast('먼저 사진이나 영상을 불러오세요');
+  let k = +b.dataset.up; const mx = 2000 / Math.max(crop.w, crop.h);
+  if (k > mx) { k = mx; toast(`최대 2000px이라 ×${k.toFixed(1)}까지만 키웠어요`); }
+  $('#sizePreset').value = 'custom'; $('#outW').value = Math.round(crop.w * k); $('#outH').value = Math.round(crop.h * k);
+  if (k > 1.02 && +$('#sharpen').value === 0 && $('#scaleMode').value === 'smooth') { $('#sharpen').value = 30; $('#sharpV').textContent = 30; saveQ(); }
+  syncSize('w');
+});
+$('#scaleMode').onchange = () => { saveQ(); syncSize(); drawStage(); };
+$('#sharpen').oninput = () => { $('#sharpV').textContent = $('#sharpen').value; saveQ(); };
 $('#sizePreset').onchange = () => {
   const p = $('#sizePreset').value;
   if (p[0] === 's' && crop) { pushUndo(); cropAspect = 1; applyAspect(); renderTimeline(); drawStage(); }
@@ -682,25 +783,41 @@ function samplePixels(datas, max = 120000) {
   for (const d of datas) for (let i = 0; i < d.length; i += 4 * step) { out[o++] = d[i]; out[o++] = d[i + 1]; out[o++] = d[i + 2]; }
   return out.subarray(0, o);
 }
+// 미디언 컷 결과를 샘플 기준 k-평균으로 몇 번 다듬기 (색이 실제 그림에 더 가깝게)
+function refinePal(px, pal, iters = 3) {
+  const n = pal.length, cnt = px.length / 3;
+  for (let it = 0; it < iters; it++) {
+    const near = mapper(pal), sum = new Float64Array(n * 3), num = new Uint32Array(n);
+    for (let i = 0; i < cnt; i++) { const o = i * 3, k = near(px[o], px[o + 1], px[o + 2]); sum[k * 3] += px[o]; sum[k * 3 + 1] += px[o + 1]; sum[k * 3 + 2] += px[o + 2]; num[k]++; }
+    pal = pal.map((c, k) => num[k] ? [Math.round(sum[k * 3] / num[k]), Math.round(sum[k * 3 + 1] / num[k]), Math.round(sum[k * 3 + 2] / num[k])] : c);
+  }
+  return pal;
+}
+function buildPal(px, n) { return refinePal(px, medianCut(px, n)); }
 function mapper(pal) {
-  const cache = new Int16Array(32768).fill(-1);
+  const cache = new Int16Array(1 << 18).fill(-1);   // 채널당 6비트(64단계) 캐시
   return (r, g, b) => {
-    const key = (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3); let v = cache[key];
+    const key = (r >> 2) << 12 | (g >> 2) << 6 | (b >> 2); let v = cache[key];
     if (v >= 0) return v;
     let best = 1e9; for (let i = 0; i < pal.length; i++) { const p = pal[i], dr = p[0] - r, dg = p[1] - g, db = p[2] - b, d = dr * dr * 2 + dg * dg * 4 + db * db * 3; if (d < best) { best = d; v = i; } }
     cache[key] = v; return v;
   };
 }
+// dither: 0 = 없음, 0~1 = 오차 확산 세기 (지그재그 순서로 줄무늬 방지)
 function indexize(d, w, h, pal, near, dither) {
   const out = new Uint8Array(w * h);
-  if (!dither) { for (let i = 0, j = 0; j < out.length; i += 4, j++) out[j] = near(d[i], d[i + 1], d[i + 2]); return out; }
+  if (!(dither > 0)) { for (let i = 0, j = 0; j < out.length; i += 4, j++) out[j] = near(d[i], d[i + 1], d[i + 2]); return out; }
   const buf = new Float32Array(w * h * 3); for (let i = 0, j = 0; j < w * h; i += 4, j++) { buf[j * 3] = d[i]; buf[j * 3 + 1] = d[i + 1]; buf[j * 3 + 2] = d[i + 2]; }
-  const cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const j = y * w + x, o = j * 3, r = cl(buf[o]), g = cl(buf[o + 1]), b = cl(buf[o + 2]);
-    const k = near(r | 0, g | 0, b | 0); out[j] = k; const p = pal[k], er = r - p[0], eg = g - p[1], eb = b - p[2];
-    const add = (xx, yy, f) => { if (xx < 0 || xx >= w || yy >= h) return; const q = (yy * w + xx) * 3; buf[q] += er * f; buf[q + 1] += eg * f; buf[q + 2] += eb * f; };
-    add(x + 1, y, 7 / 16); add(x - 1, y + 1, 3 / 16); add(x, y + 1, 5 / 16); add(x + 1, y + 1, 1 / 16);
+  const cl = v => v < 0 ? 0 : v > 255 ? 255 : v, lim = 48;
+  const add = (xx, yy, er, eg, eb, f) => { if (xx < 0 || xx >= w || yy >= h) return; const q = (yy * w + xx) * 3; buf[q] += er * f; buf[q + 1] += eg * f; buf[q + 2] += eb * f; };
+  for (let y = 0; y < h; y++) {
+    const rev = y & 1, dx = rev ? -1 : 1;
+    for (let n = 0; n < w; n++) {
+      const x = rev ? w - 1 - n : n, j = y * w + x, o = j * 3, r = cl(buf[o]), g = cl(buf[o + 1]), b = cl(buf[o + 2]);
+      const k = near(r + .5 | 0, g + .5 | 0, b + .5 | 0); out[j] = k; const p = pal[k];
+      const er = Math.max(-lim, Math.min(lim, (r - p[0]) * dither)), eg = Math.max(-lim, Math.min(lim, (g - p[1]) * dither)), eb = Math.max(-lim, Math.min(lim, (b - p[2]) * dither));
+      add(x + dx, y, er, eg, eb, 7 / 16); add(x - dx, y + 1, er, eg, eb, 3 / 16); add(x, y + 1, er, eg, eb, 5 / 16); add(x + dx, y + 1, er, eg, eb, 1 / 16);
+    }
   }
   return out;
 }
@@ -732,20 +849,20 @@ function lzw(out, minSize, px) {
   flush(); out.b(0);
 }
 async function encodeGif(onProg) {
-  const [W, H] = outSize(), ncol = +$('#colors').value, dither = $('#dither').checked, local = $('#localPal').checked, loop = +$('#loop').value;
+  const [W, H] = outSize(), ncol = +$('#colors').value, dither = +$('#dither').value, local = $('#localPal').checked, loop = +$('#loop').value;
   const datas = [];
   for (let i = 0; i < frames.length; i++) { datas.push(renderFrame(i, W, H).getContext('2d').getImageData(0, 0, W, H).data); if (i % 5 === 0) { onProg(i / frames.length * .15, '프레임 그리는 중'); await tick(); } }
   const padPal = p => { const a = p.slice(0, 256); while (a.length < 256) a.push([0, 0, 0]); return a; };
   const palBytes = p => { const u = new Uint8Array(768); p.forEach((c, i) => u.set(c, i * 3)); return u; };
   let gPal, gNear;
-  if (!local) { onProg(.16, '색 고르는 중'); await tick(); gPal = medianCut(samplePixels(datas), ncol); gNear = mapper(gPal); }
+  if (!local) { onProg(.16, '색 고르는 중'); await tick(); gPal = buildPal(samplePixels(datas), ncol); gNear = mapper(gPal); }
   const o = new Bytes();
   o.s('GIF89a'); o.w(W); o.w(H);
   if (!local) { o.b(0xF7); o.b(0); o.b(0); o.arr(palBytes(padPal(gPal))); } else { o.b(0x70); o.b(0); o.b(0); }
   if (loop !== -1) { o.b(0x21); o.b(0xFF); o.b(11); o.s('NETSCAPE2.0'); o.b(3); o.b(1); o.w(loop); o.b(0); }
   for (let i = 0; i < frames.length; i++) {
     let pal = gPal, near = gNear;
-    if (local) { pal = medianCut(samplePixels([datas[i]], 60000), ncol); near = mapper(pal); }
+    if (local) { pal = buildPal(samplePixels([datas[i]], 80000), ncol); near = mapper(pal); }
     const idx = indexize(datas[i], W, H, pal, near, dither);
     o.b(0x21); o.b(0xF9); o.b(4); o.b(0x04); o.w(Math.max(2, Math.round(frames[i].delay / 10))); o.b(0); o.b(0);
     o.b(0x2C); o.w(0); o.w(0); o.w(W); o.w(H);
@@ -781,7 +898,7 @@ function renderAll() { fitStage(); syncSize(); renderTimeline(); renderTexts(); 
 $('#undo').onclick = undo; $('#redo').onclick = redo;
 window.addEventListener('resize', () => { fitStage(); drawStage(); });
 document.addEventListener('keydown', e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !$('#guide').hidden) return;
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
@@ -792,6 +909,64 @@ document.addEventListener('keydown', e => {
   else if (k === 'delete' || k === 'backspace') { if (frames.length) delSel(); }
   else if ({ v: 1, c: 1, b: 1, e: 1, t: 1 }[k]) setMode({ v: 'view', c: 'crop', b: 'brush', e: 'eraser', t: 'text' }[k]);
 });
+/* ================= 화질 설정 (기억됨) ================= */
+const Q_PRESETS = {
+  best: { colors: 256, dither: '0.5', localPal: true },
+  small: { colors: 128, dither: '0', localPal: false },
+  pixel: { colors: 256, dither: '0', localPal: false, scaleMode: 'pixel', sharpen: 0 },
+};
+function saveQ() {
+  try { localStorage.setItem('jink-gif-q', JSON.stringify({ q: $('#qPreset').value, colors: $('#colors').value, dither: $('#dither').value, localPal: $('#localPal').checked, scaleMode: $('#scaleMode').value, sharpen: $('#sharpen').value })); } catch (e) {}
+}
+function applyQ(o) {
+  if (o.colors != null) $('#colors').value = o.colors;
+  if (o.dither != null) $('#dither').value = o.dither;
+  if (o.localPal != null) $('#localPal').checked = o.localPal;
+  if (o.scaleMode) $('#scaleMode').value = o.scaleMode;
+  if (o.sharpen != null) { $('#sharpen').value = o.sharpen; $('#sharpV').textContent = o.sharpen; }
+}
+$('#qPreset').onchange = () => { const p = Q_PRESETS[$('#qPreset').value]; if (p) applyQ(p); saveQ(); syncSize(); drawStage(); };
+['#colors', '#dither', '#localPal'].forEach(id => $(id).addEventListener('change', () => { $('#qPreset').value = 'custom'; saveQ(); }));
+try { const o = JSON.parse(localStorage.getItem('jink-gif-q') || 'null'); if (o) { applyQ(o); $('#qPreset').value = o.q || 'custom'; } else applyQ(Q_PRESETS.best); } catch (e) { applyQ(Q_PRESETS.best); }
+
+/* ================= 사용설명서 ================= */
+const GUIDE = [
+  { t: '👋 GIF 제작소에 오신 걸 환영해요', b: `<p>사진 여러 장이나 짧은 영상으로 움직이는 GIF를 만드는 곳이에요. 모든 작업은 <b>이 브라우저 안에서만</b> 처리돼서 파일이 어디로도 올라가지 않아요.</p>
+    <ul><li>① 불러오기 → ② 편집 → ③ 크기·화질 → ④ 만들기·내려받기 순서예요.</li><li>이 안내는 오른쪽 위 <b>❓ 사용법</b>으로 언제든 다시 볼 수 있어요.</li></ul>` },
+  { t: '1. 불러오기', b: `<ul><li><b>사진 여러 장</b>: 파일을 끌어다 놓거나 골라요. 이름 순서대로 프레임이 돼요.</li><li><b>영상</b>: 시작·끝 시간과 초당 프레임 수를 정하고 <b>프레임 뽑기</b>를 눌러요.</li><li><b>추가 방식</b>에서 새로 시작할지, 지금 프레임 뒤에 이어 붙일지 고를 수 있어요.</li></ul>
+    <div class="tip">💡 영상은 2~4초, 초당 10~15장이면 부드럽고 용량도 적당해요.</div>` },
+  { t: '2. 타임라인에서 프레임 편집', b: `<ul><li>프레임을 끌어서 순서를 바꾸고, 프레임마다 보여 줄 시간(ms)을 정해요.</li><li>Shift/Ctrl로 여러 개 골라 한꺼번에 지우거나 복제할 수 있어요.</li><li><kbd>Space</kbd> 재생 · <kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Delete</kbd> 지우기 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</li></ul>` },
+  { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요.</li></ul>
+    <div class="tip">💡 글자는 마지막 크기에서 따로 그려서, 업스케일해도 흐려지지 않아요.</div>` },
+  { t: '4. 크기와 업스케일', b: `<ul><li><b>프리셋</b>으로 가로 크기를 고르거나 직접 입력해요.</li><li><b>×2 ×3 ×4</b>: 자른 영역을 그 배수만큼 키워요 (최대 2000px).</li><li><b>확대 방식</b>: 사진·영상은 <b>부드럽게</b>, 도트·픽셀 이모티콘은 <b>픽셀 그대로</b>(뭉개지지 않고 칸이 또렷하게 커져요).</li><li><b>선명하게</b>: 키운 뒤 흐릿하면 20~40 정도로 올려요. 너무 높이면 테두리에 하얀 띠가 생겨요.</li></ul>
+    <div class="tip">💡 작은 원본을 크게 키우면 정보가 없는 부분을 채우는 것이라 어느 정도는 흐려져요. 가능하면 원본을 크게 불러오는 게 가장 좋아요.</div>` },
+  { t: '5. 화질 팁: 왜 GIF가 깨질까?', b: `<p>GIF는 한 장에 <b>256색</b>까지만 쓸 수 있어요. 그래서 그라데이션, 하늘, 피부처럼 색이 조금씩 변하는 곳이 계단처럼 끊겨 보여요.</p>
+    <ul><li><b>화질 프리셋 → 선명하게</b>(추천): 256색, 프레임마다 색 계산, 디더링 약하게.</li><li><b>디더링</b>은 점을 섞어 중간색처럼 보이게 해요. 계단이 보이면 약하게/보통, 자글자글하면 없음.</li><li><b>프레임마다 색 계산</b>을 켜면 장면이 바뀌어도 색이 잘 맞아요 (용량은 조금 ↑).</li><li><b>용량 줄이기</b> 프리셋은 128색·디더링 없음이라 가볍지만 덜 매끄러워요.</li></ul>` },
+  { t: '6. 만들기 · 내려받기', b: `<ul><li>오른쪽 위 <b>GIF 만들기</b>를 누르면 오른쪽에 결과와 용량이 나와요.</li><li>파일 이름을 정하고 <b>내려받기</b>를 눌러요.</li><li>올릴 곳의 용량 제한(예: 10MB)을 넘으면 크기·프레임 수·색 수를 줄여 다시 만들어요.</li></ul>
+    <div class="tip">✅ 다 읽었어요! 이제 사진이나 영상을 불러와 시작해 보세요.</div>` },
+];
+let gi = 0;
+function showGuide(i) {
+  gi = Math.max(0, Math.min(GUIDE.length - 1, i));
+  $('#gTitle').textContent = GUIDE[gi].t; $('#gBody').innerHTML = GUIDE[gi].b; $('#gStep').textContent = `${gi + 1} / ${GUIDE.length}`;
+  $('#gDots').innerHTML = GUIDE.map((_, k) => `<i class="${k === gi ? 'on' : ''}" data-k="${k}"></i>`).join('');
+  $('#gPrev').disabled = gi === 0; $('#gNext').textContent = gi === GUIDE.length - 1 ? '시작하기' : '다음';
+  $('#guide').hidden = false;
+}
+function closeGuide() {
+  $('#guide').hidden = true;
+  try { if ($('#gNoMore').checked) localStorage.setItem('jink-gif-guide-seen', '1'); else localStorage.removeItem('jink-gif-guide-seen'); } catch (e) {}
+}
+$('#gDots').onclick = e => { const k = e.target.dataset.k; if (k != null) showGuide(+k); };
+$('#gPrev').onclick = () => showGuide(gi - 1);
+$('#gNext').onclick = () => gi === GUIDE.length - 1 ? closeGuide() : showGuide(gi + 1);
+$('#guide').onclick = e => { if (e.target.id === 'guide') closeGuide(); };
+document.addEventListener('keydown', e => { if (!$('#guide').hidden && e.key === 'Escape') { e.stopImmediatePropagation(); closeGuide(); } }, true);
+$('#help').onclick = () => { $('#gNoMore').checked = !!localStorage.getItem('jink-gif-guide-seen'); showGuide(0); };
+let guideSeen = false; try { guideSeen = !!localStorage.getItem('jink-gif-guide-seen'); } catch (e) {}
+$('#gNoMore').checked = true;
+if (!guideSeen) showGuide(0);
+
 updUndo(); renderAll();
 </script>
 <script src="embed.js"></script>
