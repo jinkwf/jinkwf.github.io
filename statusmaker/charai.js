@@ -286,7 +286,8 @@ statusRule: 상태창을 쓰는 캐릭터라면 출력형식·초기값·계승�
     prompt(ctx) {
       const { S, w, c, wi, ci, mode, change } = ctx, sp = specOf(S.specPlat);
       const base = withChar(S, wi, ci, () => stripAsk(aiPrompt('profile')));
-      const md = S.specPlat === '위프' ? '\n위프는 마크다운만 된다: 링크·이미지 링크·체크리스트 금지, 물결표(~) 대신 ～, URL은 > 인용 안에.' : '';
+      const md = S.specPlat === '위프' ? '\n위프는 마크다운만 된다: 링크·이미지 링크·체크리스트 금지, 물결표(~) 대신 ～, URL은 > 인용 안에.'
+        : S.specPlat === '팅글' ? '\n팅글 소개글은 마크다운: 제목은 ## / ### 만(# 금지), **굵게** *기울임* > 인용 1. - 목록 `코드` ``` 코드블록, 이미지는 ![설명](주소), 접기는 :::details 제목 다음 줄부터 내용, 마지막 줄 :::. 링크·표·HTML 금지, 물결표(~) 대신 ～. 스포일러성 부가 정보는 :::details 안에.' : '';
       return `${base}\n\n${draftBlock(w)}${updateBlock(mode, change, c.profile || '(비어 있음)')}
 
 [요청]

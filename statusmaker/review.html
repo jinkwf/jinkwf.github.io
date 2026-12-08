@@ -128,7 +128,31 @@ function renderData() {
 
 /* 붙여넣기 검수 */
 const KINDS = { main: '메인프롬프트', kwC: '키워드 내용', cmdP: '명령어 전용프롬프트', intro: '도입부 본문', chapPriv: '챕터 비공개 프롬프트', profile: '캐릭터 소개', profileHtml: '소개 HTML', comment: '작가 코멘트', perS: '페르소나 설정', perG: '페르소나 플레이 가이드' };
-function mdIssues(t) {
+function mdIssuesTingle(t) {
+  const o = [], L = t.split('\n');
+  if (/(?<!!)\[[^\]]+\]\([^)]+\)/.test(t)) o.push('링크 [글자](주소)는 팅글 안내에 없음 → 글자만 남기고 주소는 > 인용으로');
+  if (/-\s\[[ xX]\]/.test(t)) o.push('체크리스트 - [ ] 는 안내에 없음 → - ☐ 사용');
+  if (/(?<!~)~(?!~)/.test(t)) o.push('물결표 ~ 는 취소선이 될 수 있음 → 범위는 ～ (전각)');
+  let inD = false, inCode = false;
+  L.forEach((l, i) => {
+    const n = i + 1;
+    if (/^```/.test(l)) inCode = !inCode;
+    if (inCode) return;
+    if (/^#\s/.test(l)) o.push(`${n}번째 줄: # 큰 제목은 안내에 없음 → ## 또는 ###`);
+    if (/^#{4,}\s/.test(l)) o.push(`${n}번째 줄: #### 이하 제목은 안내에 없음 → ###`);
+    if (/^#{2,3}\S/.test(l)) o.push(`${n}번째 줄: # 뒤에 띄어쓰기 필요`);
+    if (/^:::fold/.test(l)) o.push(`${n}번째 줄: 팅글 접기는 :::fold 가 아니라 :::details 제목`);
+    if (/^:::details/.test(l)) { if (!/^:::details \S/.test(l)) o.push(`${n}번째 줄: :::details 뒤에 띄어쓰기 한 칸 후 제목`); if (inD) o.push(`${n}번째 줄: 앞의 접기가 ::: 로 닫히지 않았음`); inD = true; return; }
+    if (/^:::\s*$/.test(l)) { if (!inD) o.push(`${n}번째 줄: 여는 :::details 없이 ::: 만 있음`); inD = false; return; }
+    if (/^\|.*\|/.test(l)) o.push(`${n}번째 줄: 표는 팅글 안내에 없음 → 목록으로`);
+    if (/!\[[^\]]*\]\(\s*\)/.test(l)) o.push(`${n}번째 줄: 이미지 주소가 비어 있음`);
+  });
+  if (inD) o.push('마지막 :::details 가 ::: 로 닫히지 않았음');
+  if (inCode) o.push('코드 블록 ``` 가 닫히지 않았음');
+  return o;
+}
+function mdIssues(t, sp = {}) {
+  if (sp.md === 'tingle') return mdIssuesTingle(t);
   const o = [];
   if (/\[[^\]]+\]\([^)]+\)/.test(t)) o.push('링크 [글자](주소)는 작동 안 함 → > 인용구 안에 주소');
   if (/(^|\s)<?https?:\/\/\S+/m.test(t) && !/^>.*https?:\/\//m.test(t)) o.push('주소를 그대로 붙이면 링크가 안 됨 → > 인용구 안에 넣기');
@@ -145,6 +169,24 @@ function mdIssues(t) {
     if (inFold && /^```/.test(l)) o.push(`${i + 1}번째 줄: 접기 안에 코드 블록 금지`);
   });
   for (let i = 1; i < folds.length; i++) if (/^>/.test(folds[i - 1]) && folds[i].trim() && !/^>/.test(folds[i])) o.push(`${i + 1}번째 줄: 인용구 끝나고 빈 줄 필요`);
+  // 접기와 접기 사이 --- 구분선
+  let lastClose = -1;
+  folds.forEach((l, i) => {
+    if (/^:::fold/.test(l) && lastClose >= 0 && !folds.slice(lastClose + 1, i).some(x => /^---\s*$/.test(x))) o.push(`${i + 1}번째 줄: 접기와 접기 사이에는 --- 구분선`);
+    if (/^:::\s*$/.test(l)) lastClose = i;
+    else if (l.trim() && !/^---\s*$/.test(l) && !/^:::fold/.test(l) && !/^\s*- /.test(l)) lastClose = -1;
+  });
+  let inCode = false;
+  folds.forEach((l, i) => {
+    const n = i + 1;
+    if (/^```/.test(l)) { inCode = !inCode; return; }
+    if (inCode) return;
+    if (/^\|/.test(l) && !/^\|[\s:|-]+\|?\s*$/.test(l) && l.replace(/^\||\|\s*$/g, '').split('|').some(c => [...c.trim()].length >= 20)) o.push(`${n}번째 줄: 표 칸이 20자 이상이면 글자가 끊김 → - 목록 사용`);
+    if (/\{\{img::/.test(l) && !/^\s*\{\{img::[^}]*\}\}\s*$/.test(l)) o.push(`${n}번째 줄: {{img::…}} 이미지 코드는 따로 한 줄에`);
+    const noCode = l.replace(/`[^`]*`/g, '');
+    if ((l.match(/`/g) || []).length % 2) o.push(`${n}번째 줄: 짝 없는 백틱 \` → 이모티콘 속이면 ‵ 로`);
+    if (/(^|[\s(])[^\s`]*_[^\s`_]+_[^\s`]*/.test(noCode) && !/\{\{img::/.test(l)) o.push(`${n}번째 줄: 밑줄 _ 두 개 사이가 기울임이 됨 → 아이디는 백틱으로 감싸기`);
+  });
   return o;
 }
 function renderText() {
@@ -155,7 +197,7 @@ function renderText() {
   varIssues(t, $('#tAi').checked).forEach(x => out.push(['warn', x]));
   clicheIssues(t).forEach(x => out.push(['warn', x]));
   if (!$('#tAi').checked && /\{\{char\}\}/.test(t)) out.push(['info', '유저에게 보이는 글에는 {{char}} 대신 캐릭터 이름을 쓰는 것이 기본']);
-  if (sp.md) mdIssues(t).forEach(x => out.push(['warn', x]));
+  if (sp.md) mdIssues(t, sp).forEach(x => out.push(['warn', x]));
   if (sp.md && /<\w+[^>]*>/.test(t)) out.push(['warn', `${p}는 마크다운만 가능한데 HTML 태그가 있음`]);
   $('#tIssues').innerHTML = t.trim() ? (out.length ? out.map(([lv, msg]) => `<li class="${lv}">${esc(msg)}</li>`).join('') : '<li>자동 검사에서 문제를 찾지 못했어요.</li>') : '<li class="hint">글을 붙여 넣으면 바로 검사합니다.</li>';
 }

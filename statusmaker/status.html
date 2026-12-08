@@ -270,7 +270,7 @@ const PLATFORMS = [
       { t: '캐릭터 시트 · 설정집', u: 'https://ninetales.ai/guide/character-sheet-lore' },
     ] },
   { name: '팅글', html: '?', jsx: '?', md: 'O', cmdHtml: '?', cmdJsx: '?', cmdMd: 'O', limit: 0, instrLimit: 0, pageLimit: 0, mdRules: false,
-    note: '마크다운은 소설 형식에서만 지원 (굵게·기울임·취소선·인용·코드블록·구분선)\n상태창은 ```상태창 코드블록 예시가 공식 안내 → 명령어 마크다운에서 "코드블록" 선택\n통합형 프롬프트 50,000자 + 설정집 10,000자',
+    note: '소개글 마크다운: ## / ### 제목, **굵게**, *기울임*, > 인용, 1. · - 목록, `코드`, ``` 코드블록, ![설명](주소) 이미지, :::details 제목 ~ ::: 접기\n# 큰 제목·링크·표는 안내에 없음 → 생성기에서 자동으로 피함\n상태창은 ```상태창 코드블록 예시가 공식 안내 → 명령어 마크다운에서 "코드블록" 선택\n통합형 프롬프트 50,000자 + 설정집 10,000자',
     guides: [
       { t: '팅글 사용자 가이드', u: 'https://tingle-chat.notion.site/35ee6efc506a809d8a5eec146b78b123' },
       { t: '마크다운 문법', u: 'https://tingle-chat.notion.site/42be6efc506a8051a540c38ad7aaf1c0' },
@@ -367,6 +367,7 @@ function normalize(o) {
   if (!Array.isArray(s.platforms) || !s.platforms.length || (s.platVer || 0) < PLATFORM_VER) { s.platforms = d.platforms; s.platVer = PLATFORM_VER; }
   const pd = PLATFORMS[0];
   s.platforms = s.platforms.map(p => ({ ...pd, guides: [], ...p }));
+  s.platforms.forEach(p => { if (p.name === '팅글' && /^마크다운은 소설 형식에서만/.test(p.note || '')) p.note = PLATFORMS.find(x => x.name === '팅글').note; });
   if (!Array.isArray(s.fixed.sections)) s.fixed.sections = [];
   s.fixed.sections = s.fixed.sections.map(x => ({ h: '', b: '', fold: false, ...x }));
   s.cmds = s.cmds.map(c => ({ name: '', title: '', layout: 'list', mdStyle: 'list', bg: '#1e1f26', fg: '#e8e8ee', accent: '#ff8fab', compress: 0, custom: null, customMd: null, ...c,
@@ -427,14 +428,49 @@ function mdLine(line, opt = {}) {
   s = s.replace(/^(\s*)- \[ \]\s?/, '$1- ☐ ').replace(/^(\s*)- \[[xX]\]\s?/, '$1- ☑ ');      // 체크리스트
   s = s.replace(/\[!\[([^\]]*)\]\([^)]*\)\]\(([^)]*)\)/g, (_, a, u) => { urls.push(u); return a; }); // 이미지 링크
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, a, u) => { urls.push(u); return a; });              // 링크
-  if (!/^\s*>/.test(s)) s = s.replace(URL_RE, (_, u) => { urls.push(u); return ''; }).replace(/\s{2,}/g, ' ').trimEnd();
+  if (!/^\s*>/.test(s)) s = s.replace(URL_RE, (_, u) => { urls.push(u); return ''; }).replace(/(\S)\s{2,}/g, '$1 ').trimEnd();
   s = s.replace(/(?<!~)~(?!~)/g, '～');                                                       // 물결표
   if (((s.match(/`/g) || []).length) % 2) s = s.replace(/`/g, '‵');                          // 짝 없는 백틱
   s = s.replace(/(^|[\s(])([^\s`]*_[^\s`_]+_[^\s`]*)(?=$|[\s),.!?])/g, '$1`$2`');           // 밑줄 아이디
   if (opt.inFold) s = s.replace(/^```.*$/, '');
   return { line: s, urls };
 }
+// 플랫폼별 마크다운 방식: tingle = 팅글 소개글 규칙, whif = 위프 규칙(기본)
+const mdFlavor = (p = plat()) => /팅글|tingle/i.test(p.name || '') ? 'tingle' : 'whif';
+function tgLine(line) {
+  const urls = [];
+  let s = line;
+  s = s.replace(/^(\s*)- \[ \]\s?/, '$1- ☐ ').replace(/^(\s*)- \[[xX]\]\s?/, '$1- ☑ ');
+  s = s.replace(/\[!\[([^\]]*)\]\(([^)]*)\)\]\([^)]*\)/g, '![$1]($2)');                        // 이미지 링크 → 이미지만
+  s = s.replace(/(?<!!)\[([^\]]+)\]\(([^)]+)\)/g, (_, a, u) => { urls.push(u); return a; });  // 링크 → 글자만, 주소는 따로
+  s = s.replace(/^#\s+/, '## ').replace(/^#{4,}\s+/, '### ');                                    // 제목은 ## / ### 만
+  s = s.replace(/(?<!~)~(?!~)/g, '～');
+  if (((s.match(/`/g) || []).length) % 2) s = s.replace(/`/g, '‵');
+  return { line: s, urls };
+}
+function genMdTingle(f) {
+  const out = [], push = (...l) => out.push(...l);
+  const img = u => /^\{\{img::/.test(u) ? u.trim() : `![이미지](${u.trim()})`;
+  const body = b => b.split('\n').forEach(l => { const r = tgLine(l); push(r.line); r.urls.forEach(u => push('> ' + u)); });
+  if (f.title) push('## ' + tgLine(f.title).line, '');
+  if (f.subtitle) { body(f.subtitle); push(''); }
+  if (f.image) push(img(f.image), '');
+  f.sections.forEach(s => {
+    if (s.fold) {
+      push(`:::details ${tgLine(s.h || '접기').line}`);
+      body(s.b.replace(/^\n+|\n+$/g, ''));
+      push(':::', '');
+    } else {
+      if (s.h) push('### ' + tgLine(s.h).line);
+      body(s.b); push('');
+    }
+  });
+  const res = [];
+  out.forEach((l, i) => { res.push(l); if (/^>/.test(l) && out[i + 1] !== undefined && out[i + 1] !== '' && !/^>/.test(out[i + 1]) && out[i + 1] !== ':::') res.push(''); });
+  return res.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 function genMd(f) {
+  if (mdFlavor() === 'tingle') return genMdTingle(f);
   const out = [];
   const push = (...l) => out.push(...l);
   if (f.title) push('# ' + mdLine(f.title).line, '');
@@ -445,10 +481,11 @@ function genMd(f) {
     if (s.fold) {
       if (prevFold) push('---', '');
       push(`:::fold ${mdLine(s.h || '접기').line}`);
-      s.b.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+      s.b.split('\n').filter(l => l.trim()).forEach(l0 => {
+        const sub = /^\s+[-*]\s/.test(l0), l = l0.trim();
         const r = mdLine(l, { inFold: true }); if (!r.line.trim()) return;
         const t = r.line.replace(/^[-*]\s+/, '').replace(/^\d+\.\s+/, '');
-        push('- ' + t + (r.urls.length ? ' ' + r.urls.join(' ') : ''));
+        push((sub ? '  - ' : '- ') + t + (r.urls.length ? ' ' + r.urls.join(' ') : ''));
       });
       push(':::', '');
       prevFold = true;
@@ -549,7 +586,7 @@ function mdRender(md) {
       while (i < L.length && !/^```/.test(L[i])) buf.push(esc(L[i++]));
       i++; o.push(`<pre style="background:#8882;padding:8px;border-radius:6px;white-space:pre-wrap;margin:6px 0">${buf.join('\n')}</pre>`); continue;
     }
-    if (/^:::fold\s/.test(l)) { o.push(`<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${mdInline(l.replace(/^:::fold\s/, ''))}</summary>`); i++; continue; }
+    if (/^:::(fold|details)\s/.test(l)) { o.push(`<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${mdInline(l.replace(/^:::(fold|details)\s/, ''))}</summary>`); i++; continue; }
     if (/^:::\s*$/.test(l)) { o.push('</details>'); i++; continue; }
     const h = l.match(/^(#{1,3})\s+(.*)/);
     if (h) { o.push(`<h${h[1].length} style="margin:10px 0 4px">${mdInline(h[2])}</h${h[1].length}>`); i++; continue; }
@@ -711,6 +748,9 @@ function renderEditors() {
   $('#compressBtn').classList.toggle('hide', !t.cmd);
   $('#mdStyleRow').classList.toggle('hide', t.kind !== 'md');
   $('#mdHint').classList.toggle('hide', t.kind !== 'md');
+  $('#mdHint').textContent = mdFlavor() === 'tingle'
+    ? '마크다운 탭 (팅글 규칙): 제목은 ##, 섹션은 ###, 접기를 켠 섹션은 :::details 제목 ~ ::: 로 만듭니다. 이미지는 ![이미지](주소), 링크는 글자만 남기고 주소는 > 인용으로 옮기며, 물결표(~)는 ～로 바꿉니다.'
+    : '마크다운 탭: 접기를 켠 섹션은 :::fold 로 만들고 내용을 모두 - 목록으로 바꿉니다. 물결표(~)는 ～로, 짝이 안 맞는 백틱은 ‵로, 주소는 인용구로 옮기는 등 마크다운 규칙을 자동 적용합니다.';
   $('#themeCard').classList.toggle('hide', t.kind === 'md');
   $('#themeAll').classList.toggle('hide', !t.cmd || S.cmds.length < 2);
   $('#includeCode').checked = S.includeCode;

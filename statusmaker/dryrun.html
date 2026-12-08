@@ -294,7 +294,7 @@ function mdBlock(md) {
   while (i < L.length) {
     const l = L[i];
     if (/^```/.test(l)) { const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(esc(L[i++])); i++; o.push(`<pre style="background:#8882;padding:8px;border-radius:6px;white-space:pre-wrap;margin:6px 0">${b.join('\n')}</pre>`); continue; }
-    if (/^:::fold\s/.test(l)) { o.push(`<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${mdInline(l.replace(/^:::fold\s/, ''))}</summary>`); i++; continue; }
+    if (/^:::(fold|details)\s/.test(l)) { o.push(`<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${mdInline(l.replace(/^:::(fold|details)\s/, ''))}</summary>`); i++; continue; }
     if (/^:::\s*$/.test(l)) { o.push('</details>'); i++; continue; }
     const h = l.match(/^(#{1,3})\s+(.*)/); if (h) { o.push(`<div style="font-weight:700;font-size:${18 - h[1].length * 1.5}px;margin:8px 0 2px">${mdInline(h[2])}</div>`); i++; continue; }
     if (/^(---|\*\*\*)\s*$/.test(l)) { o.push('<hr style="border:0;border-top:1px solid #8886">'); i++; continue; }

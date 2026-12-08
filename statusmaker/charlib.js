@@ -8,7 +8,7 @@ const SPECS = {
   '누아룸':   { main: 30000, kwN: 50, kwT: 8, kwC: 800, cmdN: 30, cmdP: 800, profile: 50000, comment: 10000, intro: 2000, note: '명령어=OOC(설명 120자, 프롬프트 800자)' },
   '나인테일즈': { main: 30000, cmdP: 500, comment: 500, note: '명령어 처리 프롬프트 500자, 제작자의 말 500자' },
   '케이브덕': { profile: 15000, comment: 30000, note: '사용자 별도 설명 15,000자' },
-  '팅글':     { main: 50000, note: '통합형 프롬프트 50,000자 + 설정집 10,000자' },
+  '팅글':     { main: 50000, md: 'tingle', note: '통합형 프롬프트 50,000자 + 설정집 10,000자 · 소개글은 마크다운(:::details 접기)' },
   '티키타':   { main: 30000, profile: 50000, note: '작품 글자 수 30,000자(스토리 설정·캐릭터·변수 등 합계), 스토리 소개 50,000자 별도. 변수 10개·이름 10자' },
   '매들랭':   { profileHtml: 20000 },
   '기타':     {},
@@ -153,7 +153,8 @@ function reviewChar(world, c, plat) {
   if (!c.main.trim()) add('info', '메인프롬프트', '아직 비어 있음');
   if (!c.intros.length) add('info', '도입부', '아직 없음');
   if (sp.md && /<\w+[^>]*>/.test(c.profile)) add('warn', '캐릭터 소개', `${plat}는 마크다운만 가능한데 HTML 태그가 있음`);
-  if (sp.md && /\[[^\]]+\]\([^)]+\)/.test(c.profile)) add('warn', '캐릭터 소개', `${plat}에서 링크 [글자](주소)는 작동 안 함 → > 인용구 안에 주소`);
+  if (sp.md && /(?<!!)\[[^\]]+\]\([^)]+\)/.test(c.profile)) add('warn', '캐릭터 소개', `${plat}에서 링크 [글자](주소)는 작동 안 함 → > 인용구 안에 주소`);
+  if (sp.md === 'tingle' && /:::fold/.test(c.profile)) add('warn', '캐릭터 소개', '팅글 접기는 :::fold 가 아니라 :::details 제목');
   return R;
 }
 
