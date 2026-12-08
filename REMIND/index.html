@@ -485,7 +485,7 @@ function viewJai(){head('J.ai');
  <div class="card"><b>기록</b><p class="muted" style="margin:4px 0 12px;line-height:1.6">J.ai의 진술이 깨지며 흘린 <b>단어</b>, 또는 최종 질문 뒤의 <b>세션 코드</b>를 기록하세요.</p>
  <form data-form="rec" class="field"><input name="c" maxlength="20" placeholder="단어 또는 6자리" autocomplete="off" autocapitalize="off"><button class="btn ac">기록</button><div class="err"></div></form></div>
  <div class="card"><b>깨진 진술 ${nKeys()}/8</b>${LIES.map(l=>`<div class="muted" style="margin-top:8px;font-size:13px;line-height:1.5">${K(l.id)?'✓ <s>'+l.t+'</s>':(l.ch<=S.ch&&l.need()?'· ???':'· 🔒')}</div>`).join('')}</div>
- ${avail.some(l=>!K(l.id))?`<div class="card"><b>증거 대조 (수동)</b><p class="muted" style="margin:4px 0 10px;line-height:1.6">채팅에서 진술을 깨지 못했을 때만 쓰세요. 진술 하나를 고르고, 반박할 단서를 <b>최대 2개</b> 고릅니다. 틀리면 안정도가 크게 떨어지고, 같은 진술에 3번 틀리면 10분간 잠깁니다.</p><button class="btn gh" data-fbopen="1">증거 대조 열기</button></div>`:''}
+ ${avail.some(l=>!K(l.id))?`<div class="card"><b>증거 대조 (수동)</b><p class="muted" style="margin:4px 0 10px;line-height:1.6">채팅에서 진술을 깨지 못했을 때만 쓰세요. 진술 하나를 고르고, 반박할 단서를 <b>최대 2개</b> 고릅니다. 틀리면 안정도가 크게 떨어지고, 같은 진술에 3번 틀리면 30초간 잠깁니다.</p><button class="btn gh" data-fbopen="1">증거 대조 열기</button></div>`:''}
  <div class="card"><b>세이브 코드</b><p class="muted" style="margin-top:4px;line-height:1.6">채팅이 길어져 J.ai가 진행을 헷갈리면, 이 코드를 채팅에 붙여 넣으세요.</p><div class="save">${saveCode()}</div><button class="btn gh" style="margin-top:8px;height:40px" data-cp="${saveCode()}">복사</button></div>
  </div>`}
 function doRec(v){if(frozen())return '세션 불안정 — 잠시 뒤에 다시 시도하세요.';
@@ -502,13 +502,13 @@ function doRec(v){if(frozen())return '세션 불안정 — 잠시 뒤에 다시 
 let FB=null;
 function openFB(){const avail=LIES.filter(l=>l.ch<=S.ch&&l.need()&&!K(l.id));FB=FB||{lie:null,sel:[]};
  $('#sheetIn').innerHTML=`<div class="sh"><b>증거 대조</b><button class="x">✕</button></div>${freezeBox()}
- <p class="muted" style="margin-bottom:8px">1. 깨뜨릴 진술</p>${avail.map(l=>{const f=S.fb[l.id]||{n:0,u:0};const lk=f.u>Date.now();return `<div class="lie ${FB.lie===l.id?'on':''}" data-lie="${lk?'':l.id}">${l.t}${lk?` <span class="tag r">잠김 ${Math.ceil((f.u-Date.now())/60000)}분</span>`:f.n?` <span class="tag r">오답 ${f.n}</span>`:''}</div>`}).join('')}
+ <p class="muted" style="margin-bottom:8px">1. 깨뜨릴 진술</p>${avail.map(l=>{const f=S.fb[l.id]||{n:0,u:0};const lk=f.u>Date.now();return `<div class="lie ${FB.lie===l.id?'on':''}" data-lie="${lk?'':l.id}">${l.t}${lk?` <span class="tag r">잠김 ${Math.ceil((f.u-Date.now())/1000)}초</span>`:f.n?` <span class="tag r">오답 ${f.n}</span>`:''}</div>`}).join('')}
  <p class="muted" style="margin:12px 0 8px">2. 반박할 단서 (최대 2개)</p><div>${S.clues.map(id=>`<span class="chip ${FB.sel.includes(id)?'on':''}" data-chip="${id}">${CLM[id][1]}</span>`).join('')}</div>
  <button class="btn ac" style="margin-top:12px" data-fbgo="1" ${FB.lie&&FB.sel.length?'':'disabled'}>대조</button><div class="err" id="fbErr"></div>`;$('#sheet').classList.add('on')}
 function goFB(){if(frozen()){$('#fbErr').textContent='세션 불안정 — 잠시 뒤에.';return}const l=LIES.find(x=>x.id===FB.lie);if(!l)return;const sel=FB.sel.slice().sort().join(',');
  const ok=l.ev.some(e=>e.slice().sort().join(',')===sel);
  if(ok){const kwText={J1:'서른일곱',J2:'시럽반',J3:'보호자',J4:'기억',J5:'기준음',J6:'십일월',J7:'재이',J8:'아침'}[l.id];applyKey(l);FB=null;$('#sheet').classList.remove('on');toast(`J.ai가 흘린 단어 — “${kwText}”`,'증거 대조','J');viewJai();return}
- const f=S.fb[l.id]=S.fb[l.id]||{n:0,u:0};f.n++;if(f.n>=3){f.u=Date.now()+600000;f.n=0}save();sfx('err');hurt(15,'반박 실패');FB.sel=[];openFB();$('#fbErr').textContent='그 단서로는 진술이 깨지지 않습니다.'}
+ const f=S.fb[l.id]=S.fb[l.id]||{n:0,u:0};f.n++;if(f.n>=3){f.u=Date.now()+30000;f.n=0}save();sfx('err');hurt(15,'반박 실패');FB.sel=[];openFB();$('#fbErr').textContent='그 단서로는 진술이 깨지지 않습니다.'}
 
 /* ---------- 검증 ---------- */
 const TESTS={
