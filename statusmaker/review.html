@@ -184,6 +184,7 @@ function mdIssues(t, sp = {}) {
     if (/^\|/.test(l) && !/^\|[\s:|-]+\|?\s*$/.test(l) && l.replace(/^\||\|\s*$/g, '').split('|').some(c => [...c.trim()].length >= 20)) o.push(`${n}번째 줄: 표 칸이 20자 이상이면 글자가 끊김 → - 목록 사용`);
     if (/\{\{img::/.test(l) && !/^\s*\{\{img::[^}]*\}\}\s*$/.test(l)) o.push(`${n}번째 줄: {{img::…}} 이미지 코드는 따로 한 줄에`);
     const noCode = l.replace(/`[^`]*`/g, '');
+    if (/^\s*>\s*[^>\s][^>]*\s>\s*\S/.test(l)) o.push(`${n}번째 줄: 줄 맨 앞 > 는 인용구가 됨 → 순서 표시는 › 사용`);
     if ((l.match(/`/g) || []).length % 2) o.push(`${n}번째 줄: 짝 없는 백틱 \` → 이모티콘 속이면 ‵ 로`);
     if (/(^|[\s(])[^\s`]*_[^\s`_]+_[^\s`]*/.test(noCode) && !/\{\{img::/.test(l)) o.push(`${n}번째 줄: 밑줄 _ 두 개 사이가 기울임이 됨 → 아이디는 백틱으로 감싸기`);
   });
