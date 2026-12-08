@@ -261,7 +261,7 @@ function toast(m,ttl,ic){const e=$('#toast');e.innerHTML=`<span class="ti">${ic|
 
 /* ---------- 안정도 ---------- */
 function frozen(){return S.freeze>Date.now()}
-function hurt(n,why){if(S.end)return;S.stab=Math.max(0,S.stab-n);if(S.stab<=0){S.freeze=Date.now()+180000;S.stab=40;toast('세션 불안정 — 모든 패널이 3분간 잠깁니다.','RE:MIND','⚠');vib([200,80,200])}else if(why)toast(`${why} · 세션 안정도 ${S.stab}`,'RE:MIND','⚠');save();drawStab()}
+function hurt(n,why){if(S.end)return;S.stab=Math.max(0,S.stab-n);if(S.stab<=0){S.freeze=Date.now()+30000;S.stab=40;toast('세션 불안정 — 모든 패널이 30초간 잠깁니다.','RE:MIND','⚠');vib([200,80,200])}else if(why)toast(`${why} · 세션 안정도 ${S.stab}`,'RE:MIND','⚠');save();drawStab()}
 function heal(n){S.stab=Math.min(100,S.stab+n);save();drawStab()}
 function drawStab(){const e=$('#stab');e.classList.toggle('low',S.stab<35);e.querySelector('b').style.width=S.stab+'%'}
 function freezeBox(){if(!frozen())return '';const s=Math.ceil((S.freeze-Date.now())/1000);return `<div class="freeze">세션 불안정 · 패널 잠금 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</div>`}
@@ -730,7 +730,7 @@ function viewWeb(u,push){u=norm(u)||'remind.co.kr';if(push&&u!==S.url){S.back.pu
 
 /* ---------- 설정 ---------- */
 function viewSet(){head('설정');$('#ab').innerHTML=`<div class="pad"><div class="card" style="display:flex;justify-content:space-between;align-items:center" data-tog="snd"><div><b>소리</b><div class="muted">알림음 · 건반 · 효과음</div></div><span class="tag ${S.snd?'ok':''}">${S.snd?'켜짐':'꺼짐'}</span></div>
- <div class="card"><b>세션 안정도 ${S.stab}</b><p class="muted" style="margin-top:4px;line-height:1.6">문 패널·증거 대조·기록에서 틀릴 때마다 떨어집니다. 0이 되면 모든 패널이 3분간 잠깁니다. 진술을 깨거나 방을 열면 회복됩니다.</p></div>
+ <div class="card"><b>세션 안정도 ${S.stab}</b><p class="muted" style="margin-top:4px;line-height:1.6">문 패널·증거 대조·기록에서 틀릴 때마다 떨어집니다. 0이 되면 모든 패널이 30초간 잠깁니다. 진술을 깨거나 방을 열면 회복됩니다.</p></div>
  <div class="card"><b>세이브 코드</b><div class="save">${saveCode()}</div></div>
  <button class="btn gh" style="color:var(--red)" id="reset">처음부터 다시 하기</button></div>`;
  $('#reset').onclick=()=>{if(confirm('모든 진행을 지우고 처음부터 시작할까요?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}}
