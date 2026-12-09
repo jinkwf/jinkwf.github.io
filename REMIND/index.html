@@ -575,7 +575,7 @@ function viewJai(){head('J.ai');
  <div class="card"><b>기록</b><p class="muted" style="margin:4px 0 12px;line-height:1.6">채팅에서 J.ai가 남긴 <b>[기록어]</b>·<b>[기억조각]</b> 단어, 또는 최종 질문 뒤의 <b>세션 코드</b>를 적으세요.</p>
  <form data-form="rec" class="field"><input name="c" maxlength="20" placeholder="단어 또는 6자리" autocomplete="off" autocapitalize="off"><button class="btn ac">기록</button><div class="err"></div></form></div>
  <div class="card"><b>깨진 진술 ${nKeys()}/8</b>${LIES.map(l=>`<div class="muted" style="margin-top:8px;font-size:13px;line-height:1.5">${K(l.id)?'✓ <s>'+l.t+'</s>':(l.ch<=S.ch&&l.need()?'· ???':'· 🔒')}</div>`).join('')}</div>
- <div class="card"><b>💗 기억 조각 ${nMem()}/5</b><p class="muted" style="margin:4px 0 6px;line-height:1.6">J.ai의 거짓말은 증거로 깨지만, 기억은 <b>대화로만</b>돌아옵니다. 단말기 안에는 없어요.</p>${MEMS.map(m=>`<div style="margin-top:6px;font-size:13px">${M(m.id)?'💗 '+m.t:'<span class="muted">· ??? </span>'}</div>`).join('')}</div>
+ <div class="card"><b>💗 기억 조각 ${nMem()}/5</b><p class="muted" style="margin:4px 0 6px;line-height:1.6">J.ai의 거짓말은 증거로 깨지만, 기억은 <b>대화로만</b>돌아옵니다. 단말기 안에는 없어요.</p>${MEMS.map(m=>`<div style="margin-top:6px;font-size:13px">${M(m.id)?'💗 '+m.t:'<span class="muted">· '+(memHint(MEMS.indexOf(m))?m.t+'… — J.ai에게 물어볼 것':'???')+' </span>'}</div>`).join('')}</div>
  ${avail.some(l=>!K(l.id))?`<div class="card"><b>증거 대조 (수동)</b><p class="muted" style="margin:4px 0 10px;line-height:1.6">채팅에서 진술을 깨지 못했을 때만 쓰세요. 진술 하나를 고르고, 반박할 단서를 <b>최대 2개</b> 고릅니다. 틀리면 안정도가 크게 떨어지고, 같은 진술에 3번 틀리면 30초간 잠깁니다. <b>기억 조각은 대조로 얻을 수 없습니다.</b></p><button class="btn gh" data-fbopen="1">증거 대조 열기</button></div>`:''}
  <div class="card"><b>세이브 코드</b><p class="muted" style="margin-top:4px;line-height:1.6">채팅이 길어져 J.ai가 진행을 헷갈리면, 이 코드를 채팅에 붙여 넣으세요.</p><div class="save">${saveCode()}</div><button class="btn gh" style="margin-top:8px;height:40px" data-cp="${saveCode()}">복사</button></div>
  </div>`}
@@ -807,6 +807,7 @@ function k5(a){if(!K5)return;
   K5.seq=[];drawK5()}}
 function key5(i){if(!K5||K5.seq.length>=7)return;note(i);K5.seq.push(i);drawK5()}
 
+function memHint(i){return K(i<2?'J4':'J7')}
 /* ---------- 보관함 ---------- */
 function fragHTML(k){const F={
  g1:`<div class="frag"><div class="fh">조각 · 바다 사진<span class="tag">하얀 방</span></div><img src="${PURL}" style="width:100%;display:block" alt=""><div class="fb" style="padding-top:12px">두 사람이 손을 잡고 바다를 보고 있다. 옆 사람의 얼굴만 <b>긁혀 있다.</b><br><span class="muted">사진 어디에도 날짜는 없다. 언제였을까.</span></div></div>`,
@@ -817,7 +818,7 @@ function fragHTML(k){const F={
  g7:`<div class="frag"><div class="fh">조각 · 마지막 아침<span class="tag">카페</span></div><div class="fb">데리러 옴 → 주문·계산 → 노래 → 셋째 음에서 멈춤 → 비 → 응급실.<br><span class="muted">그날 아침이, 처음으로 순서대로 놓였다.</span></div></div>`,
  g5:`<div class="frag"><div class="fh">조각 · 당신의 노래<span class="tag">바다</span></div><div class="fb">미 솔 <b>솔</b> 솔 미 레 도. 셋째 음을 한 칸 낮춘, 틀린 노래. 이 방은 정확한 노래가 아니라 <b>당신의 노래</b>에 열렸다.</div></div>`};return F[k]||''}
 function viewVault(){head('보관함');const fs=GK.filter(k=>S.won[k]);
- $('#ab').innerHTML=`<div class="pad"><div class="album"><div class="fh" style="padding:0 0 8px"><b>💗 기억 앨범 ${nMem()}/5</b></div><p class="muted" style="font-size:12.5px;margin-bottom:10px">J.ai와 나눈 대화에서만 돌아오는 기억들.</p><div class="albgrid">${MEMS.map((m,i)=>M(m.id)?`<div class="alb on" data-mem="${m.id}"><small>#${i+1}</small><b>${m.t}</b></div>`:`<div class="alb"><small>#${i+1}</small><b>?</b></div>`).join('')}</div></div>
+ $('#ab').innerHTML=`<div class="pad"><div class="album"><div class="fh" style="padding:0 0 8px"><b>💗 기억 앨범 ${nMem()}/5</b></div><p class="muted" style="font-size:12.5px;margin-bottom:10px">J.ai와 나눈 대화에서만 돌아오는 기억들.</p><div class="albgrid">${MEMS.map((m,i)=>M(m.id)?`<div class="alb on" data-mem="${m.id}"><small>#${i+1}</small><b>${m.t}</b></div>`:`<div class="alb"><small>#${i+1}</small><b>${memHint(i)?m.t+'?':'?'}</b></div>`).join('')}</div></div>
  <p class="muted" style="margin:16px 0 10px">검증 조각 ${fs.length}/7</p>${fs.map(fragHTML).join('')||'<div class="card muted">아직 보관된 조각이 없습니다.</div>'}</div>`}
 function openMem(id){const m=MEMS.find(x=>x.id===id);$('#sheetIn').innerHTML=`<div class="sh"><b>기억 조각 · ${m.t}</b><button class="x">✕</button></div><div class="memcard light"><p>${m.d}</p></div>`;$('#sheet').classList.add('on')}
 
