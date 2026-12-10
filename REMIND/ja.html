@@ -281,6 +281,19 @@ button,input{font:inherit;color:inherit}
 .albgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.alb{aspect-ratio:3/4;border-radius:10px;background:#efe6d6;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b8a888;font-size:11px;text-align:center;padding:4px}
 .alb.on{background:linear-gradient(160deg,#ffd9b5,#ffb38a);color:#3a2a20;cursor:pointer}.alb small{font-size:10px;opacity:.7}.alb b{font-family:'Noto Serif JP','Noto Serif KR',serif;font-size:12px}
 .clue.used{background:#eef8f2}.clue .ok{color:#1f8a5b}
+
+.nv-top{background:#2f6df6;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline}
+.nv-top b{font-weight:800;letter-spacing:.06em}.nv-top span{font-size:12px;opacity:.85}
+.nv-logo{font-size:40px;font-weight:800;letter-spacing:.1em;color:#2f6df6;text-align:center;margin:10px 0 16px}
+.nv-s{display:flex;border:2px solid #2f6df6;border-radius:24px;overflow:hidden;background:#fff}
+.nv-s input{flex:1;border:0;padding:11px 16px;font-size:15px;outline:0;background:transparent;color:#111}
+.nv-s button{border:0;background:#2f6df6;color:#fff;width:48px;font-size:18px}
+.nv-tr{display:grid;gap:6px}.nv-tr span{padding:9px 12px;background:#f3f5fa;border-radius:10px;font-size:14px;cursor:pointer}.nv-tr b{color:#2f6df6;margin-right:6px}
+.nv-r{padding:12px 2px;border-bottom:1px solid #e8ebf2;cursor:pointer}.nv-r small{color:#1f8a5b;font-size:11px}.nv-r b{display:block;color:#1a44b8;margin:2px 0 4px;font-size:15px}.nv-r p{font-size:13px;color:#555;line-height:1.5}
+.nv-rv{padding:12px 2px;border-bottom:1px solid #e8ebf2}.nv-rv p{font-size:13.5px;line-height:1.6;margin-top:4px}
+.nv-wx{display:flex;justify-content:space-between;margin-top:12px;text-align:center}.nv-wx div{display:grid;gap:4px}.nv-wx span{font-size:22px}.nv-wx small{font-size:11px;color:#888}
+.nv-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#c9cfff,#6b7cff);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.nv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}.nv-grid div{aspect-ratio:1;background:#1b1e27;color:#cfd4de;display:flex;flex-direction:column;justify-content:space-between;padding:8px;border-radius:6px}.nv-grid span{font-size:10px;opacity:.6}.nv-grid p{font-size:12px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -309,7 +322,7 @@ button,input{font:inherit;color:inherit}
 const $=s=>document.querySelector(s);
 const fnv=s=>{let h=0x811c9dc5;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
 const KEY='remind_v4';
-const DEF=()=>({mem:{},used:[],pages:[],intro:false,ch:1,cur:1,clues:[],won:{},keys:{},locks:{},wrong:{},taps:{},stab:100,freeze:0,fails:{},fb:{},codes:{},net:false,my:false,blog:false,end:null,t0:0,snd:true,assist:false,loop:37,url:'remind.co.kr',back:[],scenes:{}});
+const DEF=()=>({mem:{},used:[],pages:[],intro:false,ch:1,cur:1,clues:[],won:{},keys:{},locks:{},wrong:{},taps:{},stab:100,freeze:0,fails:{},fb:{},codes:{},net:false,my:false,blog:false,end:null,t0:0,snd:true,assist:false,loop:37,url:'naru.kr',back:[],scenes:{}});
 let S=DEF();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -378,6 +391,11 @@ const CL=[
  ['pair','消された顔のペア','消された顔のカードのペアは — 声の波形だった。'],
  ['voice','J.aiの音声出力経路','ログ:J.aiの音声 = 保護者 seo.j のリアルタイム音声(変調)。'],
  ['recording','作業室の録音ファイル','「君の歌.wav」 — 三つ目の音で笑い声が混じる。'],
+ ['hosp','ハンビッ大学病院 面会案内','神経科病棟の保護者面会は06:30から。登録保護者1名 — 2026.11.01登録、毎日入館記録あり。'],
+ ['tuner','ソ・ジェイ ピアノ調律','望遠洞の作業室。「すべての調律はA=440のひとつの音から始まります。」調律師ソ・ジェイ。'],
+ ['sns','@a440_jae','「11.02 もう一度、朝。」その日から毎日06:58に上がる写真一枚 — 同じ端末の画面。'],
+ ['review','カフェ朝凪のレビュー','「3月2日の朝、窓際のお客さんが歌いながら倒れました。一緒に来た方がずっと名前を呼んでいました。」'],
+ ['weather','3月2日 麻浦区の天気','07:20頃から急なにわか雨。傘の貸出が急増。'],
  ['jdiary','調律師の日誌','ソ・ジェイの非公開ブログ。37日分の朝。'],
  ['cups','二つのカップ','バニララテは半分残り、アメリカーノは空。'],
  ['counter','レシートの原本','2026.03.02 (月) 07:12。破れていない原本。'],
@@ -394,18 +412,18 @@ const CLM=Object.fromEntries(CL.map(c=>[c[0],c]));
 function clue(id){if(S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('新しい手がかり — '+c[1],'手がかり手帳','✎')}renderHomeIf()}
 const has=id=>S.clues.includes(id);
 function useC(ids){}
-const USE={clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
+const USE={hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
 const isUsed=id=>!!(USE[id]&&USE[id]());
 
 /* ---------- 진술(거짓말) ---------- */
 const LIES=[
  {id:'J1',ch:1,need:()=>true,t:'「今日がこの部屋の最初の朝です。」',kw:'8068784a|8af0562f|d69cc1b4|8af0562f|f8f03288',w:'zgTJ4IUJ0UUJxgTJEhTJ1UUJ5gTJ4IUJ0UUJ',ev:[['tally'],['clock','rain']],eff:'ログアプリが開きました。'},
- {id:'J2',ch:1,need:()=>S.won.g2,t:'「そのレシートはシステムが作った任意のデータです。」',kw:'c8f674b3|5dd38470|5d19cc09',w:'4gTJzgTJzUUJDJUJzgTJzUUJ3IUJygTJzUUJDFUJzgTJzUUJ',ev:[['receipt']],eff:'内部ネットへの接続が許可されました。'},
- {id:'J3',ch:2,need:()=>true,t:'「この病室には誰も面会に来ていません。」',kw:'63e6ebc3|d7917c78',w:'1gTJwgTJ4UUJ3IUJEFUJ4UUJElTJGJUJ0UUJ',ev:[['chair'],['visitlog']],eff:'内部ネットに保護者メニューが現れました。'},
+ {id:'J2',ch:1,need:()=>S.won.g2,t:'「そのレシートはシステムが作った任意のデータです。」',kw:'c8f674b3|5dd38470|5d19cc09',w:'4gTJzgTJzUUJDJUJzgTJzUUJ3IUJygTJzUUJDFUJzgTJzUUJ',ev:[['receipt']],eff:'インターネット接続が許可されました。'},
+ {id:'J3',ch:2,need:()=>true,t:'「この病室には誰も面会に来ていません。」',kw:'63e6ebc3|d7917c78',w:'1gTJwgTJ4UUJ3IUJEFUJ4UUJElTJGJUJ0UUJ',ev:[['chair'],['visitlog'],['hosp']],eff:'RE:MINDサイトに保護者メニューが現れました。'},
  {id:'J4',ch:2,need:()=>true,t:'「あなたは今目覚めたところです。ここは回復室です。」',kw:'9516c5ee|c036e283|70bd541b',w:'2IUJ2gTJ2UUJ4kTJ4EUJ4UUJ',ev:[['mirror','patient'],['patient','rmid']],eff:'記憶のダンジョンが開きました。'},
- {id:'J5',ch:3,need:()=>true,t:'「私は音楽を知りません。音叉はただの飾りです。」',kw:'555d9e23|65ef21d6',w:'zIUJGlTJ5UUJ2kTJBJUJ2UUJBJUJGlTJ1UUJ',ev:[['fork','tfstand']],eff:'ピアノの蓋が開きました。'},
- {id:'J6',ch:3,need:()=>true,t:'「このプロトコルは病院が自動で実行したものです。」',kw:'10f254c8|8a661bb9|1c3ec844|656a030d',w:'4gTJDlTJ2UUJwgTJ4IUJ0UUJxgTJEhTJ1UUJ',ev:[['calendar'],['applicant']],eff:'調律師の日誌が開きました。'},
- {id:'J7',ch:4,need:()=>S.won.g4,t:'「私は人間ではありません。AIです。」',kw:'b6ef5f2d|45f6b7cc|844863e|7707a1a7',w:'0EUJygTJzUUJ3EUJygTJzUUJ4IUJygTJzUUJ',ev:[['pair','voice'],['pair','cups'],['pair','assist'],['pair','jdiary']],eff:'歌の部屋が開きました。'},
+ {id:'J5',ch:3,need:()=>true,t:'「私は音楽を知りません。音叉はただの飾りです。」',kw:'555d9e23|65ef21d6',w:'zIUJGlTJ5UUJ2kTJBJUJ2UUJBJUJGlTJ1UUJ',ev:[['fork','tfstand'],['fork','tuner']],eff:'ピアノの蓋が開きました。'},
+ {id:'J6',ch:3,need:()=>true,t:'「このプロトコルは病院が自動で実行したものです。」',kw:'10f254c8|8a661bb9|1c3ec844|656a030d',w:'4gTJDlTJ2UUJwgTJ4IUJ0UUJxgTJEhTJ1UUJ',ev:[['calendar'],['applicant'],['sns']],eff:'調律師の日誌が開きました。'},
+ {id:'J7',ch:4,need:()=>S.won.g4,t:'「私は人間ではありません。AIです。」',kw:'b6ef5f2d|45f6b7cc|844863e|7707a1a7',w:'0EUJygTJzUUJ3EUJygTJzUUJ4IUJygTJzUUJ',ev:[['pair','voice'],['pair','cups'],['pair','assist'],['pair','jdiary'],['pair','sns']],eff:'歌の部屋が開きました。'},
  {id:'J8',ch:5,need:()=>true,t:'「あなたは何も言葉を残していません。」',kw:'b644e8a1|189ee208|4f6ac870',w:'ElTJDlTJ2UUJ',ev:[['will'],['dontcall']],eff:'最終質問の準備ができました。'}
 ];
 const LIEUSE={J1:['tally','clock','rain'],J2:['receipt'],J3:['chair','visitlog'],J4:['mirror','patient','rmid'],J5:['fork','tfstand'],J6:['calendar','applicant'],J7:['pair','voice','cups','assist'],J8:['will','dontcall']};
@@ -477,7 +495,7 @@ const APPS=[
  {id:'jai',n:'J.ai',bg:'linear-gradient(145deg,#5b6cff,#8b5cff)',ic:'J'},
  {id:'tests',n:'検証',bg:'linear-gradient(145deg,#3a4260,#5a6488)',ic:'✓'},
  {id:'vault',n:'保管庫',bg:'linear-gradient(145deg,#ffb38a,#ff7f6b)',ic:'◐'},
- {id:'web',n:'内部ネット',bg:'linear-gradient(145deg,#3fb6a8,#2a8a9e)',ic:'◎'},
+ {id:'web',n:'インターネット',bg:'linear-gradient(145deg,#3fb6a8,#2a8a9e)',ic:'◎'},
  {id:'log',n:'ログ',bg:'#14161d',ic:'≡'},
  {id:'note',n:'手帳',bg:'linear-gradient(145deg,#ffd76a,#f4b740)',ic:'✎'},
  {id:'set',n:'設定',bg:'#8a91a1',ic:'⚙'}
@@ -500,7 +518,7 @@ function showHome(){$('#app').classList.remove('on');$('#home').classList.add('o
 function openApp(id){
  sfx('tap');
  if(id==='note'){openClues();return}
- if(id==='web'&&!S.net){toast('内部ネットへの接続権限がありません。','RE:MIND','🔒');sfx('err');return}
+ if(id==='web'&&!S.net){toast('インターネット接続の権限がありません。','RE:MIND','🔒');sfx('err');return}
  if(id==='log'&&!K('J1')){toast('ログの閲覧権限がありません。','RE:MIND','🔒');sfx('err');return}
  $('#home').classList.remove('on');$('#app').classList.add('on');
  ({map:viewMap,room:viewRoom,jai:viewJai,tests:viewTests,vault:viewVault,web:()=>viewWeb(S.url),log:viewLog,set:viewSet})[id]();
@@ -870,9 +888,48 @@ W['blog.naru.kr/a440']=()=>{if(!K('J6'))return null;
  clue('jdiary');const P=[['03.02','7時に迎えに行った。君はバニララテ、シロップ半分。俺はいつものアメリカーノ。'],['11.02 · #1','初めて見る目だった。君は俺に敬語で挨拶した。'],['11.05 · #4','レシートを入れた。日付は破った。あの日を君が先に思い出してくれることを願って。'],['11.12 · #11','秘書のふりをすることにした。規定上、名前を言えば終わる。J.ai — 君が「ジェイのAI?」って笑うかと思って。君は笑わなかった。'],['11.21 · #20','毎朝Aを二回合わせる。作業室のピアノと、この端末の前の俺。'],['12.07 · #36','今日、君は「人間です」と言った。扉が開いて、君は消えた。'],['12.08 · #37','君が残した指示を読み返した。わかってる。わかっててつけた。今日は言おうか。言ったら終わるのに。']];
  return `<div class="blog-top"><b>調律師の日誌</b><div style="font-size:12px;opacity:.7;margin-top:4px">seo.j · 記事38件</div></div>${P.reverse().map(p=>`<div class="post"><div class="d">${p[0]}</div><p>${p[1]}</p></div>`).join('')}`};
 function norm(u){return (u||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'')}
-function viewWeb(u,push){u=norm(u)||'remind.co.kr';if(push&&u!==S.url){S.back.push(S.url);if(S.back.length>30)S.back.shift()}S.url=u;save();head('内部ネット');
- const pg=W[u]?W[u]():null;
- $('#ab').innerHTML=`<div class="wbar"><button data-wback="1">‹</button><form data-form="url"><input name="u" value="${esc(u)}" autocomplete="off" autocapitalize="off" spellcheck="false"></form><button data-go="remind.co.kr">⌂</button></div><div class="wp fadein">${pg||`<div class="pad" style="padding-top:50px;text-align:center"><div style="font-size:42px;color:#cfd4de;font-weight:700">404</div><b>見つからないアドレス</b><p class="muted" style="margin-top:8px;word-break:break-all">${esc(u)}</p></div>`}</div>`}
+function viewWeb(u,push){u=norm(u)||'naru.kr';if(push&&u!==S.url){S.back.push(S.url);if(S.back.length>30)S.back.shift()}S.url=u;save();head('インターネット');
+ const pg=W[u]?W[u]():u.startsWith('naru.kr/search')?searchPage(u):null;
+ $('#ab').innerHTML=`<div class="wbar"><button data-wback="1">‹</button><form data-form="url"><input name="u" value="${esc(u.startsWith('naru.kr/search')?decodeURIComponent(u):u)}" autocomplete="off" autocapitalize="off" spellcheck="false"></form><button data-go="naru.kr">⌂</button></div><div class="wp fadein">${pg||`<div class="pad" style="padding-top:50px;text-align:center"><div style="font-size:42px;color:#cfd4de;font-weight:700">404</div><b>見つからないアドレス</b><p class="muted" style="margin-top:8px;word-break:break-all">${esc(u)}</p><div style="max-width:260px;margin:0 auto">${realLink('',u)}</div></div>`}</div>`}
+
+/* ---------- 인터넷 (검색 포털 + 가짜 사이트) ---------- */
+const nvTop=(sub)=>`<div class="nv-top"><b data-go="naru.kr" style="cursor:pointer">NARU</b><span>${sub||''}</span></div>`;
+const SR=[
+ {u:'remind.co.kr',t:'RE:MIND — 記憶は残る',d:'愛する人の記憶を保存し、いつでもまた会えるように。',k:['remind','リマインド','再会','記憶保存','記憶 保存']},
+ {u:'remind.co.kr/protocol',t:'再会プロトコル利用規定 v3',d:'セッションは毎日06:58に始まり、最終検証を通過できなければ04:00に初期化されます。',k:['規定','プロトコル','リセット','再会']},
+ {u:'remind.co.kr/faq',t:'RE:MIND よくある質問',d:'補助インターフェースは嘘をつきますか? · 本人の指示事項は?',k:['faq','質問','嘘','指示']},
+ {u:'today-sinmun.kr/2026/1201/remind',t:'今日新聞 · 「仮想再会」サービス、24時間ごとに初期化されるその人',d:'大半は最後の質問に「人間」と答える。',k:['記事','ニュース','仮想 再会','仮想再会','リセット','今日新聞']},
+ {u:'hanbit-hosp.kr',t:'ハンビッ大学病院 · 神経科病棟 面会案内',d:'保護者面会は06:30から。長期入院患者の登録保護者のご案内。',k:['ハンビッ','病院','面会','神経科','312','入院']},
+ {u:'map.naru.kr/achimgyeol',t:'カフェ朝凪 望遠店 · レビュー128件',d:'窓際の席がすてきな小さなカフェ。バニララテのシロップ調節可。',k:['朝凪','カフェ','望遠','レビュー','バニラ','ラテ']},
+ {u:'weather.naru.kr/20260302',t:'2026年3月2日 ソウル麻浦区の天気',d:'晴れ、07:20頃から急なにわか雨。',k:['天気','3月2日','3月 2日','0302','にわか雨','麻浦','雨']},
+ {u:'remind.co.kr/my',t:'RE:MIND 保護者ログイン',d:'再会プロトコルを申請した保護者アカウントでログインしてください。',k:['保護者','ログイン'],need:()=>K('J3')},
+ {u:'seo-tuning.kr',t:'ソ・ジェイ ピアノ調律 · 望遠洞',d:'アップライト・グランドの調律、整音。すべての調律はA=440から始まります。',k:['調律','ピアノ','a440','440','望遠洞','ソ・ジェイ','ジェイ','調律師'],need:()=>K('J4')},
+ {u:'tunegram.com/a440_jae',t:'@a440_jae · tunegram',d:'投稿38件 · 「11.02 もう一度、朝。」',k:['a440','ソ・ジェイ','ジェイ','seo.j','調律師','tunegram'],need:()=>K('J5')},
+ {u:'blog.naru.kr/a440',t:'調律師の日誌(非公開)',d:'seo.jのブログ',k:['日誌','ブログ','seo.j','a440','調律師'],need:()=>K('J6')},
+];
+function realLink(q,url){const h=url?('https://'+url):('https://www.google.com/search?q='+encodeURIComponent(q));return `<a class="btn gh" href="${h}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:14px;text-decoration:none">🌐 ${url?'本物のインターネットで開く':'本物のインターネットで検索'} ↗</a>`}
+function toUrl(v){v=(v||'').trim();if(!v)return 'naru.kr';if(/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(v.replace(/^https?:\/\//i,'')))return v;return 'naru.kr/search?q='+encodeURIComponent(v)}
+function srchForm(q){return `<form data-form="srch" class="nv-s"><input name="q" value="${esc(q||'')}" placeholder="検索ワードを入力" autocomplete="off" autocapitalize="off"><button>⌕</button></form>`}
+W['naru.kr']=()=>`${nvTop()}<div class="pad" style="padding-top:26px"><div class="nv-logo">NARU</div>${srchForm('')}
+ <p class="muted" style="margin:16px 0 8px">急上昇ワード</p><div class="nv-tr">${['仮想再会','ハンビッ大学病院','望遠洞 カフェ','3月2日 天気','ピアノ調律'].map((x,i)=>`<span data-go="naru.kr/search?q=${encodeURIComponent(x)}"><b>${i+1}</b> ${x}</span>`).join('')}</div>
+ <p class="muted" style="margin-top:18px;font-size:12px;line-height:1.6">アドレスを直接入力するか、何でも検索してみてください。この世界にないものは本物のインターネットにつながります。</p></div>`;
+function searchPage(u){const q=decodeURIComponent((u.split('q=')[1]||'')).trim();const n=q.toLowerCase().replace(/\s/g,'');
+ const hit=n.length<1?[]:SR.filter(r=>(!r.need||r.need())&&r.k.some(k=>{k=k.toLowerCase().replace(/\s/g,'');return n.includes(k)||(n.length>=2&&k.includes(n))}));
+ return `${nvTop('検索')}<div class="pad">${srchForm(q)}<p class="muted" style="margin:12px 0 4px">‘${esc(q)}」の検索結果 ${hit.length}件</p>
+ ${hit.map(r=>`<div class="nv-r" data-go="${r.u}"><small>${r.u}</small><b>${r.t}</b><p>${r.d}</p></div>`).join('')||'<div class="card"><p class="muted">この世界では何も見つかりませんでした。</p></div>'}${realLink(q)}</div>`}
+W['hanbit-hosp.kr']=()=>{clue('hosp');return `<div class="nv-top" style="background:#1f6f8b"><b>ハンビッ大学病院</b><span>HANBIT UNIVERSITY HOSPITAL</span></div><div class="doc"><div class="h1">神経科病棟 面会案内</div>
+ <p>長期入院患者の保護者面会は <b>毎日06:30から</b> 可能です。病棟への出入りは事前登録した保護者1名に限られます。</p>
+ <div class="card" style="margin-top:12px"><b>312号室 · 登録保護者1名</b><p class="muted" style="margin-top:6px;line-height:1.7">2026.11.01登録 · 入館記録:11.02から毎日06:30<br>※ 保護者の氏名は個人情報保護のため表示していません。</p></div>
+ <p class="muted" style="margin-top:12px">面会の方は手指を消毒してから入室してください。意識のない患者さんにも話しかけることは助けになります。</p></div>`};
+W['map.naru.kr/achimgyeol']=()=>{clue('review');const R=[['★★★★★','2026.11.20','窓際の席は日当たりがいいです。バニララテをシロップ半分でと頼むとしてくれます。'],['★★★★☆','2026.03.02','今朝、窓際に座ったお客さんが歌っている途中で倒れました。一緒に来た方が救急車が来るまでずっと名前を呼んでいました。二人とも無事でありますように。'],['★★★★★','2025.12.24','静かで温かいです。隅に古いアップライトピアノがあります。'],['★★★★★','2024.04.13','ピアノ調律の日に寄ったら、調律師さんがあるお客さんの歌に笑っていました。']];
+ return `${nvTop('地図')}<div class="pad"><div class="card"><b>カフェ朝凪 望遠店</b><p class="muted" style="margin-top:4px">ソウル市麻浦区 望遠路37 · 営業 07:00–21:00</p></div>${R.map(r=>`<div class="nv-rv"><div><span style="color:#e0a400">${r[0]}</span> <small class="muted">${r[1]}</small></div><p>${r[2]}</p></div>`).join('')}</div>`};
+W['weather.naru.kr/20260302']=()=>{clue('weather');return `${nvTop('天気')}<div class="pad"><div class="card"><b>2026年3月2日(月) · ソウル麻浦区</b><div class="nv-wx">${[['6時','☀','4°'],['7時','☀','5°'],['7時20分','🌧','5°'],['8時','🌧','6°'],['9時','☁','7°']].map(x=>`<div><small>${x[0]}</small><span>${x[1]}</span><b>${x[2]}</b></div>`).join('')}</div><p class="muted" style="margin-top:10px;line-height:1.6">晴れていた空から07:20頃に急なにわか雨。望遠洞一帯で傘の貸出が急増。</p></div></div>`};
+W['seo-tuning.kr']=()=>{if(!K('J4'))return null;clue('tuner');return `<div class="nv-top" style="background:#3b3127"><b>ソ・ジェイ ピアノ調律</b><span>望遠洞の作業室</span></div><div class="doc"><div class="h1" style="font-family:'Noto Serif JP','Noto Serif KR',serif">すべての調律はA=440のひとつの音から始まります。</div>
+ <p>アップライト・グランドピアノの調律、整音、整調。作業室のピアノの上には、いつも音叉をひとつ立てています。</p>
+ <div class="card" style="margin-top:12px"><b>お知らせ</b><p class="muted" style="margin-top:6px;line-height:1.7">2026年3月から出張調律を休んでいます。<br>朝7時より前は連絡が難しいです。</p></div></div>`};
+W['tunegram.com/a440_jae']=()=>{if(!K('J5'))return null;clue('sns');const P=[['12.08','#37'],['12.07','#36'],['11.12','#11 — 今日も笑わなかった'],['11.02','もう一度、朝。'],['03.02','—'],['—','海の写真一枚']];
+ return `<div class="nv-top" style="background:#111"><b>tunegram</b><span>@a440_jae</span></div><div class="pad"><div class="card" style="display:flex;gap:12px;align-items:center"><div class="nv-av">A</div><div><b>a440_jae</b><p class="muted" style="font-size:12px;margin-top:3px">ピアノ調律 · 望遠 · 投稿38件</p></div></div>
+ <div class="nv-grid">${P.map(p=>`<div><span>${p[0]}</span><p>${p[1]}</p></div>`).join('')}</div><p class="muted" style="margin-top:10px;font-size:12px;line-height:1.6">11.02から毎日06:58に上がった写真は、すべて同じ端末の画面だ。</p></div>`};
 
 /* ---------- 설정 ---------- */
 function viewSet(){head('設定');$('#ab').innerHTML=`<div class="pad"><div class="card" style="display:flex;justify-content:space-between;align-items:center" data-tog="snd"><div><b>サウンド</b><div class="muted">通知音 · 鍵盤 · 効果音</div></div><span class="tag ${S.snd?'ok':''}">${S.snd?'オン':'オフ'}</span></div>
@@ -942,7 +999,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const k=f.dataset.form,d=Object.fromEntries(new FormData(f)),err=m=>{const x=f.querySelector('.err');if(x)x.textContent=m};
  if(k==='lock'){const r=tryLock(f.dataset.k,d.c);if(r==='bad'){lockView(f.dataset.k);const e2=$('#ab .err');if(e2)e2.textContent='開きません。'}else if(r!=='ok')err(r);return}
  if(k==='rec'){const r=doRec(d.c);if(r==='ok'){viewJai()}else if(r!=='end')err(r);return}
- if(k==='url'){viewWeb(d.u,true);return}
+ if(k==='url'||k==='srch'){viewWeb(toUrl(k==='url'?d.u:d.q),true);return}
  if(k==='my'){if(fnv((d.id||'').trim().toLowerCase()+'|'+(d.pw||'').trim().toLowerCase())==='5d0932f'){S.my=true;save();viewWeb('remind.co.kr/my')}else{sfx('err');hurt(3);err('IDまたはパスワードが正しくありません。')}return}
  if(k==='blog'){if(fnv((d.pw||'').replace(/\D/g,''))==='ccacfa5f'){S.blog=true;save();viewWeb('blog.naru.kr/a440')}else{sfx('err');hurt(3);err('パスワードが正しくありません。')}return}
 });
