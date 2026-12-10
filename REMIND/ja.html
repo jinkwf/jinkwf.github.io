@@ -294,6 +294,15 @@ button,input{font:inherit;color:inherit}
 .nv-wx{display:flex;justify-content:space-between;margin-top:12px;text-align:center}.nv-wx div{display:grid;gap:4px}.nv-wx span{font-size:22px}.nv-wx small{font-size:11px;color:#888}
 .nv-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#c9cfff,#6b7cff);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
 .nv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}.nv-grid div{aspect-ratio:1;background:#1b1e27;color:#cfd4de;display:flex;flex-direction:column;justify-content:space-between;padding:8px;border-radius:6px}.nv-grid span{font-size:10px;opacity:.6}.nv-grid p{font-size:12px;line-height:1.4}
+
+.pkeys{position:relative;display:flex;height:160px;margin:16px 0;border-radius:4px 4px 12px 12px;overflow:hidden;background:#1a1d26;padding:6px 4px 4px;gap:3px;box-shadow:0 10px 24px rgba(20,24,40,.25)}
+.pkeys button{flex:1;position:relative;border:0;border-radius:0 0 8px 8px;background:linear-gradient(#fff 80%,#eef0f5);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;transition:background .35s,transform .08s,box-shadow .35s;box-shadow:inset 0 -4px 0 #d6dae4}
+.pkeys button i{font-style:normal;font-size:12px;color:#8a90a0;transition:color .35s}
+.pkeys button:active,.pkeys button.hit{background:var(--c);transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),0 0 18px var(--c);transition:background 0s,transform .05s}
+.pkeys button:active i,.pkeys button.hit i{color:#fff;font-weight:700}
+.pkeys .bk{position:absolute;top:6px;width:8.4%;height:58%;background:linear-gradient(#2a2e3a,#0f1117);border-radius:0 0 5px 5px;pointer-events:none;box-shadow:0 3px 4px rgba(0,0,0,.4)}
+.nc{display:inline-block;min-width:30px;padding:5px 8px;margin:3px 2px;border-radius:9px;background:var(--c);color:#fff;font-size:14px;font-weight:600;letter-spacing:0;animation:ncin .25s ease}
+@keyframes ncin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -813,18 +822,20 @@ function g7ok(){if(!G7)return;const ans='abcdef';const right=G7.pick.filter((x,i
 const NN=['ド','レ','ミ','ファ','ソ','ラ','シ','ド'];const MEL=[2,4,5,4,2,1,0],OFF=[2,4,4,4,2,1,0];let K5=null;
 function g5(){gameHead('g5');if(S.won.g5){won('g5',fragHTML('g5'));return}K5={seq:[],msg:'七つの音。楽譜ではなく、あなたの歌を。'};drawK5()}
 function drawK5(){$('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>歌の部屋</b><button class="btn gh" style="width:auto;height:34px;padding:0 12px;font-size:13px" data-k5="listen">♪ 楽譜どおりに聴く</button></div>
- <div class="card"><div class="seq">${K5.seq.map(i=>NN[i]).join(' ')||'　'}</div><div class="muted" style="text-align:center">${K5.seq.length}/7</div></div>
- <div class="keys">${NN.map((n,i)=>`<button data-key="${i}">${n}</button>`).join('')}</div>
+ <div class="card"><div class="seq">${K5.seq.map(i=>`<span class="nc" style="--c:${KC[i]}">${NN[i]}</span>`).join('')||'　'}</div><div class="muted" style="text-align:center">${K5.seq.length}/7</div></div>
+ <div class="pkeys">${NN.map((n,i)=>`<button data-key="${i}" style="--c:${KC[i]}"><i>${n}</i></button>`).join('')}${[0,1,3,4,5].map(j=>`<span class="bk" style="left:calc(${(j+1)*12.5}% - 4.2%)"></span>`).join('')}</div>
  <div style="display:flex;gap:8px"><button class="btn gh" data-k5="clr">消す</button><button class="btn ac" data-k5="ok" ${K5.seq.length===7?'':'disabled'}>演奏を確認</button></div>
  <div class="res" style="font-weight:500;font-size:14px;line-height:1.6">${K5.msg}</div></div>`}
 function k5(a){if(!K5)return;
- if(a==='listen'){MEL.forEach((n,i)=>note(n,i*.42));return}
+ if(a==='listen'){MEL.forEach((n,i)=>{note(n,i*.42);setTimeout(()=>flashKey(n),i*420)});return}
  if(a==='clr'){K5.seq=[];K5.msg='';drawK5();return}
  if(a==='ok'){const s=K5.seq.join('');
-  if(s===OFF.join('')){OFF.forEach((n,i)=>note(n,i*.42));K5.msg='…';drawK5();setTimeout(()=>{K5=null;won('g5',fragHTML('g5'));clue('song');useC(['song','original','recording','shell','laugh'])},3100);return}
+  if(s===OFF.join('')){K5.msg='…';drawK5();OFF.forEach((n,i)=>{note(n,i*.42);setTimeout(()=>flashKey(n),i*420)});setTimeout(()=>{K5=null;won('g5',fragHTML('g5'));clue('song');useC(['song','original','recording','shell','laugh'])},3100);return}
   if(s===MEL.join('')){K5.msg='正確な音です。<br><b>でもこれは、あなたが歌っていた歌ではありません。</b>';clue('original');sfx('err')}else{K5.msg='その歌ではありません。';sfx('err');hurt(4)}
   K5.seq=[];drawK5()}}
-function key5(i){if(!K5||K5.seq.length>=7)return;note(i);K5.seq.push(i);drawK5()}
+function key5(i){if(!K5||K5.seq.length>=7)return;note(i);K5.seq.push(i);drawK5();flashKey(i)}
+const KC=['#e5484d','#f08a24','#f2c230','#3fb950','#22a6a0','#4c6fff','#9b5cf6','#e5484d'];
+function flashKey(i){const b=document.querySelector('.pkeys [data-key="'+i+'"]');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('hit'),380)}
 
 function memHint(i){return K(i<2?'J4':'J7')}
 /* ---------- 보관함 ---------- */
