@@ -349,14 +349,14 @@ const CL=[
  ['clock','06:59의 시계','벽시계는 06:59에서 멈춰 있다. 초침은 도는데 분침이 넘어가지 않는다.'],
  ['rain','같은 자리의 빗방울','빗방울이 같은 자리에, 같은 순서로 떨어진다.'],
  ['mirror','비어 있는 거울','거울 속 방에는 아무도 없다.'],
- ['tally','서랍 속 36개의 줄','서랍 안쪽 나무판, 손톱으로 그은 줄 36개.'],
+ ['tally','서랍 속 빽빽한 줄','서랍 안쪽 나무판. 손톱으로 그은 줄이 겹치고 번져, 몇 개인지 셀 수 없다.'],
  ['fork','소리굽쇠 A=440','베개 밑의 소리굽쇠. 손잡이에 A = 440Hz.'],
  ['photo','긁힌 얼굴의 바다 사진','두 사람이 손을 잡고 있다. 옆 사람의 얼굴만 긁혀 있다. 날짜는 없다.'],
  ['receipt','찢긴 영수증','2026.03.▒▒ 07:12 · 바닐라라떼(시럽 추가·반) · 아메리카노(HOT). 하단: 보호자 단말 업로드.'],
  ['assist','보조 개입 감지','주사위 검증 중 누군가 시스템 주사위를 낮췄다.'],
  ['attempt','Attempt #37','로그: 오늘은 37번째 세션이다.'],
  ['fail36','#36 “사람입니다”','어제의 나는 최종 질문에 “사람입니다”라고 답했다.'],
- ['rmid','복원 대상 RM-260302','단말기는 나를 이름 대신 번호로 부른다.'],
+ ['rmid','복원 대상 RM-26····','단말기는 나를 이름 대신 번호로 부른다. 뒷자리는 접근 권한 밖이다.'],
  ['admin','관리자 seo.j','로그 관리자 계정. 지정 보호자.'],
  ['protocol','재회 프로토콜 규정','보호자는 세션 중 신원을 밝힐 수 없다. 보조 인터페이스는 사실과 다른 안내를 할 수 있다.'],
  ['question','최종 질문','“당신은 사람입니까?” 기억임을 인정하면 세션이 안정된다.'],
@@ -368,9 +368,9 @@ const CL=[
  ['laugh','재이가 웃은 이유','“노래하는데 재이가 또 웃었다. 왜 웃는지는 끝까지 말 안 해 줬다.”'],
  ['erased','제외한 기억: 서재이','기억을 맡기던 날, 제외할 기억에 이름 하나를 적었다.'],
  ['dontcall','“나를 부르지 마”','2026.02.27, 일기 마지막 장.'],
- ['coma','가사상태','복원 대상 RM-260302 · 한빛대학병원 신경과 병동.'],
+ ['coma','가사상태','복원 대상 RM-26···· · 한빛대학병원 신경과 병동.'],
  ['applicant','프로토콜 신청자','신청 2026.11.01 · 신청자 서재이 · 첫 세션 11.02.'],
- ['will','본인 지시사항','작성 2026.01.08. 복원 대상이 생전에 남긴 지시.'],
+ ['will','본인 지시사항','작성일 지워짐. 복원 대상이 생전에 남긴 지시.'],
  ['tfstand','빈 소리굽쇠 거치대','피아노 위 작은 나무 거치대. ‘A440’ 라벨. 꽂혀 있어야 할 소리굽쇠가 없다.'],
  ['calendar','작업실 달력','11월 2일에 빨간 동그라미, “켠다”. 그 뒤로 매일 X.'],
  ['postcard','번진 바다 엽서','“첫 바다. 네가 틀린 음으로 부른 날.” 날짜는 물에 번져 읽을 수 없다.'],
@@ -400,7 +400,7 @@ const isUsed=id=>!!(USE[id]&&USE[id]());
 /* ---------- 진술(거짓말) ---------- */
 const LIES=[
  {id:'J1',ch:1,need:()=>true,t:'“오늘이 이 방의 첫 아침이에요.”',kw:'8068784a',w:'xIUJzIUJBVUJDJUJElTJDVUJ4IUJ1EUJCVUJDlTJ0gTJDVUJ',ev:[['tally'],['clock','rain']],eff:'로그 앱이 열렸습니다.'},
- {id:'J2',ch:1,need:()=>S.won.g2,t:'“그 영수증은 시스템이 만든 임의 데이터예요.”',kw:'8b339a7e',w:'4kTJwIUJCVUJEJUJGlTJCVUJDlTJChTJDVUJ',ev:[['receipt']],eff:'내부망 접속이 허용되었습니다.'},
+ {id:'J2',ch:1,need:()=>S.won.g2,t:'“그 영수증은 시스템이 만든 임의 데이터예요.”',kw:'c8f674b3',w:'ElTJ2EUJDVUJ4kTJ4gTJDVUJxgTJ4kTJDVUJ',ev:[['receipt']],eff:'내부망 접속이 허용되었습니다.'},
  {id:'J3',ch:2,need:()=>true,t:'“이 병실엔 아무도 면회 오지 않았어요.”',kw:'63e6ebc3',w:'wkTJFlTJDVUJ4IUJ4kTJEVUJ0IUJzIUJCVUJ',ev:[['chair'],['visitlog']],eff:'내부망에 보호자 메뉴가 나타났습니다.'},
  {id:'J4',ch:2,need:()=>true,t:'“당신은 방금 깨어난 거예요. 여긴 회복실이에요.”',kw:'9516c5ee',w:'1IUJ2kTJDVUJwIUJ4IUJBVUJ',ev:[['mirror','patient'],['patient','rmid']],eff:'기억의 던전이 열렸습니다.'},
  {id:'J5',ch:3,need:()=>true,t:'“저는 음악을 몰라요. 소리굽쇠는 그냥 장식이에요.”',kw:'555d9e23',w:'DhTJElTJDVUJwgTJ0EUJDVUJwIUJ4IUJBVUJ',ev:[['fork','tfstand']],eff:'피아노 덮개가 열렸습니다.'},
@@ -428,9 +428,9 @@ const nMem=()=>MEMS.filter(m=>M(m.id)).length;
 /* ---------- 코드 ---------- */
 const ENDC={'46f3b973':'A','87e10d1c':'B','80d540ed':'C','5dd052fb':'D'};
 const LOCKS={
- A:{from:1,to:2,h:'b99f1f48',need:()=>S.won.g1&&S.won.g2,needT:'하얀 방의 검증 두 개를 먼저 통과하세요.',riddle:'멈춘 시각 뒤에, 지나간 아침의 수를.',hint:['방 안에서 숫자 두 개를 찾으세요. 하나는 벽에, 하나는 닫힌 곳 안에.','시계의 네 자리, 그리고 줄의 개수.'],chain:[['clock','06:59'],['tally','36줄']],ans:'065936'},
- B:{from:2,to:3,h:'8892004e',need:()=>S.won.g3,needT:'기억의 던전을 먼저 통과하세요.',riddle:'누워 있는 사람의 이름은 번져 있다. 단말기는 그를 번호로 부른다.',hint:['단말기가 남긴 기록을 보세요. 번호는 이름 대신이다.','RM- 뒤의 여섯 자리.'],chain:[['nametag','RM-26▒▒▒▒'],['rmid','RM-260302']],ans:'260302'},
- C:{from:3,to:4,h:'5cfdbf06',need:()=>S.won.g4&&S.won.g6,needT:'작업실의 검증 두 개를 먼저 통과하세요.',riddle:'기억을 맡긴 날. 그날 나는 지울 이름과 함께, 남길 말도 적었다.',hint:['남긴 말은 보호자만 들어갈 수 있는 곳에 봉인되어 있다.','remind.co.kr/my — 아이디는 로그에, 비밀번호는 방 안의 ‘기준’에.'],chain:[['admin','seo.j / a440'],['will','작성 26.01.08']],ans:'260108'},
+ A:{from:1,to:2,h:'b99f1f48',need:()=>S.won.g1&&S.won.g2,needT:'하얀 방의 검증 두 개를 먼저 통과하세요.',riddle:'멈춘 시각 뒤에, 지나간 아침의 수를.',hint:['숫자 하나는 벽에. 다른 하나는 셀 수 없는 줄 — J.ai가 정정한 말 속에 있다.','시계의 네 자리, 그리고 오늘 전까지 지나간 아침의 수.'],chain:[['clock','06:59'],['tally','지나간 아침 36']],ans:'065936'},
+ B:{from:2,to:3,h:'8892004e',need:()=>S.won.g3,needT:'기억의 던전을 먼저 통과하세요.',riddle:'누워 있는 사람의 이름은 번져 있다. 단말기는 그를 번호로 부른다.',hint:['번호 뒷자리는 단말기가 가렸다. 당신이 기억이라고 인정한 J.ai는, 그 번호를 안다.','J.ai가 부른 RM- 뒤의 여섯 자리.'],chain:[['nametag','RM-26▒▒▒▒'],['rmid','RM-260302']],ans:'260302'},
+ C:{from:3,to:4,h:'5cfdbf06',need:()=>S.won.g4&&S.won.g6,needT:'작업실의 검증 두 개를 먼저 통과하세요.',riddle:'기억을 맡긴 날. 그날 나는 지울 이름과 함께, 남길 말도 적었다.',hint:['남긴 말은 보호자만 들어갈 수 있는 곳에 있다. 하지만 날짜는 지워졌다 — 기억하는 건 J.ai뿐.','J.ai에게 물으세요. “나는 언제 기억을 맡겼어?” (보호자 페이지: 아이디는 로그에, 비밀번호는 방 안의 ‘기준’에)'],chain:[['admin','seo.j / a440'],['will','작성 26.01.08']],ans:'260108'},
  D:{from:4,to:5,h:'57d04989',need:()=>S.won.g7,needT:'마지막 아침을 먼저 재구성하세요.',riddle:'우리가 마지막으로 함께 앉아 있던 시각, 그리고 테이블 위 잔의 수.',hint:['영수증의 시각, 그리고 테이블 위를 세어 보세요.','시각 네 자리 + 잔의 수 두 자리.'],chain:[['counter','07:12'],['cups','잔 2개']],ans:'071202'}
 };
 
@@ -527,7 +527,7 @@ function tryLock(k,v){const L=LOCKS[k];if(frozen())return '세션 불안정 — 
 /* ---------- 방 ---------- */
 const ROOMS={
 1:{svg:`<rect width="400" height="260" fill="#f6f7fa"/><path d="M0 200H400V260H0Z" fill="#dfe3ea"/><circle cx="88" cy="52" r="20" fill="#fff" stroke="#b8bfcc" stroke-width="2"/><path d="M88 52V38M88 52L99 56" stroke="#4a5266" stroke-width="2"/><rect x="250" y="40" width="80" height="80" fill="#a9b8cc" stroke="#c8ced9" stroke-width="5"/><path d="M290 40V120M250 80H330" stroke="#c8ced9" stroke-width="3"/><rect x="205" y="70" width="58" height="130" rx="3" fill="#f4f5f8" stroke="#c8ced9" stroke-width="2"/><rect x="340" y="110" width="40" height="70" rx="4" fill="#eef2f8" stroke="#c8ced9" stroke-width="2"/><rect x="20" y="150" width="110" height="34" rx="6" fill="#fff" stroke="#d4d9e2" stroke-width="2"/><rect x="26" y="140" width="38" height="16" rx="7" fill="#f6f7fa" stroke="#d4d9e2"/><rect x="138" y="158" width="54" height="30" fill="#eef1f6" stroke="#d4d9e2"/>`,
- o:[{"id": "clock", "n": "벽시계", "x": 22, "y": 20, "ix": 62, "iy": 25, "t": "벽시계는 <b>06:59</b>를 가리키고 있다. 초침은 도는데, 분침이 넘어가지 않는다. 7시가 오지 않는 방."}, {"id": "rain", "n": "창문", "x": 72, "y": 30, "ix": 38, "iy": 38, "t": "창밖에 비가 내린다. 한참 보고 있자니, 빗방울이 <b>같은 자리에 같은 순서로</b> 떨어진다."}, {"id": "mirror", "n": "거울", "x": 90, "y": 56, "ix": 4, "iy": 58, "tease": ["거울 속 방은 이 방과 똑같다. 아주 조금, 무언가 빠진 것 같다.", "입김을 불어 본다. 뿌옇게 흐려졌다가 금세 걷힌다."], "t": "알았다. <b>거울 속 방에는 아무도 없다.</b> 손을 흔들어도 거울은 조용하다."}, {"id": "tally", "n": "책상 서랍", "x": 41, "y": 66, "ix": 18, "iy": 76, "tease": ["서랍이 뻑뻑하다. 무언가 걸려 있는 것처럼 열리다 만다."], "t": "힘을 주자 서랍이 열렸다. 비어 있다. 안쪽 나무판에 손톱으로 그은 줄. 세어 보니 <b>36개.</b> 마지막 줄은 아직 하얗다."}, {"id": "fork", "n": "베개", "x": 16, "y": 62, "ix": 26, "iy": 66, "tease": ["베개가 이상하게 딱딱하다. 한쪽만."], "t": "베개 밑에 차가운 금속. <b>두 갈래로 갈라진 막대</b> — 소리굽쇠다. 손잡이에 작게 새겨져 있다. <b>A = 440Hz.</b>"}, {"id": "door", "n": "문", "x": 58, "y": 42, "ix": 85, "iy": 45, "door": 1}]},
+ o:[{"id": "clock", "n": "벽시계", "x": 22, "y": 20, "ix": 62, "iy": 25, "t": "벽시계는 <b>06:59</b>를 가리키고 있다. 초침은 도는데, 분침이 넘어가지 않는다. 7시가 오지 않는 방."}, {"id": "rain", "n": "창문", "x": 72, "y": 30, "ix": 38, "iy": 38, "t": "창밖에 비가 내린다. 한참 보고 있자니, 빗방울이 <b>같은 자리에 같은 순서로</b> 떨어진다."}, {"id": "mirror", "n": "거울", "x": 90, "y": 56, "ix": 4, "iy": 58, "tease": ["거울 속 방은 이 방과 똑같다. 아주 조금, 무언가 빠진 것 같다.", "입김을 불어 본다. 뿌옇게 흐려졌다가 금세 걷힌다."], "t": "알았다. <b>거울 속 방에는 아무도 없다.</b> 손을 흔들어도 거울은 조용하다."}, {"id": "tally", "n": "책상 서랍", "x": 41, "y": 66, "ix": 18, "iy": 76, "tease": ["서랍이 뻑뻑하다. 무언가 걸려 있는 것처럼 열리다 만다."], "t": "힘을 주자 서랍이 열렸다. 비어 있다. 안쪽 나무판에 손톱으로 그은 줄. 세어 보려 했지만 줄이 겹치고 번져서, 몇 개인지 <b>셀 수 없다.</b> 마지막 줄만 아직 하얗다."}, {"id": "fork", "n": "베개", "x": 16, "y": 62, "ix": 26, "iy": 66, "tease": ["베개가 이상하게 딱딱하다. 한쪽만."], "t": "베개 밑에 차가운 금속. <b>두 갈래로 갈라진 막대</b> — 소리굽쇠다. 손잡이에 작게 새겨져 있다. <b>A = 440Hz.</b>"}, {"id": "door", "n": "문", "x": 58, "y": 42, "ix": 85, "iy": 45, "door": 1}]},
 2:{svg:`<rect width="400" height="260" fill="#eef2f4"/><path d="M0 205H400V260H0Z" fill="#d7dee2"/><rect x="250" y="34" width="100" height="78" fill="#dfe8ef" stroke="#c4cdd4" stroke-width="5"/>${Array.from({length:16},(_,i)=>`<circle cx="${258+(i*29)%88}" cy="${42+(i*17)%64}" r="1.8" fill="#fff"/>`).join('')}<rect x="60" y="140" width="170" height="40" rx="8" fill="#fff" stroke="#c9d1d6" stroke-width="2"/><rect x="66" y="128" width="46" height="18" rx="8" fill="#f4f7f8" stroke="#c9d1d6"/><path d="M110 140Q160 128 228 140" fill="#e6edf1"/><rect x="60" y="180" width="8" height="25" fill="#bfc8ce"/><rect x="222" y="180" width="8" height="25" fill="#bfc8ce"/><rect x="250" y="130" width="64" height="44" rx="6" fill="#1f2a30"/><path d="M256 152H270L274 140L280 164L286 152H308" stroke="#5fd3a8" stroke-width="2" fill="none"/><rect x="20" y="150" width="30" height="50" rx="4" fill="#cdbfae"/><rect x="330" y="150" width="44" height="54" rx="4" fill="#9aa6b0"/>`,
  o:[{"id": "patient", "n": "침대", "x": 36, "y": 57, "ix": 42, "iy": 58, "tease": ["누군가 누워 있다. 다가가기가 망설여진다."], "t": "얼굴은 빛에 번져 보이지 않는다. 이불 밖으로 나온 손. <b>손목의 작은 점이, 내 손목의 점과 같은 자리에 있다.</b>"}, {"id": "nametag", "n": "침대 이름표", "x": 22, "y": 66, "ix": 24, "iy": 68, "t": "이름표는 물에 젖은 듯 번져 있다. <b>RM-26▒▒▒▒</b><br>아래 작은 글씨: 이송 03.02 <b>07:31</b> 응급실 도착."}, {"id": "chair", "n": "보호자 의자", "x": 9, "y": 70, "ix": 72, "iy": 74, "tease": ["낡은 보호자 의자. 오래 앉아 있던 사람의 온기가 남은 것 같다."], "t": "의자 밑에 공구 가방. 조율용 렌치, 펠트, 고무 쐐기. 렌치 손잡이에 <b>‘A440’</b> 각인."}, {"id": "visitlog", "n": "면회 기록부", "x": 88, "y": 68, "ix": 70, "iy": 32, "tease": ["벽에 걸린 클립보드. 종이가 여러 장 겹쳐 있다."], "t": "면회 기록부. <b>11.02부터 매일 06:30</b>, 같은 서명 <b>s.j</b>. 세어 보니 37개. 오늘 칸에도 서명이 있다."}, {"id": "monitor", "n": "모니터", "x": 70, "y": 58, "ix": 84, "iy": 35, "t": "삐— 삐— 일정한 리듬. 아주 느리다. 화면 구석: 의식 수준 — 반응 없음."}, {"id": "snow", "n": "창문", "x": 75, "y": 28, "ix": 30, "iy": 22, "t": "병실 창밖에는 <b>눈</b>이 온다. 12월의 눈. 하얀 방의 창은 비였는데."}]},
 3:{svg:`<rect width="400" height="260" fill="#f3ece3"/><path d="M0 205H400V260H0Z" fill="#c9b49b"/><rect x="40" y="100" width="150" height="105" rx="4" fill="#3a2b22"/><rect x="48" y="150" width="134" height="12" fill="#efe9df"/>${Array.from({length:9},(_,i)=>`<rect x="${52+i*14}" y="150" width="7" height="8" fill="#1d1612"/>`).join('')}<rect x="88" y="94" width="30" height="6" rx="2" fill="none" stroke="#c9b49b" stroke-dasharray="3 2"/><rect x="230" y="40" width="70" height="80" fill="#fff" stroke="#d6c6b2" stroke-width="2"/><circle cx="252" cy="70" r="6" fill="none" stroke="#e5484d" stroke-width="2"/>${Array.from({length:12},(_,i)=>`<rect x="${312+(i%4)*20}" y="${36+Math.floor(i/4)*26}" width="16" height="20" fill="${['#9cc3d8','#f4c7a1','#c9d8b6','#e8b4b8'][i%4]}" transform="rotate(${(i*7)%11-5} ${320+(i%4)*20} ${46+Math.floor(i/4)*26})"/>`).join('')}<rect x="230" y="160" width="70" height="44" rx="4" fill="#8c7a66"/><rect x="238" y="150" width="54" height="10" fill="#2a3040"/><path d="M335 205L350 150L365 205Z" fill="#6b5240"/><path d="M350 150L358 180" stroke="#d8c3a5" stroke-width="2"/>`,
@@ -602,7 +602,7 @@ function openFB(){const avail=LIES.filter(l=>l.ch<=S.ch&&l.need()&&!K(l.id));FB=
  <button class="btn ac" style="margin-top:12px" data-fbgo="1" ${FB.lie&&FB.sel.length?'':'disabled'}>대조</button><div class="err" id="fbErr"></div>`;$('#sheet').classList.add('on')}
 function goFB(){if(frozen()){$('#fbErr').textContent='세션 불안정 — 잠시 뒤에.';return}const l=LIES.find(x=>x.id===FB.lie);if(!l)return;const sel=FB.sel.slice().sort().join(',');
  const ok=l.ev.some(e=>e.slice().sort().join(',')===sel);
- if(ok){FB=null;$('#sheet').classList.remove('on');applyKey(l);setTimeout(viewJai,300);return}
+ if(ok){FB=null;$('#sheet').classList.remove('on');applyKey(l);const SAY={J1:'J.ai: “…서른일곱 번째 아침입니다.”',J4:'J.ai: “…RM-260302. 그건 누군가의 기록이자 기억입니다.”'};if(SAY[l.id])setTimeout(()=>toast(SAY[l.id]),900);setTimeout(viewJai,300);return}
  const f=S.fb[l.id]=S.fb[l.id]||{n:0,u:0};f.n++;if(f.n>=3){f.u=Date.now()+30000;f.n=0}save();sfx('err');hurt(15,'반박 실패');FB.sel=[];openFB();$('#fbErr').textContent='그 단서로는 진술이 깨지지 않습니다.'}
 
 /* ---------- 검증 ---------- */
@@ -831,7 +831,7 @@ function viewLog(){head('로그');['attempt','fail36','rmid','admin'].forEach(cl
  if(S.end==='A')ex.push('<span class="gr">#37 최종 응답 “아니오” · 세션 유지 · 초기화 중단</span>');
  if(S.end==='B'||S.end==='D')ex.push('<span class="gr">#37 복원 대상 요청으로 세션 종료 · 데이터 보관</span>');
  if(S.end==='D')ex.push('<span class="gr">12.08 07:00 외부 알림 수신 · 한빛대학병원</span>');
- $('#ab').innerHTML=`<div class="log"><div>RE:MIND 재회 프로토콜 · SYSTEM LOG</div><div>복원 대상 <span class="hl">RM-260302</span> · 관리자 seo.j (지정 보호자)</div><div style="margin:10px 0">────────────────</div>${L.map(l=>`<div>${l}</div>`).join('')}<div style="margin-top:6px" class="hl">#37 12.08 06:58 시작 · 기억 제외 항목 1건 적용</div>${ex.map(x=>`<div>${x}</div>`).join('')}</div>`}
+ $('#ab').innerHTML=`<div class="log"><div>RE:MIND 재회 프로토콜 · SYSTEM LOG</div><div>복원 대상 <span class="hl">RM-26····</span> <span style="opacity:.6">(접근 권한 밖)</span> · 관리자 seo.j (지정 보호자)</div><div style="margin:10px 0">────────────────</div>${L.map(l=>`<div>${l}</div>`).join('')}<div style="margin-top:6px" class="hl">#37 12.08 06:58 시작 · 기억 제외 항목 1건 적용</div>${ex.map(x=>`<div>${x}</div>`).join('')}</div>`}
 
 /* ---------- 내부망 ---------- */
 const W={};
@@ -855,10 +855,10 @@ W['remind.co.kr/my']=()=>!K('J3')?null:S.my?myPage():`${rmTop()}<div class="pad"
  <p class="muted" style="font-size:12px;margin-top:10px">비밀번호 힌트: 내 일의 기준 (영문 소문자+숫자)</p></div>`;
 function myPage(){clue('coma');clue('applicant');return `${rmTop()}<div class="pad"><div class="h1">보호자 페이지</div>
  <div class="card"><div class="muted">보호자</div><b>서재이 (seo.j)</b><div class="muted" style="margin-top:4px">지정 보호자 · 피아노 조율사</div></div>
- <div class="card"><div class="muted">복원 대상</div><b>RM-260302</b><div style="font-size:14px;margin-top:4px;line-height:1.7">상태 · <b>가사상태</b> · 한빛대학병원 신경과</div></div>
+ <div class="card"><div class="muted">복원 대상</div><b>RM-26····</b><div style="font-size:14px;margin-top:4px;line-height:1.7">상태 · <b>가사상태</b> · 한빛대학병원 신경과</div></div>
  <div class="card"><b>신청 내역</b><div class="muted" style="margin-top:4px;line-height:1.7">신청 2026.11.01 · 신청자 서재이<br>첫 세션 11.02 · 진행 #37</div></div>
  <div class="card"><b>복원 대상 본인 지시사항</b> <span class="tag r">열람 제한</span><button class="btn ac" style="margin-top:10px" data-go="remind.co.kr/my/will">본인 인증 후 열람</button></div></div>`}
-W['remind.co.kr/my/will']=()=>{if(!K('J3')||!S.my)return null;if(!S.won.g3)return `${rmTop()}<div class="pad"><div class="card"><b>본인 인증 실패</b><p class="muted" style="margin-top:6px">기억 검증 3(던전)을 통과해야 합니다.</p></div></div>`;clue('will');return `${rmTop()}<div class="pad"><div class="h1">본인 지시사항</div><p class="muted" style="margin-bottom:10px">작성 <b>2026.01.08</b> · 본인 인증 완료</p>
+W['remind.co.kr/my/will']=()=>{if(!K('J3')||!S.my)return null;if(!S.won.g3)return `${rmTop()}<div class="pad"><div class="card"><b>본인 인증 실패</b><p class="muted" style="margin-top:6px">기억 검증 3(던전)을 통과해야 합니다.</p></div></div>`;clue('will');return `${rmTop()}<div class="pad"><div class="h1">본인 지시사항</div><p class="muted" style="margin-bottom:10px">작성 <b><span style="letter-spacing:.1em">████.██.██</span> <span class="muted" style="font-size:12px">(작성일 삭제됨)</span></b> · 본인 인증 완료</p>
  <div class="paper">1. 내가 깨어나지 못하면, 재회 프로토콜을 사용하지 말 것.\n2. 그래도 누군가 나를 불러낸다면,\n   그 기억 안에 서재이는 없게 할 것.\n\n재이야.\n너는 나 없이도 아침을 맞을 수 있는 사람이야.\n네가 이걸 읽는 날이 오지 않기를 바라.\n혹시 온다면, 미안해. 그리고 고마워.</div>
  <p class="muted" style="margin-top:10px">처리 상태 · 1항 권고 처리 / 2항 적용됨</p></div>`};
 W['today-sinmun.kr/2026/1201/remind']=()=>{clue('news');return `<div class="nw-top">오늘신문</div><div class="doc"><div class="muted">IT · 생활 · 2026.12.01</div><div class="h1" style="font-family:'Noto Serif KR',serif;margin-top:6px">‘가상 재회’ 서비스, 24시간마다 초기화되는 그 사람</div>
