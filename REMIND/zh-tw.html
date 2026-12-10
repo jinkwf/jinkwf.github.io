@@ -391,6 +391,7 @@ const CL=[
  ['pair','被抹去的臉的另一半','被抹去的臉那張卡的配對是 — 聲音波形。'],
  ['voice','J.ai語音輸出路徑','日誌：J.ai語音 = 監護人 seo.j 的實時語音(變聲)。'],
  ['recording','工作室錄音檔案','“你的歌.wav” — 第三個音時混進了笑聲。'],
+ ['news','虛擬重逢報導','大多數人在最終提問中回答「人」。輔助介面被設計成會故意說與事實不符的話。'],
  ['hosp','韓光大學醫院 探視須知','神經科病房監護人探視從06:30開始。登記監護人1名 — 2026.11.01登記，每天都有出入記錄。'],
  ['tuner','徐在怡 鋼琴調音','望遠洞工作室。“所有調音都從A=440這一個音開始。”調音師徐在怡。'],
  ['sns','@a440_jae','“11.02 再一次，早晨。”從那天起，每天06:58都會發一張照片 — 同一個終端畫面。'],
@@ -409,10 +410,10 @@ const CL=[
  ['song','你的歌','把第三個音降低一格的歌。']
 ];
 const CLM=Object.fromEntries(CL.map(c=>[c[0],c]));
-function clue(id){if(S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('新線索 — '+c[1],'線索手冊','✎')}renderHomeIf()}
+function clue(id){if(!CLM[id]||S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('新線索 — '+c[1],'線索手冊','✎')}renderHomeIf()}
 const has=id=>S.clues.includes(id);
 function useC(ids){}
-const USE={hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
+const USE={news:()=>K('J4')||finalReady(),hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
 const isUsed=id=>!!(USE[id]&&USE[id]());
 
 /* ---------- 진술(거짓말) ---------- */
@@ -940,7 +941,7 @@ function viewSet(){head('設定');$('#ab').innerHTML=`<div class="pad"><div clas
  $('#reset').onclick=()=>{if(confirm('要清除所有進度，從頭開始嗎？')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}}
 
 /* ---------- 수첩 ---------- */
-function openClues(){const n=S.clues.length,t=CL.length,u=S.clues.filter(isUsed).length;
+function openClues(){S.clues=S.clues.filter(id=>CLM[id]);const n=S.clues.length,t=CL.length,u=S.clues.filter(isUsed).length;
  $('#sheetIn').innerHTML=`<div class="sh"><b>線索手冊</b><button class="x">✕</button></div><div class="muted">${n} / ${t} 已發現 · <b style="color:#1f8a5b">${u} 已關聯</b></div><div class="prog"><div style="width:${n/t*100}%"></div></div>
  <p class="muted" style="font-size:12px;margin-bottom:12px">✓ 表示已在某處用上的線索。還沒用上的線索，請和J.ai的話對照看看。</p>
  ${S.clues.slice().reverse().map(id=>{const c=CLM[id];const us=isUsed(id);return `<div class="clue ${us?'used':''}"><div class="k">${us?'<span class="ok">✓</span> ':''}${c[1]}<button class="cp" data-cp="${esc(c[1])}">複製</button></div><div class="s">${c[2]}</div></div>`}).join('')}`;$('#sheet').classList.add('on')}

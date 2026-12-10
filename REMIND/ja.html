@@ -391,6 +391,7 @@ const CL=[
  ['pair','消された顔のペア','消された顔のカードのペアは — 声の波形だった。'],
  ['voice','J.aiの音声出力経路','ログ:J.aiの音声 = 保護者 seo.j のリアルタイム音声(変調)。'],
  ['recording','作業室の録音ファイル','「君の歌.wav」 — 三つ目の音で笑い声が混じる。'],
+ ['news','仮想再会の記事','大半は最終質問に「人間」と答える。補助インターフェースはわざと事実と異なることを言うよう設計されている。'],
  ['hosp','ハンビッ大学病院 面会案内','神経科病棟の保護者面会は06:30から。登録保護者1名 — 2026.11.01登録、毎日入館記録あり。'],
  ['tuner','ソ・ジェイ ピアノ調律','望遠洞の作業室。「すべての調律はA=440のひとつの音から始まります。」調律師ソ・ジェイ。'],
  ['sns','@a440_jae','「11.02 もう一度、朝。」その日から毎日06:58に上がる写真一枚 — 同じ端末の画面。'],
@@ -409,10 +410,10 @@ const CL=[
  ['song','あなたの歌','三つ目の音をひとつ下げた歌。']
 ];
 const CLM=Object.fromEntries(CL.map(c=>[c[0],c]));
-function clue(id){if(S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('新しい手がかり — '+c[1],'手がかり手帳','✎')}renderHomeIf()}
+function clue(id){if(!CLM[id]||S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('新しい手がかり — '+c[1],'手がかり手帳','✎')}renderHomeIf()}
 const has=id=>S.clues.includes(id);
 function useC(ids){}
-const USE={hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
+const USE={news:()=>K('J4')||finalReady(),hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
 const isUsed=id=>!!(USE[id]&&USE[id]());
 
 /* ---------- 진술(거짓말) ---------- */
@@ -940,7 +941,7 @@ function viewSet(){head('設定');$('#ab').innerHTML=`<div class="pad"><div clas
  $('#reset').onclick=()=>{if(confirm('すべての進行を消して最初から始めますか?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}}
 
 /* ---------- 수첩 ---------- */
-function openClues(){const n=S.clues.length,t=CL.length,u=S.clues.filter(isUsed).length;
+function openClues(){S.clues=S.clues.filter(id=>CLM[id]);const n=S.clues.length,t=CL.length,u=S.clues.filter(isUsed).length;
  $('#sheetIn').innerHTML=`<div class="sh"><b>手がかり手帳</b><button class="x">✕</button></div><div class="muted">${n} / ${t} 発見 · <b style="color:#1f8a5b">${u} つながった</b></div><div class="prog"><div style="width:${n/t*100}%"></div></div>
  <p class="muted" style="font-size:12px;margin-bottom:12px">✓ はどこかで使われた手がかり。まだ使われていない手がかりはJ.aiの言葉と照らし合わせてみてください。</p>
  ${S.clues.slice().reverse().map(id=>{const c=CLM[id];const us=isUsed(id);return `<div class="clue ${us?'used':''}"><div class="k">${us?'<span class="ok">✓</span> ':''}${c[1]}<button class="cp" data-cp="${esc(c[1])}">コピー</button></div><div class="s">${c[2]}</div></div>`}).join('')}`;$('#sheet').classList.add('on')}

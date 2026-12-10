@@ -391,6 +391,7 @@ const CL=[
  ['pair','The faceless card’s pair','The pair of the erased-face card was — a voice waveform.'],
  ['voice','J.ai voice output route','Log: J.ai voice = guardian seo.j, live voice (modulated).'],
  ['recording','Workshop recording','“your_song.wav” — laughter mixes in at the third note.'],
+ ['news','Virtual reunion article','Most answer “a person” to the final question. The assistant interface is designed to deliberately say untrue things.'],
  ['hosp','Hanbit Hospital visiting info','Neurology ward guardian visits start at 06:30. One registered guardian — registered 2026.11.01, entry logged daily.'],
  ['tuner','Seo Jae-i Piano Tuning','Mangwon-dong workshop. “Every tuning begins with a single note: A=440.” Tuner Seo Jae-i.'],
  ['sns','@a440_jae','“11.02 Morning, again.” Since that day, one photo posted every day at 06:58 — the same terminal screen.'],
@@ -409,10 +410,10 @@ const CL=[
  ['song','Your song','The song with the third note one step lower.']
 ];
 const CLM=Object.fromEntries(CL.map(c=>[c[0],c]));
-function clue(id){if(S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('New clue — '+c[1],'Clue notebook','✎')}renderHomeIf()}
+function clue(id){if(!CLM[id]||S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('New clue — '+c[1],'Clue notebook','✎')}renderHomeIf()}
 const has=id=>S.clues.includes(id);
 function useC(ids){}
-const USE={hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
+const USE={news:()=>K('J4')||finalReady(),hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
 const isUsed=id=>!!(USE[id]&&USE[id]());
 
 /* ---------- 진술(거짓말) ---------- */
@@ -940,7 +941,7 @@ function viewSet(){head('Settings');$('#ab').innerHTML=`<div class="pad"><div cl
  $('#reset').onclick=()=>{if(confirm('Erase all progress and start from the beginning?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}}
 
 /* ---------- 수첩 ---------- */
-function openClues(){const n=S.clues.length,t=CL.length,u=S.clues.filter(isUsed).length;
+function openClues(){S.clues=S.clues.filter(id=>CLM[id]);const n=S.clues.length,t=CL.length,u=S.clues.filter(isUsed).length;
  $('#sheetIn').innerHTML=`<div class="sh"><b>Clue notebook</b><button class="x">✕</button></div><div class="muted">${n} / ${t} found · <b style="color:#1f8a5b">${u} connected</b></div><div class="prog"><div style="width:${n/t*100}%"></div></div>
  <p class="muted" style="font-size:12px;margin-bottom:12px">✓ marks a clue that was used somewhere. Match unused clues against what J.ai says.</p>
  ${S.clues.slice().reverse().map(id=>{const c=CLM[id];const us=isUsed(id);return `<div class="clue ${us?'used':''}"><div class="k">${us?'<span class="ok">✓</span> ':''}${c[1]}<button class="cp" data-cp="${esc(c[1])}">Copy</button></div><div class="s">${c[2]}</div></div>`}).join('')}`;$('#sheet').classList.add('on')}

@@ -391,6 +391,7 @@ const CL=[
  ['pair','지워진 얼굴의 짝','지워진 얼굴 카드의 짝은 — 목소리 파형이었다.'],
  ['voice','J.ai 음성 출력 경로','로그: J.ai 음성 = 보호자 seo.j 실시간 음성(변조).'],
  ['recording','작업실 녹음 파일','“너의 노래.wav” — 셋째 음에서 웃음소리가 섞인다.'],
+ ['news','가상 재회 기사','대부분은 최종 질문에 “사람”이라고 답한다. 보조 인터페이스는 일부러 사실과 다른 말을 하도록 설계되어 있다.'],
  ['hosp','한빛대학병원 면회 안내','신경과 병동 보호자 면회는 06:30부터. 등록 보호자 1인 — 2026.11.01 등록, 매일 출입 기록.'],
  ['tuner','서재이 피아노 조율','망원동 작업실. “모든 조율은 A=440 한 음에서 시작합니다.” 조율사 서재이.'],
  ['sns','@a440_jae','“11.02 다시, 아침.” 그날부터 매일 06:58에 올라오는 사진 한 장 — 같은 단말기 화면.'],
@@ -409,10 +410,10 @@ const CL=[
  ['song','당신의 노래','셋째 음을 한 칸 낮춘 노래.']
 ];
 const CLM=Object.fromEntries(CL.map(c=>[c[0],c]));
-function clue(id){if(S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('새 단서 — '+c[1],'단서 수첩','✎')}renderHomeIf()}
+function clue(id){if(!CLM[id]||S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('새 단서 — '+c[1],'단서 수첩','✎')}renderHomeIf()}
 const has=id=>S.clues.includes(id);
 function useC(ids){}
-const USE={hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
+const USE={news:()=>K('J4')||finalReady(),hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
 const isUsed=id=>!!(USE[id]&&USE[id]());
 
 /* ---------- 진술(거짓말) ---------- */
@@ -940,7 +941,7 @@ function viewSet(){head('설정');$('#ab').innerHTML=`<div class="pad"><div clas
  $('#reset').onclick=()=>{if(confirm('모든 진행을 지우고 처음부터 시작할까요?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}}
 
 /* ---------- 수첩 ---------- */
-function openClues(){const n=S.clues.length,t=CL.length,u=S.clues.filter(isUsed).length;
+function openClues(){S.clues=S.clues.filter(id=>CLM[id]);const n=S.clues.length,t=CL.length,u=S.clues.filter(isUsed).length;
  $('#sheetIn').innerHTML=`<div class="sh"><b>단서 수첩</b><button class="x">✕</button></div><div class="muted">${n} / ${t} 발견 · <b style="color:#1f8a5b">${u} 연결됨</b></div><div class="prog"><div style="width:${n/t*100}%"></div></div>
  <p class="muted" style="font-size:12px;margin-bottom:12px">✓ 표시는 어딘가에 쓰인 단서. 아직 쓰이지 않은 단서는 J.ai의 말과 맞춰 보세요.</p>
  ${S.clues.slice().reverse().map(id=>{const c=CLM[id];const us=isUsed(id);return `<div class="clue ${us?'used':''}"><div class="k">${us?'<span class="ok">✓</span> ':''}${c[1]}<button class="cp" data-cp="${esc(c[1])}">복사</button></div><div class="s">${c[2]}</div></div>`}).join('')}`;$('#sheet').classList.add('on')}
