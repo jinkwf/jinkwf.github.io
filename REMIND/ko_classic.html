@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var p=location.pathname;if(/github\.io$/.test(location.hostname)&&!/\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p)){location.replace(p+"/"+location.search+location.hash)}}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RE:MIND — 37번째 아침</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:none;-webkit-tap-highlight-color:transparent}
+*::-webkit-scrollbar{display:none}
+html,body{height:100%}
+body{font-family:'Noto Sans KR',system-ui,sans-serif;background:#07080b;color:#1d2230;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:root{--bg:#f2f3f6;--ink:#1d2230;--mut:#7d8494;--line:#e3e6ec;--ac:#5b6cff;--warm:#ff9f6b;--red:#e5484d;--card:#fff}
+.phone{width:100%;max-width:430px;height:100vh;height:100dvh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:9px 18px 5px;font-size:12px;color:var(--mut);flex:none;position:relative;z-index:30}
+.sb b{color:var(--ink);font-weight:600;letter-spacing:.02em}
+.sb .r{display:flex;gap:8px;align-items:center}
+.colon{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.layer{position:absolute;left:0;right:0;top:30px;bottom:0;display:none;flex-direction:column;overflow:hidden}
+.layer.on{display:flex}
+/* home */
+#home{background:radial-gradient(120% 70% at 50% 0%,#ffffff 0%,#eef0f5 45%,#dfe3ec 100%)}
+.hclock{text-align:center;padding:34px 0 6px}
+.hclock b{display:block;font-size:54px;font-weight:300;letter-spacing:-.02em;color:#2a3040}
+.hclock span{font-size:13px;color:var(--mut)}
+.att{margin:8px auto 18px;font:600 11px/1 monospace;letter-spacing:.2em;color:#a1a7b4;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 6px;padding:8px 18px}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;font-size:11.5px;color:#3b4252;cursor:pointer;position:relative}
+.app .ic{width:58px;height:58px;border-radius:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(40,50,80,.14);color:#fff;font-weight:700;font-size:19px;position:relative}
+.app:active .ic{transform:scale(.93)}
+.app .nb{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:10px;min-width:19px;height:19px;line-height:19px;padding:0 5px}
+.app .lk{position:absolute;bottom:-3px;right:-3px;width:20px;height:20px;border-radius:50%;background:#fff;color:#7d8494;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.jbar{margin:auto 16px 22px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border-radius:22px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(40,50,80,.08);cursor:pointer}
+.wave{display:flex;gap:3px;align-items:center;height:22px}
+.wave i{width:3px;border-radius:2px;background:var(--ac);animation:wv 1.2s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}.wave i:nth-child(5){animation-delay:.6s}
+@keyframes wv{0%,100%{height:5px}50%{height:20px}}
+.jbar small{display:block;color:var(--mut);font-size:11px}
+.jbar b{font-size:14px}
+/* app */
+#app{background:var(--bg)}
+.ah{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:17px;flex:none;border-bottom:1px solid var(--line);background:#fff}
+.ah button{border:0;background:none;color:var(--ac);font-size:15px;cursor:pointer;padding-right:6px}
+.ab{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pad{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.muted{color:var(--mut);font-size:13px}
+.h1{font-size:19px;font-weight:700;margin-bottom:6px}
+.btn{width:100%;height:46px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
+.btn.ac{background:var(--ac)}.btn.gh{background:#e8ebf1;color:var(--ink)}
+.btn:disabled{opacity:.4}
+.field input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;outline:0;background:#fff;margin-bottom:10px}
+.field input:focus{border-color:var(--ac)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:6px}
+.homebar{position:absolute;left:0;right:0;bottom:0;height:20px;display:flex;align-items:center;justify-content:center;z-index:31;cursor:pointer}
+.homebar i{width:120px;height:5px;border-radius:3px;background:#2a3040;opacity:.75}
+.list .li{display:flex;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);background:#fff;cursor:pointer}
+.li .bd{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none}
+.li .m{flex:1;min-width:0}.li .m b{display:block;font-size:15px}.li .m small{display:block;color:var(--mut);font-size:12.5px}
+.li.lock{opacity:.55}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;background:#eef0ff;color:var(--ac);font-weight:600}
+.tag.ok{background:#e6f6ef;color:#1f8a5b}.tag.r{background:#fdecec;color:var(--red)}
+/* room */
+.roomart{position:relative;line-height:0}
+.roomart svg{width:100%;display:block}
+.hot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid rgba(91,108,255,.85);background:rgba(255,255,255,.55);cursor:pointer;animation:pl 1.8s infinite}
+.hot.done{animation:none;border-color:#b9bfcc;background:rgba(255,255,255,.35)}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(91,108,255,.45)}100%{box-shadow:0 0 0 14px rgba(91,108,255,0)}}
+.obj{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 0}
+.obj button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;font-size:13px;cursor:pointer}
+.obj button.done{color:var(--mut)}
+.desc{margin:12px 16px;min-height:80px}
+.desc p{font-size:14.5px;line-height:1.75}
+/* games */
+.gwrap{padding:16px}
+.gtitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(100%,330px);aspect-ratio:1/1;margin:0 auto;background:#d9dde6;border-radius:14px;padding:4px}
+.tile{border-radius:9px;background-size:300% 300%;cursor:pointer;transition:transform .12s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.tile.blank{background:transparent!important;box-shadow:none;cursor:default}
+.tile.hint{outline:3px solid var(--warm);outline-offset:-3px}
+.dice{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.die{width:52px;height:52px;border-radius:12px;background:#fff;border:2px solid #d6dae3;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px;cursor:pointer}
+.die.hold{border-color:var(--ac);background:#eef0ff}
+.die.sys{cursor:default;background:#2a3040;border-color:#2a3040}
+.die i{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.sys i{background:#fff}
+.score{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:4px 2px}
+.res{text-align:center;font-weight:600;margin:10px 0;min-height:22px}
+.rpg{background:#14161d;color:#e6e8ee;border-radius:16px;padding:16px;font-size:14px;line-height:1.7;min-height:150px}
+.bar{height:8px;border-radius:4px;background:#2d3140;overflow:hidden;margin:4px 0 10px}.bar div{height:100%;background:var(--warm);transition:width .3s}
+.bar.me div{background:#5fd3a8}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.acts button{height:44px;border:0;border-radius:12px;background:#2a3040;color:#fff;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto}
+.cd{aspect-ratio:3/4;border-radius:12px;background:linear-gradient(145deg,#5b6cff,#8b5cff);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;color:#fff;user-select:none}
+.cd.op{background:#fff;border:1px solid var(--line)}
+.cd.ok{background:#e6f6ef;border:1px solid #bfe7d3}
+.cd svg{width:70%;height:70%}
+.keys{display:flex;gap:4px;justify-content:center;margin:14px 0}
+.keys button{width:38px;height:120px;border:1px solid #cfd4de;border-radius:0 0 9px 9px;background:#fff;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:12px;color:var(--mut)}
+.keys button.on{background:#eef0ff}
+.seq{text-align:center;min-height:30px;font-size:16px;letter-spacing:.15em}
+/* vault */
+.frag{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.frag .fh{padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.frag .fb{padding:0 16px 14px;font-size:14px;line-height:1.75}
+.paper{background:#fffdf6;border:1px solid #efe7d2;border-radius:12px;padding:14px 16px;font-family:'Noto Serif KR',serif;font-size:14px;line-height:1.85;margin-top:8px;white-space:pre-line}
+.hand{font-family:'Nanum Pen Script',cursive;font-size:21px;line-height:1.4}
+/* web */
+.wbar{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.wbar form{flex:1;display:flex}
+.wbar input{flex:1;height:38px;border:0;border-radius:19px;background:#eef0f4;padding:0 14px;font-size:14px;outline:0}
+.wbar button{border:0;background:none;width:34px;height:34px;cursor:pointer;color:var(--mut);font-size:18px}
+.wp{background:#fff;min-height:100%}
+.rm-top{background:#1d2230;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.rm-top b{letter-spacing:.12em}
+.rm-hero{padding:36px 22px;background:linear-gradient(160deg,#eef0ff,#fff4ec);text-align:center}
+.rm-hero h2{font-family:'Noto Serif KR',serif;font-size:24px;font-weight:600;margin-bottom:8px}
+.lnk{color:var(--ac);cursor:pointer;font-weight:500}
+.doc{padding:18px;font-size:14.5px;line-height:1.85}
+.doc h3{font-size:16px;margin:16px 0 6px}
+.doc ol{padding-left:20px}
+.nw-top{font-family:'Noto Serif KR',serif;font-size:22px;font-weight:600;text-align:center;padding:14px;border-bottom:3px double #1d2230}
+.blog-top{background:#2b2724;color:#f3ede4;padding:22px 18px}
+.blog-top b{font-family:'Noto Serif KR',serif;font-size:20px}
+.post{border-bottom:1px solid var(--line);padding:16px 18px}
+.post .d{font-size:12px;color:var(--mut);margin-bottom:6px}
+.post p{font-family:'Noto Serif KR',serif;font-size:14.5px;line-height:1.85}
+/* log */
+.log{background:#101218;min-height:100%;color:#b7bdca;font:12.5px/1.75 ui-monospace,Menlo,monospace;padding:16px}
+.log .hl{color:#ffcf8a}.log .rd{color:#ff7b7b}.log .gr{color:#7ee0b0}
+/* jai */
+.jhero{background:linear-gradient(170deg,#1d2230,#2c3350);color:#fff;padding:26px 20px 22px;text-align:center}
+.jhero .wave{justify-content:center;height:34px;margin:10px 0}
+.jhero .wave i{background:#9aa6ff}
+.jhero small{color:#aab1c6}
+.final{background:linear-gradient(160deg,#fff4ec,#ffe6d6);border:1px solid #ffd5bd}
+/* sheet & toast */
+.sheet{position:absolute;inset:0;background:rgba(10,12,18,.45);display:none;z-index:60;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet-in{background:#fff;width:100%;max-height:82%;border-radius:22px 22px 0 0;overflow-y:auto;padding:18px 18px 30px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.x{border:0;background:#eef0f4;width:32px;height:32px;border-radius:50%;cursor:pointer}
+.clue{padding:12px;border-radius:12px;background:#f5f6f9;margin-bottom:8px}
+.clue .k{font-weight:700;font-size:15px}.clue .s{font-size:12.5px;color:var(--mut);margin-top:2px}.clue .q{font-size:13px;margin-top:6px}
+.clue.lk{opacity:.45}
+.cp{border:0;background:var(--ink);color:#fff;border-radius:8px;font-size:11px;padding:3px 8px;margin-left:6px;cursor:pointer;vertical-align:middle}
+.prog{height:6px;background:#eceef3;border-radius:3px;margin:6px 0 12px;overflow:hidden}.prog div{height:100%;background:var(--ac)}
+#toast{position:absolute;left:10px;right:10px;top:8px;z-index:70;background:rgba(250,250,252,.95);backdrop-filter:blur(18px);border-radius:18px;padding:11px 14px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;gap:10px;align-items:center;transform:translateY(-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+#toast.on{transform:none}
+#toast .ti{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+#toast .tt{font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
+#toast .tm{font-size:14px;font-weight:600;line-height:1.35}
+/* intro & end */
+#intro{position:absolute;inset:0;z-index:80;background:#fbfbfd;display:flex;flex-direction:column;justify-content:center;padding:36px 30px;color:#2a3040;line-height:1.9}
+#intro.off{opacity:0;pointer-events:none;transition:opacity .9s}
+#intro .k{font:600 11px monospace;letter-spacing:.3em;color:#a1a7b4;margin-bottom:22px}
+#intro p{font-family:'Noto Serif KR',serif;font-size:15.5px;margin-bottom:12px}
+#intro .vo{color:var(--ac)}
+#intro button{margin-top:26px;height:52px;border:1px solid #2a3040;background:none;border-radius:14px;font-size:15px;cursor:pointer}
+#end{position:absolute;inset:0;z-index:75;display:none;flex-direction:column;justify-content:center;padding:34px 28px;line-height:1.9;text-align:center}
+#end.on{display:flex;animation:fi 1.2s ease}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+#end .k{font:600 11px monospace;letter-spacing:.32em;opacity:.65}
+#end h2{font-family:'Noto Serif KR',serif;font-size:25px;font-weight:600;margin:10px 0 18px}
+#end p{font-family:'Noto Serif KR',serif;font-size:15px;opacity:.92}
+#end button{margin-top:28px;height:48px;border-radius:14px;border:1px solid currentColor;background:none;cursor:pointer;font-size:14px;padding:0 22px;align-self:center}
+.glitch{animation:gl .5s steps(2) 2}
+@keyframes gl{0%{filter:none;transform:none}25%{filter:hue-rotate(90deg) contrast(1.6);transform:translateX(-4px)}50%{filter:invert(1);transform:translateX(3px)}75%{filter:contrast(2);transform:translateY(2px)}100%{filter:none;transform:none}}
+.fadein{animation:fi .4s ease}
+.stab{display:inline-flex;align-items:center;gap:4px}
+.stab i{display:inline-block;width:34px;height:5px;border-radius:3px;background:#dfe3ea;overflow:hidden;position:relative}
+.stab i b{position:absolute;left:0;top:0;bottom:0;background:var(--ac)}
+.stab.low i b{background:var(--red)}
+.mission{margin:12px 16px 0;padding:10px 14px;border-radius:12px;background:#1d2230;color:#fff;font-size:13px;line-height:1.6}
+.mission small{display:block;font:600 10px monospace;letter-spacing:.2em;color:#9aa6ff}
+.chs .ch{display:flex;gap:12px;align-items:center;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line);cursor:pointer}
+.chs .ch .no{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
+.chs .ch.lock{opacity:.5}
+.chip{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 11px;font-size:12.5px;margin:0 6px 6px 0;cursor:pointer}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lie{padding:12px;border-radius:12px;background:#f5f6f9;margin-bottom:8px;cursor:pointer;font-size:14px;line-height:1.6}
+.lie.on{outline:2px solid var(--ac)}
+.lie.done{background:#e6f6ef;cursor:default}
+.simon{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:300px;margin:14px auto}
+.simon button{aspect-ratio:1;border:0;border-radius:22px;opacity:.45;cursor:pointer;font-weight:700;color:#fff;font-size:18px;transition:opacity .1s,transform .1s}
+.simon button.lit{opacity:1;transform:scale(1.04)}
+.ord{display:flex;flex-direction:column;gap:8px}
+.ord button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font-size:14px;cursor:pointer;line-height:1.5}
+.ord button.picked{background:#eef0ff;border-color:var(--ac)}
+.ord button b{display:inline-block;width:22px;color:var(--ac)}
+#scene{position:absolute;inset:0;z-index:78;background:#0b0d12;color:#e9ebf1;display:none;flex-direction:column;justify-content:center;padding:34px 30px;line-height:1.95}
+#scene.on{display:flex}
+#scene .k{font:600 11px monospace;letter-spacing:.3em;color:#7d86a0;margin-bottom:20px}
+#scene p{font-family:'Noto Serif KR',serif;font-size:15.5px;margin-bottom:12px;opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s}
+#scene p.in{opacity:1;transform:none}
+#scene p.vo{color:#aab4ff}
+#scene button{margin-top:22px;height:50px;border:1px solid #e9ebf1;background:none;color:#e9ebf1;border-radius:14px;font-size:15px;opacity:0;transition:opacity .6s;cursor:pointer}
+#scene button.in{opacity:1}
+.freeze{background:#fdecec;color:var(--red);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.rimg{width:100%;display:block;aspect-ratio:400/260;object-fit:cover}
+.save{font:600 13px ui-monospace,monospace;background:#101218;color:#7ee0b0;border-radius:10px;padding:10px 12px;word-break:break-all;margin-top:6px}
+.rimg{width:100%!important;height:auto!important;aspect-ratio:auto!important;object-fit:fill!important;display:block}
+.hot i{position:absolute;left:50%;top:32px;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:10.5px;background:rgba(20,22,30,.72);color:#fff;padding:2px 6px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .2s}
+.hot:not(.done) i{opacity:.9}
+.hot{width:26px;height:26px}
+#fx{position:absolute;inset:0;z-index:85;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+#fx.on{display:flex;animation:fi .25s ease}
+#fx.chain{background:rgba(10,12,18,.9);color:#fff}
+#fx.crack{background:rgba(12,8,10,.92);color:#fff}
+#fx.mem{background:rgba(255,248,240,.96);color:#3a2a20;cursor:pointer}
+.fxk{font:600 11px monospace;letter-spacing:.3em;opacity:.7;margin-bottom:16px}
+.fxsub{margin-top:16px;font-size:13px;opacity:.85;line-height:1.6}
+.chainrow{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.ccard{background:#fff;color:#1d2230;border-radius:12px;padding:10px 12px;min-width:96px;opacity:0;animation:cin .45s ease forwards;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.ccard small{display:block;font-size:10.5px;color:#7d8494}.ccard b{font-size:17px}
+.cplus{font-size:22px;opacity:0;animation:cin .3s ease forwards}
+@keyframes cin{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+.carrow{font-size:22px;margin:12px 0;opacity:.6}
+.ccode{display:flex;gap:6px}.ccode span{width:36px;height:48px;border-radius:8px;background:#5b6cff;display:flex;align-items:center;justify-content:center;font:700 24px ui-monospace,monospace;opacity:0;animation:cin .3s ease forwards}
+.cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cracks path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:.5;stroke-dasharray:200;stroke-dashoffset:200;animation:crk .6s ease forwards}
+@keyframes crk{to{stroke-dashoffset:0}}
+.lietxt{font-family:'Noto Serif KR',serif;font-size:16px;line-height:1.7;opacity:.85}
+.stamp{margin-top:16px;border:3px solid #e5484d;color:#e5484d;font-weight:800;font-size:22px;padding:6px 16px;border-radius:8px;transform:rotate(-8deg) scale(1.6);opacity:0;animation:stp .35s .5s ease forwards;letter-spacing:.15em}
+@keyframes stp{to{transform:rotate(-8deg) scale(1);opacity:1}}
+.memcard{background:#fffdf6;border:1px solid #efe7d2;border-radius:16px;padding:18px;max-width:320px;box-shadow:0 10px 30px rgba(0,0,0,.12);text-align:left;animation:cin .6s ease}
+.memcard small{display:block;color:#a08a6a;font-size:11px;letter-spacing:.1em}.memcard b{font-family:'Noto Serif KR',serif;font-size:19px;display:block;margin:4px 0 8px}.memcard p{font-family:'Noto Serif KR',serif;font-size:14.5px;line-height:1.85}
+.memcard.light{box-shadow:none;max-width:none}
+.stand{margin-top:10px;background:#f6f0e8;border-radius:10px;padding:8px;text-align:center}.stand svg{width:140px}.stand small{display:block;color:#8a7a66;font-size:11.5px}
+.rcpt{background:#fff;font:13px/1.65 ui-monospace,Menlo,monospace;color:#222;padding:18px 16px 26px;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.08);--z:linear-gradient(-45deg,transparent 6px,#fff 0),linear-gradient(45deg,transparent 6px,#fff 0)}
+.rcpt:after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,#fff 0) 0 0/14px 14px,linear-gradient(45deg,transparent 7px,#fff 0) 0 0/14px 14px;background-repeat:repeat-x}
+.rc-h{text-align:center;margin-bottom:8px}.rc-h b{display:block;font-size:16px;letter-spacing:.1em}.rc-h small{display:block;font-size:11px;color:#666}
+.rc-l{font-size:12px}.rc-sep{border-top:1px dashed #999;margin:6px 0}
+.rc-row{display:grid;grid-template-columns:1fr 34px 64px;font-size:13px}.rc-row span:nth-child(2){text-align:center}.rc-row span:nth-child(3){text-align:right}
+.rc-th{color:#666;font-size:11.5px}.rc-opt{color:#555;font-size:12px;padding-left:8px}
+.torn{background:repeating-linear-gradient(90deg,#ddd 0 3px,#fff 3px 5px);color:transparent;border-radius:2px}
+.rc-stamp{margin:10px auto 0;width:max-content;border:2px solid #5b6cff;color:#5b6cff;font-size:11px;padding:3px 8px;border-radius:6px;transform:rotate(-4deg)}
+.rc-bar{height:28px;margin-top:10px;background:repeating-linear-gradient(90deg,#222 0 2px,#fff 2px 3px,#222 3px 4px,#fff 4px 7px)}
+.calbox{background:#fffdf8;border-radius:14px;padding:12px;border:1px solid #efe7d2}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.calhead b{font-family:'Noto Serif KR',serif;font-size:18px}.calhead button{border:0;background:#f1ece2;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}.calhead button:disabled{opacity:.3}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.calgrid span{position:relative;aspect-ratio:1;display:flex;align-items:flex-start;justify-content:flex-start;padding:3px;font-size:11px;border-radius:6px;background:#fff}
+.calgrid .dow{background:none;justify-content:center;align-items:center;color:#8a8070;font-size:11px;aspect-ratio:auto;padding:4px 0}.calgrid .sun b{color:#e5484d}
+.calgrid .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;color:#5a4a3a;font-family:'Nanum Pen Script',cursive;font-size:24px;opacity:.75}
+.calgrid .circ{position:absolute;inset:2px;border:2.5px solid #e5484d;border-radius:50%;transform:rotate(-8deg)}
+.calgrid em{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-style:normal;font-family:'Nanum Pen Script',cursive;font-size:14px;color:#e5484d}.calgrid em.today{color:#5b6cff}
+.rpgwrap{position:relative;border-radius:12px;overflow:hidden;background:#000;border:3px solid #14161d}
+#rpgc{width:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#rpgo{position:absolute;inset:0;pointer-events:none}
+.hud{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 8px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font:700 11px ui-monospace,monospace}
+.hud small{font-weight:400;opacity:.8}.hbar{height:6px;background:#2d3140;border:1px solid #000;margin-top:2px}.hbar div{height:100%;background:#5fd3a8;transition:width .3s}.hbar.e div{background:#e5484d}
+.pop{position:absolute;top:30%;font:800 20px ui-monospace,monospace;text-shadow:2px 2px 0 #000;animation:popup .9s ease forwards}
+@keyframes popup{0%{transform:translateY(0) scale(.6);opacity:0}20%{transform:translateY(-6px) scale(1.15);opacity:1}100%{transform:translateY(-34px);opacity:0}}
+.flr{position:absolute;inset:0;background:rgba(0,0,0,.78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:flr 2.4s ease forwards;text-align:center;padding:10px}
+.flr b{font:800 18px ui-monospace,monospace;letter-spacing:.2em}.flr small{margin-top:6px;font-size:12px;opacity:.85;line-height:1.5}
+@keyframes flr{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+.rlog{background:#14161d;color:#e6e8ee;border-radius:10px;padding:10px 12px;font:12.5px/1.65 ui-monospace,monospace;min-height:70px;margin-top:8px}
+#diary{position:absolute;inset:0;z-index:84;background:rgba(30,24,20,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#diary.on{display:flex;animation:fi .3s ease}
+.dbook{position:relative;width:min(88vw,330px);aspect-ratio:3/4;perspective:1400px}
+.dpage{position:absolute;inset:0;background:#fbf7ec repeating-linear-gradient(transparent 0 27px,#d9cfbb 27px 28px);background-position:0 54px;border-radius:4px 12px 12px 4px;padding:22px 20px 20px 30px;box-shadow:inset 8px 0 12px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.4);overflow:hidden}
+.dpage:before{content:'';position:absolute;left:20px;top:0;bottom:0;width:1px;background:#e8a3a3}
+.ddate{font-family:'Nanum Pen Script',cursive;font-size:20px;color:#7a5a3a;text-align:right;margin-bottom:4px}
+.dtext{font-family:'Nanum Pen Script',cursive;font-size:21px;line-height:28px;color:#2c2a3a}
+.dpage.flipL{animation:flipL .36s ease}.dpage.flipR{animation:flipR .36s ease}
+@keyframes flipL{0%{transform:rotateY(0)}50%{transform:rotateY(-25deg);opacity:.4}100%{transform:none}}
+@keyframes flipR{0%{transform:rotateY(0)}50%{transform:rotateY(25deg);opacity:.4}100%{transform:none}}
+.dcover{position:absolute;inset:0;border-radius:4px 12px 12px 4px;background:linear-gradient(135deg,#6b4a32,#4a3020 60%,#3a2418);box-shadow:inset 0 0 0 3px rgba(255,220,170,.12),inset 10px 0 0 rgba(0,0,0,.2),0 14px 30px rgba(0,0,0,.5);transform-origin:left center;transition:transform 1s cubic-bezier(.4,.1,.2,1),opacity 1s;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f3e2c4;cursor:pointer;backface-visibility:hidden}
+.dcover.open{transform:rotateY(-165deg);opacity:0;pointer-events:none}
+.dctitle{font-family:'Nanum Pen Script',cursive;font-size:52px;letter-spacing:.05em}
+.dcsub{font-size:12px;letter-spacing:.3em;opacity:.7;margin-top:4px}
+.dcstrap{position:absolute;right:18px;top:0;bottom:0;width:16px;background:linear-gradient(90deg,#2e1d13,#4a3020,#2e1d13)}
+.dctap{position:absolute;bottom:18px;font-size:12px;opacity:.7;animation:bl 1.6s infinite}
+.dnav{display:flex;gap:18px;align-items:center;color:#f3e2c4;margin-top:14px}.dnav button{border:0;background:rgba(255,255,255,.14);color:#fff;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer}
+.dclose{margin-top:10px;border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:12px;padding:8px 20px;cursor:pointer}
+.cdi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;color:#1d2230}.cdi b{font-size:24px;line-height:1}.cdi small{font-size:10.5px;color:#5d6475}.cdi svg{width:62%;height:auto}
+.album{background:#fffaf3;border:1px solid #f1e4cf;border-radius:16px;padding:14px}
+.albgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.alb{aspect-ratio:3/4;border-radius:10px;background:#efe6d6;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b8a888;font-size:11px;text-align:center;padding:4px}
+.alb.on{background:linear-gradient(160deg,#ffd9b5,#ffb38a);color:#3a2a20;cursor:pointer}.alb small{font-size:10px;opacity:.7}.alb b{font-family:'Noto Serif KR',serif;font-size:12px}
+.clue.used{background:#eef8f2}.clue .ok{color:#1f8a5b}
+
+.nv-top{background:#2f6df6;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline}
+.nv-top b{font-weight:800;letter-spacing:.06em}.nv-top span{font-size:12px;opacity:.85}
+.nv-logo{font-size:40px;font-weight:800;letter-spacing:.1em;color:#2f6df6;text-align:center;margin:10px 0 16px}
+.nv-s{display:flex;border:2px solid #2f6df6;border-radius:24px;overflow:hidden;background:#fff}
+.nv-s input{flex:1;border:0;padding:11px 16px;font-size:15px;outline:0;background:transparent;color:#111}
+.nv-s button{border:0;background:#2f6df6;color:#fff;width:48px;font-size:18px}
+.nv-tr{display:grid;gap:6px}.nv-tr span{padding:9px 12px;background:#f3f5fa;border-radius:10px;font-size:14px;cursor:pointer}.nv-tr b{color:#2f6df6;margin-right:6px}
+.nv-r{padding:12px 2px;border-bottom:1px solid #e8ebf2;cursor:pointer}.nv-r small{color:#1f8a5b;font-size:11px}.nv-r b{display:block;color:#1a44b8;margin:2px 0 4px;font-size:15px}.nv-r p{font-size:13px;color:#555;line-height:1.5}
+.nv-rv{padding:12px 2px;border-bottom:1px solid #e8ebf2}.nv-rv p{font-size:13.5px;line-height:1.6;margin-top:4px}
+.nv-wx{display:flex;justify-content:space-between;margin-top:12px;text-align:center}.nv-wx div{display:grid;gap:4px}.nv-wx span{font-size:22px}.nv-wx small{font-size:11px;color:#888}
+.nv-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#c9cfff,#6b7cff);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.nv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}.nv-grid div{aspect-ratio:1;background:#1b1e27;color:#cfd4de;display:flex;flex-direction:column;justify-content:space-between;padding:8px;border-radius:6px}.nv-grid span{font-size:10px;opacity:.6}.nv-grid p{font-size:12px;line-height:1.4}
+
+.pkeys{position:relative;display:flex;height:160px;margin:16px 0;border-radius:4px 4px 12px 12px;overflow:hidden;background:#1a1d26;padding:6px 4px 4px;gap:3px;box-shadow:0 10px 24px rgba(20,24,40,.25)}
+.pkeys button{flex:1;position:relative;border:0;border-radius:0 0 8px 8px;background:linear-gradient(#fff 80%,#eef0f5);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;transition:background .35s,transform .08s,box-shadow .35s;box-shadow:inset 0 -4px 0 #d6dae4}
+.pkeys button i{font-style:normal;font-size:12px;color:#8a90a0;transition:color .35s}
+.pkeys button:active,.pkeys button.hit{background:var(--c);transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),0 0 18px var(--c);transition:background 0s,transform .05s}
+.pkeys button:active i,.pkeys button.hit i{color:#fff;font-weight:700}
+.pkeys .bk{position:absolute;top:6px;width:8.4%;height:58%;background:linear-gradient(#2a2e3a,#0f1117);border-radius:0 0 5px 5px;pointer-events:none;box-shadow:0 3px 4px rgba(0,0,0,.4)}
+.nc{display:inline-block;min-width:30px;padding:5px 8px;margin:3px 2px;border-radius:9px;background:var(--c);color:#fff;font-size:14px;font-weight:600;letter-spacing:0;animation:ncin .25s ease}
+@keyframes ncin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+/* ---- thrill ---- */
+#fx.crack2{background:radial-gradient(circle at 50% 45%,#3c0810,#060408);color:#fff;overflow:hidden}
+#fx .noise{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;mix-blend-mode:screen;opacity:.55;transition:opacity .4s;pointer-events:none}
+#fx .lie2{font-family:'Noto Serif KR',serif;font-size:17px;line-height:1.6;margin-bottom:18px;text-shadow:2px 0 #ff2e63,-2px 0 #08d9d6;position:relative;z-index:2}
+#fx .lie2.shatter{animation:shat .9s forwards}
+@keyframes shat{0%{transform:none;filter:none}30%{transform:skewX(-8deg) translateX(6px);filter:blur(.5px)}100%{transform:translateY(24px) scale(.9);opacity:.18;filter:blur(3px);text-decoration:line-through}}
+#fx.crack2 .cracks{position:absolute;inset:0;width:100%;height:100%;stroke:#fff;stroke-width:.6;fill:none;stroke-dasharray:200;stroke-dashoffset:200;animation:crk .6s .45s forwards;opacity:.75}
+@keyframes crk{to{stroke-dashoffset:0}}
+#fx .kw2{position:relative;z-index:2;margin:16px 0 8px}
+#fx .kw2 small{display:block;font:600 11px monospace;letter-spacing:.3em;color:#ff8fa3;margin-bottom:6px}
+#fx .kw2 b{font-size:34px;font-weight:800;letter-spacing:.06em;min-height:44px;display:inline-block}
+#fx .kw2.lit b{animation:kwl 1.2s ease}
+@keyframes kwl{0%{text-shadow:0 0 0 #fff}40%{text-shadow:0 0 28px #ff5d7a,0 0 60px #ff2e63}100%{text-shadow:0 0 10px rgba(255,93,122,.5)}}
+#fx.chain2{background:rgba(8,10,16,.95);color:#fff;overflow:hidden}
+#fx .slots{display:flex;gap:7px;margin:14px 0 22px}
+#fx .slots span{width:38px;height:54px;border-radius:9px;background:#151a26;border:1px solid #2c3346;display:grid;place-items:center;font:700 28px monospace;color:#6b7591;transition:.2s}
+#fx .slots span.set{color:#fff;border-color:#c9cfff;box-shadow:0 0 18px rgba(150,165,255,.55);transform:translateY(-2px)}
+#fx.chain2 .ccard{opacity:0;animation:ccin .5s forwards}
+#fx.chain2 .cplus{opacity:0;animation:ccin .4s forwards}
+@keyframes ccin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#fx .flood{position:absolute;inset:0;background:radial-gradient(circle,#fff 0%,#fff8ec 40%,rgba(255,248,236,0) 70%);transform:scale(0);opacity:0;pointer-events:none}
+#fx .flood.go{animation:fld 1.4s ease forwards}
+@keyframes fld{0%{transform:scale(0);opacity:0}40%{opacity:1}100%{transform:scale(3.2);opacity:1}}
+#phone.shake{animation:shk .6s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shk{10%,90%{transform:translate(-1px,0)}20%,80%{transform:translate(3px,1px)}30%,50%,70%{transform:translate(-6px,-1px)}40%,60%{transform:translate(6px,1px)}}
+#phone.danger:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:90;box-shadow:inset 0 0 70px rgba(255,30,60,.55);animation:dng 1.4s ease-in-out infinite}
+@keyframes dng{0%,100%{opacity:.35}50%{opacity:1}}
+#scene.cine:before,#scene.cine:after{content:"";position:absolute;left:0;right:0;height:0;pointer-events:none;background:#000;z-index:2;animation:lbx 1.2s ease forwards}
+#scene.cine:before{top:0}#scene.cine:after{bottom:0}
+@keyframes lbx{to{height:9%}}
+#scene.cine .k{font-size:13px;color:#c9cfff;animation:flk 1.6s steps(1) 1}
+@keyframes flk{0%,20%,40%{opacity:0}10%,30%,60%,100%{opacity:1}}
+#fx.purge{background:repeating-linear-gradient(0deg,rgba(255,0,40,.05) 0 2px,transparent 2px 4px),#120407;color:#ffd6dc;justify-content:flex-start;padding:44px 20px 24px;cursor:default;overflow-y:auto}
+#fx.purge.ok{background:#0b0d12;color:#e9ebf1}
+.pg-h{width:100%;display:flex;flex-direction:column;gap:6px;border:1px solid #ff2e63;border-radius:12px;padding:12px;margin-bottom:12px;animation:dng 1s infinite}
+#fx.purge.ok .pg-h{border-color:#3fb950;animation:none}
+.pg-h b{font-size:15px;color:#ff5d7a}#fx.purge.ok .pg-h b{color:#6ee7a8}
+.pg-h em{font-style:normal;font:700 20px monospace;color:#fff}
+.pg-p{font-size:13.5px;line-height:1.7;margin-bottom:12px;text-align:left;width:100%}
+.pg-l{width:100%;display:grid;gap:6px}
+.pg-l div{font:12px monospace;text-align:left;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:.15s}
+.pg-l div:active{transform:scale(.98)}
+.pg-l div.done{background:#2a0b12;color:#ff5d7a;border-color:#ff2e63;letter-spacing:.1em}
+.pg-l div.bad{background:#ff2e63;color:#fff}
+.pg-n{margin-top:12px;font:700 13px monospace;color:#ff8fa3}
+.pg-tw{width:100%;text-align:left;border:1px solid #ff2e63;border-radius:12px;padding:14px;margin:6px 0 14px;background:#1a0a10;animation:ccin .6s}
+.pg-tw small{font:600 10px monospace;letter-spacing:.25em;color:#ff8fa3}.pg-tw b{display:block;font-size:18px;margin:6px 0}.pg-tw p{font-size:13.5px;line-height:1.7}
+.log .glt{color:#ff5d7a;animation:flk 2.4s steps(1) infinite}
+.bd-cards{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.bd-c{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer;transition:.15s}
+.bd-c.sel{background:var(--ac);color:#fff;border-color:var(--ac);transform:translateY(-2px);box-shadow:0 6px 14px rgba(91,108,255,.35)}
+.bd-res{min-height:8px}.bd-res.nope{animation:shk .5s}
+.bd-no{display:block;padding:10px;border-radius:10px;background:#fff1f3;color:#c43a56;font-size:13px;margin-top:10px}
+.bd-hit{margin-top:10px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#eef0ff,#fff6ee);border:1px solid #c9cfff;animation:bdh .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bdh{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.bd-pair{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;font-size:12px}
+.bd-pair span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.bd-pair i{font-style:normal;color:var(--ac);font-size:18px;animation:spin 1s}
+@keyframes spin{from{transform:rotate(-180deg) scale(.3)}to{transform:none}}
+.bd-hit b,.bd-d b{display:block;font-size:14.5px;line-height:1.6}.bd-hit small,.bd-d small{display:block;margin-top:6px;color:var(--ac);font-size:12px}
+.bd-d{padding:11px 0;border-top:1px solid var(--line)}
+#home.amb{position:relative;overflow:hidden}
+#home.amb:before{content:"";position:absolute;inset:-50% 0 0 0;pointer-events:none;z-index:0;opacity:.35;background-image:repeating-linear-gradient(105deg,transparent 0 22px,rgba(150,165,200,.35) 22px 23px,transparent 23px 47px);animation:rainf .9s linear infinite}
+#home.amb.sunny:before{background:radial-gradient(circle at 80% 0,rgba(255,220,150,.55),transparent 60%);animation:none;opacity:1}
+#home.amb>*{position:relative;z-index:1}
+@keyframes rainf{from{transform:translateY(0)}to{transform:translateY(47px)}}
+.hclock b.gl2{animation:gl2 .42s steps(3);text-shadow:3px 0 #ff2e63,-3px 0 #08d9d6}
+@keyframes gl2{0%{transform:translateX(0)}33%{transform:translateX(-4px) skewX(8deg)}66%{transform:translateX(5px)}100%{transform:none}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+ <div class="sb"><span><b>RE:MIND</b> · <span id="att">#37</span></span><span class="r"><span class="stab" id="stab"><i><b></b></i></span><span id="clk">06:58</span><span id="bt">100%</span></span></div>
+ <div class="layer on" id="home"></div>
+ <div class="layer" id="app"><div class="ah" id="ah"></div><div class="ab" id="ab"></div></div>
+ <div class="homebar" id="homebar"><i></i></div>
+ <div class="sheet" id="sheet"><div class="sheet-in" id="sheetIn"></div></div>
+ <div id="toast"></div>
+ <div id="scene"></div>
+ <div id="end"></div>
+ <div id="intro">
+  <div class="k" id="introK">SESSION #37 · 2026.12.08 06:58</div>
+  <p>눈을 떴다.</p>
+  <p>하얀 천장. 하얀 벽. 처음 보는 방.<br>창밖에는 비가 내리고 있었다.</p>
+  <p>머리맡의 단말기에 불이 들어와 있었다.</p>
+  <p class="vo">“좋은 아침입니다. 저는 J.ai예요.<br>이 방에서 나가는 걸 도와드릴게요.”</p>
+  <p>…어디서 들어 본 목소리 같았다.</p>
+  <p style="font-size:12.5px;color:#7d8494;font-family:'Noto Sans KR'">방은 다섯 개. 문은 수수께끼로 잠겨 있고, J.ai는 <b>무언가를 숨기고 있다.</b><br>J.ai와의 대화는 <b>채팅</b>에서, 방과 단말기는 <b>이 화면</b>에서.<br>J.ai의 거짓말을 증거로 깨뜨리면, J.ai가 <b>단어 하나</b>를 흘린다. 그 단어를 단말기의 J.ai 앱에 기록하세요.</p>
+  <button id="start">단말기를 집는다</button>
+ </div>
+</div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const fnv=s=>{let h=0x811c9dc5;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
+const KEY='remind_v4';
+const DEF=()=>({mem:{},used:[],pages:[],intro:false,ch:1,cur:1,clues:[],won:{},keys:{},locks:{},wrong:{},taps:{},stab:100,freeze:0,fails:{},fb:{},codes:{},net:false,my:false,blog:false,end:null,t0:0,snd:true,assist:false,loop:37,url:'naru.kr',back:[],scenes:{}});
+let S=DEF();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!S.t0){S.t0=Date.now();save()}
+const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
+
+/* ---------- 이미지 (img/이름.jpg → .png → 없으면 그림) ---------- */
+const IMG={};
+function loadImg(n,cb){let tried=0;const exts=['jpg','png','webp'];const im=new Image();im.onload=()=>{IMG[n]=im.src;cb&&cb()};im.onerror=()=>{tried++;if(tried<exts.length)im.src='img/'+n+'.'+exts[tried]};im.src='img/'+n+'.'+exts[0]}
+['room1','room2','room3','room4','room5','end_A','end_B','end_C','end_D'].forEach(n=>loadImg(n));
+loadImg('photo',()=>{PURL=IMG.photo});
+
+/* ---------- 소리 ---------- */
+let AC=null,MG=null;
+function au(){if(!S.snd)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.45;MG.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC}
+function tn(f,t,d,type,v){const c=au();if(!c)return;const o=c.createOscillator(),g=c.createGain(),T=c.currentTime+t;o.type=type||'sine';o.frequency.setValueAtTime(f,T);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v||.3,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(MG);o.start(T);o.stop(T+d+.05)}
+const SFX={tap(){tn(1400,0,.03,'square',.05)},ding(){tn(1318,0,.45,'sine',.22);tn(1760,.09,.55,'sine',.16)},clue(){tn(660,0,.12,'sine',.18);tn(990,.1,.3,'sine',.12)},err(){tn(200,0,.12,'square',.14);tn(160,.14,.2,'square',.14)},win(){[523,659,784,1047].forEach((f,i)=>tn(f,i*.1,.35,'triangle',.18))},voice(){tn(523,0,.6,'sine',.2);tn(784,.2,.8,'sine',.12)},door(){tn(110,0,.9,'sawtooth',.08);tn(220,.3,1.2,'sine',.12);tn(330,.6,1.4,'sine',.1)},crack(){tn(1800,0,.05,'square',.1);tn(900,.06,.3,'triangle',.18);tn(600,.2,.6,'sine',.16)}};
+function sfx(k){try{SFX[k]&&SFX[k]()}catch(e){}}
+const NOTE=[261.63,293.66,329.63,349.23,392,440,493.88,523.25];
+function note(i,t){tn(NOTE[i],t||0,.55,'triangle',.28)}
+document.addEventListener('pointerdown',()=>au(),{once:true});
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ---------- 알림 ---------- */
+let toastT;
+function toast(m,ttl,ic){const e=$('#toast');e.innerHTML=`<span class="ti">${ic||'◎'}</span><span style="flex:1"><span class="tt"><span>${ttl||'RE:MIND'}</span><span>지금</span></span><span class="tm">${m}</span></span>`;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2800)}
+
+/* ---------- 안정도 ---------- */
+function frozen(){return S.freeze>Date.now()}
+function hurt(n,why){if(S.end)return;S.stab=Math.max(0,S.stab-n);if(S.stab<=0){S.freeze=Date.now()+30000;S.stab=40;toast('세션 불안정 — 모든 패널이 30초간 잠깁니다.','RE:MIND','⚠');vib([200,80,200])}else if(why)toast(`${why} · 세션 안정도 ${S.stab}`,'RE:MIND','⚠');save();drawStab()}
+function heal(n){S.stab=Math.min(100,S.stab+n);save();drawStab()}
+function drawStab(){const e=$('#stab');e.classList.toggle('low',S.stab<35);e.querySelector('b').style.width=S.stab+'%'}
+function freezeBox(){if(!frozen())return '';const s=Math.ceil((S.freeze-Date.now())/1000);return `<div class="freeze">세션 불안정 · 패널 잠금 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</div>`}
+
+/* ---------- 단서 ---------- */
+const CL=[
+ ['clock','06:59의 시계','벽시계는 06:59에서 멈춰 있다. 초침은 도는데 분침이 넘어가지 않는다.'],
+ ['rain','같은 자리의 빗방울','빗방울이 같은 자리에, 같은 순서로 떨어진다.'],
+ ['mirror','비어 있는 거울','거울 속 방에는 아무도 없다.'],
+ ['tally','서랍 속 빽빽한 줄','서랍 안쪽 나무판. 손톱으로 그은 줄이 겹치고 번져, 몇 개인지 셀 수 없다.'],
+ ['fork','소리굽쇠 A=440','베개 밑의 소리굽쇠. 손잡이에 A = 440Hz.'],
+ ['photo','긁힌 얼굴의 바다 사진','두 사람이 손을 잡고 있다. 옆 사람의 얼굴만 긁혀 있다. 날짜는 없다.'],
+ ['receipt','찢긴 영수증','2026.03.▒▒ 07:12 · 바닐라라떼(시럽 추가·반) · 아메리카노(HOT). 하단: 보호자 단말 업로드.'],
+ ['assist','보조 개입 감지','주사위 검증 중 누군가 시스템 주사위를 낮췄다.'],
+ ['attempt','Attempt #37','로그: 오늘은 37번째 세션이다.'],
+ ['fail36','#36 “사람입니다”','어제의 나는 최종 질문에 “사람입니다”라고 답했다.'],
+ ['rmid','복원 대상 RM-26····','단말기는 나를 이름 대신 번호로 부른다. 뒷자리는 접근 권한 밖이다.'],
+ ['admin','관리자 seo.j','로그 관리자 계정. 지정 보호자.'],
+ ['protocol','재회 프로토콜 규정','보호자는 세션 중 신원을 밝힐 수 없다. 보조 인터페이스는 사실과 다른 안내를 할 수 있다.'],
+ ['question','최종 질문','“당신은 사람입니까?” 기억임을 인정하면 세션이 안정된다.'],
+ ['patient','침대 위의 사람','얼굴은 빛에 번져 보이지 않는다. 손목의 점이 내 손목의 점과 같은 자리에 있다.'],
+ ['nametag','번진 이름표','RM-26▒▒▒▒ · 이송 03.02 07:31 응급실 도착.'],
+ ['chair','보호자 의자','의자 밑 조율 공구 가방. 렌치에 ‘A440’ 각인.'],
+ ['visitlog','면회 기록부','11.02부터 매일 06:30, 같은 서명 s.j. 서명 37개.'],
+ ['diag','천천히 잠드는 병','2025.09.03 진단. 일기 첫 장.'],
+ ['laugh','재이가 웃은 이유','“노래하는데 재이가 또 웃었다. 왜 웃는지는 끝까지 말 안 해 줬다.”'],
+ ['erased','제외한 기억: 서재이','기억을 맡기던 날, 제외할 기억에 이름 하나를 적었다.'],
+ ['dontcall','“나를 부르지 마”','2026.02.27, 일기 마지막 장.'],
+ ['coma','가사상태','복원 대상 RM-26···· · 한빛대학병원 신경과 병동.'],
+ ['applicant','프로토콜 신청자','신청 2026.11.01 · 신청자 서재이 · 첫 세션 11.02.'],
+ ['will','본인 지시사항','작성일 지워짐. 복원 대상이 생전에 남긴 지시.'],
+ ['tfstand','빈 소리굽쇠 거치대','피아노 위 작은 나무 거치대. ‘A440’ 라벨. 꽂혀 있어야 할 소리굽쇠가 없다.'],
+ ['calendar','작업실 달력','11월 2일에 빨간 동그라미, “켠다”. 그 뒤로 매일 X.'],
+ ['postcard','번진 바다 엽서','“첫 바다. 네가 틀린 음으로 부른 날.” 날짜는 물에 번져 읽을 수 없다.'],
+ ['laptop','열린 노트북','즐겨찾기 blog.naru.kr/a440 · 비밀번호 힌트: 첫 바다(YYMMDD).'],
+ ['pair','지워진 얼굴의 짝','지워진 얼굴 카드의 짝은 — 목소리 파형이었다.'],
+ ['voice','J.ai 음성 출력 경로','로그: J.ai 음성 = 보호자 seo.j 실시간 음성(변조).'],
+ ['recording','작업실 녹음 파일','“너의 노래.wav” — 셋째 음에서 웃음소리가 섞인다.'],
+ ['log12','복구된 기록 #12','11.13, 나는 이미 “기억입니다. …보내 줘.”라고 답했다. 그 세션을 초기화한 건 보호자의 요청이었다.'],
+ ['news','가상 재회 기사','대부분은 최종 질문에 “사람”이라고 답한다. 보조 인터페이스는 일부러 사실과 다른 말을 하도록 설계되어 있다.'],
+ ['hosp','한빛대학병원 면회 안내','신경과 병동 보호자 면회는 06:30부터. 등록 보호자 1인 — 2026.11.01 등록, 매일 출입 기록.'],
+ ['tuner','서재이 피아노 조율','망원동 작업실. “모든 조율은 A=440 한 음에서 시작합니다.” 조율사 서재이.'],
+ ['sns','@a440_jae','“11.02 다시, 아침.” 그날부터 매일 06:58에 올라오는 사진 한 장 — 같은 단말기 화면.'],
+ ['review','카페 아침결 리뷰','“3월 2일 아침, 창가 손님이 노래하다 쓰러졌어요. 같이 온 분이 계속 이름을 불렀어요.”'],
+ ['weather','3월 2일 마포구 날씨','07:20 무렵부터 갑작스러운 소나기. 우산 대여 급증.'],
+ ['jdiary','조율사의 일지','서재이의 비공개 블로그. 37일치의 아침.'],
+ ['cups','두 잔','바닐라라떼는 반쯤 남았고, 아메리카노는 비었다.'],
+ ['counter','영수증 원본','2026.03.02 (월) 07:12. 찢기지 않은 원본.'],
+ ['napkin','냅킨 메모','“자리에 앉자마자 너는 노래를 시작했다. 셋째 음에서 멈췄다. 그리고 얼마 뒤, 비가 왔다.”'],
+ ['umbrella','우산꽂이 태그','“07:25 우산 1개 대여 — 갑자기 비”'],
+ ['lastmorning','마지막 아침','데리러 옴 → 주문 → 노래 → 셋째 음 → 비 → 구급차.'],
+ ['sand','모래 위 글씨','파도에 반쯤 지워진 이니셜. J, 그리고 하나 더.'],
+ ['footprints','발자국','두 줄이던 발자국이 어느 지점부터 한 줄이 된다.'],
+ ['shell','소라 껍데기','귀에 대면 노래가 들린다. 어딘가 틀렸는데, 그 틀린 데가 좋다.'],
+ ['original','정확한 음','악보대로 불렀지만, 그건 당신의 노래가 아니었다.'],
+ ['song','당신의 노래','셋째 음을 한 칸 낮춘 노래.']
+];
+const CLM=Object.fromEntries(CL.map(c=>[c[0],c]));
+function clue(id){if(!CLM[id]||S.clues.includes(id))return;S.clues.push(id);save();const c=CLM[id];if(c){sfx('clue');toast('새 단서 — '+c[1],'단서 수첩','✎')}renderHomeIf()}
+const has=id=>S.clues.includes(id);
+function useC(ids){}
+const USE={log12:()=>!!(S.ded||{}).d14||S.end==='D',news:()=>K('J4')||finalReady(),hosp:()=>K('J3'),tuner:()=>K('J5'),sns:()=>K('J6')||K('J7'),review:()=>S.won.g7,weather:()=>S.won.g7,clock:()=>S.locks.A,tally:()=>S.locks.A,rain:()=>K('J1'),mirror:()=>K('J4'),patient:()=>K('J4'),rmid:()=>K('J4')||S.locks.B,nametag:()=>S.locks.B||S.won.g7,chair:()=>K('J3'),visitlog:()=>K('J3'),fork:()=>K('J5'),tfstand:()=>K('J5'),calendar:()=>K('J6'),applicant:()=>K('J6'),admin:()=>S.locks.C,will:()=>S.locks.C||K('J8'),pair:()=>K('J7'),voice:()=>K('J7'),assist:()=>K('J7'),jdiary:()=>K('J7')||S.end,cups:()=>K('J7')||S.locks.D,counter:()=>S.locks.D,napkin:()=>S.won.g7,umbrella:()=>S.won.g7,lastmorning:()=>S.won.g7,receipt:()=>K('J2'),dontcall:()=>K('J8'),song:()=>S.won.g5,original:()=>S.won.g5,recording:()=>S.won.g5||M('M4'),shell:()=>S.won.g5,laugh:()=>M('M4'),photo:()=>M('M1')||M('M2'),postcard:()=>S.blog,laptop:()=>S.blog,sand:()=>M('M3'),footprints:()=>M('M3'),attempt:()=>M('M5'),fail36:()=>M('M5'),diag:()=>finalReady(),erased:()=>finalReady(),coma:()=>finalReady(),protocol:()=>finalReady(),question:()=>finalReady()};
+const isUsed=id=>!!(USE[id]&&USE[id]());
+
+/* ---------- 진술(거짓말) ---------- */
+const LIES=[
+ {id:'J1',ch:1,need:()=>true,t:'“오늘이 이 방의 첫 아침이에요.”',kw:'8068784a|8af0562f',w:'xIUJzIUJBVUJDJUJElTJDVUJ4IUJ1EUJCVUJDlTJ0gTJDVUJ',ev:[['tally'],['clock','rain']],eff:'로그 앱이 열렸습니다.'},
+ {id:'J2',ch:1,need:()=>S.won.g2,t:'“그 영수증은 시스템이 만든 임의 데이터예요.”',kw:'c8f674b3',w:'ElTJ2EUJDVUJ4kTJ4gTJDVUJxgTJ4kTJDVUJ',ev:[['receipt']],eff:'인터넷 접속이 허용되었습니다.'},
+ {id:'J3',ch:2,need:()=>true,t:'“이 병실엔 아무도 면회 오지 않았어요.”',kw:'63e6ebc3',w:'wkTJFlTJDVUJ4IUJ4kTJEVUJ0IUJzIUJCVUJ',ev:[['chair'],['visitlog'],['hosp']],eff:'RE:MIND 사이트에 보호자 메뉴가 나타났습니다.'},
+ {id:'J4',ch:2,need:()=>true,t:'“당신은 방금 깨어난 거예요. 여긴 회복실이에요.”',kw:'9516c5ee',w:'1IUJ2kTJDVUJwIUJ4IUJBVUJ',ev:[['mirror','patient'],['patient','rmid']],eff:'기억의 던전이 열렸습니다.'},
+ {id:'J5',ch:3,need:()=>true,t:'“저는 음악을 몰라요. 소리굽쇠는 그냥 장식이에요.”',kw:'555d9e23',w:'DhTJElTJDVUJwgTJ0EUJDVUJwIUJ4IUJBVUJ',ev:[['fork','tfstand'],['fork','tuner']],eff:'피아노 덮개가 열렸습니다.'},
+ {id:'J6',ch:3,need:()=>true,t:'“이 프로토콜은 병원이 자동으로 실행한 거예요.”',kw:'10f254c8|8a661bb9',w:'=QTOlIUOlMURlETM',ev:[['calendar'],['applicant'],['sns']],eff:'조율사의 일지가 열렸습니다.'},
+ {id:'J7',ch:4,need:()=>S.won.g4,t:'“저는 사람이 아니에요. AI예요.”',kw:'b6ef5f2d',w:'0IUJElTJDVUJDFUJFlTJDVUJ',ev:[['pair','voice'],['pair','cups'],['pair','assist'],['pair','jdiary'],['pair','sns']],eff:'노래 방이 열렸습니다.'},
+ {id:'J8',ch:5,need:()=>true,t:'“당신은 아무 말도 남기지 않았어요.”',kw:'b644e8a1',w:'4EUJ5IUJDVUJ0gTJ1kTJDVUJ',ev:[['will'],['dontcall']],eff:'최종 질문이 준비되었습니다.'}
+];
+const LIEUSE={J1:['tally','clock','rain'],J2:['receipt'],J3:['chair','visitlog'],J4:['mirror','patient','rmid'],J5:['fork','tfstand'],J6:['calendar','applicant'],J7:['pair','voice','cups','assist'],J8:['will','dontcall']};
+const K=id=>!!S.keys[id];
+const nKeys=()=>LIES.filter(l=>K(l.id)).length;
+function applyKey(l){if(K(l.id))return false;S.keys[l.id]=Date.now();heal(10);useC(LIEUSE[l.id]);if(l.id==='J2')S.net=true;save();
+ crackFX(l.t,decodeURIComponent(atob(l.w.split('').reverse().join(''))),l.eff);return true}
+
+/* ---------- 기억 조각 (채팅에서만) ---------- */
+const MEMS=[
+ {id:'M1',kw:'f8b6de8',t:'첫 만남',d:'카페 구석의 낡은 업라이트 피아노. 조율하러 온 사람이 있었다. 내가 셋째 음 틀린 노래를 흥얼거리고 있었고, 그 사람이 웃었다.',use:['photo']},
+ {id:'M2',kw:'22537b4',t:'첫 바다',d:'2024년 4월 17일. 모래에 쓴 이니셜을 파도가 반쯤 지웠다. “반만 남은 게 우리 같다.”<br><b class="hand" style="font-size:24px">24.04.17</b>',use:['postcard','laptop']},
+ {id:'M3',kw:'babe720d',t:'업어 준 날',d:'바다에서 발을 다쳤다. 누군가 나를 업고 걸었다. 두 줄이던 발자국이 한 줄이 됐다.',use:['footprints','sand']},
+ {id:'M4',kw:'d0328ced',t:'셋째 음',d:'내가 늘 셋째 음을 <b>한 칸 아래로</b> 불러서, 그 사람은 매번 웃었다. “내가 평생 맞추는 음인데.”',use:['laugh','recording','shell']},
+ {id:'M5',kw:'edec15f6',t:'첫 번째 아침',d:'11월 2일, 첫 세션. 나는 그 사람에게 “안녕하세요”라고 인사했다. 그 사람은 화면 밖에서 한참 울었다고 한다.',use:['attempt','fail36']}
+];
+const M=id=>!!S.mem[id];
+const nMem=()=>MEMS.filter(m=>M(m.id)).length;
+
+/* ---------- 코드 ---------- */
+const ENDC={'46f3b973':'A','87e10d1c':'B','80d540ed':'C','5dd052fb':'D'};
+const LOCKS={
+ A:{from:1,to:2,h:'b99f1f48',need:()=>S.won.g1&&S.won.g2,needT:'하얀 방의 검증 두 개를 먼저 통과하세요.',riddle:'멈춘 시각 뒤에, 지나간 아침의 수를.',hint:['숫자 하나는 벽에. 다른 하나는 셀 수 없는 줄 — J.ai가 정정한 말 속에 있다.','시계의 네 자리, 그리고 오늘 전까지 지나간 아침의 수.'],chain:[['clock','06:59'],['tally','지나간 아침 36']],ans:'065936'},
+ B:{from:2,to:3,h:'8892004e',need:()=>S.won.g3,needT:'기억의 던전을 먼저 통과하세요.',riddle:'누워 있는 사람의 이름은 번져 있다. 단말기는 그를 번호로 부른다.',hint:['번호 뒷자리는 단말기가 가렸다. 당신이 기억이라고 인정한 J.ai는, 그 번호를 안다.','J.ai가 부른 RM- 뒤의 여섯 자리.'],chain:[['nametag','RM-26▒▒▒▒'],['rmid','RM-260302']],ans:'260302'},
+ C:{from:3,to:4,h:'5cfdbf06',need:()=>S.won.g4&&S.won.g6,needT:'작업실의 검증 두 개를 먼저 통과하세요.',riddle:'기억을 맡긴 날. 그날 나는 지울 이름과 함께, 남길 말도 적었다.',hint:['남긴 말은 보호자만 들어갈 수 있는 곳에 있다. 하지만 날짜는 지워졌다 — 기억하는 건 J.ai뿐.','J.ai에게 물으세요. “나는 언제 기억을 맡겼어?” (보호자 페이지: 아이디는 로그에, 비밀번호는 방 안의 ‘기준’에)'],chain:[['admin','seo.j / a440'],['will','작성 26.01.08']],ans:'260108'},
+ D:{from:4,to:5,h:'57d04989',need:()=>S.won.g7,needT:'마지막 아침을 먼저 재구성하세요.',riddle:'우리가 마지막으로 함께 앉아 있던 시각, 그리고 테이블 위 잔의 수.',hint:['영수증의 시각, 그리고 테이블 위를 세어 보세요.','시각 네 자리 + 잔의 수 두 자리.'],chain:[['counter','07:12'],['cups','잔 2개']],ans:'071202'}
+};
+
+/* ---------- 연출 ---------- */
+function fxLayer(){let o=$('#fx');if(!o){o=document.createElement('div');o.id='fx';$('#phone').appendChild(o)}return o}
+function revealChain(L,cb){const o=fxLayer();o.className='on chain';
+ o.innerHTML=`<div class="fxk">PANEL · UNLOCKED</div><div class="chainrow">${L.chain.map((c,i)=>`<div class="ccard" style="animation-delay:${i*.45}s"><small>${CLM[c[0]]?CLM[c[0]][1]:''}</small><b>${c[1]}</b></div>${i<L.chain.length-1?'<span class="cplus" style="animation-delay:'+(i*.45+.25)+'s">+</span>':''}`).join('')}</div><div class="carrow">↓</div><div class="ccode">${L.ans.split('').map((d,i)=>`<span style="animation-delay:${1+i*.12}s">${d}</span>`).join('')}</div><div class="fxsub">문이 열립니다</div>`;
+ sfx('ding');L.chain.forEach(c=>useC([c[0]]));setTimeout(()=>{sfx('door');vib([60,40,120])},1700);
+ setTimeout(()=>{o.className='';o.innerHTML='';cb&&cb()},3200)}
+function crackFX(lie,w,eff){const o=fxLayer();o.className='on crack';
+ o.innerHTML=`<svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0 L46 22 L55 31 L44 48 L58 62 L47 80 L52 100" /><path d="M46 22 L20 18 M55 31 L82 26 M44 48 L12 55 M58 62 L90 70" /></svg><div class="fxk">STATEMENT · BROKEN</div><div class="lietxt"><s>${lie}</s></div><div class="stamp">진술 붕괴</div><div class="fxsub">기록어 「${w}」 · ${eff}</div>`;
+ sfx('crack');vib([40,60,160]);$('#phone').classList.add('glitch');setTimeout(()=>$('#phone').classList.remove('glitch'),900);
+ setTimeout(()=>{o.className='';o.innerHTML=''},3000)}
+function memFX(m){const o=fxLayer();o.className='on mem';
+ o.innerHTML=`<div class="fxk">MEMORY · RESTORED</div><div class="memcard"><small>기억 조각 ${MEMS.indexOf(m)+1}/5</small><b>${m.t}</b><p>${m.d}</p></div><div class="fxsub">보관함 · 기억 앨범에 저장되었습니다</div>`;
+ sfx('voice');setTimeout(()=>{o.onclick=()=>{o.className='';o.innerHTML='';o.onclick=null}},600);setTimeout(()=>{if(o.classList.contains('mem')){o.className='';o.innerHTML=''}},6000)}
+
+/* ---------- 시계 ---------- */
+function sess(){const m=Math.floor((Date.now()-S.t0)/60000);let tot=Math.min(6*60+59,6*60+58+m);if(S.end==='A'||S.end==='D')tot=7*60+Math.floor((Date.now()-(S.codes[S.end]||Date.now()))/60000);return {h:Math.floor(tot/60)%24,mm:tot%60}}
+function tick(){const s=sess();$('#clk').innerHTML=String(s.h).padStart(2,'0')+'<span class="colon">:</span>'+String(s.mm).padStart(2,'0');const hc=$('#hcT');if(hc)hc.innerHTML=$('#clk').innerHTML;$('#att').textContent='#'+S.loop;
+ const b=Math.max(8,100-Math.floor((Date.now()-S.t0)/150000));$('#bt').textContent=b+'%';const fz=$('#fzT');if(fz)fz.outerHTML=freezeBox()?`<span id="fzT">${freezeBox()}</span>`:'';setTimeout(tick,1000)}
+
+/* ---------- 챕터 ---------- */
+const CH={
+ 1:{n:'하얀 방',sub:'#37의 방',col:'#8f97a8',mission:'이 방이 몇 번째 아침인지 알아내라.',games:['g1','g2']},
+ 2:{n:'병실 312호',sub:'한빛대학병원',col:'#6c8fa8',mission:'침대에 누워 있는 사람이 누구인지 알아내라.',games:['g3']},
+ 3:{n:'작업실',sub:'조율사의 방',col:'#a8835f',mission:'이 방의 주인이 누구인지 알아내라.',games:['g4','g6']},
+ 4:{n:'카페 아침결',sub:'2026.03.02 07:12',col:'#b0785a',mission:'마지막 아침에 무슨 일이 있었는지 재구성하라.',games:['g7']},
+ 5:{n:'바다',sub:'2024.04.17',col:'#4f86b0',mission:'당신의 노래를 찾아라.',games:['g5']}
+};
+const SCENES={
+ 2:['문이 열렸다.','하얀 방 너머는 복도가 아니었다. 소독약 냄새. 일정한 기계음.','침대 위에, 누군가 누워 있었다.','<span class="vo">“…여기는 회복실이에요. 천천히 보세요.”</span>'],
+ 3:['병실 커튼 뒤에 문이 하나 더 있었다.','나무 냄새, 송진 냄새. 벽 가득한 엽서.','처음 보는 방인데, 손이 먼저 피아노 덮개를 기억했다.','<span class="vo">“[음성지연 2.1초] …여긴, 저도 처음 보는 곳이에요.”</span>'],
+ 4:['피아노 뒤의 문을 열자 커피 냄새가 났다.','창가 자리. 두 잔. 벽시계는 07:12에 멈춰 있다.','창밖은 아직, 맑다.','<span class="vo">“…여기서는, 천천히 해도 돼요.”</span>'],
+ 5:['카페 문을 밀자 바람이 들이쳤다.','바다. 2024년 4월 17일의 바다.','모래 위로 발자국이 이어진다. 두 줄로.','<span class="vo">“…….”</span>']
+};
+function playScene(n,cb){const o=$('#scene'),L=SCENES[n];o.style.background=IMG['room'+n]?`linear-gradient(rgba(8,10,16,.82),rgba(8,10,16,.9)),url(${IMG['room'+n]}) center/cover`:'#0b0d12';o.innerHTML=`<div class="k">ROOM ${n} · ${CH[n].n}</div>${L.map(l=>`<p>${l}</p>`).join('')}<button>들어간다</button>`;o.classList.add('on');sfx('door');vib([80,60,80]);
+ const ps=[...o.querySelectorAll('p')];ps.forEach((p,i)=>setTimeout(()=>p.classList.add('in'),400+i*1100));const bt=o.querySelector('button');setTimeout(()=>bt.classList.add('in'),400+ps.length*1100);bt.onclick=()=>{o.classList.remove('on');S.scenes[n]=1;save();cb&&cb()}}
+
+/* ---------- 홈 ---------- */
+const APPS=[
+ {id:'map',n:'지도',bg:'linear-gradient(145deg,#2a3040,#4a5470)',ic:'⌗'},
+ {id:'room',n:'방',bg:'linear-gradient(145deg,#c9ced9,#8f97a8)',ic:'▢'},
+ {id:'jai',n:'J.ai',bg:'linear-gradient(145deg,#5b6cff,#8b5cff)',ic:'J'},
+ {id:'tests',n:'검증',bg:'linear-gradient(145deg,#3a4260,#5a6488)',ic:'✓'},
+ {id:'vault',n:'보관함',bg:'linear-gradient(145deg,#ffb38a,#ff7f6b)',ic:'◐'},
+ {id:'web',n:'인터넷',bg:'linear-gradient(145deg,#3fb6a8,#2a8a9e)',ic:'◎'},
+ {id:'log',n:'로그',bg:'#14161d',ic:'≡'},
+ {id:'note',n:'수첩',bg:'linear-gradient(145deg,#ffd76a,#f4b740)',ic:'✎'},
+ {id:'set',n:'설정',bg:'#8a91a1',ic:'⚙'}
+];
+const GK=['g1','g2','g3','g4','g6','g7','g5'];
+const nWon=()=>GK.filter(k=>S.won[k]).length;
+function finalReady(){return S.won.g5&&K('J8')}
+function renderHome(){
+ $('#home').innerHTML=`<div class="hclock"><b id="hcT">${$('#clk').innerHTML}</b><span>12월 ${8+S.loop-37}일 ${'화수목금토일월'[(S.loop-37)%7]}요일 · ${S.end==='D'?'맑음':'비'}</span></div>
+ <div class="att">ROOM ${S.ch}/5 · 검증 ${nWon()}/7 · 진술 ${nKeys()}/8 · 💗 ${nMem()}/5</div>
+ <div class="grid">${APPS.map(a=>{let badge='';
+  if(a.id==='note'&&S.clues.length)badge=`<span class="nb">${S.clues.length}</span>`;
+  if((a.id==='web'&&!S.net)||(a.id==='log'&&!K('J1')))badge='<span class="lk">🔒</span>';
+  if(a.id==='jai'&&finalReady()&&!S.end)badge='<span class="nb">!</span>';
+  return `<button class="app" data-app="${a.id}"><span class="ic" style="background:${a.bg}">${a.ic}${badge}</span>${a.n}</button>`}).join('')}</div>
+ <div class="jbar" data-app="jai"><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><div><b>J.ai</b><small>${jaiLine()}</small></div></div>`}
+function renderHomeIf(){if($('#home').classList.contains('on'))renderHome()}
+function jaiLine(){if(S.end)return '세션이 종료되었습니다.';if(finalReady())return '최종 질문이 준비되었습니다. 채팅에서 대답해 주세요.';if(K('J7'))return '음성 출력: 보호자 단말 연결됨';return '좋은 아침입니다. 채팅으로 말을 걸어 주세요.'}
+function showHome(){$('#app').classList.remove('on');$('#home').classList.add('on');$('#sheet').classList.remove('on');renderHome()}
+function openApp(id){
+ sfx('tap');
+ if(id==='note'){openClues();return}
+ if(id==='web'&&!S.net){toast('인터넷 접속 권한이 없습니다.','RE:MIND','🔒');sfx('err');return}
+ if(id==='log'&&!K('J1')){toast('로그 열람 권한이 없습니다.','RE:MIND','🔒');sfx('err');return}
+ $('#home').classList.remove('on');$('#app').classList.add('on');
+ ({map:viewMap,room:viewRoom,jai:viewJai,tests:viewTests,vault:viewVault,web:()=>viewWeb(S.url),log:viewLog,set:viewSet})[id]();
+}
+function head(t,back){$('#ah').innerHTML=`<button data-back="${back||'home'}">‹ ${back?'뒤로':'홈'}</button><span>${t}</span>`;$('#ab').scrollTop=0}
+
+/* ---------- 지도 & 잠금 ---------- */
+function viewMap(){head('지도');
+ $('#ab').innerHTML=`<div class="pad"><p class="muted">RE:MIND 기억 공간 · 방 ${S.ch}/5</p></div><div class="chs">${[1,2,3,4,5].map(n=>{const open=n<=S.ch;const L=Object.entries(LOCKS).find(([k,v])=>v.to===n);
+  return `<div class="ch ${open?'':'lock'}" data-ch="${n}"><div class="no" style="background:${open?CH[n].col:'#aab0bd'}">${open?n:'🔒'}</div><div class="m" style="flex:1"><b>${open?CH[n].n:'잠긴 문'}</b><div class="muted" style="font-size:12.5px">${open?CH[n].sub+' · '+CH[n].games.filter(g=>S.won[g]).length+'/'+CH[n].games.length+' 검증':(n===S.ch+1?'문 패널을 풀어야 열립니다':'…')}</div></div><span>›</span></div>`}).join('')}</div>`}
+function openCh(n){if(n<=S.ch){S.cur=n;save();viewRoom();return}
+ if(n===S.ch+1){lockView(Object.keys(LOCKS).find(k=>LOCKS[k].to===n))}}
+function lockView(k){const L=LOCKS[k],w=S.wrong[k]||0;head('잠긴 문','map');
+ $('#ab').innerHTML=`<div class="pad"><span id="fzT">${freezeBox()}</span><div class="card"><b>🔒 ${CH[L.from].n} → ?</b>${L.need()?`<p class="muted" style="margin:6px 0 4px">문 패널에 새겨진 문장</p><p class="hand" style="margin-bottom:12px">“${L.riddle}”</p>
+ <form data-form="lock" data-k="${k}" class="field"><input name="c" inputmode="numeric" maxlength="8" placeholder="6자리" autocomplete="off"><button class="btn ac">열기</button><div class="err"></div></form>`:`<p class="muted" style="margin-top:6px">${L.needT}</p>`}</div>
+ ${L.need()&&w>=4?`<div class="card"><b>보조 해석 1</b><p style="font-size:14px;line-height:1.7;margin-top:4px">${L.hint[0]}</p></div>`:''}
+ ${L.need()&&w>=8?`<div class="card"><b>보조 해석 2</b><p style="font-size:14px;line-height:1.7;margin-top:4px">${L.hint[1]}</p></div>`:''}
+ ${L.need()&&w>0&&w<8?`<p class="muted" style="text-align:center">오답 ${w}회 · ${w<4?4-w:8-w}회 더 틀리면 보조 해석이 열립니다. 오답마다 세션 안정도가 떨어집니다.</p>`:''}</div>`}
+function tryLock(k,v){const L=LOCKS[k];if(frozen())return '세션 불안정 — 잠시 뒤에 다시 시도하세요.';
+ if(fnv((v||'').replace(/\D/g,''))===L.h){S.locks[k]=Date.now();S.ch=Math.max(S.ch,L.to);S.cur=L.to;save();heal(15);
+  revealChain(L,()=>playScene(L.to,()=>{viewRoom();toast('새 방이 열렸습니다 — '+CH[L.to].n,'RE:MIND','⌗')}));return 'ok'}
+ S.wrong[k]=(S.wrong[k]||0)+1;save();sfx('err');vib([40,40,40]);hurt(8,'열리지 않습니다');return 'bad'}
+
+/* ---------- 방 ---------- */
+const ROOMS={
+1:{svg:`<rect width="400" height="260" fill="#f6f7fa"/><path d="M0 200H400V260H0Z" fill="#dfe3ea"/><circle cx="88" cy="52" r="20" fill="#fff" stroke="#b8bfcc" stroke-width="2"/><path d="M88 52V38M88 52L99 56" stroke="#4a5266" stroke-width="2"/><rect x="250" y="40" width="80" height="80" fill="#a9b8cc" stroke="#c8ced9" stroke-width="5"/><path d="M290 40V120M250 80H330" stroke="#c8ced9" stroke-width="3"/><rect x="205" y="70" width="58" height="130" rx="3" fill="#f4f5f8" stroke="#c8ced9" stroke-width="2"/><rect x="340" y="110" width="40" height="70" rx="4" fill="#eef2f8" stroke="#c8ced9" stroke-width="2"/><rect x="20" y="150" width="110" height="34" rx="6" fill="#fff" stroke="#d4d9e2" stroke-width="2"/><rect x="26" y="140" width="38" height="16" rx="7" fill="#f6f7fa" stroke="#d4d9e2"/><rect x="138" y="158" width="54" height="30" fill="#eef1f6" stroke="#d4d9e2"/>`,
+ o:[{"id": "clock", "n": "벽시계", "x": 22, "y": 20, "ix": 62, "iy": 25, "t": "벽시계는 <b>06:59</b>를 가리키고 있다. 초침은 도는데, 분침이 넘어가지 않는다. 7시가 오지 않는 방."}, {"id": "rain", "n": "창문", "x": 72, "y": 30, "ix": 38, "iy": 38, "t": "창밖에 비가 내린다. 한참 보고 있자니, 빗방울이 <b>같은 자리에 같은 순서로</b> 떨어진다."}, {"id": "mirror", "n": "거울", "x": 90, "y": 56, "ix": 4, "iy": 58, "tease": ["거울 속 방은 이 방과 똑같다. 아주 조금, 무언가 빠진 것 같다.", "입김을 불어 본다. 뿌옇게 흐려졌다가 금세 걷힌다."], "t": "알았다. <b>거울 속 방에는 아무도 없다.</b> 손을 흔들어도 거울은 조용하다."}, {"id": "tally", "n": "책상 서랍", "x": 41, "y": 66, "ix": 18, "iy": 76, "tease": ["서랍이 뻑뻑하다. 무언가 걸려 있는 것처럼 열리다 만다."], "t": "힘을 주자 서랍이 열렸다. 비어 있다. 안쪽 나무판에 손톱으로 그은 줄. 세어 보려 했지만 줄이 겹치고 번져서, 몇 개인지 <b>셀 수 없다.</b> 마지막 줄만 아직 하얗다."}, {"id": "fork", "n": "베개", "x": 16, "y": 62, "ix": 26, "iy": 66, "tease": ["베개가 이상하게 딱딱하다. 한쪽만."], "t": "베개 밑에 차가운 금속. <b>두 갈래로 갈라진 막대</b> — 소리굽쇠다. 손잡이에 작게 새겨져 있다. <b>A = 440Hz.</b>"}, {"id": "door", "n": "문", "x": 58, "y": 42, "ix": 85, "iy": 45, "door": 1}]},
+2:{svg:`<rect width="400" height="260" fill="#eef2f4"/><path d="M0 205H400V260H0Z" fill="#d7dee2"/><rect x="250" y="34" width="100" height="78" fill="#dfe8ef" stroke="#c4cdd4" stroke-width="5"/>${Array.from({length:16},(_,i)=>`<circle cx="${258+(i*29)%88}" cy="${42+(i*17)%64}" r="1.8" fill="#fff"/>`).join('')}<rect x="60" y="140" width="170" height="40" rx="8" fill="#fff" stroke="#c9d1d6" stroke-width="2"/><rect x="66" y="128" width="46" height="18" rx="8" fill="#f4f7f8" stroke="#c9d1d6"/><path d="M110 140Q160 128 228 140" fill="#e6edf1"/><rect x="60" y="180" width="8" height="25" fill="#bfc8ce"/><rect x="222" y="180" width="8" height="25" fill="#bfc8ce"/><rect x="250" y="130" width="64" height="44" rx="6" fill="#1f2a30"/><path d="M256 152H270L274 140L280 164L286 152H308" stroke="#5fd3a8" stroke-width="2" fill="none"/><rect x="20" y="150" width="30" height="50" rx="4" fill="#cdbfae"/><rect x="330" y="150" width="44" height="54" rx="4" fill="#9aa6b0"/>`,
+ o:[{"id": "patient", "n": "침대", "x": 36, "y": 57, "ix": 42, "iy": 58, "tease": ["누군가 누워 있다. 다가가기가 망설여진다."], "t": "얼굴은 빛에 번져 보이지 않는다. 이불 밖으로 나온 손. <b>손목의 작은 점이, 내 손목의 점과 같은 자리에 있다.</b>"}, {"id": "nametag", "n": "침대 이름표", "x": 22, "y": 66, "ix": 24, "iy": 68, "t": "이름표는 물에 젖은 듯 번져 있다. <b>RM-26▒▒▒▒</b><br>아래 작은 글씨: 이송 03.02 <b>07:31</b> 응급실 도착."}, {"id": "chair", "n": "보호자 의자", "x": 9, "y": 70, "ix": 72, "iy": 74, "tease": ["낡은 보호자 의자. 오래 앉아 있던 사람의 온기가 남은 것 같다."], "t": "의자 밑에 공구 가방. 조율용 렌치, 펠트, 고무 쐐기. 렌치 손잡이에 <b>‘A440’</b> 각인."}, {"id": "visitlog", "n": "면회 기록부", "x": 88, "y": 68, "ix": 70, "iy": 32, "tease": ["벽에 걸린 클립보드. 종이가 여러 장 겹쳐 있다."], "t": "면회 기록부. <b>11.02부터 매일 06:30</b>, 같은 서명 <b>s.j</b>. 세어 보니 37개. 오늘 칸에도 서명이 있다."}, {"id": "monitor", "n": "모니터", "x": 70, "y": 58, "ix": 84, "iy": 35, "t": "삐— 삐— 일정한 리듬. 아주 느리다. 화면 구석: 의식 수준 — 반응 없음."}, {"id": "snow", "n": "창문", "x": 75, "y": 28, "ix": 30, "iy": 22, "t": "병실 창밖에는 <b>눈</b>이 온다. 12월의 눈. 하얀 방의 창은 비였는데."}]},
+3:{svg:`<rect width="400" height="260" fill="#f3ece3"/><path d="M0 205H400V260H0Z" fill="#c9b49b"/><rect x="40" y="100" width="150" height="105" rx="4" fill="#3a2b22"/><rect x="48" y="150" width="134" height="12" fill="#efe9df"/>${Array.from({length:9},(_,i)=>`<rect x="${52+i*14}" y="150" width="7" height="8" fill="#1d1612"/>`).join('')}<rect x="88" y="94" width="30" height="6" rx="2" fill="none" stroke="#c9b49b" stroke-dasharray="3 2"/><rect x="230" y="40" width="70" height="80" fill="#fff" stroke="#d6c6b2" stroke-width="2"/><circle cx="252" cy="70" r="6" fill="none" stroke="#e5484d" stroke-width="2"/>${Array.from({length:12},(_,i)=>`<rect x="${312+(i%4)*20}" y="${36+Math.floor(i/4)*26}" width="16" height="20" fill="${['#9cc3d8','#f4c7a1','#c9d8b6','#e8b4b8'][i%4]}" transform="rotate(${(i*7)%11-5} ${320+(i%4)*20} ${46+Math.floor(i/4)*26})"/>`).join('')}<rect x="230" y="160" width="70" height="44" rx="4" fill="#8c7a66"/><rect x="238" y="150" width="54" height="10" fill="#2a3040"/><path d="M335 205L350 150L365 205Z" fill="#6b5240"/><path d="M350 150L358 180" stroke="#d8c3a5" stroke-width="2"/>`,
+ o:[{"id": "tfstand", "n": "피아노", "x": 30, "y": 44, "ix": 33, "iy": 42, "t": ""}, {"id": "calendar", "n": "달력", "x": 66, "y": 27, "ix": 51, "iy": 19, "t": "작업실 달력. <b>11월 2일에 빨간 동그라미, “켠다”.</b> 그 뒤로 매일 X 표시."}, {"id": "postcard", "n": "엽서 벽", "x": 88, "y": 28, "ix": 79, "iy": 22, "tease": ["엽서가 빼곡하다. 거의 다 바다."], "t": "한 장만 손글씨가 있다. “첫 바다. 네가 틀린 음으로 부른 날.” <b>날짜 부분은 물에 번져 읽을 수 없다.</b>"}, {"id": "laptop", "n": "작업대", "x": 66, "y": 66, "ix": 75, "iy": 80, "tease": ["공구가 흩어진 작업대. 노트북이 반쯤 열려 있다."], "t": "노트북 즐겨찾기: <b>blog.naru.kr/a440</b><br>로그인 창 메모: 비밀번호 힌트 — <b>첫 바다 (YYMMDD)</b>."}, {"id": "metronome", "n": "메트로놈", "x": 87, "y": 70, "ix": 96, "iy": 42, "t": "템포 <b>60</b>에 멈춰 있다. 1초에 한 번. 병실 모니터와 같은 속도다."}]},
+4:{svg:`<rect width="400" height="260" fill="#f6efe6"/><rect x="20" y="30" width="200" height="110" fill="#cfe1ea" stroke="#e3d6c4" stroke-width="6"/><path d="M120 30V140" stroke="#e3d6c4" stroke-width="4"/><rect x="60" y="160" width="140" height="10" rx="4" fill="#8a6a4f"/><rect x="125" y="170" width="10" height="40" fill="#8a6a4f"/><path d="M84 146h22v14h-22z" fill="#fff" stroke="#c9b8a4"/><path d="M150 146h22v14h-22z" fill="#fff" stroke="#c9b8a4"/><path d="M210 200l28 -40" stroke="#6b5240" stroke-width="5"/><rect x="250" y="120" width="120" height="70" fill="#7a5a44"/><rect x="262" y="104" width="38" height="16" fill="#2a3040"/><rect x="300" y="30" width="80" height="60" fill="#2b2724"/>${Array.from({length:4},(_,i)=>`<rect x="308" y="${40+i*11}" width="${40+(i*13)%24}" height="4" fill="#f3ede4" opacity=".7"/>`).join('')}<rect x="372" y="150" width="16" height="50" fill="#5a6470"/><circle cx="110" cy="62" r="14" fill="#fff" stroke="#c9b8a4" stroke-width="2"/><path d="M110 62V52M110 62L117 64" stroke="#4a5266" stroke-width="2"/>`,
+ o:[{"id": "cups", "n": "테이블", "x": 32, "y": 57, "ix": 44, "iy": 44, "t": "두 잔. <b>바닐라라떼는 반쯤 남았고, 아메리카노는 비어 있다.</b> 라떼 잔에 립밤 자국."}, {"id": "seat", "n": "넘어진 의자", "x": 55, "y": 72, "ix": 67, "iy": 70, "t": "의자 하나가 뒤로 <b>넘어져</b> 있다. 아무도 세우지 않았다."}, {"id": "counter", "n": "계산대", "x": 70, "y": 44, "ix": 88, "iy": 38, "tease": ["계산대 위 영수증 꽂이."], "t": "찢기지 않은 원본 영수증. <b>2026.03.02 (월) 07:12</b>."}, {"id": "napkin", "n": "냅킨", "x": 22, "y": 60, "ix": 64, "iy": 50, "tease": ["테이블 구석, 구겨진 냅킨. 글씨가 비친다."], "t": "펜으로 급히 쓴 글씨. “자리에 앉자마자 너는 노래를 시작했다. <b>셋째 음에서 멈췄다.</b> 그리고 얼마 뒤, 비가 왔다.”"}, {"id": "umbrella", "n": "우산꽂이", "x": 95, "y": 68, "ix": 75, "iy": 29, "t": "우산꽂이에 대여 태그. <b>“07:25 우산 1개 대여 — 갑자기 비”</b>"}, {"id": "menu", "n": "메뉴판", "x": 85, "y": 22, "ix": 34, "iy": 13, "t": "바닐라라떼 5,300 · 아메리카노 4,500. 아래 손글씨: “시럽 조절 가능해요 :)”"}, {"id": "wallclock", "n": "벽시계", "x": 27, "y": 24, "ix": 66, "iy": 7, "t": "카페 벽시계는 <b>07:12</b>에 멈춰 있다."}]},
+5:{svg:`<rect width="400" height="260" fill="#ffd9b5"/><rect y="90" width="400" height="80" fill="#79a6c4"/><circle cx="200" cy="92" r="26" fill="#fff3d8"/><rect y="170" width="400" height="90" fill="#ecd5b0"/><path d="M0 170Q100 160 200 170T400 168" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>${Array.from({length:7},(_,i)=>`<ellipse cx="${60+i*34}" cy="${240-i*8}" rx="4" ry="2.5" fill="#c9ad85"/><ellipse cx="${74+i*34}" cy="${246-i*8}" rx="4" ry="2.5" fill="#c9ad85" opacity="${i<4?1:0}"/>`).join('')}<rect x="345" y="60" width="14" height="70" fill="#f4f1ea"/><path d="M342 60h20l-10-12z" fill="#e5484d"/><path d="M60 200q8-6 16 0" stroke="#a8916d" fill="none" stroke-width="2"/><circle cx="300" cy="225" r="8" fill="#f3d9c4" stroke="#c9ad85"/>`,
+ o:[{"id": "sand", "n": "모래 글씨", "x": 17, "y": 76, "ix": 20, "iy": 72, "t": "파도에 반쯤 지워진 글씨. <b>J</b>, 그리고 하나 더. 두 번째 글자는 읽을 수 없다."}, {"id": "footprints", "n": "발자국", "x": 45, "y": 88, "ix": 58, "iy": 44, "t": "두 줄이던 발자국이 어느 지점부터 <b>한 줄</b>이 된다. 한 사람이 다른 사람을 업은 것처럼."}, {"id": "shell", "n": "소라", "x": 75, "y": 86, "ix": 79, "iy": 63, "tease": ["소라 껍데기. 귀에 대 볼까."], "t": "노래가 들린다. 미, 솔, … 어딘가 틀렸는데, <b>그 틀린 데가 이상하게 좋다.</b>"}, {"id": "lighthouse", "n": "등대", "x": 88, "y": 32, "ix": 53, "iy": 3, "t": "불빛이 일정한 간격으로 돈다. <b>7초에 한 번.</b> 여기서만 시간이 흐르는 것 같다."}, {"id": "wave", "n": "파도", "x": 50, "y": 62, "ix": 22, "iy": 30, "t": "파도가 발목까지 온다. 차갑지 않다. 이곳은 기억이니까."}]},
+};
+function viewRoom(){const n=S.cur||1,R=ROOMS[n];head(CH[n].n);const im=IMG['room'+n];
+ $('#ab').innerHTML=`<div class="mission"><small>MISSION · ROOM ${n}</small>${CH[n].mission}</div><div class="roomart" style="margin-top:12px">${im?`<img class="rimg" src="${im}" alt="">`:`<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">${R.svg}</svg>`}${R.o.map(o=>`<span class="hot ${seenObj(o)?'done':''}" data-obj="${o.id}" style="left:${im?o.ix:o.x}%;top:${im?o.iy:o.y}%"><i>${o.n}</i></span>`).join('')}</div>
+ <div class="obj">${R.o.map(o=>`<button data-obj="${o.id}" class="${seenObj(o)?'done':''}">${o.n}</button>`).join('')}</div>
+ <div class="card desc" id="desc"><p class="muted">사진 속 깜빡이는 점을 누르거나 아래 버튼으로 살펴보세요. 어떤 것은 한 번에 열리지 않습니다.</p></div>
+ <div class="pad" style="padding-top:0">${n>1?`<button class="btn gh" data-ch="${n-1}" style="margin-bottom:8px">← ${CH[n-1].n}(으)로</button>`:''}${n<5?`<button class="btn gh" data-ch="${n+1}">${n+1<=S.ch?CH[n+1].n+'(으)로 →':'다음 문 →'}</button>`:''}</div>`}
+function seenObj(o){return o.door?S.taps.door:(CLM[o.id]?has(o.id):(S.taps[o.id]||0)>0)}
+function inspect(id){const n=S.cur||1,o=ROOMS[n].o.find(x=>x.id===id);if(!o)return;
+ const c=(S.taps[id]=(S.taps[id]||0)+1);save();
+ if(o.door){$('#desc').innerHTML=`<p><b>문</b><br>문 옆 패널: <b>${S.ch>1?'열려 있음':'수수께끼 입력 대기'}</b><br><span class="muted">지도에서 다음 방의 문 패널을 열 수 있어요.</span></p>`;return}
+ if(o.tease&&c<=o.tease.length&&!has(id)){$('#desc').innerHTML=`<p><b>${o.n}</b><br>${o.tease[c-1]}</p><p class="muted" style="margin-top:6px">…한 번 더 살펴볼까.</p>`;sfx('tap');return}
+ let t=o.t;
+ if(id==='tfstand'){t=K('J5')?'피아노 덮개가 열려 있다. 건반 위 메모: “네 노래, 네 방식대로.” 덮개 안쪽에 <b>녹음 버튼</b>이 깜빡인다. (검증 앱)<br><span class="muted">거치대의 ‘A440’ 라벨 아래, 비어 있던 자리.</span>':'피아노 덮개는 잠겨 있다. 피아노 위에 <b>작은 나무 거치대</b>가 있다. 라벨에 <b>‘A440’</b>. 무언가를 세워 두는 홈이 있는데, <b>비어 있다.</b><div class="stand"><svg viewBox="0 0 120 60"><rect x="20" y="40" width="80" height="12" rx="2" fill="#a8835f"/><rect x="52" y="14" width="16" height="28" rx="2" fill="#8c6a4c"/><rect x="57" y="10" width="6" height="18" fill="#2b2420"/><text x="60" y="50" font-size="7" text-anchor="middle" fill="#fff">A440</text></svg><small>홈 모양: 두 갈래 막대를 꽂는 자리</small></div>'}
+ if(CLM[id])clue(id);
+ $('#desc').innerHTML=`<p><b>${o.n}</b><br>${t}</p>${id==='calendar'?'<button class="btn gh" style="margin-top:10px;height:40px" data-cal="11">달력 펼쳐 보기</button>':''}${id==='counter'||id==='receipt'?'<button class="btn gh" style="margin-top:10px;height:40px" data-rcpt="1">영수증 보기</button>':''}`;
+ document.querySelectorAll(`[data-obj="${id}"]`).forEach(e=>e.classList.add('done'));
+ if(id==='calendar')setTimeout(()=>openCal(11),250)}
+function openCal(m){const first=new Date(2026,m-1,1).getDay(),days=m===11?30:31;let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
+ for(let d=1;d<=days;d++){let mk='';if(m===11&&d===2)mk='<i class="circ"></i><em>켠다</em>';else if((m===11&&d>2)||(m===12&&d<8))mk='<i class="x">✕</i>';else if(m===12&&d===8)mk='<em class="today">오늘</em>';cells+=`<span class="${(first+d-1)%7===0?'sun':''}"><b>${d}</b>${mk}</span>`}
+ $('#sheetIn').innerHTML=`<div class="sh"><b>작업실 달력</b><button class="x">✕</button></div><div class="calbox"><div class="calhead"><button data-cal="11" ${m===11?'disabled':''}>‹</button><b>2026. ${m}</b><button data-cal="12" ${m===12?'disabled':''}>›</button></div><div class="calgrid">${'일월화수목금토'.split('').map(x=>`<span class="dow">${x}</span>`).join('')}${cells}</div><p class="hand" style="margin-top:8px">${m===11?'11/2 — 처음 켠 날.':'오늘 칸은 아직 비워 둔다.'}</p></div>`;$('#sheet').classList.add('on')}
+function receiptHTML(full){return `<div class="rcpt"><div class="rc-h"><b>CAFE 아침결</b><small>망원점 · 서울 마포구 망원로 37</small><small>사업자 105-37-04170 · TEL 02-337-0302</small></div>
+ <div class="rc-l">[영수증] POS 01 · 주문번호 0037</div><div class="rc-l">일시 2026-03-${full?'02 (월)':'<span class="torn">▒▒ (▒)</span>'} 07:12:08</div><div class="rc-sep"></div>
+ <div class="rc-row rc-th"><span>상품명</span><span>수량</span><span>금액</span></div><div class="rc-sep"></div>
+ <div class="rc-row"><span>바닐라라떼</span><span>1</span><span>5,300</span></div><div class="rc-row rc-opt"><span>ㄴ 시럽 추가 (반)</span><span></span><span>0</span></div>
+ <div class="rc-row"><span>아메리카노(HOT)</span><span>1</span><span>4,500</span></div><div class="rc-sep"></div>
+ <div class="rc-row"><span>합계</span><span></span><span><b>9,800</b></span></div><div class="rc-row"><span>신용카드</span><span></span><span>9,800</span></div><div class="rc-l">카드 ****-****-****-8809 · 승인 07120302</div><div class="rc-sep"></div>
+ <div class="rc-l" style="text-align:center">이용해 주셔서 감사합니다 :)</div>${full?'':'<div class="rc-stamp">보조자료 · 보호자 단말 업로드 · 11.05</div>'}<div class="rc-bar"></div></div>`}
+function openReceipt(full){$('#sheetIn').innerHTML=`<div class="sh"><b>영수증</b><button class="x">✕</button></div>${receiptHTML(full)}`;$('#sheet').classList.add('on')}
+
+/* ---------- J.ai 앱 ---------- */
+function saveCode(){return `RM${S.loop}-C${S.ch}-G${GK.map(k=>S.won[k]?1:0).join('')}-J${LIES.map(l=>K(l.id)?1:0).join('')}-M${MEMS.map(m=>M(m.id)?1:0).join('')}-L${(has('will')?1:0)+(has('jdiary')?1:0)}`}
+function viewJai(){head('J.ai');
+ const avail=LIES.filter(l=>l.ch<=S.ch&&l.need());
+ $('#ab').innerHTML=`<div class="jhero"><small>RE:MIND 재회 프로토콜 보조 인터페이스</small><div style="font-size:30px;font-weight:700;letter-spacing:.08em;margin-top:6px">J.ai</div><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><small>${K('J7')?'음성 출력: 보호자 단말 연결됨 · 변조 OFF':'음성 대화는 채팅에서 진행됩니다'}</small></div>
+ <div class="pad"><span id="fzT">${freezeBox()}</span>
+ ${finalReady()&&!S.end?`<div class="card final"><b>최종 질문</b><p style="font-size:14px;line-height:1.75;margin-top:6px"><b>당신은 사람입니까?</b><br>대답은 채팅에서 J.ai에게 직접 하세요. 대답 뒤에 받은 세션 코드를 아래에 기록합니다.</p><button class="btn gh" style="margin-top:10px;height:40px;font-size:13px" data-fallback="1">세션 코드를 받지 못했다면</button><div id="fb"></div></div>`:''}
+ <div class="card"><b>기록</b><p class="muted" style="margin:4px 0 12px;line-height:1.6">채팅에서 J.ai가 남긴 <b>[기록어]</b>·<b>[기억조각]</b> 단어, 또는 최종 질문 뒤의 <b>세션 코드</b>를 적으세요.</p>
+ <form data-form="rec" class="field"><input name="c" maxlength="20" placeholder="단어 또는 6자리" autocomplete="off" autocapitalize="off"><button class="btn ac">기록</button><div class="err"></div></form></div>
+ <div class="card"><b>깨진 진술 ${nKeys()}/8</b>${LIES.map(l=>`<div class="muted" style="margin-top:8px;font-size:13px;line-height:1.5">${K(l.id)?'✓ <s>'+l.t+'</s>':(l.ch<=S.ch&&l.need()?'· ???':'· 🔒')}</div>`).join('')}</div>
+ <div class="card"><b>💗 기억 조각 ${nMem()}/5</b><p class="muted" style="margin:4px 0 6px;line-height:1.6">J.ai의 거짓말은 증거로 깨지만, 기억은 <b>대화로만</b>돌아옵니다. 단말기 안에는 없어요.</p>${MEMS.map(m=>`<div style="margin-top:6px;font-size:13px">${M(m.id)?'💗 '+m.t:'<span class="muted">· '+(memHint(MEMS.indexOf(m))?m.t+'… — J.ai에게 물어볼 것':'???')+' </span>'}</div>`).join('')}</div>
+ ${avail.some(l=>!K(l.id))?`<div class="card"><b>증거 대조 (수동)</b><p class="muted" style="margin:4px 0 10px;line-height:1.6">채팅에서 진술을 깨지 못했을 때만 쓰세요. 진술 하나를 고르고, 반박할 단서를 <b>최대 2개</b> 고릅니다. 틀리면 안정도가 크게 떨어지고, 같은 진술에 3번 틀리면 30초간 잠깁니다. <b>기억 조각은 대조로 얻을 수 없습니다.</b></p><button class="btn gh" data-fbopen="1">증거 대조 열기</button></div>`:''}
+ <div class="card"><b>세이브 코드</b><p class="muted" style="margin-top:4px;line-height:1.6">채팅이 길어져 J.ai가 진행을 헷갈리면, 이 코드를 채팅에 붙여 넣으세요.</p><div class="save">${saveCode()}</div><button class="btn gh" style="margin-top:8px;height:40px" data-cp="${saveCode()}">복사</button></div>
+ </div>`}
+function doRec(v){if(frozen())return '세션 불안정 — 잠시 뒤에 다시 시도하세요.';
+ const raw=(v||'').trim();if(!raw)return '';
+ const num=raw.replace(/\D/g,'');
+ if(/^\d{6}$/.test(num)&&num.length===raw.replace(/\s/g,'').length){const e=ENDC[fnv(num)];if(!e){sfx('err');hurt(5,'유효하지 않은 코드');return '유효하지 않은 코드입니다.'}
+  if(!finalReady())return '아직 최종 질문 단계가 아닙니다.';if(S.end)return '세션이 이미 종료되었습니다.';
+  if(e==='D'&&nMem()<5){sfx('err');return `아직 아침이 오지 않았습니다. (기억 조각 ${nMem()}/5)`}
+  S.codes[e]=Date.now();S.end=e;save();sfx('ding');setTimeout(()=>showEnd(e),700);return 'end'}
+ const w=raw.replace(/[\s\-·.,!?’'"“”]/g,'').toLowerCase();const h=fnv(w);
+ const m=MEMS.find(x=>x.kw.split('|').includes(h));
+ if(m){if(M(m.id))return '이미 돌아온 기억입니다.';if(!K('J4'))return '아직 기억을 받아들일 수 없습니다. (회복실의 진실을 먼저)';S.mem[m.id]=Date.now();useC(m.use);heal(8);save();memFX(m);return 'ok'}
+ const l=LIES.find(x=>x.kw.split('|').includes(h));
+ if(!l){sfx('err');hurt(5,'기록되지 않았습니다');return '그 단어는 기록되지 않았습니다.'}
+ if(K(l.id))return '이미 깨진 진술입니다.';
+ if(!(l.ch<=S.ch&&l.need()))return '아직 그 진술을 들을 단계가 아닙니다.';
+ applyKey(l);return 'ok'}
+let FB=null;
+function openFB(){const avail=LIES.filter(l=>l.ch<=S.ch&&l.need()&&!K(l.id));FB=FB||{lie:null,sel:[]};
+ $('#sheetIn').innerHTML=`<div class="sh"><b>증거 대조</b><button class="x">✕</button></div>${freezeBox()}
+ <p class="muted" style="margin-bottom:8px">1. 깨뜨릴 진술</p>${avail.map(l=>{const f=S.fb[l.id]||{n:0,u:0};const lk=f.u>Date.now();return `<div class="lie ${FB.lie===l.id?'on':''}" data-lie="${lk?'':l.id}">${l.t}${lk?` <span class="tag r">잠김 ${Math.ceil((f.u-Date.now())/1000)}초</span>`:f.n?` <span class="tag r">오답 ${f.n}</span>`:''}</div>`}).join('')}
+ <p class="muted" style="margin:12px 0 8px">2. 반박할 단서 (최대 2개)</p><div>${S.clues.map(id=>`<span class="chip ${FB.sel.includes(id)?'on':''}" data-chip="${id}">${CLM[id][1]}</span>`).join('')}</div>
+ <button class="btn ac" style="margin-top:12px" data-fbgo="1" ${FB.lie&&FB.sel.length?'':'disabled'}>대조</button><div class="err" id="fbErr"></div>`;$('#sheet').classList.add('on')}
+function goFB(){if(frozen()){$('#fbErr').textContent='세션 불안정 — 잠시 뒤에.';return}const l=LIES.find(x=>x.id===FB.lie);if(!l)return;const sel=FB.sel.slice().sort().join(',');
+ const ok=l.ev.some(e=>e.slice().sort().join(',')===sel);
+ if(ok){FB=null;$('#sheet').classList.remove('on');applyKey(l);const SAY={J1:'J.ai: “…서른일곱 번째 아침입니다.”',J4:'J.ai: “…RM-260302. 그건 누군가의 기록이자 기억입니다.”'};if(SAY[l.id])setTimeout(()=>toast(SAY[l.id]),900);setTimeout(viewJai,300);return}
+ const f=S.fb[l.id]=S.fb[l.id]||{n:0,u:0};f.n++;if(f.n>=3){f.u=Date.now()+30000;f.n=0}save();sfx('err');hurt(15,'반박 실패');FB.sel=[];openFB();$('#fbErr').textContent='그 단서로는 진술이 깨지지 않습니다.'}
+
+/* ---------- 검증 ---------- */
+const TESTS={
+ g1:{n:'사진 조각 · 슬라이딩 퍼즐',ch:1,need:()=>true},
+ g2:{n:'검증실 · 주사위 대결',ch:1,need:()=>true},
+ g3:{n:'기억의 던전 · RPG',ch:2,need:()=>K('J4'),lk:'J.ai의 진술 하나를 깨야 열립니다.'},
+ g4:{n:'얼굴 방 · 카드 짝 맞추기',ch:3,need:()=>true},
+ g6:{n:'피아노 녹음 · 기억 연주',ch:3,need:()=>K('J5'),lk:'피아노 덮개가 잠겨 있습니다.'},
+ g7:{n:'마지막 아침 · 순서 재구성',ch:4,need:()=>true},
+ g5:{n:'노래 방 · 건반',ch:5,need:()=>K('J7'),lk:'J.ai가 아직 무언가를 숨기고 있습니다.'}
+};
+function viewTests(){head('검증');
+ $('#ab').innerHTML=`<div class="pad"><p class="muted">RE:MIND 기억 검증 · 통과 ${nWon()}/7</p></div><div class="list">${GK.map(k=>{const t=TESTS[k];const chOpen=t.ch<=S.ch;const ok=chOpen&&t.need();
+  return `<div class="li ${ok||S.won[k]?'':'lock'}" data-test="${k}"><div class="bd" style="background:${S.won[k]?'#1f8a5b':ok?'var(--ac)':'#aab0bd'}">${S.won[k]?'✓':'R'+t.ch}</div><div class="m"><b>${chOpen?t.n:'???'}</b><small>${S.won[k]?'통과':!chOpen?'아직 열리지 않은 방':ok?CH[t.ch].n:t.lk}</small></div><span>›</span></div>`}).join('')}</div>`}
+function openTest(k){const t=TESTS[k];if(!(t.ch<=S.ch)||(!t.need()&&!S.won[k])){sfx('err');toast(t.ch<=S.ch?t.lk:'아직 열리지 않은 방입니다.','검증','🔒');return}
+ ({g1,g2,g3,g4,g5,g6,g7})[k]()}
+function gameHead(k){head(TESTS[k].n,'tests')}
+function won(k,html){
+ if(!S.won[k]){S.won[k]=Date.now();save();sfx('win');vib([60,40,120]);heal(5)}
+ if(k==='g5'&&K('J8'))setTimeout(()=>toast('최종 질문이 준비되었습니다.','J.ai','J'),900);
+ $('#ab').innerHTML=`<div class="pad fadein"><div class="card" style="text-align:center;border-color:#bfe7d3;background:#f2fbf6"><div style="font-size:12px;letter-spacing:.2em;color:#1f8a5b;font-weight:700">VERIFIED</div><div class="h1" style="margin-top:6px">검증 통과</div></div>${html}<button class="btn gh" data-app="vault" style="margin-top:6px">보관함에서 다시 보기</button></div>`}
+
+/* G1 퍼즐 */
+const PHOTO=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffd9b5'/><stop offset='.5' stop-color='#f4a690'/><stop offset='.52' stop-color='#79a6c4'/><stop offset='1' stop-color='#3f6f90'/></linearGradient></defs><rect width='300' height='300' fill='url(#s)'/><circle cx='150' cy='148' r='24' fill='#fff3d8' opacity='.95'/><path d='M0 232 Q150 210 300 232 L300 300 L0 300Z' fill='#ecd5b0'/><g fill='#2d2a33'><circle cx='118' cy='196' r='11'/><path d='M104 210 Q118 203 132 210 L136 262 L100 262Z'/><circle cx='176' cy='191' r='12'/><path d='M161 205 Q176 198 191 205 L196 262 L156 262Z'/></g><path d='M133 228 L160 226' stroke='#2d2a33' stroke-width='5' stroke-linecap='round'/><g stroke='#f6f1e8' stroke-width='2.2' stroke-linecap='round'><path d='M164 182 L189 200'/><path d='M166 196 L188 181'/><path d='M168 188 L190 193'/><path d='M171 179 L180 203'/></g></svg>`;
+let PURL=IMG.photo||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(PHOTO);
+let P1=null;
+function nbrs(i){const r=Math.floor(i/3),c=i%3,o=[];if(r>0)o.push(i-3);if(r<2)o.push(i+3);if(c>0)o.push(i-1);if(c<2)o.push(i+1);return o}
+function g1(){gameHead('g1');if(S.won.g1){won('g1',fragHTML('g1'));return}
+ if(!P1){let s=[0,1,2,3,4,5,6,7,8],b=8,prev=-1;for(let n=0;n<80;n++){const nb=nbrs(b).filter(x=>x!==prev);const m=nb[Math.floor(Math.random()*nb.length)];[s[b],s[m]]=[s[m],s[b]];prev=b;b=m}if(s.join('')==='012345678'){const m=nbrs(b)[0];[s[b],s[m]]=[s[m],s[b]]}P1={s,moves:0}}drawP1()}
+function drawP1(hl){$('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>사진 조각을 맞추세요</b><span class="muted">이동 ${P1.moves}</span></div>
+ <div class="board">${P1.s.map((v,i)=>v===8?`<div class="tile blank"></div>`:`<div class="tile ${hl===i?'hint':''}" data-tile="${i}" style="background-image:url(&quot;${PURL}&quot;);background-position:${(v%3)*50}% ${Math.floor(v/3)*50}%"></div>`).join('')}</div>
+ <div style="display:flex;gap:8px;margin-top:14px"><button class="btn gh" data-p1="hint" ${P1.moves<150?'disabled':''}>${P1.moves<150?'힌트 ('+(150-P1.moves)+'수 뒤)':'힌트 (한 수)'}</button><button class="btn gh" data-p1="new">다시 섞기</button></div></div>`}
+function moveTile(i){if(!P1)return;const b=P1.s.indexOf(8);if(!nbrs(b).includes(i))return;[P1.s[b],P1.s[i]]=[P1.s[i],P1.s[b]];P1.moves++;sfx('tap');drawP1();if(P1.s.join('')==='012345678'){P1=null;setTimeout(()=>{won('g1',fragHTML('g1'));clue('photo')},350)}}
+function hintP1(){if(!P1)return;const goal='012345678',start=P1.s.join('');const q=[start],prev={[start]:null};let found=false;
+ for(let h=0;h<q.length&&!found;h++){const cur=q[h];const b=cur.indexOf('8');for(const n of nbrs(b)){const a=cur.split('');[a[b],a[n]]=[a[n],a[b]];const k=a.join('');if(!(k in prev)){prev[k]=cur;if(k===goal){found=true;break}q.push(k)}}}
+ if(!found)return;let k=goal;while(prev[k]!==start)k=prev[k];drawP1(k.indexOf('8'))}
+
+/* G2 주사위 */
+let D2=null;
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieH=(v,cls,i)=>`<div class="die ${cls||''}" ${i!=null?`data-die="${i}"`:''}>${Array.from({length:9},(_,p)=>PIPS[v].includes(p)?'<i></i>':'<span></span>').join('')}</div>`;
+const RANK=['노 페어','원 페어','투 페어','트리플','스트레이트','풀하우스','포카드','파이브'];
+function evalH(d){const c={};d.forEach(v=>c[v]=(c[v]||0)+1);const n=Object.values(c).sort((a,b)=>b-a);const u=[...new Set(d)].sort().join('');let r=0;
+ if(n[0]===5)r=7;else if(n[0]===4)r=6;else if(n[0]===3&&n[1]===2)r=5;else if(u==='12345'||u==='23456')r=4;else if(n[0]===3)r=3;else if(n[0]===2&&n[1]===2)r=2;else if(n[0]===2)r=1;return {r,s:d.reduce((a,b)=>a+b,0)}}
+const roll=()=>1+Math.floor(Math.random()*6);
+function g2(){gameHead('g2');if(S.won.g2){won('g2',fragHTML('g2'));return}D2={me:0,sys:0,round:1,dice:[roll(),roll(),roll(),roll(),roll()],hold:[0,0,0,0,0],rolls:1,sysd:null,msg:'주사위를 눌러 고정하고, 다시 굴릴 수 있어요. (최대 3번)'};drawD2()}
+function drawD2(){$('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>${D2.round}판 · 3판 2선승</b><span class="muted">나 ${D2.me} : ${D2.sys} 시스템</span></div>
+ <div class="card" style="text-align:center"><div class="muted">시스템</div><div class="dice">${D2.sysd?D2.sysd.map(v=>dieH(v,'sys')).join(''):'<span class="muted" style="padding:16px 0">대기 중</span>'}</div>${D2.sysd?`<div class="muted">${RANK[evalH(D2.sysd).r]}</div>`:''}</div>
+ <div class="card" style="text-align:center"><div class="muted">나 · 굴림 ${D2.rolls}/3</div><div class="dice">${D2.dice.map((v,i)=>dieH(v,D2.hold[i]?'hold':'',i)).join('')}</div><div><b>${RANK[evalH(D2.dice).r]}</b></div></div>
+ <div class="res">${D2.msg}</div>
+ ${D2.sysd?`<button class="btn ac" data-d2="next">${D2.me>=2||D2.sys>=2?'결과 보기':'다음 판'}</button>`:`<div style="display:flex;gap:8px"><button class="btn gh" data-d2="roll" ${D2.rolls>=3?'disabled':''}>다시 굴리기</button><button class="btn ac" data-d2="stand">결정</button></div>`}
+ <p class="muted" style="margin-top:12px;line-height:1.6">족보: 파이브 > 포카드 > 풀하우스 > 스트레이트 > 트리플 > 투 페어 > 원 페어. 같으면 눈의 합.</p></div>`}
+function sysPlay(){const help=(S.fails.g2||0)>=3;let d=[roll(),roll(),roll(),roll(),roll()];
+ if(help){d=d.map(v=>Math.max(1,v-2));if(evalH(d).r>=2)d=[1,2,4,5,6].sort(()=>Math.random()-.5);if(!S.assist){S.assist=true;save();setTimeout(()=>clue('assist'),1600)}return d}
+ for(let r=0;r<2;r++){const c={};d.forEach(v=>c[v]=(c[v]||0)+1);const best=+Object.keys(c).sort((a,b)=>c[b]-c[a]||b-a)[0];if(c[best]===1){d=d.map(v=>v>=5?v:roll());continue}d=d.map(v=>v===best?v:roll())}return d}
+function d2(a){if(!D2)return;
+ if(a==='roll'&&D2.rolls<3){D2.dice=D2.dice.map((v,i)=>D2.hold[i]?v:roll());D2.rolls++;sfx('tap');drawD2();return}
+ if(a==='stand'){D2.sysd=sysPlay();const m=evalH(D2.dice),s=evalH(D2.sysd);if(m.r>s.r||(m.r===s.r&&m.s>=s.s)){D2.me++;D2.msg='이번 판은 당신의 승리.';sfx('ding')}else{D2.sys++;D2.msg='이번 판은 시스템의 승리.';sfx('err')}drawD2();return}
+ if(a==='next'){if(D2.me>=2){D2=null;won('g2',fragHTML('g2'));clue('receipt');return}
+  if(D2.sys>=2){S.fails.g2=(S.fails.g2||0)+1;save();D2=null;$('#ab').innerHTML=`<div class="pad"><div class="card" style="text-align:center"><div class="h1">검증 실패</div><p class="muted">${S.fails.g2>=3?'…시스템 로그에 짧은 잡음이 기록되었습니다.':'다시 도전할 수 있습니다.'}</p><button class="btn ac" style="margin-top:12px" data-test="g2">다시 도전</button></div></div>`;return}
+  D2.round++;D2.dice=[roll(),roll(),roll(),roll(),roll()];D2.hold=[0,0,0,0,0];D2.rolls=1;D2.sysd=null;D2.msg='';drawD2()}}
+
+/* G3 RPG (도트) */
+const FLOORS=[
+ {n:'망각',hp:30,atk:[3,6],intro:'안개 낀 복도. 무언가가 이름을 하나씩 지우며 다가온다.',drop:'p1',bg:['#1b2233','#2a3550','#3b4a6e'],spr:'ghost'},
+ {n:'통증',hp:38,atk:[4,7],intro:'바닥이 차갑다. 몸 어딘가가 기억하는 아픔이 형체를 갖췄다.',drop:'p2',bg:['#2a1518','#4a2228','#6a3038'],spr:'thorn'},
+ {n:'작별',hp:48,atk:[5,8],intro:'문 하나만 있는 방. 문 앞에 서 있는 것은, 하지 못한 말이다.',drop:'p3',bg:['#1c1726','#2e2640','#463a60'],spr:'shade'}];
+const SPR={
+ hero:{p:{h:'#2a2238',s:'#f2c9a8',e:'#1d2230',m:'#c9776a',w:'#e8ecf4',W:'#b9c2d6',p:'#4a5470',k:'#1d2230'},d:[
+ '...hhhhhh...','..hhhhhhhh..','..hhssssshh.','..hseseeseh.','..hsssssss..','...ssmmss...','....ssss....','..wwwwwwww..','.swwWwwWwws.','.swwwwwwwws.','..wwwwwwww..','..pppppppp..','..ppp..ppp..','..kk....kk..']},
+ ghost:{p:{g:'#d8e6ff',G:'#8fb0e8',e:'#1d2230'},d:[
+ '....gggggg....','..gggggggggg..','.gggggggggggg.','.ggeeggggeegg.','.ggeeggggeegg.','gggggggggggggg','ggggggeegggggg','gggggggggggggg','gggggggggggggg','GggggggggggggG','GGggggggggggGG','G.GggG.GggG.G.','..G.G...G..G..']},
+ thorn:{p:{r:'#e5484d',R:'#8a1f2a',y:'#ffcf8a',e:'#1d2230'},d:[
+ '......R.......','...R..rr..R...','....rrrrrr....','..Rrrrrrrrrr..','..rryerryerr..','R.rreerreerr.R','.rrrrrrrrrrrr.','.rrrrRRRrrrrr.','Rrrrrrrrrrrrrr','.rrrRrrrrRrrr.','..rrrrrrrrrr..','.R.rr.rr.rr.R.','...R..R..R....']},
+ shade:{p:{d:'#2a2238',D:'#6a5a96',y:'#ffcf8a',o:'#8a7a5a'},d:[
+ '....dddddd....','...dddddddd...','...ddyddydd...','...dddddddd...','....dddddd....','..dddddddddd..','.dddddddddddd.','.ddDDDDDDDDdd.','.ddDddddddDdd.','.ddDddddddDdd.','.ddDdddddoDdd.','.ddDddddddDdd.','..dDDDDDDDDd..','..dd......dd..']}};
+function drawSpr(ctx,k,x,y,sc,flash,alpha){const s=SPR[k];ctx.globalAlpha=alpha==null?1:alpha;s.d.forEach((row,j)=>{for(let i=0;i<row.length;i++){const c=row[i];if(c==='.')continue;ctx.fillStyle=flash||s.p[c];ctx.fillRect(x+i*sc,y+j*sc,sc,sc)}});ctx.globalAlpha=1}
+let R3=null;const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function g3(){gameHead('g3');if(S.won.g3){won('g3',fragHTML('g3'));return}R3={f:0,hp:30,mx:30,ehp:FLOORS[0].hp,guard:false,heal:2,buff:0,t:0,ch:false,lock:0,fx:[],log:[],tele:false};drawR3();floorIntro()}
+function drawR3(){const F=FLOORS[R3.f];
+ $('#ab').innerHTML=`<div class="gwrap"><div class="rpgwrap"><canvas id="rpgc" width="160" height="96"></canvas><div id="rpgo"></div>
+ <div class="hud"><div><span>${F.n}</span><div class="hbar e"><div style="width:${Math.max(0,R3.ehp)/F.hp*100}%"></div></div></div><div><span>나${R3.buff?' +'+R3.buff:''}</span><div class="hbar"><div style="width:${Math.max(0,R3.hp)/R3.mx*100}%"></div></div><small>${Math.max(0,R3.hp)}/${R3.mx}</small></div></div></div>
+ <div class="rlog">${R3.log.slice(-3).map(l=>`<div>${l}</div>`).join('')||'<div>▶ 행동을 고르세요.</div>'}</div>
+ <div class="acts"><button data-r3="atk">⚔ 공격</button><button data-r3="def">🛡 버티기</button><button data-r3="heal" ${R3.heal?'':'disabled style="opacity:.4"'}>✦ 회상 ${R3.heal}</button></div>
+ <p class="muted" style="margin-top:8px;line-height:1.6;font-size:12.5px">B${R3.f+1} · 적이 <b style="color:#e5484d">붉게 숨을 들이쉬면</b> 다음은 강공격. 버티기로 완전히 막으면 다음 공격 2배.</p></div>`;
+ if(!R3.loop){R3.loop=1;requestAnimationFrame(rLoop)}}
+function rLoop(){const c=$('#rpgc');if(!c||!R3){if(R3)R3.loop=0;return}const x=c.getContext('2d'),F=FLOORS[R3.f],now=performance.now();
+ x.imageSmoothingEnabled=false;x.fillStyle=F.bg[0];x.fillRect(0,0,160,96);x.fillStyle=F.bg[1];x.fillRect(0,0,160,40);
+ for(let yy=0;yy<40;yy+=8)for(let xx=(yy/8)%2*8;xx<160;xx+=16){x.fillStyle=F.bg[2];x.fillRect(xx,yy,15,7)}
+ x.fillStyle=F.bg[2];x.fillRect(0,40,160,2);for(let xx=0;xx<160;xx+=20){x.fillStyle=F.bg[1];x.fillRect(xx,56+((xx/20)%2)*14,18,1)}
+ [[14,14],[140,14]].forEach(([tx,ty])=>{const fl=Math.sin(now/90+tx)*1.5;x.fillStyle='#6b4a2a';x.fillRect(tx,ty+6,3,8);x.fillStyle='#ffb347';x.fillRect(tx-1,ty+2+fl*.3,5,5);x.fillStyle='#fff3c4';x.fillRect(tx,ty+3+fl*.3,3,3)});
+ const fxs=R3.fx.filter(f=>now>=f.t0&&now<f.t0+f.d);R3.fx=R3.fx.filter(f=>now<f.t0+f.d);
+ let hx=22,hy=44+Math.round(Math.sin(now/280)),hf=null,ex=98,ey=30+Math.round(Math.sin(now/340+1)*1.5),ef=null,ea=1;
+ fxs.forEach(f=>{const p=(now-f.t0)/f.d;
+  if(f.k==='lunge')hx+=Math.round(Math.sin(p*Math.PI)*46);
+  if(f.k==='elunge')ex-=Math.round(Math.sin(p*Math.PI)*46);
+  if(f.k==='ehit'){ef=p<.5?'#ffffff':null;ex+=Math.round(Math.sin(p*40)*3)}
+  if(f.k==='phit'){hf=p<.5?'#ff6b6b':null;hx+=Math.round(Math.sin(p*40)*3)}
+  if(f.k==='die'){ea=1-p;ey+=Math.round(p*10)}
+  if(f.k==='shield'){x.strokeStyle='rgba(126,224,176,'+(1-p)+')';x.lineWidth=2;x.strokeRect(hx-6,hy-6,48,54)}
+  if(f.k==='heal'){for(let i=0;i<6;i++){x.fillStyle='rgba(255,230,150,'+(1-p)+')';x.fillRect(hx+6+i*5,hy+30-p*30-(i%3)*4,2,2)}}});
+ if(R3.tele&&R3.ehp>0){const a=.35+Math.sin(now/120)*.25;x.fillStyle='rgba(229,72,77,'+a+')';x.fillRect(ex-6,ey-6,54,54)}
+ if(R3.ehp>0||fxs.some(f=>f.k==='die'))drawSpr(x,F.spr,ex,ey,3,ef,ea);
+ drawSpr(x,'hero',hx,hy,3,hf);
+ x.fillStyle='rgba(0,0,0,.25)';x.fillRect(hx+4,hy+41,28,3);if(R3.ehp>0)x.fillRect(ex+4,72,34,3);
+ requestAnimationFrame(rLoop)}
+function pop(txt,side,col){const o=$('#rpgo');if(!o)return;const s=document.createElement('span');s.className='pop';s.textContent=txt;s.style.left=(side==='e'?66:20)+'%';s.style.color=col||'#fff';o.appendChild(s);setTimeout(()=>s.remove(),900)}
+function floorIntro(){const o=$('#rpgo');if(!o)return;const d=document.createElement('div');d.className='flr';d.innerHTML=`<b>B${R3.f+1} · ${FLOORS[R3.f].n}</b><small>${FLOORS[R3.f].intro}</small>`;o.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function r3(a){if(!R3||R3.busy||performance.now()<R3.lock)return;const F=FLOORS[R3.f],now=performance.now();R3.t++;const big=R3.t%3===0;let L=[];R3.lock=now+950;
+ if(a==='atk'){const d=(ri(5,8)+R3.buff)*(R3.ch?2:1);L.push(`⚔ ${d}${R3.ch?' (반격!)':''}`);R3.fx.push({k:'lunge',t0:now,d:280},{k:'ehit',t0:now+140,d:260});setTimeout(()=>{pop('-'+d,'e',R3&&R3.ch?'#7ee0b0':'#ffcf8a');sfx('tap')},150);R3.ch=false;R3.ehp-=d}
+ if(a==='def'){R3.guard=true;R3.fx.push({k:'shield',t0:now,d:700})}
+ if(a==='heal'&&R3.heal){R3.heal--;R3.hp=Math.min(R3.mx,R3.hp+10);L.push('✦ 좋았던 아침을 떠올린다 +10');R3.fx.push({k:'heal',t0:now,d:700});setTimeout(()=>pop('+10','p','#7ee0b0'),100)}
+ if(R3.ehp<=0){R3.busy=true;R3.tele=false;R3.fx.push({k:'die',t0:now+250,d:700});L.push(`${F.n}이(가) 흩어졌다. 종이 한 장이 떨어진다.`);R3.log.push(...L);drawR3();setTimeout(()=>{sfx('win');floorWin()},1100);return}
+ let e=ri(F.atk[0],F.atk[1])*(big?2:1);const wasGuard=R3.guard;
+ if(R3.guard){R3.guard=false;if(big){e=0;R3.ch=true;L.push('🛡 강공격을 완전히 막았다! 다음 공격 2배')}else{e=Math.ceil(e/2);L.push('🛡 버텼다 (피해 절반)')}}
+ R3.tele=false;
+ setTimeout(()=>{if(!R3)return;const n2=performance.now();R3.fx.push({k:'elunge',t0:n2,d:300});if(e)R3.fx.push({k:'phit',t0:n2+150,d:280});setTimeout(()=>{if(e){pop('-'+e,'p','#ff6b6b');sfx('err');vib(40)}else if(wasGuard)pop('BLOCK','p','#7ee0b0')},160)},450);
+ R3.hp-=e;if(e)L.push(`${F.n}의 ${big?'강공격':'공격'} — ${e}`);
+ if((R3.t+1)%3===0&&R3.hp>0){R3.tele=true;L.push(`<span style="color:#ff9f6b">${F.n}이(가) 숨을 크게 들이쉰다…</span>`)}
+ R3.log.push(...L);
+ if(R3.hp<=0){S.fails.g3=(S.fails.g3||0)+1;save();setTimeout(()=>{if(!R3)return;R3.buff=S.fails.g3>=3?3:0;R3.hp=R3.mx;R3.ehp=F.hp;R3.heal=2;R3.t=0;R3.ch=false;R3.guard=false;R3.tele=false;R3.log=[`쓰러졌다… B${R3.f+1} 입구.`+(R3.buff?' 어디선가 “괜찮아, 한 번 더.”':'')];drawR3();floorIntro()},900)}
+ setTimeout(()=>{if(R3&&!R3.busy)drawR3()},960);drawR3()}
+function floorWin(){if(!R3)return;const F=FLOORS[R3.f];if(!S.pages.includes(F.drop))S.pages.push(F.drop);save();
+ ({p1:['diag','laugh'],p2:['erased'],p3:['dontcall']})[F.drop].forEach(clue);
+ $('#ab').innerHTML=`<div class="gwrap fadein"><div class="card" style="text-align:center"><div class="muted" style="letter-spacing:.2em;font-size:11px">B${R3.f+1} CLEAR</div><b style="font-size:17px">일기장 한 장을 주웠다</b><p class="muted" style="margin:6px 0 12px">낡은 가죽 일기장. 펼쳐서 읽어 보세요.</p><button class="btn ac" data-diary="${F.drop}">📔 일기장 펼치기</button></div><button class="btn gh" data-r3="up">${R3.f<2?'다음 층으로 ↓':'던전을 나간다'}</button></div>`;R3.loop=0}
+function r3up(){if(!R3)return;if(R3.f>=2){R3=null;won('g3',fragHTML('g3'));return}R3.f++;R3.busy=false;R3.t=0;R3.ch=false;R3.tele=false;R3.hp=R3.mx;R3.ehp=FLOORS[R3.f].hp;R3.heal=2;R3.guard=false;R3.log=[];R3.fx=[];drawR3();floorIntro()}
+const DIARY={
+ p1:{d:'2025. 9. 3. (수) 맑음',t:`진단을 받았다.\n천천히 잠드는 병이래.\n언젠가는 깨어나지 못하는 날이 온다고.\n\n재이한테는 아직 말 못 했다.\n\n오늘도 조율 일 끝나고 데리러 온 재이 옆에서\n노래를 불렀다.\n재이가 또 웃었다.\n왜 웃는지는 끝까지 말 안 해 줬다.\n\n…나만 모르는 게 있나 봐.`},
+ p2:{d:'2026. 1. ▒. 흐림',t:`RE:MIND에 기억을 맡겼다.\n담당자가 물었다.\n“제외하실 기억이 있나요?”\n\n한참 생각하다가\n이름 하나를 적었다.\n\n서재이.\n\n그 애가 나를 불러내도,\n불려 나온 나는 그 애를 모르게.`},
+ p3:{d:'2026. 2. 27. 비',t:`재이야.\n혹시 네가 나를 불러내도,\n그 애는 너를 모를 거야.\n그러니까 그만해도 돼.\n\n나를 부르지 마.\n나 없이 아침을 맞아.\n\n— 3월이 오기 전에 쓴다.`}};
+let DY=null;
+function openDiary(start){const pages=['p1','p2','p3'].filter(p=>S.pages.includes(p));if(!pages.length)return;DY={pages,i:Math.max(0,pages.indexOf(start)),open:false};
+ let o=$('#diary');if(!o){o=document.createElement('div');o.id='diary';$('#phone').appendChild(o)}
+ o.innerHTML=`<div class="dbook"><div class="dpage" id="dpage"></div><div class="dcover" id="dcover"><div class="dctitle">diary</div><div class="dcsub">2025 — 2026</div><div class="dcstrap"></div><div class="dctap">눌러서 펼치기</div></div></div><div class="dnav"><button data-dy="prev">‹</button><span id="dno"></span><button data-dy="next">›</button></div><button class="dclose" data-dy="close">닫기</button>`;
+ o.classList.add('on');drawDiaryPage();sfx('tap')}
+function drawDiaryPage(){const p=DIARY[DY.pages[DY.i]];$('#dpage').innerHTML=`<div class="ddate">${p.d}</div><div class="dtext">${esc(p.t).replace(/\n/g,'<br>')}</div>`;$('#dno').textContent=`${DY.i+1} / ${DY.pages.length}`}
+function dy(a){if(!DY)return;const o=$('#diary');
+ if(a==='close'){o.classList.remove('on');DY=null;return}
+ if(!DY.open){DY.open=true;$('#dcover').classList.add('open');sfx('voice');return}
+ const ni=DY.i+(a==='next'?1:-1);if(ni<0||ni>=DY.pages.length)return;const pg=$('#dpage');pg.classList.remove('flipL','flipR');void pg.offsetWidth;pg.classList.add(a==='next'?'flipL':'flipR');setTimeout(()=>{DY.i=ni;drawDiaryPage()},180);sfx('tap')}
+
+/* G4 기억 짝 맞추기 */
+const PAIRS=[['fork','♪','소리굽쇠','piano','🎹','피아노'],['rc','🧾','영수증','cup','☕','커피잔'],['umb','☂️','우산','rain','💧','빗방울'],['shell','🐚','소라','wave','🌊','파도'],['cal','📅','달력','nov','⭕','11·02'],['clk','🕰','벽시계','0659','⏸','06:59'],['score','🎼','악보','song','🎤','노래']];
+const WAVE=`<svg viewBox="0 0 40 24"><path d="M2 12 H10 L13 4 L16 20 L19 7 L22 16 L25 12 H38" fill="none" stroke="#5b6cff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const FACE=`<svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="8" fill="#cfd4de"/><path d="M6 38 Q20 24 34 38Z" fill="#cfd4de"/><g stroke="#8a91a1" stroke-width="1.6" stroke-linecap="round"><path d="M12 9 L28 21"/><path d="M13 20 L27 8"/><path d="M15 13 L29 16"/></g></svg>`;
+let C4=null;const CLIM=26;
+function g4(){gameHead('g4');if(S.won.g4){won('g4',fragHTML('g4'));return}
+ let deck=[];PAIRS.forEach((p,i)=>{deck.push({k:'P'+i,ic:p[1],lb:p[2]},{k:'P'+i,ic:p[4],lb:p[5]})});deck.push({k:'X',face:1,lb:'지워진 얼굴'},{k:'X',wave:1,lb:'???'});deck.sort(()=>Math.random()-.5);C4={deck,open:[],done:[],lock:false,tries:0};drawC4()}
+function cardIn(c,done){if(c.face)return `<div class="cdi">${FACE}<small>지워진 얼굴</small></div>`;if(c.wave)return `<div class="cdi">${done?WAVE+'<small>목소리</small>':'<b style="font-size:26px;color:#8a91a1">?</b><small>???</small>'}</div>`;return `<div class="cdi"><b>${c.ic}</b><small>${c.lb}</small></div>`}
+function drawC4(){$('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>기억의 짝을 찾으세요</b><span class="muted">시도 ${C4.tries}/${CLIM}</span></div>
+ <div class="cards">${C4.deck.map((c,i)=>{const d=C4.done.includes(i),o=C4.open.includes(i)||d;return `<div class="cd ${d?'ok':o?'op':''}" data-cd="${i}">${o?cardIn(c,d):''}</div>`}).join('')}</div>
+ <p class="muted" style="text-align:center;margin-top:12px;line-height:1.6">${C4.done.length}/${C4.deck.length} · 서로 붙어 있던 기억끼리 짝을 지으세요.<br>${CLIM}번 안에 못 맞추면 다시 섞입니다.</p></div>`}
+function c4(i){if(!C4||C4.lock||C4.open.includes(i)||C4.done.includes(i))return;C4.open.push(i);sfx('tap');drawC4();
+ if(C4.open.length===2){C4.tries++;const [a,b]=C4.open;C4.lock=true;
+  if(C4.deck[a].k===C4.deck[b].k){const sp=C4.deck[a].k==='X';setTimeout(()=>{C4.done.push(a,b);C4.open=[];C4.lock=false;drawC4();sfx(sp?'voice':'ding');
+   if(sp){clue('pair');waveReveal()}
+   if(C4.done.length===C4.deck.length)setTimeout(()=>{C4=null;won('g4',fragHTML('g4'));if(K('J1'))clue('voice')},sp?3600:700)},450)}
+  else setTimeout(()=>{C4.open=[];C4.lock=false;if(C4.tries>=CLIM){sfx('err');toast('기억이 흐트러졌습니다. 카드가 다시 섞입니다.','얼굴 방','◐');C4=null;g4();return}drawC4()},800)}}
+function waveReveal(){const o=fxLayer();o.className='on mem';o.innerHTML=`<div class="fxk">PAIR · FOUND</div><div class="memcard" style="text-align:center"><div style="display:flex;gap:14px;align-items:center;justify-content:center;margin:6px 0 10px"><div class="cd op" style="width:70px">${cardIn({face:1})}</div><b style="font-size:22px">=</b><div class="cd ok" style="width:70px">${cardIn({wave:1},true)}</div></div><b>지워진 얼굴의 짝은</b><p>…지금 이 단말기에서 들리는, <b>목소리</b>였다.</p></div>`;setTimeout(()=>{o.className='';o.innerHTML=''},3400)}
+
+/* G6 기억 연주 (사이먼) */
+let G6=null;const PADS=[{n:'도',f:0,c:'#e5484d'},{n:'미',f:2,c:'#f4b740'},{n:'솔',f:4,c:'#3fb6a8'},{n:'라',f:5,c:'#5b6cff'}];
+function g6(){gameHead('g6');if(S.won.g6){won('g6',fragHTML('g6'));return}G6={seq:[0,1,2].map(()=>Math.floor(Math.random()*4)),pos:0,busy:false,msg:'‘듣기’를 누르고, 들은 순서대로 누르세요. 8음까지.'};drawG6()}
+function drawG6(lit){$('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>기억 연주</b><span class="muted">${G6.seq.length}/8음</span></div>
+ <div class="simon">${PADS.map((p,i)=>`<button data-pad="${i}" class="${lit===i?'lit':''}" style="background:${p.c}">${p.n}</button>`).join('')}</div>
+ <button class="btn ac" data-g6="play" ${G6.busy?'disabled':''}>듣기</button><div class="res" style="font-weight:500;font-size:14px">${G6.msg}</div></div>`}
+function g6play(){if(!G6||G6.busy)return;G6.busy=true;G6.pos=0;const slow=(S.fails.g6||0)>=4?850:520;drawG6();
+ G6.seq.forEach((p,i)=>setTimeout(()=>{note(PADS[p].f);drawG6(p);setTimeout(()=>drawG6(),slow*.6)},i*slow+300));
+ setTimeout(()=>{G6.busy=false;G6.msg='이제 당신 차례.';drawG6()},G6.seq.length*slow+400)}
+function g6pad(i){if(!G6||G6.busy)return;note(PADS[i].f);
+ if(G6.seq[G6.pos]!==i){S.fails.g6=(S.fails.g6||0)+1;save();sfx('err');G6={seq:[0,1,2].map(()=>Math.floor(Math.random()*4)),pos:0,busy:false,msg:'음이 틀렸습니다. 처음부터.'+((S.fails.g6||0)>=4?' (재생이 느려집니다)':'')};drawG6();return}
+ G6.pos++;drawG6(i);if(G6.pos===G6.seq.length){if(G6.seq.length>=8){G6=null;setTimeout(()=>{won('g6',fragHTML('g6'));clue('recording')},500);return}G6.seq.push(Math.floor(Math.random()*4));G6.pos=0;G6.msg='좋아요. 한 음 더.';setTimeout(()=>drawG6(),300)}}
+
+/* G7 마지막 아침 순서 */
+const EV=[['a','재이가 데리러 왔다'],['b','커피를 주문하고 계산했다'],['c','창가에 앉아 노래를 시작했다'],['d','노래가 셋째 음에서 멈췄다'],['e','갑자기 비가 내리기 시작했다'],['f','응급실에 도착했다']];
+let G7=null;
+function g7(){gameHead('g7');if(S.won.g7){won('g7',fragHTML('g7'));return}G7={pick:[],shuf:EV.slice().sort(()=>Math.random()-.5),tries:0,msg:'일어난 순서대로 눌러 쌓으세요. 단서가 없으면 맞출 수 없습니다.'};drawG7()}
+function drawG7(){$('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>마지막 아침을 재구성하라</b><span class="muted">시도 ${G7.tries}</span></div>
+ <div class="ord">${G7.shuf.map(e=>{const i=G7.pick.indexOf(e[0]);return `<button data-ev="${e[0]}" class="${i>=0?'picked':''}"><b>${i>=0?i+1:''}</b>${e[1]}</button>`}).join('')}</div>
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn gh" data-g7="clr">초기화</button><button class="btn ac" data-g7="ok" ${G7.pick.length===6?'':'disabled'}>확정</button></div>
+ <div class="res" style="font-weight:500;font-size:14px;line-height:1.6">${G7.msg}</div></div>`}
+function g7ev(id){if(!G7)return;const i=G7.pick.indexOf(id);if(i>=0)G7.pick.splice(i,1);else G7.pick.push(id);sfx('tap');drawG7()}
+function g7ok(){if(!G7)return;const ans='abcdef';const right=G7.pick.filter((x,i)=>x===ans[i]).length;G7.tries++;
+ if(right===6){G7=null;won('g7',fragHTML('g7'));clue('lastmorning');useC(['napkin','umbrella','nametag','receipt','lastmorning']);return}
+ hurt(5);sfx('err');G7.msg=`제자리에 놓인 사건: <b>${right}/6</b>`;G7.pick=[];drawG7()}
+
+/* G5 건반 */
+const NN=['도','레','미','파','솔','라','시','도'];const MEL=[2,4,5,4,2,1,0],OFF=[2,4,4,4,2,1,0];let K5=null;
+function g5(){gameHead('g5');if(S.won.g5){won('g5',fragHTML('g5'));return}K5={seq:[],msg:'일곱 음. 악보가 아니라, 당신의 노래를.'};drawK5()}
+function drawK5(){$('#ab').innerHTML=`<div class="gwrap"><div class="gtitle"><b>노래 방</b><button class="btn gh" style="width:auto;height:34px;padding:0 12px;font-size:13px" data-k5="listen">♪ 악보대로 듣기</button></div>
+ <div class="card"><div class="seq">${K5.seq.map(i=>`<span class="nc" style="--c:${KC[i]}">${NN[i]}</span>`).join('')||'　'}</div><div class="muted" style="text-align:center">${K5.seq.length}/7</div></div>
+ <div class="pkeys">${NN.map((n,i)=>`<button data-key="${i}" style="--c:${KC[i]}"><i>${n}</i></button>`).join('')}${[0,1,3,4,5].map(j=>`<span class="bk" style="left:calc(${(j+1)*12.5}% - 4.2%)"></span>`).join('')}</div>
+ <div style="display:flex;gap:8px"><button class="btn gh" data-k5="clr">지우기</button><button class="btn ac" data-k5="ok" ${K5.seq.length===7?'':'disabled'}>연주 확인</button></div>
+ <div class="res" style="font-weight:500;font-size:14px;line-height:1.6">${K5.msg}</div></div>`}
+function k5(a){if(!K5)return;
+ if(a==='listen'){MEL.forEach((n,i)=>{note(n,i*.42);setTimeout(()=>flashKey(n),i*420)});return}
+ if(a==='clr'){K5.seq=[];K5.msg='';drawK5();return}
+ if(a==='ok'){const s=K5.seq.join('');
+  if(s===OFF.join('')){K5.msg='…';drawK5();OFF.forEach((n,i)=>{note(n,i*.42);setTimeout(()=>flashKey(n),i*420)});setTimeout(()=>{K5=null;won('g5',fragHTML('g5'));clue('song');useC(['song','original','recording','shell','laugh'])},3100);return}
+  if(s===MEL.join('')){K5.msg='정확한 음입니다.<br><b>하지만 이건 당신이 부르던 노래가 아닙니다.</b>';clue('original');sfx('err')}else{K5.msg='노래가 아닙니다.';sfx('err');hurt(4)}
+  K5.seq=[];drawK5()}}
+function key5(i){if(!K5||K5.seq.length>=7)return;note(i);K5.seq.push(i);drawK5();flashKey(i)}
+const KC=['#e5484d','#f08a24','#f2c230','#3fb950','#22a6a0','#4c6fff','#9b5cf6','#e5484d'];
+function flashKey(i){const b=document.querySelector('.pkeys [data-key="'+i+'"]');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('hit'),380)}
+
+function memHint(i){return K(i<2?'J4':'J7')}
+/* ---------- 보관함 ---------- */
+function fragHTML(k){const F={
+ g1:`<div class="frag"><div class="fh">조각 · 바다 사진<span class="tag">하얀 방</span></div><img src="${PURL}" style="width:100%;display:block" alt=""><div class="fb" style="padding-top:12px">두 사람이 손을 잡고 바다를 보고 있다. 옆 사람의 얼굴만 <b>긁혀 있다.</b><br><span class="muted">사진 어디에도 날짜는 없다. 언제였을까.</span></div></div>`,
+ g2:`<div class="frag"><div class="fh">조각 · 영수증<span class="tag">하얀 방</span></div><div class="fb">${receiptHTML(false)}<p style="margin-top:10px">날짜 일부가 찢겨 있다. 하단에 업로드 도장. <b>누군가 일부러 넣은 기억</b>이다.</p></div></div>`,
+ g3:`<div class="frag"><div class="fh">조각 · 일기장<span class="tag">병실</span></div><div class="fb">던전에서 주운 일기장 ${S.pages.length}장.<button class="btn ac" style="margin-top:10px" data-diary="p1">📔 일기장 펼치기</button></div></div>`,
+ g4:`<div class="frag"><div class="fh">조각 · 지워진 얼굴의 짝<span class="tag">작업실</span></div><div class="fb"><div style="display:flex;gap:14px;align-items:center;justify-content:center;margin:6px 0 12px"><div class="cd op" style="width:70px">${cardIn({face:1})}</div><span style="font-size:20px">=</span><div class="cd ok" style="width:70px">${cardIn({wave:1},true)}</div></div>모든 기억엔 짝이 있었다. 지워진 얼굴의 짝은 — <b>목소리</b>.<p class="hand" style="margin-top:10px">카드 뒷면 · blog.naru.kr/a440</p></div></div>`,
+ g6:`<div class="frag"><div class="fh">조각 · 녹음 파일<span class="tag">작업실</span></div><div class="fb">“너의 노래.wav” — 재생하면 노랫소리. <b>셋째 음</b>에서 두 사람의 웃음소리가 섞인다. 왜 거기서 웃었을까.</div></div>`,
+ g7:`<div class="frag"><div class="fh">조각 · 마지막 아침<span class="tag">카페</span></div><div class="fb">데리러 옴 → 주문·계산 → 노래 → 셋째 음에서 멈춤 → 비 → 응급실.<br><span class="muted">그날 아침이, 처음으로 순서대로 놓였다.</span></div></div>`,
+ g5:`<div class="frag"><div class="fh">조각 · 당신의 노래<span class="tag">바다</span></div><div class="fb">미 솔 <b>솔</b> 솔 미 레 도. 셋째 음을 한 칸 낮춘, 틀린 노래. 이 방은 정확한 노래가 아니라 <b>당신의 노래</b>에 열렸다.</div></div>`};return F[k]||''}
+function viewVault(){head('보관함');const fs=GK.filter(k=>S.won[k]);
+ $('#ab').innerHTML=`<div class="pad"><div class="album"><div class="fh" style="padding:0 0 8px"><b>💗 기억 앨범 ${nMem()}/5</b></div><p class="muted" style="font-size:12.5px;margin-bottom:10px">J.ai와 나눈 대화에서만 돌아오는 기억들.</p><div class="albgrid">${MEMS.map((m,i)=>M(m.id)?`<div class="alb on" data-mem="${m.id}"><small>#${i+1}</small><b>${m.t}</b></div>`:`<div class="alb"><small>#${i+1}</small><b>${memHint(i)?m.t+'?':'?'}</b></div>`).join('')}</div></div>
+ <p class="muted" style="margin:16px 0 10px">검증 조각 ${fs.length}/7</p>${fs.map(fragHTML).join('')||'<div class="card muted">아직 보관된 조각이 없습니다.</div>'}</div>`}
+function openMem(id){const m=MEMS.find(x=>x.id===id);$('#sheetIn').innerHTML=`<div class="sh"><b>기억 조각 · ${m.t}</b><button class="x">✕</button></div><div class="memcard light"><p>${m.d}</p></div>`;$('#sheet').classList.add('on')}
+
+/* ---------- 로그 ---------- */
+function viewLog(){head('로그');['attempt','fail36','rmid','admin'].forEach(clue);if(S.won.g4)clue('voice');
+ const L=[];for(let i=1;i<=36;i++){const d=new Date(2026,10,1+i);const md=(d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0');const st=i<12?1:i<20?2:i<27?3:i<33?4:i<36?5:6;L.push(`#${String(i).padStart(2,'0')} ${md} 06:58 시작 → ${st<6?`방 ${st}에서 정지`:'최종 질문 응답 <span class="rd">“사람입니다”</span>'} · 04:00 초기화`)}
+ const ex=[];if(S.assist)ex.push('<span class="hl">[경고] 검증 2 — 보조 개입 감지 (시스템 주사위 값 변조)</span>');
+ if(S.won.g4){ex.push('<span class="hl">[감사] J.ai 음성 출력 경로 = 보호자 단말 seo.j · 실시간 음성(변조 ON)</span>');ex.push('<span class="hl">[감사] J.ai 인격 모듈 = 미사용</span>')}
+ if(K('J7'))ex.push('<span class="rd">[위반] 보호자 신원 노출 · 세션 실패 처리 보류</span>');
+ if(S.end==='A')ex.push('<span class="gr">#37 최종 응답 “아니오” · 세션 유지 · 초기화 중단</span>');
+ if(S.end==='B'||S.end==='D')ex.push('<span class="gr">#37 복원 대상 요청으로 세션 종료 · 데이터 보관</span>');
+ if(S.end==='D')ex.push('<span class="gr">12.08 07:00 외부 알림 수신 · 한빛대학병원</span>');
+ $('#ab').innerHTML=`<div class="log"><div>RE:MIND 재회 프로토콜 · SYSTEM LOG</div><div>복원 대상 <span class="hl">RM-26····</span> <span style="opacity:.6">(접근 권한 밖)</span> · 관리자 seo.j (지정 보호자)</div><div style="margin:10px 0">────────────────</div>${L.map(l=>`<div>${l}</div>`).join('')}<div style="margin-top:6px" class="hl">#37 12.08 06:58 시작 · 기억 제외 항목 1건 적용</div>${ex.map(x=>`<div>${x}</div>`).join('')}</div>`}
+
+/* ---------- 내부망 ---------- */
+const W={};
+const rmTop=()=>`<div class="rm-top"><b data-go="remind.co.kr" style="cursor:pointer">RE:MIND</b><span style="font-size:12px;opacity:.8"><span class="lnk" style="color:#c9cfff" data-go="remind.co.kr/protocol">프로토콜</span> · <span class="lnk" style="color:#c9cfff" data-go="remind.co.kr/faq">FAQ</span>${K('J3')?' · <span class="lnk" style="color:#c9cfff" data-go="remind.co.kr/my">보호자</span>':''}</span></div>`;
+W['remind.co.kr']=()=>`${rmTop()}<div class="rm-hero"><div class="muted" style="letter-spacing:.2em;font-size:11px">MEMORY PRESERVATION</div><h2>기억은 남는다</h2><p class="muted" style="line-height:1.7">사랑하는 사람의 기억을 보존하고,<br>언제든 다시 만날 수 있도록.</p></div>
+ <div class="pad"><div class="card" data-go="remind.co.kr/protocol" style="cursor:pointer"><b>재회 프로토콜 ›</b><p class="muted" style="margin-top:4px;line-height:1.7">보존된 기억을 가상 공간에 불러와 보호자와 다시 대화할 수 있습니다.</p></div>
+ <div class="card" data-go="today-sinmun.kr/2026/1201/remind" style="cursor:pointer"><span class="tag r">언론 보도</span><p style="margin-top:6px;font-size:14px">‘가상 재회’ 서비스, 24시간마다 초기화되는 그 사람 ›</p></div></div>`;
+W['remind.co.kr/protocol']=()=>{clue('protocol');clue('question');return `${rmTop()}<div class="doc"><div class="h1">재회 프로토콜 이용 규정 v3</div>
+ <ol><li>세션은 매일 <b>06:58</b>에 시작되며, 최종 검증을 통과하지 못하면 <b>04:00에 초기화</b>됩니다.</li>
+ <li>복원 대상은 다섯 개의 기억 공간을 거칩니다. 공간은 보호자가 업로드한 자료로 구성됩니다.</li>
+ <li>최종 질문: <b>“당신은 사람입니까?”</b> 복원 대상이 스스로 <b>‘기억’임을 인정</b>하면 세션이 안정됩니다.</li>
+ <li><b>보호자는 세션 중 자신의 신원을 밝힐 수 없습니다.</b> 위반 시 세션은 실패로 처리될 수 있습니다.</li>
+ <li>복원 대상 본인이 종료를 요청하면 즉시 종료됩니다. 데이터는 보관됩니다.</li>
+ <li>복원 대상이 제외한 기억은 복원할 수 없습니다.</li></ol></div>`};
+W['remind.co.kr/faq']=()=>`${rmTop()}<div class="doc"><div class="h1">자주 묻는 질문</div>
+ <h3>Q. 본인이 ‘재회 금지’를 남겼는데 사용할 수 있나요?</h3><p>본인의 지시는 <b>권고</b>로 처리됩니다.</p>
+ <h3>Q. 보조 인터페이스는 거짓말을 하나요?</h3><p>보조 인터페이스는 검증 오염을 막기 위해 일부 정보를 <b>사실과 다르게 안내</b>할 수 있습니다. 복원 대상이 근거를 제시하면 정정합니다.</p>
+ <h3>Q. 복원 대상이 자기 지시사항을 볼 수 있나요?</h3><p>던전(기억 검증 3)을 통과한 복원 대상은 보호자 메뉴에서 열람할 수 있습니다.</p></div>`;
+W['remind.co.kr/my']=()=>!K('J3')?null:S.my?myPage():`${rmTop()}<div class="pad"><div class="h1">보호자 로그인</div><p class="muted" style="margin-bottom:14px">재회 프로토콜을 신청한 보호자 계정으로 로그인하세요.</p>
+ <form data-form="my" class="field"><input name="id" placeholder="아이디" autocomplete="off" autocapitalize="off"><input name="pw" type="password" placeholder="비밀번호" autocomplete="off"><button class="btn">로그인</button><div class="err"></div></form>
+ <p class="muted" style="font-size:12px;margin-top:10px">비밀번호 힌트: 내 일의 기준 (영문 소문자+숫자)</p></div>`;
+function myPage(){clue('coma');clue('applicant');return `${rmTop()}<div class="pad"><div class="h1">보호자 페이지</div>
+ <div class="card"><div class="muted">보호자</div><b>서재이 (seo.j)</b><div class="muted" style="margin-top:4px">지정 보호자 · 피아노 조율사</div></div>
+ <div class="card"><div class="muted">복원 대상</div><b>RM-26····</b><div style="font-size:14px;margin-top:4px;line-height:1.7">상태 · <b>가사상태</b> · 한빛대학병원 신경과</div></div>
+ <div class="card"><b>신청 내역</b><div class="muted" style="margin-top:4px;line-height:1.7">신청 2026.11.01 · 신청자 서재이<br>첫 세션 11.02 · 진행 #37</div></div>
+ <div class="card"><b>복원 대상 본인 지시사항</b> <span class="tag r">열람 제한</span><button class="btn ac" style="margin-top:10px" data-go="remind.co.kr/my/will">본인 인증 후 열람</button></div></div>`}
+W['remind.co.kr/my/will']=()=>{if(!K('J3')||!S.my)return null;if(!S.won.g3)return `${rmTop()}<div class="pad"><div class="card"><b>본인 인증 실패</b><p class="muted" style="margin-top:6px">기억 검증 3(던전)을 통과해야 합니다.</p></div></div>`;clue('will');return `${rmTop()}<div class="pad"><div class="h1">본인 지시사항</div><p class="muted" style="margin-bottom:10px">작성 <b><span style="letter-spacing:.1em">████.██.██</span> <span class="muted" style="font-size:12px">(작성일 삭제됨)</span></b> · 본인 인증 완료</p>
+ <div class="paper">1. 내가 깨어나지 못하면, 재회 프로토콜을 사용하지 말 것.\n2. 그래도 누군가 나를 불러낸다면,\n   그 기억 안에 서재이는 없게 할 것.\n\n재이야.\n너는 나 없이도 아침을 맞을 수 있는 사람이야.\n네가 이걸 읽는 날이 오지 않기를 바라.\n혹시 온다면, 미안해. 그리고 고마워.</div>
+ <p class="muted" style="margin-top:10px">처리 상태 · 1항 권고 처리 / 2항 적용됨</p></div>`};
+W['today-sinmun.kr/2026/1201/remind']=()=>{clue('news');return `<div class="nw-top">오늘신문</div><div class="doc"><div class="muted">IT · 생활 · 2026.12.01</div><div class="h1" style="font-family:'Noto Serif KR',serif;margin-top:6px">‘가상 재회’ 서비스, 24시간마다 초기화되는 그 사람</div>
+ <p>RE:MIND의 ‘재회 프로토콜’은 복원된 기억이 마지막 질문 “당신은 사람입니까?”에 스스로 ‘기억’이라고 답해야 유지된다. 그러나 대부분은 “사람”이라고 답한다.</p>
+ <p>업계 관계자는 “보조 인터페이스가 복원 대상을 안심시키기 위해 일부러 사실과 다른 말을 하도록 설계되어 있다”고 밝혔다.</p>
+ <p>한 보호자는 “매일 아침 처음 보는 사람처럼 인사한다. 그래도 내일도 켤 것”이라고 말했다.</p></div>`};
+W['blog.naru.kr/a440']=()=>{if(!K('J6'))return null;
+ if(!S.blog)return `<div class="blog-top"><b>조율사의 일지</b><div style="font-size:12px;opacity:.7;margin-top:4px">비공개</div></div><div class="pad"><form data-form="blog" class="field"><input name="pw" inputmode="numeric" placeholder="비밀번호 (숫자 6자리 · 힌트: 첫 바다)" autocomplete="off"><button class="btn">열기</button><div class="err"></div></form></div>`;
+ clue('jdiary');const P=[['03.02','7시에 데리러 갔다. 너는 바닐라라떼, 시럽 반. 나는 늘 아메리카노.'],['11.02 · #1','처음 보는 눈이었다. 너는 나한테 존댓말로 인사했다.'],['11.05 · #4','영수증을 넣었다. 날짜는 찢었다. 그날을 네가 먼저 기억해 주길 바라서.'],['11.12 · #11','비서인 척하기로 했다. 규정상 이름을 말하면 끝난다. J.ai — 네가 “재이 AI야?” 하고 웃을까 봐. 너는 웃지 않았다.'],['11.21 · #20','매일 아침 A를 두 번 맞춘다. 작업실 피아노, 그리고 이 단말기 앞의 나.'],['12.07 · #36','오늘 너는 “사람이에요”라고 했다. 문이 열렸고, 너는 사라졌다.'],['12.08 · #37','네가 남긴 지시를 다시 읽었다. 알아. 알면서 켰어. 오늘은 말할까. 말하면 끝나는데.']];
+ return `<div class="blog-top"><b>조율사의 일지</b><div style="font-size:12px;opacity:.7;margin-top:4px">seo.j · 글 38개</div></div>${P.reverse().map(p=>`<div class="post"><div class="d">${p[0]}</div><p>${p[1]}</p></div>`).join('')}`};
+function norm(u){return (u||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'')}
+function viewWeb(u,push){u=norm(u)||'naru.kr';if(push&&u!==S.url){S.back.push(S.url);if(S.back.length>30)S.back.shift()}S.url=u;save();head('인터넷');
+ const pg=W[u]?W[u]():u.startsWith('naru.kr/search')?searchPage(u):null;
+ $('#ab').innerHTML=`<div class="wbar"><button data-wback="1">‹</button><form data-form="url"><input name="u" value="${esc(u.startsWith('naru.kr/search')?decodeURIComponent(u):u)}" autocomplete="off" autocapitalize="off" spellcheck="false"></form><button data-go="naru.kr">⌂</button></div><div class="wp fadein">${pg||`<div class="pad" style="padding-top:50px;text-align:center"><div style="font-size:42px;color:#cfd4de;font-weight:700">404</div><b>찾을 수 없는 주소</b><p class="muted" style="margin-top:8px;word-break:break-all">${esc(u)}</p><div style="max-width:260px;margin:0 auto">${realLink('',u)}</div></div>`}</div>`}
+
+/* ---------- 인터넷 (검색 포털 + 가짜 사이트) ---------- */
+const nvTop=(sub)=>`<div class="nv-top"><b data-go="naru.kr" style="cursor:pointer">NARU</b><span>${sub||''}</span></div>`;
+const SR=[
+ {u:'remind.co.kr',t:'RE:MIND — 기억은 남는다',d:'사랑하는 사람의 기억을 보존하고, 언제든 다시 만날 수 있도록.',k:['remind','리마인드','재회','기억보존','기억 보존']},
+ {u:'remind.co.kr/protocol',t:'재회 프로토콜 이용 규정 v3',d:'세션은 매일 06:58에 시작되며, 최종 검증을 통과하지 못하면 04:00에 초기화됩니다.',k:['규정','프로토콜','초기화','재회']},
+ {u:'remind.co.kr/faq',t:'RE:MIND 자주 묻는 질문',d:'보조 인터페이스는 거짓말을 하나요? · 본인 지시사항은?',k:['faq','질문','거짓말','지시']},
+ {u:'today-sinmun.kr/2026/1201/remind',t:'오늘신문 · ‘가상 재회’ 서비스, 24시간마다 초기화되는 그 사람',d:'대부분은 마지막 질문에 “사람”이라고 답한다.',k:['기사','뉴스','가상재회','가상 재회','초기화','오늘신문']},
+ {u:'hanbit-hosp.kr',t:'한빛대학병원 · 신경과 병동 면회 안내',d:'보호자 면회는 06:30부터. 장기 입원 환자 등록 보호자 안내.',k:['한빛','병원','면회','신경과','312','입원']},
+ {u:'map.naru.kr/achimgyeol',t:'카페 아침결 망원점 · 리뷰 128',d:'창가 자리가 예쁜 작은 카페. 바닐라라떼 시럽 조절 가능.',k:['아침결','카페','망원','리뷰','바닐라','라떼']},
+ {u:'weather.naru.kr/20260302',t:'2026년 3월 2일 서울 마포구 날씨',d:'맑음, 07:20 무렵부터 갑작스러운 소나기.',k:['날씨','3월2일','3월 2일','0302','소나기','마포','비']},
+ {u:'remind.co.kr/my',t:'RE:MIND 보호자 로그인',d:'재회 프로토콜을 신청한 보호자 계정으로 로그인하세요.',k:['보호자','로그인'],need:()=>K('J3')},
+ {u:'seo-tuning.kr',t:'서재이 피아노 조율 · 망원동',d:'업라이트·그랜드 조율, 정음. 모든 조율은 A=440에서 시작합니다.',k:['조율','피아노','a440','440','망원동','서재이','재이','조율사'],need:()=>K('J4')},
+ {u:'tunegram.com/a440_jae',t:'@a440_jae · tunegram',d:'게시물 38 · “11.02 다시, 아침.”',k:['a440','서재이','재이','seo.j','조율사','tunegram'],need:()=>K('J5')},
+ {u:'blog.naru.kr/a440',t:'조율사의 일지 (비공개)',d:'seo.j의 블로그',k:['일지','블로그','seo.j','a440','조율사'],need:()=>K('J6')},
+];
+function realLink(q,url){const h=url?('https://'+url):('https://www.google.com/search?q='+encodeURIComponent(q));return `<a class="btn gh" href="${h}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:14px;text-decoration:none">🌐 ${url?'실제 인터넷에서 열기':'실제 인터넷에서 검색'} ↗</a>`}
+function toUrl(v){v=(v||'').trim();if(!v)return 'naru.kr';if(/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(v.replace(/^https?:\/\//i,'')))return v;return 'naru.kr/search?q='+encodeURIComponent(v)}
+function srchForm(q){return `<form data-form="srch" class="nv-s"><input name="q" value="${esc(q||'')}" placeholder="검색어를 입력하세요" autocomplete="off" autocapitalize="off"><button>⌕</button></form>`}
+W['naru.kr']=()=>`${nvTop()}<div class="pad" style="padding-top:26px"><div class="nv-logo">NARU</div>${srchForm('')}
+ <p class="muted" style="margin:16px 0 8px">실시간 검색어</p><div class="nv-tr">${['가상 재회','한빛대학병원','망원동 카페','3월 2일 날씨','피아노 조율'].map((x,i)=>`<span data-go="naru.kr/search?q=${encodeURIComponent(x)}"><b>${i+1}</b> ${x}</span>`).join('')}</div>
+ <p class="muted" style="margin-top:18px;font-size:12px;line-height:1.6">주소를 직접 치거나, 무엇이든 검색해 보세요. 이 세계에 없는 건 실제 인터넷으로 이어집니다.</p></div>`;
+function searchPage(u){const q=decodeURIComponent((u.split('q=')[1]||'')).trim();const n=q.toLowerCase().replace(/\s/g,'');
+ const hit=n.length<1?[]:SR.filter(r=>(!r.need||r.need())&&r.k.some(k=>{k=k.toLowerCase().replace(/\s/g,'');return n.includes(k)||(n.length>=2&&k.includes(n))}));
+ return `${nvTop('검색')}<div class="pad">${srchForm(q)}<p class="muted" style="margin:12px 0 4px">‘${esc(q)}’ 검색 결과 ${hit.length}건</p>
+ ${hit.map(r=>`<div class="nv-r" data-go="${r.u}"><small>${r.u}</small><b>${r.t}</b><p>${r.d}</p></div>`).join('')||'<div class="card"><p class="muted">이 세계에서는 아무것도 찾지 못했습니다.</p></div>'}${realLink(q)}</div>`}
+W['hanbit-hosp.kr']=()=>{clue('hosp');return `<div class="nv-top" style="background:#1f6f8b"><b>한빛대학병원</b><span>HANBIT UNIVERSITY HOSPITAL</span></div><div class="doc"><div class="h1">신경과 병동 면회 안내</div>
+ <p>장기 입원 환자의 보호자 면회는 <b>매일 06:30부터</b> 가능합니다. 병동 출입은 사전 등록한 보호자 1인으로 제한됩니다.</p>
+ <div class="card" style="margin-top:12px"><b>312호 · 등록 보호자 1인</b><p class="muted" style="margin-top:6px;line-height:1.7">2026.11.01 등록 · 출입 기록: 11.02부터 매일 06:30<br>※ 보호자 성명은 개인정보 보호를 위해 표시하지 않습니다.</p></div>
+ <p class="muted" style="margin-top:12px">면회객은 손 소독 후 입실해 주세요. 의식이 없는 환자에게도 말을 걸어 주시는 것은 도움이 됩니다.</p></div>`};
+W['map.naru.kr/achimgyeol']=()=>{clue('review');const R=[['★★★★★','2026.11.20','창가 자리 햇빛이 좋아요. 바닐라라떼 시럽 반으로 해 달라고 하면 해 주세요.'],['★★★★☆','2026.03.02','오늘 아침 창가에 앉은 손님이 노래를 부르다가 쓰러졌어요. 같이 온 분이 구급차 올 때까지 계속 이름을 불렀어요. 둘 다 괜찮기를.'],['★★★★★','2025.12.24','조용하고 따뜻해요. 구석에 오래된 업라이트 피아노가 있어요.'],['★★★★★','2024.04.13','피아노 조율하는 날 들렀는데, 조율사님이 어떤 손님 노래에 웃고 계셨어요.']];
+ return `${nvTop('지도')}<div class="pad"><div class="card"><b>카페 아침결 망원점</b><p class="muted" style="margin-top:4px">서울 마포구 망원로 37 · 영업 07:00–21:00</p></div>${R.map(r=>`<div class="nv-rv"><div><span style="color:#e0a400">${r[0]}</span> <small class="muted">${r[1]}</small></div><p>${r[2]}</p></div>`).join('')}</div>`};
+W['weather.naru.kr/20260302']=()=>{clue('weather');return `${nvTop('날씨')}<div class="pad"><div class="card"><b>2026년 3월 2일 (월) · 서울 마포구</b><div class="nv-wx">${[['06시','☀','4°'],['07시','☀','5°'],['07시 20분','🌧','5°'],['08시','🌧','6°'],['09시','☁','7°']].map(x=>`<div><small>${x[0]}</small><span>${x[1]}</span><b>${x[2]}</b></div>`).join('')}</div><p class="muted" style="margin-top:10px;line-height:1.6">맑던 하늘에서 07:20 무렵부터 갑작스러운 소나기. 망원동 일대 우산 대여 급증.</p></div></div>`};
+W['seo-tuning.kr']=()=>{if(!K('J4'))return null;clue('tuner');return `<div class="nv-top" style="background:#3b3127"><b>서재이 피아노 조율</b><span>망원동 작업실</span></div><div class="doc"><div class="h1" style="font-family:'Noto Serif KR',serif">모든 조율은 A=440 한 음에서 시작합니다.</div>
+ <p>업라이트·그랜드 피아노 조율, 정음, 정조. 작업실 피아노 위에는 늘 소리굽쇠 하나를 세워 둡니다.</p>
+ <div class="card" style="margin-top:12px"><b>안내</b><p class="muted" style="margin-top:6px;line-height:1.7">2026년 3월부터 출장 조율을 쉬고 있습니다.<br>아침 7시 이전에는 연락이 어렵습니다.</p></div></div>`};
+W['tunegram.com/a440_jae']=()=>{if(!K('J5'))return null;clue('sns');const P=[['12.08','#37'],['12.07','#36'],['11.12','#11 — 오늘도 웃지 않았다'],['11.02','다시, 아침.'],['03.02','—'],['—','바다 사진 한 장']];
+ return `<div class="nv-top" style="background:#111"><b>tunegram</b><span>@a440_jae</span></div><div class="pad"><div class="card" style="display:flex;gap:12px;align-items:center"><div class="nv-av">A</div><div><b>a440_jae</b><p class="muted" style="font-size:12px;margin-top:3px">피아노 조율 · 망원 · 게시물 38</p></div></div>
+ <div class="nv-grid">${P.map(p=>`<div><span>${p[0]}</span><p>${p[1]}</p></div>`).join('')}</div><p class="muted" style="margin-top:10px;font-size:12px;line-height:1.6">11.02부터 매일 06:58에 올라온 사진은 모두 같은 단말기 화면이다.</p></div>`};
+
+/* ---------- 연출 · 위기 · 반전 · 추리판 ---------- */
+Object.assign(SFX,{
+ boom(){tn(55,0,.9,'sine',.45);tn(82,0,.5,'triangle',.25);tn(40,.05,1.1,'sine',.3)},
+ tick(){tn(2200,0,.02,'square',.04)},
+ beat(){tn(58,0,.12,'sine',.4);tn(52,.16,.14,'sine',.32)},
+ alarm(){tn(880,0,.18,'square',.07);tn(660,.2,.18,'square',.07)},
+ whoosh(){tn(180,0,.6,'sawtooth',.05);tn(90,.1,.8,'sine',.12)},
+ snap(){tn(1046,0,.08,'triangle',.2);tn(1568,.07,.25,'sine',.16);tn(2093,.14,.35,'sine',.1)}
+});
+function noise(cv,ms){if(!cv)return;const w=cv.width=90,h=cv.height=160,x=cv.getContext('2d'),t0=Date.now();
+ (function f(){const d=x.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=90}x.putImageData(d,0,0);if(Date.now()-t0<ms)requestAnimationFrame(f);else cv.style.opacity=0})()}
+function shake(){const p=$('#phone');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');setTimeout(()=>p.classList.remove('shake'),700)}
+function typeIn(el,txt,step,done){if(!el)return;let i=0;const cs=[...txt];(function t(){if(i<cs.length){el.textContent+=cs[i++];sfx('tick');setTimeout(t,step)}else done&&done()})()}
+
+/* 진술 붕괴 */
+function crackFX(lie,w,eff){const o=fxLayer();o.className='on crack2';
+ o.innerHTML=`<canvas class="noise"></canvas><div class="lie2">${esc(lie)}</div><svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0 L46 22 L55 31 L44 48 L58 62 L47 80 L52 100"/><path d="M46 22 L20 18 M55 31 L82 26 M44 48 L12 55 M58 62 L90 70"/></svg>
+ <div class="fxk">STATEMENT · BROKEN</div><div class="kw2"><small>기록어</small><b></b></div><div class="fxsub">${eff}</div>`;
+ noise(o.querySelector('canvas'),650);sfx('boom');vib([40,60,200]);shake();$('#phone').classList.add('glitch');setTimeout(()=>$('#phone').classList.remove('glitch'),900);
+ setTimeout(()=>{const e=o.querySelector('.lie2');if(e){e.classList.add('shatter');sfx('crack')}},500);
+ setTimeout(()=>typeIn(o.querySelector('.kw2 b'),'「'+w+'」',110,()=>{const k=o.querySelector('.kw2');if(k){k.classList.add('lit');sfx('ding')}}),1000);
+ const close=()=>{o.className='';o.innerHTML='';o.onclick=null};setTimeout(()=>{o.onclick=close},1600);setTimeout(()=>{if(o.classList.contains('crack2'))close()},4600)}
+
+/* 문 열림 */
+function revealChain(L,cb){const o=fxLayer();o.className='on chain2';const d=[...L.ans];
+ o.innerHTML=`<div class="fxk">PANEL · ACCESS</div><div class="slots">${d.map(()=>`<span>0</span>`).join('')}</div>
+ <div class="chainrow">${L.chain.map((c,i)=>`<div class="ccard" style="animation-delay:${1.4+i*.4}s"><small>${CLM[c[0]]?CLM[c[0]][1]:''}</small><b>${c[1]}</b></div>${i<L.chain.length-1?'<span class="cplus" style="animation-delay:'+(1.6+i*.4)+'s">+</span>':''}`).join('')}</div><div class="flood"></div>`;
+ const sl=[...o.querySelectorAll('.slots span')];
+ sl.forEach((s,i)=>{const iv=setInterval(()=>{s.textContent=Math.random()*10|0;sfx('tick')},55);setTimeout(()=>{clearInterval(iv);s.textContent=d[i];s.classList.add('set');sfx('clue')},250+i*170)});
+ L.chain.forEach(c=>useC([c[0]]));
+ setTimeout(()=>{sfx('ding')},1400);setTimeout(()=>{const fl=o.querySelector('.flood');fl&&fl.classList.add('go');sfx('door');sfx('whoosh');vib([60,40,160])},2700);
+ setTimeout(()=>{o.className='';o.innerHTML='';cb&&cb()},4100)}
+
+/* 방 입장 */
+{const _ps=playScene;playScene=function(n,cb){_ps(n,cb);const o=$('#scene');o.classList.add('cine');sfx('whoosh');setTimeout(()=>sfx('boom'),300)}}
+
+/* 위험 상태 */
+setInterval(()=>{const p=$('#phone');if(!p)return;const dg=S.stab<35&&!S.end;p.classList.toggle('danger',dg);if(dg&&S.snd&&!$('#fx.on'))sfx('beat')},1400);
+
+/* ---------- 위기: 보호자 신원 노출 ---------- */
+const PURGE=[['[세션] #37 · 06:58 시작',0],['[접속] 하얀 방 로드 완료',0],['[음성] J.ai 출력 = 보호자 단말 seo.j 실시간 음성',1],['[검증] 기억 검증 통과 기록 갱신',0],['[신원] 보호자 = 서재이 (피아노 조율사)',1],['[기록] 기록어 입력 확인',0],['[변조] 음성 변조 해제 · 원음 노출',1],['[대상] 복원 대상 RM-26···· 상태 유지',0],['[이미지] 기억 공간 리소스 로드',0]];
+let PG=null;
+function purge(){if(S.purge||PG)return;const o=fxLayer();o.className='on purge';
+ PG={left:45,hit:0,order:PURGE.map((x,i)=>i).sort(()=>Math.random()-.5)};
+ o.innerHTML=`<div class="pg-h"><b>[위반] 보호자 신원 노출 감지</b><span>세션 강제 종료까지 <em id="pgT">00:45</em></span></div>
+ <p class="pg-p">시스템이 이 세션을 지우려 한다. 보호자의 신원이 드러난 기록 <b>3줄</b>을 찾아 눌러 은폐하라.</p>
+ <div class="pg-l">${PG.order.map(i=>`<div data-pg="${i}">${PURGE[i][0]}</div>`).join('')}</div><div class="pg-n" id="pgN">은폐 0/3</div>`;
+ sfx('alarm');vib([200,100,200]);shake();
+ o.onclick=e=>{const d=e.target.closest('[data-pg]');if(!d||!PG||d.classList.contains('done'))return;const i=+d.dataset.pg;
+  if(PURGE[i][1]){d.classList.add('done');d.innerHTML='██████ 은폐됨 ██████';PG.hit++;sfx('snap');const pn=$('#pgN');if(pn)pn.textContent=`은폐 ${PG.hit}/3`;if(PG.hit>=3)purgeWin()}
+  else{d.classList.add('bad');sfx('err');shake();hurt(6,'잘못된 기록');setTimeout(()=>d.classList.remove('bad'),500)}};
+ PG.iv=setInterval(()=>{if(!PG)return;if(!$('#fx.purge')){clearInterval(PG.iv);PG=null;return}PG.left--;const t=$('#pgT');if(t)t.textContent='00:'+String(Math.max(0,PG.left)).padStart(2,'0');if(PG.left<=10)sfx('alarm');if(PG.left<=0)purgeFail()},1000)}
+function purgeFail(){clearInterval(PG.iv);PG=null;hurt(30,'세션 강제 종료 직전');const o=fxLayer();
+ o.innerHTML=`<div class="pg-h"><b>[경고] 은폐 실패</b><span>세션이 무너지고 있다</span></div><p class="pg-p">…아직 끝나지 않았다. 다시.</p><button class="btn ac" id="pgR">다시 은폐한다</button>`;
+ const pr=$('#pgR');if(pr)pr.onclick=e=>{e.stopPropagation();o.className='';o.innerHTML='';setTimeout(purge,200)}}
+function purgeWin(){clearInterval(PG.iv);PG=null;S.purge=1;save();heal(20);const o=fxLayer();sfx('win');
+ setTimeout(()=>{clue('log12');o.className='on purge ok';o.innerHTML=`<div class="pg-h"><b>[보류] 세션 실패 처리 보류</b><span>보호자 신원 은폐 완료</span></div>
+ <p class="pg-p">…로그를 정리하던 중, <b>삭제되어 있던 기록 1건</b>이 함께 복구되었다.</p>
+ <div class="pg-tw"><small>복구된 기록</small><b>#12 · 11.13</b><p>최종 질문 응답 <span class="rd">“기억입니다. …보내 줘.”</span><br>세션 안정 → <span class="rd">[보호자 요청] 강제 초기화</span></p></div>
+ <p class="pg-p" style="opacity:.75">초기화를 누른 건, 시스템이 아니었다.</p><button class="btn ac" id="pgC">로그를 닫는다</button>`;
+ sfx('boom');shake();const pc=$('#pgC');if(pc)pc.onclick=e=>{e.stopPropagation();o.className='';o.innerHTML='';o.onclick=null}},900)}
+{const _ak=applyKey;applyKey=function(l){const r=_ak(l);if(r&&l.id==='J7'&&!S.purge)setTimeout(purge,5000);return r}}
+{const _rh=renderHome;renderHome=function(){_rh();if(K('J7')&&!S.purge&&!PG&&!$('#fx.on'))setTimeout(purge,800)}}
+{const _vl=viewLog;viewLog=function(){_vl();const ln=[...document.querySelectorAll('.log div')].find(d=>d.textContent.trim().startsWith('#12 '));if(!ln)return;
+ ln.innerHTML=S.purge?'<span class="rd">#12 11.13 06:58 시작 → 최종 질문 응답 “기억입니다” · 세션 안정 → [보호자 요청] 강제 초기화</span>':'<span class="glt">#12 11.13 ██████ 기록 손상 ██████</span>'}}
+
+/* ---------- 추리판 ---------- */
+const DED=[
+ {id:'d1',p:['tally','rain'],t:'이 방은 같은 아침을 반복하고 있다. 서랍의 줄은 지나간 아침의 수다.',to:'J1 · “오늘이 첫 아침”'},
+ {id:'d2',p:['receipt','admin'],t:'영수증은 보호자 seo.j가 직접 올린 진짜 기억이다.',to:'J2 · “임의 데이터”'},
+ {id:'d3',p:['chair','visitlog'],t:'매일 06:30, 조율 공구를 든 누군가가 이 병실에 온다.',to:'J3 · “면회 없음”'},
+ {id:'d4',p:['mirror','patient'],t:'거울에 비치지 않는 나, 나와 같은 점을 가진 침대 위의 사람. 나는 기억이다.',to:'J4 · “방금 깨어남”'},
+ {id:'d5',p:['fork','tfstand'],t:'베개 밑 소리굽쇠는 피아노 위 빈 거치대의 것이다.',to:'J5 · “음악을 모른다”'},
+ {id:'d6',p:['calendar','applicant'],t:'11월 2일에 프로토콜을 켠 건 신청자 서재이다.',to:'J6 · “병원 자동 실행”'},
+ {id:'d7',p:['pair','voice'],t:'지워진 얼굴의 짝은 목소리 — J.ai의 목소리는 보호자의 실시간 음성이다.',to:'J7 · “나는 AI”'},
+ {id:'d8',p:['dontcall','will'],t:'나는 말을 남겼다. 나를 부르지 말라고.',to:'J8 · “아무 말도 안 남김”'},
+ {id:'d9',p:['erased','photo'],t:'내가 지운 이름과 사진 속 지워진 얼굴은 같은 사람이다.',to:'J7 · 정체'},
+ {id:'d10',p:['sns','attempt'],t:'매일 06:58에 올라온 사진 한 장 = 매일 켜진 이 세션.',to:'J6 · J7'},
+ {id:'d11',p:['laugh','recording'],t:'재이가 웃은 곳은 셋째 음. 내 노래에만 있는 틀린 음.',to:'노래 방 · 재이에게 “왜 웃었어?”'},
+ {id:'d12',p:['review','weather'],t:'노래 → 쓰러짐 → 07:20 소나기. 그날 아침의 순서.',to:'마지막 아침 재구성'},
+ {id:'d13',p:['footprints','sand'],t:'바다의 J, 그리고 한 줄이 된 발자국. 누군가 나를 업고 걸었다.',to:'재이에게 “누가 날 업었어?”'},
+ {id:'d14',p:['log12','fail36'],t:'초기화를 누른 건 시스템이 아니라 보호자였다. 12일째 아침, 나는 이미 답했었다.',to:'재이에게 #12를 물어보기'}];
+let BD=null;
+function nDed(){return DED.filter(d=>(S.ded||{})[d.id]).length}
+function openBoard(){S.ded=S.ded||{};BD={sel:[]};drawBoard()}
+function drawBoard(msg){const have=S.clues.filter(id=>CLM[id]);
+ $('#sheetIn').innerHTML=`<div class="sh"><b>🧩 추리판</b><button class="x">✕</button></div><div class="muted">${nDed()} / ${DED.length} 추리 완성 · 단서 두 장을 골라 맞물려 보세요.</div>
+ <div class="bd-res">${msg||''}</div>
+ <div class="bd-cards">${have.map(id=>`<button class="bd-c ${BD.sel.includes(id)?'sel':''}" data-bd="${id}">${CLM[id][1]}</button>`).join('')||'<p class="muted">아직 단서가 없다.</p>'}</div>
+ <div class="bd-done">${DED.filter(d=>S.ded[d.id]).map(d=>`<div class="bd-d"><b>${d.t}</b><small>→ J.ai에게: ${d.to}</small></div>`).join('')}</div>
+ <button class="btn gh" data-bdback="1" style="margin-top:10px">← 단서 수첩</button>`}
+function bdPick(id){if(!BD)return;const i=BD.sel.indexOf(id);if(i>=0)BD.sel.splice(i,1);else BD.sel.push(id);sfx('tap');
+ if(BD.sel.length<2){drawBoard();return}
+ const [a,b]=BD.sel;BD.sel=[];const d=DED.find(x=>x.p.includes(a)&&x.p.includes(b));
+ if(!d){sfx('err');drawBoard('<span class="bd-no">…이 둘은 맞물리지 않는다.</span>');document.querySelector('.bd-res').classList.add('nope');return}
+ if(S.ded[d.id]){drawBoard('<span class="muted">이미 맞물린 추리다.</span>');return}
+ S.ded[d.id]=1;save();heal(5);sfx('snap');vib([30,40,90]);
+ drawBoard(`<div class="bd-hit"><div class="bd-pair"><span>${CLM[a][1]}</span><i>✦</i><span>${CLM[b][1]}</span></div><b>${d.t}</b><small>→ J.ai에게 들이밀기: ${d.to}</small></div>`)}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-bd]');if(c){bdPick(c.dataset.bd);return}
+ if(e.target.closest('[data-bdback]')){BD=null;openClues();return}
+ if(e.target.closest('[data-board]')){openBoard()}});
+{const _oc=openClues;openClues=function(){_oc();const h=$('#sheetIn .sh');if(h)h.insertAdjacentHTML('afterend',`<button class="btn ac" data-board="1" style="margin:4px 0 12px">🧩 추리판 열기 · ${nDed()}/${DED.length}</button>`)}}
+/* 홈 분위기 */
+setInterval(()=>{const c=document.querySelector('.hclock b'),h=$('#home');if(c&&h&&h.classList.contains('on')&&Math.random()<.55){c.classList.add('gl2');sfx('tick');setTimeout(()=>c.classList.remove('gl2'),420)}},8000);
+{const _rh2=renderHome;renderHome=function(){_rh2();const h=$('#home');if(h){h.classList.add('amb');h.classList.toggle('sunny',S.end==='D')}}}
+
+/* ---------- 설정 ---------- */
+function viewSet(){head('설정');$('#ab').innerHTML=`<div class="pad"><div class="card" style="display:flex;justify-content:space-between;align-items:center" data-tog="snd"><div><b>소리</b><div class="muted">알림음 · 건반 · 효과음</div></div><span class="tag ${S.snd?'ok':''}">${S.snd?'켜짐':'꺼짐'}</span></div>
+ <div class="card"><b>세션 안정도 ${S.stab}</b><p class="muted" style="margin-top:4px;line-height:1.6">문 패널·증거 대조·기록에서 틀릴 때마다 떨어집니다. 0이 되면 모든 패널이 30초간 잠깁니다. 진술을 깨거나 방을 열면 회복됩니다.</p></div>
+ <div class="card"><b>세이브 코드</b><div class="save">${saveCode()}</div></div>
+ <a class="btn gh" href="index.html?pick" style="display:block;text-align:center;margin-bottom:10px;text-decoration:none">🌐 Language</a>
+ <button class="btn gh" style="color:var(--red)" id="reset">처음부터 다시 하기</button></div>`;
+ $('#reset').onclick=()=>{if(confirm('모든 진행을 지우고 처음부터 시작할까요?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}}
+
+/* ---------- 수첩 ---------- */
+function openClues(){S.clues=S.clues.filter(id=>CLM[id]);const n=S.clues.length,t=CL.length,u=S.clues.filter(isUsed).length;
+ $('#sheetIn').innerHTML=`<div class="sh"><b>단서 수첩</b><button class="x">✕</button></div><div class="muted">${n} / ${t} 발견 · <b style="color:#1f8a5b">${u} 연결됨</b></div><div class="prog"><div style="width:${n/t*100}%"></div></div>
+ <p class="muted" style="font-size:12px;margin-bottom:12px">✓ 표시는 어딘가에 쓰인 단서. 아직 쓰이지 않은 단서는 J.ai의 말과 맞춰 보세요.</p>
+ ${S.clues.slice().reverse().map(id=>{const c=CLM[id];const us=isUsed(id);return `<div class="clue ${us?'used':''}"><div class="k">${us?'<span class="ok">✓</span> ':''}${c[1]}<button class="cp" data-cp="${esc(c[1])}">복사</button></div><div class="s">${c[2]}</div></div>`}).join('')}`;$('#sheet').classList.add('on')}
+
+/* ---------- 엔딩 ---------- */
+const ENDS={
+ A:{bg:'linear-gradient(180deg,#eef0ff,#fff4ec)',c:'#2a3040',k:'ENDING · A',h:'남는다',p:'“아니. 나는 기억이야.”<br><br>그 대답에, 문은 열리지 않았다.<br>대신 시계가 처음으로 7시를 넘겼다.<br><br>내일 아침에도 이 방이다.<br>그래도 이제, 처음 보는 얼굴은 아니다.'},
+ B:{bg:'linear-gradient(180deg,#1d2230,#0b0d12)',c:'#e7e9ee',k:'ENDING · B',h:'보내준다',p:'“나를 보내 줘.”<br><br>불이 하나씩 꺼졌다. 바다, 카페, 작업실, 병실, 하얀 방.<br>마지막으로 파형이 멈추기 직전,<br>목소리가 아주 작게 말했다.<br><br>“…잘 자.”'},
+ C:{bg:'#ffffff',c:'#2a3040',k:'ENDING · C',h:'사람입니다',p:'“나는 사람이야.”<br><br>문이 열렸다. 문 너머도 하얬다.<br><br>눈을 떴다. 하얀 천장. 하얀 벽. 처음 보는 방.<br>서랍 안쪽의 줄이, 하나 늘어 있었다.'},
+ D:{bg:'linear-gradient(180deg,#ffd9b5,#ffe9d6 45%,#fff8f0)',c:'#3a2a20',k:'HIDDEN ENDING · D',h:'아침',p:'“재이야. 이제 나를 보내 줘.<br>그리고 진짜 나한테 가.”<br><br>시계가 07:00을 가리켰다. 처음으로.<br>비가 그쳤다.<br><br>— 같은 시각, 한빛대학병원 신경과 병동.<br>잠든 사람의 손가락이,<br>잡고 있던 손을 아주 약하게 쥐었다.'}};
+function showEnd(k){const e=ENDS[k],o=$('#end');o.style.background=IMG['end_'+k]?`linear-gradient(${k==='B'?'rgba(8,10,16,.55),rgba(8,10,16,.8)':'rgba(255,250,244,.5),rgba(255,250,244,.72)'}),url(${IMG['end_'+k]}) center/cover`:e.bg;o.style.color=e.c;
+ o.innerHTML=`<div class="k">${e.k}</div><h2>${e.h}</h2><p>${e.p}</p><button data-endclose="${k}">${k==='C'?'…다시 눈을 뜬다':'단말기로 돌아가기'}</button>`;o.classList.add('on');
+ if(k==='C')$('#phone').classList.add('glitch');sfx(k==='B'?'voice':'win');vib(k==='C'?[300,100,300]:[120])}
+function closeEnd(k){$('#end').classList.remove('on');$('#phone').classList.remove('glitch');
+ if(k==='C'){const snd=S.snd;S=DEF();S.loop=38;S.snd=snd;S.t0=Date.now();save();P1=D2=R3=C4=K5=G6=G7=null;$('#introK').textContent='SESSION #38 · 2026.12.09 06:58';$('#intro').classList.remove('off');$('#intro').style.display=''}
+ drawStab();showHome()}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('#dcover')){dy('open');return}
+ if(b=t.closest('[data-dy]')){dy(b.dataset.dy);return}
+ if(b=t.closest('[data-diary]')){openDiary(b.dataset.diary);return}
+ if(b=t.closest('[data-cal]')){openCal(+b.dataset.cal);return}
+ if(b=t.closest('[data-rcpt]')){openReceipt((S.cur||1)===4);return}
+ if(b=t.closest('[data-mem]')){openMem(b.dataset.mem);return}
+ if(b=t.closest('[data-app]')){openApp(b.dataset.app);return}
+ if(b=t.closest('[data-back]')){const v=b.dataset.back;if(v==='home')showHome();else openApp(v);return}
+ if(b=t.closest('[data-ch]')){openCh(+b.dataset.ch);return}
+ if(b=t.closest('[data-obj]')){inspect(b.dataset.obj);return}
+ if(b=t.closest('[data-test]')){openTest(b.dataset.test);return}
+ if(b=t.closest('[data-tile]')){moveTile(+b.dataset.tile);return}
+ if(b=t.closest('[data-p1]')){if(!P1)return;if(b.dataset.p1==='hint')hintP1();else{P1=null;g1()}return}
+ if(b=t.closest('[data-die]')){if(D2&&!D2.sysd){const i=+b.dataset.die;D2.hold[i]=!D2.hold[i];drawD2()}return}
+ if(b=t.closest('[data-d2]')){d2(b.dataset.d2);return}
+ if(b=t.closest('[data-r3]')){const a=b.dataset.r3;if(a==='up')r3up();else r3(a);return}
+ if(b=t.closest('[data-cd]')){c4(+b.dataset.cd);return}
+ if(b=t.closest('[data-pad]')){g6pad(+b.dataset.pad);return}
+ if(b=t.closest('[data-g6]')){g6play();return}
+ if(b=t.closest('[data-ev]')){g7ev(b.dataset.ev);return}
+ if(b=t.closest('[data-g7]')){if(b.dataset.g7==='ok')g7ok();else if(G7){G7.pick=[];drawG7()}return}
+ if(b=t.closest('[data-key]')){key5(+b.dataset.key);return}
+ if(b=t.closest('[data-k5]')){k5(b.dataset.k5);return}
+ if(b=t.closest('[data-go]')){if(!$('#app').classList.contains('on')){$('#home').classList.remove('on');$('#app').classList.add('on')}viewWeb(b.dataset.go,true);return}
+ if(b=t.closest('[data-wback]')){if(S.back.length)viewWeb(S.back.pop());return}
+ if(b=t.closest('[data-fbopen]')){FB=null;openFB();return}
+ if(b=t.closest('[data-lie]')){if(!b.dataset.lie)return;FB.lie=b.dataset.lie;openFB();return}
+ if(b=t.closest('[data-chip]')){const id=b.dataset.chip,i=FB.sel.indexOf(id);if(i>=0)FB.sel.splice(i,1);else if(FB.sel.length<2)FB.sel.push(id);openFB();return}
+ if(b=t.closest('[data-fbgo]')){goFB();return}
+ if(b=t.closest('[data-fallback]')){$('#fb').innerHTML=`<p class="muted" style="margin:10px 0 8px;line-height:1.6">채팅에서 J.ai에게 한 대답을 고르세요.</p><button class="btn gh" style="margin-bottom:6px" data-fend="A">“나는 기억이야. 여기 남을게.”</button><button class="btn gh" style="margin-bottom:6px" data-fend="B">“나는 기억이야. 그러니까 보내 줘.”</button><button class="btn gh" data-fend="C">“나는 사람이야.”</button>`;return}
+ if(b=t.closest('[data-fend]')){const k=b.dataset.fend;S.codes[k]=Date.now();S.end=k;save();showEnd(k);return}
+ if(b=t.closest('[data-endclose]')){closeEnd(b.dataset.endclose);return}
+ if(b=t.closest('[data-tog]')){S.snd=!S.snd;save();viewSet();return}
+ if(b=t.closest('[data-cp]')){const v=b.dataset.cp;try{navigator.clipboard.writeText(v).then(()=>toast('복사했어요','RE:MIND','✎'),()=>toast('길게 눌러 복사하세요'))}catch(err){toast('길게 눌러 복사하세요')}return}
+ if(t.id==='sheet'||t.closest('.x')){$('#sheet').classList.remove('on');return}
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const k=f.dataset.form,d=Object.fromEntries(new FormData(f)),err=m=>{const x=f.querySelector('.err');if(x)x.textContent=m};
+ if(k==='lock'){const r=tryLock(f.dataset.k,d.c);if(r==='bad'){lockView(f.dataset.k);const e2=$('#ab .err');if(e2)e2.textContent='열리지 않습니다.'}else if(r!=='ok')err(r);return}
+ if(k==='rec'){const r=doRec(d.c);if(r==='ok'){viewJai()}else if(r!=='end')err(r);return}
+ if(k==='url'||k==='srch'){viewWeb(toUrl(k==='url'?d.u:d.q),true);return}
+ if(k==='my'){if(fnv((d.id||'').trim().toLowerCase()+'|'+(d.pw||'').trim().toLowerCase())==='5d0932f'){S.my=true;save();viewWeb('remind.co.kr/my')}else{sfx('err');hurt(3);err('아이디 또는 비밀번호가 올바르지 않습니다.')}return}
+ if(k==='blog'){if(fnv((d.pw||'').replace(/\D/g,''))==='ccacfa5f'){S.blog=true;save();viewWeb('blog.naru.kr/a440')}else{sfx('err');hurt(3);err('비밀번호가 올바르지 않습니다.')}return}
+});
+$('#homebar').onclick=showHome;
+$('#start').onclick=()=>{au();sfx('voice');$('#intro').classList.add('off');S.intro=true;save();setTimeout(()=>{$('#intro').style.display='none'},900)};
+if(S.intro){$('#intro').style.display='none';$('#intro').classList.add('off')}else if(S.loop>37){$('#introK').textContent='SESSION #'+S.loop+' · 2026.12.'+String(S.loop-29).padStart(2,'0')+' 06:58'}
+drawStab();tick();renderHome();
+if(/dev/.test(location.hash))window.__RM={S:()=>S,deck:()=>C4&&C4.deck,g6:()=>G6&&G6.seq,R3:()=>R3,iu:isUsed};
+})();
+</script>
+</body>
+</html>
