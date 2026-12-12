@@ -142,7 +142,15 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .media.drag{outline:3px dashed var(--acc)}
 #lbox{position:fixed;inset:0;z-index:50;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 #lbox img,#lbox video{max-width:100%;max-height:80vh;border-radius:8px}
-#lbClose{background:#fff;color:#000}
+#lbClose,#lbPrev,#lbNext{background:#fff;color:#000}
+.lbbar{display:flex;gap:8px;align-items:center;color:#fff;flex-wrap:wrap;justify-content:center}
+.lbbar span{max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.cover{display:block;width:100%;margin-top:14px;padding:0;border-radius:14px;overflow:hidden;background:var(--soft);min-height:0;cursor:zoom-in}
+.cover img,.cover video{display:block;width:100%;max-height:420px;object-fit:cover}
+.card{overflow:hidden}
+.card .cimg{margin:-16px -16px 12px;aspect-ratio:16/9;background:var(--soft) center/cover no-repeat}
+.mi.isc{outline:3px solid var(--acc)}
+.mi .tag.cv{left:auto;right:4px;background:var(--acc)}
 .pvbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pvbar button{min-height:38px;background:var(--wine);color:#fff;font-size:14px}
 .pvbar select{width:auto;min-height:38px;padding:6px 10px;font-size:14px}
@@ -156,6 +164,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <main id="editView" class="hide">
 <div class="top"><div class="wrap"><button id="backBtn">← 목록</button><span class="sp" id="saveState"></span><button id="saveBtn" style="background:var(--acc);color:#fff">저장</button></div></div>
 <div class="wrap" id="form">
+<button class="cover hide" id="cmCover" data-cover="cm" aria-label="대표 이미지 크게 보기"></button>
 <section class="sec"><h2>기본 정보</h2>
 <div class="row">
 <div class="fld"><label for="e_name">캐릭터 이름</label><input id="e_name" data-k="name"></div>
@@ -200,13 +209,13 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <section class="sec"><h2>상태창 · 소개 페이지 코드</h2><div id="blocksB"></div></section>
 <section class="sec"><h2>메모</h2><div id="blocksC"></div></section>
 <button id="delBtn">이 캐릭터 삭제</button>
-<div id="lbox" class="hide" role="dialog" aria-label="크게 보기"><div class="lbin" id="lbin"></div><button id="lbClose">닫기</button></div>
 <div id="delAsk" class="sec hide"><p style="margin:0 0 10px">정말 삭제할까요? 되돌릴 수 없어요.</p><div style="display:flex;gap:8px"><button id="delYes" style="background:var(--acc);color:#fff">삭제</button><button id="delNo">취소</button></div></div>
 </div>
 </main>
 <main id="worldView" class="hide" style="padding-bottom:80px">
 <div class="top"><div class="wrap"><button id="wBack">← 목록</button><span class="sp" id="wvState"></span><button id="wSave" style="background:var(--acc);color:#fff">저장</button></div></div>
 <div class="wrap">
+<button class="cover hide" id="wmCover" data-cover="wm" aria-label="대표 이미지 크게 보기"></button>
 <section class="sec"><h2>세계관 정보</h2>
 <div class="fld"><label for="wv_name">세계관 이름</label><input id="wv_name"></div>
 <p class="winfo" style="margin-top:-4px">이름을 바꾸면 이 세계관을 쓰는 캐릭터들의 세계관 이름도 같이 바뀌어요.</p>
@@ -226,6 +235,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <div id="wDelAsk" class="sec hide"><p style="margin:0 0 10px">세계관 공통 프롬프트와 키워드북이 지워져요. 캐릭터들은 그대로 남아요. 삭제할까요?</p><div style="display:flex;gap:8px"><button id="wDelYes" style="background:var(--acc);color:#fff">삭제</button><button id="wDelNo">취소</button></div></div>
 </div></main>
 <datalist id="worlds"></datalist>
+<div id="lbox" class="hide" role="dialog" aria-label="크게 보기"><div class="lbin" id="lbin"></div><div class="lbbar"><button id="lbPrev" aria-label="이전">←</button><span id="lbName"></span><button id="lbNext" aria-label="다음">→</button><button id="lbClose">닫기</button></div></div>
 
 <script>
 {
@@ -269,7 +279,7 @@ function renderList(){
  if(tab==='w'){
   const q=$('#q').value.trim().toLowerCase();
   const ws=worldItems().filter(w=>!q||[w.name,w.common,w.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  $('#grid').innerHTML=ws.map(w=>{const n=arr.filter(x=>(x.world||'').trim()===(w.name||'').trim()).length;return `<button class="card" data-wid="${esc(w.id)}"><h3>${esc(w.name||'이름 없음')}</h3><div class="w">캐릭터 ${n}명</div><div class="meta">공통 프롬프트 ${len(w.common).toLocaleString()}자 · 키워드북 ${(w.kb||[]).filter(k=>k.t).length}개 · ${new Date(w.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
+  $('#grid').innerHTML=ws.map(w=>{const n=arr.filter(x=>(x.world||'').trim()===(w.name||'').trim()).length;return `<button class="card" data-wid="${esc(w.id)}">${coverDiv(w)}<h3>${esc(w.name||'이름 없음')}</h3><div class="w">캐릭터 ${n}명</div><div class="meta">공통 프롬프트 ${len(w.common).toLocaleString()}자 · 키워드북 ${(w.kb||[]).filter(k=>k.t).length}개 · ${new Date(w.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
   $('#empty').textContent='아직 저장한 세계관이 없어요. ‘+ 새 세계관’으로 만들어 두면 캐릭터에서 불러올 수 있어요.';
   $('#empty').classList.toggle('hide',worldItems().length>0);return;
  }
@@ -277,7 +287,7 @@ function renderList(){
  const q=$('#q').value.trim().toLowerCase(), fs=$('#fStatus').value, fp=$('#fPlat').value;
  let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
  list.sort($('#fSort').value==='n'?(a,b)=>(a.name||'').localeCompare(b.name||'','ko'):(a,b)=>(b.updated||0)-(a.updated||0));
- $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}"><h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div>
+ $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}">${coverDiv(x)}<h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div>
  <div class="chips"><span class="chip st st-${esc(x.status)}">${esc(x.status)}</span>${(x.platforms||[]).map(p=>`<span class="chip pc">${esc(p)}${(x.ptags&&x.ptags[p]&&x.ptags[p].length)?' · 태그 '+x.ptags[p].length:''}</span>`).join('')}</div>
  <div class="meta">${x.tags?esc(x.tags)+' · ':''}키워드북 ${(x.kb||[]).filter(k=>k.t).length}개 · 챕터 ${(x.chapters||[]).filter(c=>c.x).length||(x.intro?1:0)}개${(x.media||[]).length?` · 미디어 ${x.media.length}개`:''} · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
  $('#empty').classList.toggle('hide',arr.length>0);
@@ -335,12 +345,27 @@ const mhost=pre=>pre==='cm'?cur:W;
 const mchange=pre=>pre==='cm'?dirty():wDirty();
 const mkind=t=>/gif/.test(t)?'GIF':/^video/.test(t)?'영상':'이미지';
 const fsize=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+function makeThumb(blob){return new Promise(ok=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{try{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))}catch(e){ok(null)}URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
+const coverOf=h=>{const L=(h&&h.media)||[];return L.find(m=>m.path===h.cover)||L.find(m=>/^image/.test(m.type))||null};
+const coverDiv=x=>{const c=coverOf(x);return c&&c.thumb&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.thumb)?`<div class="cimg" style="background-image:url(${c.thumb})"></div>`:''};
+async function renderCover(pre){const h=mhost(pre),el=$('#'+pre+'Cover');if(!el)return;const c=coverOf(h);if(!c){el.classList.add('hide');el.innerHTML='';return}
+ el.classList.remove('hide');if(c.thumb)el.innerHTML=`<img src="${c.thumb}" alt="">`;const u=await mediaURL(c);if(u&&coverOf(mhost(pre))===c)el.innerHTML=`<img src="${u}" alt="${esc(c.name)}">`}
+let LB=null;
+async function openLB(pre,i){const h=mhost(pre),L=(h&&h.media)||[];if(!L.length)return;i=(i+L.length)%L.length;const m=L[i];LB={pre,i};
+ $('#lbName').textContent=`${i+1}/${L.length} · ${m.name}`;$('#lbPrev').disabled=$('#lbNext').disabled=L.length<2;
+ $('#lbin').innerHTML=m.thumb?`<img src="${m.thumb}" alt="">`:'<p style="color:#fff">불러오는 중…</p>';$('#lbox').classList.remove('hide');
+ const u=await mediaURL(m);if(!LB||LB.i!==i||LB.pre!==pre)return;
+ $('#lbin').innerHTML=!u?'<p style="color:#fff">이 파일을 불러오지 못했어요. GitHub 연결을 확인해 주세요.</p>':/^video/.test(m.type)?`<video src="${u}" controls autoplay playsinline></video>`:`<img src="${u}" alt="${esc(m.name)}">`}
 function renderMedia(pre){
  const h=mhost(pre),g=$('#'+pre+'Grid');if(!h||!g)return;const list=h.media||[];
- g.innerHTML=list.map((m,i)=>`<div class="mi"><span class="tag">${mkind(m.type)}</span><button class="th" data-mview="${pre}" data-i="${i}" aria-label="${esc(m.name)} 크게 보기"></button><div class="nm" title="${esc(m.name)}">${esc(m.name)}</div><div class="bt"><button data-mdown="${pre}" data-i="${i}">받기</button><button data-mdel="${pre}" data-i="${i}" aria-label="삭제">삭제</button></div></div>`).join('');
+ const cp=coverOf(h);
+ g.innerHTML=list.map((m,i)=>`<div class="mi${cp&&cp.path===m.path?' isc':''}"><span class="tag">${mkind(m.type)}</span>${cp&&cp.path===m.path?'<span class="tag cv">대표</span>':''}<button class="th" data-mview="${pre}" data-i="${i}" aria-label="${esc(m.name)} 크게 보기"></button><div class="nm" title="${esc(m.name)}">${esc(m.name)}</div><div class="bt">${/^image/.test(m.type)&&!(cp&&cp.path===m.path)?`<button data-mcov="${pre}" data-i="${i}">대표로</button>`:''}<button data-mdown="${pre}" data-i="${i}">받기</button><button data-mdel="${pre}" data-i="${i}" aria-label="삭제">삭제</button></div></div>`).join('');
  const tot=list.reduce((a,m)=>a+(m.size||0),0);
  $('#'+pre+'Info').textContent=list.length?`${list.length}개 · ${fsize(tot)}${cfg()?'':' · GitHub 연결 전에는 이 기기 브라우저에만 저장돼요'}`:'';
- list.forEach(async(m,i)=>{const u=await mediaURL(m),b=g.querySelector(`[data-mview="${pre}"][data-i="${i}"]`);if(!b)return;
+ renderCover(pre);
+ list.forEach(async(m,i)=>{const b0=g.querySelector(`[data-mview="${pre}"][data-i="${i}"]`);if(b0&&m.thumb)b0.innerHTML=`<img src="${m.thumb}" alt="">`;
+  const u=await mediaURL(m),b=g.querySelector(`[data-mview="${pre}"][data-i="${i}"]`);if(!b)return;
+  if(u&&!m.thumb&&/^image/.test(m.type)){const bl=await mediaBlob(m);const t=bl&&await makeThumb(bl);if(t){m.thumb=t;mchange(pre)}}
   if(!u){b.textContent='불러오지 못함';return}
   b.innerHTML=/^video/.test(m.type)?`<video src="${u}" muted playsinline preload="metadata"></video>`:`<img src="${u}" alt="" loading="lazy">`});
 }
@@ -350,7 +375,7 @@ async function addMedia(pre,files){
   if(!/^(image|video)\//.test(f.type)&&!/\.gif$/i.test(f.name))continue;
   const ext=(f.name.match(/\.[A-Za-z0-9]{1,5}$/)||[''])[0].toLowerCase();
   const path=`media/${h.id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}${ext}`;
-  await idb('put',path,f);h.media.push({path,name:f.name,type:f.type||'image/gif',size:f.size,added:Date.now()});
+  await idb('put',path,f);const mt={path,name:f.name,type:f.type||'image/gif',size:f.size,added:Date.now()};if(/^image/.test(mt.type)){const t=await makeThumb(f);if(t)mt.thumb=t}h.media.push(mt);
   if(f.size>95*1024*1024)big++;else meta.mpend[path]=1;n++;
  }
  lsSave();renderMedia(pre);mchange(pre);
@@ -373,16 +398,21 @@ async function downloadAll(pre,btn){
  setTimeout(()=>btn.textContent=o,1500);
 }
 document.addEventListener('click',async e=>{
- const b=e.target.closest('[data-mview],[data-mdown],[data-mdel],[data-mall]');if(!b)return;
- const pre=b.dataset.mview||b.dataset.mdown||b.dataset.mdel||b.dataset.mall,h=mhost(pre);if(!h)return;e.stopPropagation();
+ const b=e.target.closest('[data-mview],[data-mdown],[data-mdel],[data-mall],[data-mcov],[data-cover]');if(!b)return;
+ const pre=b.dataset.mview||b.dataset.mdown||b.dataset.mdel||b.dataset.mall||b.dataset.mcov||b.dataset.cover,h=mhost(pre);if(!h)return;e.stopPropagation();
  if(b.dataset.mall)return downloadAll(pre,b);
+ if(b.dataset.cover){const c=coverOf(h);if(c)openLB(pre,h.media.indexOf(c));return}
  const i=+b.dataset.i,m=h.media[i];if(!m)return;
- if(b.dataset.mview){const u=await mediaURL(m);if(!u)return;$('#lbin').innerHTML=/^video/.test(m.type)?`<video src="${u}" controls autoplay playsinline></video>`:`<img src="${u}" alt="${esc(m.name)}">`;$('#lbox').classList.remove('hide')}
+ if(b.dataset.mview)openLB(pre,i);
+ else if(b.dataset.mcov){h.cover=m.path;renderMedia(pre);mchange(pre)}
  else if(b.dataset.mdown){const bl=await mediaBlob(m);if(bl)saveBlob(bl,m.name)}
  else if(b.dataset.mdel){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말?';setTimeout(()=>{b.dataset.sure='';b.textContent='삭제'},2500);return}
-  h.media.splice(i,1);dropMedia(m.path);lsSave();renderMedia(pre);mchange(pre)}
+  h.media.splice(i,1);if(h.cover===m.path)delete h.cover;dropMedia(m.path);lsSave();renderMedia(pre);mchange(pre)}
 },true);
-$('#lbClose').addEventListener('click',()=>{$('#lbox').classList.add('hide');$('#lbin').innerHTML=''});
+$('#lbClose').addEventListener('click',()=>{$('#lbox').classList.add('hide');$('#lbin').innerHTML='';LB=null});
+$('#lbPrev').addEventListener('click',()=>LB&&openLB(LB.pre,LB.i-1));
+$('#lbNext').addEventListener('click',()=>LB&&openLB(LB.pre,LB.i+1));
+addEventListener('keydown',e=>{if(!LB)return;if(e.key==='Escape')$('#lbClose').click();else if(e.key==='ArrowLeft')$('#lbPrev').click();else if(e.key==='ArrowRight')$('#lbNext').click()});
 $('#lbox').addEventListener('click',e=>{if(e.target.id==='lbox')$('#lbClose').click()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.madd)return;e.stopPropagation();addMedia(t.dataset.madd,[...t.files]);t.value=''},true);
 document.querySelectorAll('.media').forEach(sec=>{
