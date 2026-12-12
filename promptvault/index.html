@@ -120,6 +120,19 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .del{background:transparent;color:var(--mute)}
 #delBtn{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-top:20px}
 .links a{color:var(--acc);word-break:break-all}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.mgrid:empty::before{content:'아직 올린 파일이 없어요';color:var(--mute);font-size:14px}
+.mi{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft)}
+.mi .th{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--line);cursor:zoom-in;border:0;padding:0;min-height:0;border-radius:0}
+.mi .th img,.mi .th video{width:100%;height:100%;object-fit:cover;display:block}
+.mi .nm{font-size:12px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi .bt{display:flex}
+.mi .bt button{flex:1;min-height:34px;border-radius:0;font-size:13px;padding:0;background:transparent}
+.mi .tag{position:absolute;top:4px;left:4px;font-size:11px;background:#000a;color:#fff;border-radius:6px;padding:1px 6px}
+.media.drag{outline:3px dashed var(--acc)}
+#lbox{position:fixed;inset:0;z-index:50;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#lbox img,#lbox video{max-width:100%;max-height:80vh;border-radius:8px}
+#lbClose{background:#fff;color:#000}
 .pvbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pvbar button{min-height:38px;background:var(--wine);color:#fff;font-size:14px}
 .pvbar select{width:auto;min-height:38px;padding:6px 10px;font-size:14px}
@@ -150,6 +163,13 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <div class="links" id="linkOut"></div>
 </section>
 
+<section class="sec"><h2>소개</h2><div id="blocksD"></div></section>
+<section class="sec media" data-mh="cm"><h2>이미지 · 영상</h2>
+<p class="winfo">이미지 · GIF · 영상을 여러 개 한 번에 올릴 수 있어요. 끌어다 놓아도 돼요. 5개 이상 받을 땐 압축파일(.zip)로 묶어서 받아요.</p>
+<div class="mgrid" id="cmGrid"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="upbtn">파일 올리기 (여러 개)<input type="file" class="hide" data-madd="cm" multiple accept="image/*,video/*,.gif"></label><button data-mall="cm">전체 다운로드</button></div>
+<p class="winfo" id="cmInfo" style="margin:8px 0 0"></p>
+</section>
 <section class="sec" id="wSec"><h2>세계관 공통</h2>
 <p id="wInfo" class="winfo"></p>
 <div id="wBody" class="hide">
@@ -164,6 +184,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <section class="sec"><h2>도입부 · 상태창</h2><div id="blocksB"></div></section>
 <section class="sec"><h2>메모</h2><div id="blocksC"></div></section>
 <button id="delBtn">이 캐릭터 삭제</button>
+<div id="lbox" class="hide" role="dialog" aria-label="크게 보기"><div class="lbin" id="lbin"></div><button id="lbClose">닫기</button></div>
 <div id="delAsk" class="sec hide"><p style="margin:0 0 10px">정말 삭제할까요? 되돌릴 수 없어요.</p><div style="display:flex;gap:8px"><button id="delYes" style="background:var(--acc);color:#fff">삭제</button><button id="delNo">취소</button></div></div>
 </div>
 </main>
@@ -173,9 +194,17 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <section class="sec"><h2>세계관 정보</h2>
 <div class="fld"><label for="wv_name">세계관 이름</label><input id="wv_name"></div>
 <p class="winfo" style="margin-top:-4px">이름을 바꾸면 이 세계관을 쓰는 캐릭터들의 세계관 이름도 같이 바뀌어요.</p>
+<div class="fld"><div class="tb"><label for="wv_about" style="margin:0">세계관 소개</label><span><span class="cnt" id="wvAboutCnt"></span> <button id="wvAboutCopy">복사</button></span></div><textarea id="wv_about" rows="6" placeholder="플랫폼 소개란에 올릴 세계관 소개글"></textarea></div>
 <div class="fld"><label for="wv_memo">설정 메모</label><textarea id="wv_memo" rows="4"></textarea></div>
 </section>
 <section class="sec" id="wvSlot"><h2>공통 프롬프트 · 키워드북</h2></section>
+<section class="sec media" data-mh="wm"><h2>세계관 이미지 · 영상</h2>
+<p class="winfo">이미지 · GIF · 영상을 여러 개 한 번에 올릴 수 있어요. 끌어다 놓아도 돼요. 5개 이상 받을 땐 압축파일(.zip)로 묶어서 받아요.</p>
+<div class="mgrid" id="wmGrid"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="upbtn">파일 올리기 (여러 개)<input type="file" class="hide" data-madd="wm" multiple accept="image/*,video/*,.gif"></label><button data-mall="wm">전체 다운로드</button></div>
+<p class="winfo" id="wmInfo" style="margin:8px 0 0"></p>
+</section>
+
 <section class="sec"><h2>이 세계관 캐릭터</h2><div id="wvChars"></div><button id="wvNewChar" style="margin-top:10px">+ 이 세계관으로 새 캐릭터</button></section>
 <button id="wDel" style="background:transparent;color:var(--acc);border:1px solid var(--acc);margin-top:20px">이 세계관 삭제</button>
 <div id="wDelAsk" class="sec hide"><p style="margin:0 0 10px">세계관 공통 프롬프트와 키워드북이 지워져요. 캐릭터들은 그대로 남아요. 삭제할까요?</p><div style="display:flex;gap:8px"><button id="wDelYes" style="background:var(--acc);color:#fff">삭제</button><button id="wDelNo">취소</button></div></div>
@@ -189,19 +218,20 @@ const PLAT=['위프','팅글','포스타입','젤로','누아룸','매들랭','I
 const BLOCKS={
  blocksA:[['full','프롬프트 본문 (미압축)',0,0],['comp','압축본',3000,0]],
  blocksB:[['intro','도입부',0,0],['ui','상태창 코드 (HTML/JSX)',0,1],['introHtml','소개 페이지 (HTML/JSX)',0,1]],
- blocksC:[['memo','메모 · 수정 기록',0,0]]};
+ blocksC:[['memo','메모 · 수정 기록',0,0]],
+ blocksD:[['about','소개글',0,0]]};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const len=s=>(s||'').length, lenNS=s=>(s||'').replace(/\s/g,'').length;
-let items={}, cur=null, W=null, wTimer=null, wLoadT=null, timer=null, pushT=null, meta={pend:{},gone:{},sha:{}}, LS='jink-prompt-vault', LC='jink-prompt-vault-gh';
+let items={}, cur=null, W=null, wTimer=null, wLoadT=null, timer=null, pushT=null, meta={pend:{},gone:{},sha:{},mpend:{},mgone:{}}, LS='jink-prompt-vault', LC='jink-prompt-vault-gh';
 
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,meta}))}catch(e){}}
-function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');if(o.items){meta=Object.assign({pend:{},gone:{},sha:{}},o.meta);return o.items}return o}catch(e){return {}}}
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');if(o.items){meta=Object.assign({pend:{},gone:{},sha:{},mpend:{},mgone:{}},o.meta);return o.items}return o}catch(e){return {}}}
 function cfg(){try{const c=JSON.parse(localStorage.getItem(LC)||'null');return c&&c.tok?c:null}catch(e){return null}}
-function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],intro:'',ui:'',memo:'',updated:Date.now()}}
+function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],media:[],about:'',introHtml:'',intro:'',ui:'',memo:'',updated:Date.now()}}
 
 function wid(n){let h=5381;for(const c of n.trim())h=((h<<5)+h+c.codePointAt(0))>>>0;return 'w'+h.toString(36)}
-function norm(x){return x.type==='world'?Object.assign({kb:[{k:'',t:''}],common:''},x):Object.assign(blank(),x)}
+function norm(x){return x.type==='world'?Object.assign({kb:[{k:'',t:''}],common:'',about:'',memo:'',media:[]},x):Object.assign(blank(),x)}
 const chars=()=>Object.values(items).filter(x=>x.type!=='world');
 const worldItems=()=>Object.values(items).filter(x=>x.type==='world');
 const findWorld=n=>{n=(n||'').trim();return n?(items[wid(n)]&&items[wid(n)].type==='world'&&items[wid(n)].name.trim()===n?items[wid(n)]:worldItems().find(w=>(w.name||'').trim()===n)):null};
@@ -233,7 +263,7 @@ function renderList(){
  list.sort($('#fSort').value==='n'?(a,b)=>(a.name||'').localeCompare(b.name||'','ko'):(a,b)=>(b.updated||0)-(a.updated||0));
  $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}"><h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div>
  <div class="chips"><span class="chip st st-${esc(x.status)}">${esc(x.status)}</span>${(x.platforms||[]).map(p=>`<span class="chip">${esc(p)}</span>`).join('')}</div>
- <div class="meta">${x.tags?esc(x.tags)+' · ':''}키워드북 ${(x.kb||[]).filter(k=>k.t).length}개 · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
+ <div class="meta">${x.tags?esc(x.tags)+' · ':''}키워드북 ${(x.kb||[]).filter(k=>k.t).length}개${(x.media||[]).length?` · 미디어 ${x.media.length}개`:''} · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
  $('#empty').classList.toggle('hide',arr.length>0);
 }
 ['#q','#fWorld','#fStatus','#fPlat','#fSort'].forEach(s=>$(s).addEventListener('input',renderList));
@@ -258,7 +288,7 @@ function openEdit(id){
  cur=JSON.parse(JSON.stringify(items[id]));if(!cur.kb||!cur.kb.length)cur.kb=[{k:'',t:''}];
  document.querySelectorAll('[data-k]').forEach(el=>{el.value=cur[el.dataset.k]??'';if(LIM[el.dataset.k]!==undefined)cnt(el.dataset.k)});
  document.querySelectorAll('#plats input').forEach(c=>c.checked=(cur.platforms||[]).includes(c.value));
- renderKB();renderLinks();loadWorld();document.querySelectorAll('.pv').forEach(b=>{b.classList.add('hide');b.querySelector('iframe').srcdoc=''});$('#delAsk').classList.add('hide');$('#saveState').textContent='';
+ if(!cur.media)cur.media=[];renderKB();renderLinks();loadWorld();renderMedia('cm');document.querySelectorAll('.pv').forEach(b=>{b.classList.add('hide');b.querySelector('iframe').srcdoc=''});$('#delAsk').classList.add('hide');$('#saveState').textContent='';
  $('#listView').classList.add('hide');$('#editView').classList.remove('hide');scrollTo(0,0);
 }
 function closeEdit(){flush();cur=null;W=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList()}
@@ -273,6 +303,79 @@ function save(fresh){
  $('#saveState').textContent='이 기기에 저장됨 · GitHub 올리는 중…';
  clearTimeout(pushT);pushT=setTimeout(pushPending,2500);
 }
+/* media: blobs in IndexedDB (this device) + private GitHub repo (media/<id>/<file>) */
+let _db=null;
+function idbOpen(){return _db||(_db=new Promise((ok,no)=>{const r=indexedDB.open('jink-vault-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function idb(op,k,v){try{const d=await idbOpen();return await new Promise((ok,no)=>{const t=d.transaction('f',op==='get'?'readonly':'readwrite').objectStore('f');const r=op==='get'?t.get(k):op==='put'?t.put(v,k):t.delete(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){return null}}
+const blobB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+const murl={};
+async function mediaBlob(m){
+ let b=await idb('get',m.path);if(b)return b;
+ const c=cfg();if(!c)return null;
+ try{const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${m.path}`,{cache:'no-store',headers:{Authorization:'Bearer '+c.tok,Accept:'application/vnd.github.raw+json'}});if(!r.ok)return null;b=await r.blob();if(m.type)b=new Blob([b],{type:m.type});await idb('put',m.path,b);return b}catch(e){return null}
+}
+async function mediaURL(m){if(murl[m.path])return murl[m.path];const b=await mediaBlob(m);if(!b)return null;return murl[m.path]=URL.createObjectURL(b)}
+const mhost=pre=>pre==='cm'?cur:W;
+const mchange=pre=>pre==='cm'?dirty():wDirty();
+const mkind=t=>/gif/.test(t)?'GIF':/^video/.test(t)?'영상':'이미지';
+const fsize=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+function renderMedia(pre){
+ const h=mhost(pre),g=$('#'+pre+'Grid');if(!h||!g)return;const list=h.media||[];
+ g.innerHTML=list.map((m,i)=>`<div class="mi"><span class="tag">${mkind(m.type)}</span><button class="th" data-mview="${pre}" data-i="${i}" aria-label="${esc(m.name)} 크게 보기"></button><div class="nm" title="${esc(m.name)}">${esc(m.name)}</div><div class="bt"><button data-mdown="${pre}" data-i="${i}">받기</button><button data-mdel="${pre}" data-i="${i}" aria-label="삭제">삭제</button></div></div>`).join('');
+ const tot=list.reduce((a,m)=>a+(m.size||0),0);
+ $('#'+pre+'Info').textContent=list.length?`${list.length}개 · ${fsize(tot)}${cfg()?'':' · GitHub 연결 전에는 이 기기 브라우저에만 저장돼요'}`:'';
+ list.forEach(async(m,i)=>{const u=await mediaURL(m),b=g.querySelector(`[data-mview="${pre}"][data-i="${i}"]`);if(!b)return;
+  if(!u){b.textContent='불러오지 못함';return}
+  b.innerHTML=/^video/.test(m.type)?`<video src="${u}" muted playsinline preload="metadata"></video>`:`<img src="${u}" alt="" loading="lazy">`});
+}
+async function addMedia(pre,files){
+ const h=mhost(pre);if(!h)return;h.media=h.media||[];let n=0,big=0;
+ for(const f of files){
+  if(!/^(image|video)\//.test(f.type)&&!/\.gif$/i.test(f.name))continue;
+  const ext=(f.name.match(/\.[A-Za-z0-9]{1,5}$/)||[''])[0].toLowerCase();
+  const path=`media/${h.id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}${ext}`;
+  await idb('put',path,f);h.media.push({path,name:f.name,type:f.type||'image/gif',size:f.size,added:Date.now()});
+  if(f.size>95*1024*1024)big++;else meta.mpend[path]=1;n++;
+ }
+ lsSave();renderMedia(pre);mchange(pre);
+ $('#'+pre+'Info').textContent+=` · ${n}개 추가했어요`+(big?` (95MB가 넘는 ${big}개는 GitHub에 못 올려 이 기기에만 저장돼요)`:'');
+}
+function dropMedia(path){delete meta.mpend[path];meta.mgone[path]=1;idb('del',path);if(murl[path]){URL.revokeObjectURL(murl[path]);delete murl[path]}}
+function saveBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function loadZip(){return window.JSZip?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function downloadAll(pre,btn){
+ const h=mhost(pre),list=(h&&h.media)||[];if(!list.length)return;
+ const o=btn.textContent;btn.textContent='준비 중…';
+ try{
+  if(list.length>=5){
+   await loadZip();const z=new JSZip(),used={};
+   for(const m of list){const b=await mediaBlob(m);if(!b)continue;let n=m.name;if(used[n]){const k=++used[n];n=n.replace(/(\.[^.]+)?$/,`_${k}$1`)}else used[n]=1;z.file(n,b)}
+   const zb=await z.generateAsync({type:'blob'});saveBlob(zb,`${(h.name||'미디어').replace(/[\\/:*?"<>|]/g,'_')}_미디어.zip`);
+  }else for(const m of list){const b=await mediaBlob(m);if(b)saveBlob(b,m.name);await new Promise(r=>setTimeout(r,400))}
+  btn.textContent='받았어요';
+ }catch(e){btn.textContent='받기 실패'}
+ setTimeout(()=>btn.textContent=o,1500);
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-mview],[data-mdown],[data-mdel],[data-mall]');if(!b)return;
+ const pre=b.dataset.mview||b.dataset.mdown||b.dataset.mdel||b.dataset.mall,h=mhost(pre);if(!h)return;e.stopPropagation();
+ if(b.dataset.mall)return downloadAll(pre,b);
+ const i=+b.dataset.i,m=h.media[i];if(!m)return;
+ if(b.dataset.mview){const u=await mediaURL(m);if(!u)return;$('#lbin').innerHTML=/^video/.test(m.type)?`<video src="${u}" controls autoplay playsinline></video>`:`<img src="${u}" alt="${esc(m.name)}">`;$('#lbox').classList.remove('hide')}
+ else if(b.dataset.mdown){const bl=await mediaBlob(m);if(bl)saveBlob(bl,m.name)}
+ else if(b.dataset.mdel){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말?';setTimeout(()=>{b.dataset.sure='';b.textContent='삭제'},2500);return}
+  h.media.splice(i,1);dropMedia(m.path);lsSave();renderMedia(pre);mchange(pre)}
+},true);
+$('#lbClose').addEventListener('click',()=>{$('#lbox').classList.add('hide');$('#lbin').innerHTML=''});
+$('#lbox').addEventListener('click',e=>{if(e.target.id==='lbox')$('#lbClose').click()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.madd)return;e.stopPropagation();addMedia(t.dataset.madd,[...t.files]);t.value=''},true);
+document.querySelectorAll('.media').forEach(sec=>{
+ sec.addEventListener('dragover',e=>{e.preventDefault();sec.classList.add('drag')});
+ sec.addEventListener('dragleave',()=>sec.classList.remove('drag'));
+ sec.addEventListener('drop',e=>{e.preventDefault();sec.classList.remove('drag');addMedia(sec.dataset.mh,[...e.dataTransfer.files])});
+});
+/* world 소개 */
+function aboutCnt(){const v=$('#wv_about').value;$('#wvAboutCnt').textContent=`${len(v).toLocaleString()}자 · 공백제외 ${lenNS(v).toLocaleString()}`}
 /* world (shared across characters with the same 세계관) */
 function loadWorld(){
  if(wTimer){clearTimeout(wTimer);wTimer=null;saveWorld()}
@@ -353,7 +456,7 @@ $('#saveBtn').addEventListener('click',()=>{if(timer){clearTimeout(timer);timer=
 /* world editor */
 function openWorld(id){
  W=JSON.parse(JSON.stringify(items[id]));if(!W.kb||!W.kb.length)W.kb=[{k:'',t:''}];
- $('#wv_name').value=W.name||'';$('#wv_memo').value=W.memo||'';$('#w_common').value=W.common||'';wcnt();renderWKB();
+ if(!W.media)W.media=[];$('#wv_name').value=W.name||'';$('#wv_memo').value=W.memo||'';$('#wv_about').value=W.about||'';aboutCnt();renderMedia('wm');$('#w_common').value=W.common||'';wcnt();renderWKB();
  $('#wvSlot').appendChild(wb);wb.classList.remove('hide');renderWvChars();
  $('#wDelAsk').classList.add('hide');st('');
  $('#listView').classList.add('hide');$('#worldView').classList.remove('hide');scrollTo(0,0);
@@ -367,11 +470,13 @@ $('#wSave').addEventListener('click',()=>{if(wTimer)clearTimeout(wTimer);saveWor
 $('#wv_name').addEventListener('input',e=>{W.name=e.target.value;wDirty()});
 $('#wv_name').addEventListener('change',renderWvChars);
 $('#wv_memo').addEventListener('input',e=>{W.memo=e.target.value;wDirty()});
+$('#wv_about').addEventListener('input',e=>{W.about=e.target.value;aboutCnt();wDirty()});
+$('#wvAboutCopy').addEventListener('click',e=>copy(W&&W.about,e.target));
 $('#wvChars').addEventListener('click',e=>{const b=e.target.closest('.wchar');if(!b)return;const id=b.dataset.id;closeWorld();openEdit(id)});
 $('#wvNewChar').addEventListener('click',()=>{const n=(W.name||'').trim();if(!n){$('#wv_name').focus();return}closeWorld();const x=blank();x.world=n;items[x.id]=x;openEdit(x.id);save(true)});
 $('#wDel').addEventListener('click',()=>$('#wDelAsk').classList.remove('hide'));
 $('#wDelNo').addEventListener('click',()=>$('#wDelAsk').classList.add('hide'));
-$('#wDelYes').addEventListener('click',()=>{const id=W.id;clearTimeout(wTimer);wTimer=null;delete items[id];delete meta.pend[id];meta.gone[id]=1;lsSave();$('#wSec').appendChild(wb);W=null;$('#worldView').classList.add('hide');$('#listView').classList.remove('hide');renderList();if(cfg())pushPending()});
+$('#wDelYes').addEventListener('click',()=>{const id=W.id;(W.media||[]).forEach(m=>dropMedia(m.path));clearTimeout(wTimer);wTimer=null;delete items[id];delete meta.pend[id];meta.gone[id]=1;lsSave();$('#wSec').appendChild(wb);W=null;$('#worldView').classList.add('hide');$('#listView').classList.remove('hide');renderList();if(cfg())pushPending()});
 $('#form').addEventListener('input',e=>{
  const t=e.target;if(!cur)return;
  if(t.dataset.k){cur[t.dataset.k]=t.value;{const k=t.dataset.k,bx=$('#pv_'+k);if(bx&&!bx.classList.contains('hide')){clearTimeout(pvT);pvT=setTimeout(()=>preview(k,true),900)}}if(LIM[t.dataset.k]!==undefined)cnt(t.dataset.k);if(t.dataset.k==='links')renderLinks()}
@@ -392,7 +497,7 @@ $('#kbAdd').addEventListener('click',()=>{cur.kb.push({k:'',t:''});renderKB();di
 $('#kbCopy').addEventListener('click',e=>copy(cur.kb.filter(b=>b.t).map((b,i)=>`[${i+1}] 키워드: ${b.k}\n${b.t}`).join('\n\n'),e.target));
 $('#delBtn').addEventListener('click',()=>$('#delAsk').classList.remove('hide'));
 $('#delNo').addEventListener('click',()=>$('#delAsk').classList.add('hide'));
-$('#delYes').addEventListener('click',()=>{const id=cur.id;clearTimeout(timer);timer=null;delete items[id];delete meta.pend[id];meta.gone[id]=1;lsSave();cur=null;W=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList();if(cfg())pushPending()});
+$('#delYes').addEventListener('click',()=>{const id=cur.id;(cur.media||[]).forEach(m=>dropMedia(m.path));clearTimeout(timer);timer=null;delete items[id];delete meta.pend[id];meta.gone[id]=1;lsSave();cur=null;W=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList();if(cfg())pushPending()});
 $('#form').addEventListener('change',async e=>{
  const t=e.target;if(t.dataset.wfile)return;
  if(!t.dataset.file||!t.files[0]||!cur)return;
@@ -434,6 +539,17 @@ let busy=false;
 async function pushPending(){
  if(!cfg()||busy)return;busy=true;clearTimeout(pushT);
  try{
+  for(const path of Object.keys(meta.mpend||{})){
+   const blob=await idb('get',path);if(!blob){delete meta.mpend[path];lsSave();continue}
+   if(blob.size>95*1024*1024){delete meta.mpend[path];lsSave();continue}
+   const content=await blobB64(blob);let sha=null;
+   try{await gh(path,{method:'PUT',body:JSON.stringify({message:'미디어 추가',content})})}catch(e){if(e.status===409||e.status===422){const f=await gh(path);sha=f&&f.sha;await gh(path,{method:'PUT',body:JSON.stringify({message:'미디어 추가',content,...(sha?{sha}:{})})})}else throw e}
+   delete meta.mpend[path];lsSave();
+  }
+  for(const path of Object.keys(meta.mgone||{})){
+   const f=await gh(path);if(f&&f.sha)await gh(path,{method:'DELETE',body:JSON.stringify({message:'미디어 삭제',sha:f.sha})});
+   delete meta.mgone[path];lsSave();
+  }
   for(const id of Object.keys(meta.gone)){
    let sha=meta.sha[id]||await shaOf(id);
    if(sha){try{await gh(`chars/${id}.json`,{method:'DELETE',body:JSON.stringify({message:'삭제: '+id,sha})})}catch(e){if(e.status===409||e.status===422){sha=await shaOf(id);if(sha)await gh(`chars/${id}.json`,{method:'DELETE',body:JSON.stringify({message:'삭제: '+id,sha})})}else throw e}}
@@ -445,7 +561,7 @@ async function pushPending(){
    let res;try{res=await put(meta.sha[id])}catch(e){if(e.status===409||e.status===422){res=await put(await shaOf(id))}else throw e}
    meta.sha[id]=res.content.sha;if(items[id]===it||JSON.stringify(items[id])===JSON.stringify(it))delete meta.pend[id];lsSave();
   }
-  const left=Object.keys(meta.pend).length;
+  const left=Object.keys(meta.pend).length+Object.keys(meta.mpend||{}).length;
   sync.textContent=left?'올리는 중…':'GitHub에 동기화됨 ✓';
   if(cur||W)st(Object.keys(meta.pend).length?'올리는 중…':'GitHub에 저장됨 ✓');
   if(left)pushT=setTimeout(pushPending,1500);
