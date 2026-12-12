@@ -60,7 +60,7 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 .upsm{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:var(--soft);font-size:14px;font-weight:600;cursor:pointer;margin:0;color:var(--ink)}
 </style>
 <main class="wrap" id="listView">
-<div class="tabs" id="tabs"><button data-tab="c" aria-pressed="true">캐릭터</button><button data-tab="w" aria-pressed="false">세계관</button></div>
+<div class="tabs" id="tabs"><button data-tab="c" aria-pressed="true">캐릭터</button><button data-tab="w" aria-pressed="false">세계관</button><button data-tab="m" aria-pressed="false">명령어</button></div>
 <div class="bar"><input id="q" type="search" placeholder="이름·세계관·태그·본문 검색"><button id="newBtn">+ 새 캐릭터</button></div>
 <div class="filters" id="filters">
 <select id="fWorld"><option value="">모든 세계관</option></select>
@@ -120,6 +120,9 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .del{background:transparent;color:var(--mute)}
 #delBtn{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-top:20px}
 .links a{color:var(--acc);word-break:break-all}
+.cc .h input{font-weight:600}
+.cc label.sm{font-size:13px;color:var(--mute);margin:8px 0 4px}
+.cc .from{font-size:12px;color:var(--acc)}
 .ch .h input{font-weight:600}
 .ch .mv{min-height:36px;width:36px;padding:0;background:transparent;color:var(--mute)}
 .pt{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
@@ -207,11 +210,31 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <div id="chList"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="chAdd">+ 챕터 추가</button><button id="chCopyAll">전체 복사</button></div></section>
 <section class="sec"><h2>상태창 · 소개 페이지 코드</h2><div id="blocksB"></div></section>
+<section class="sec"><h2>명령어 <span class="cnt" id="ccCount" style="font-family:inherit;font-size:14px"></span></h2>
+<p class="winfo">명령어마다 규칙(지시문)과 HTML/JSX 코드를 따로 넣어요. 명령어 탭에 저장해 둔 것을 불러올 수 있고, 여기서 만든 것을 명령어 탭에 저장할 수도 있어요.</p>
+<div id="ccList"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="ccAdd">+ 새 명령어</button><select id="ccPick" style="width:auto;flex:1 1 200px" aria-label="저장된 명령어 불러오기"></select><button id="ccCopyRules">규칙 전체 복사</button></div></section>
 <section class="sec"><h2>메모</h2><div id="blocksC"></div></section>
 <button id="delBtn">이 캐릭터 삭제</button>
 <div id="delAsk" class="sec hide"><p style="margin:0 0 10px">정말 삭제할까요? 되돌릴 수 없어요.</p><div style="display:flex;gap:8px"><button id="delYes" style="background:var(--acc);color:#fff">삭제</button><button id="delNo">취소</button></div></div>
 </div>
 </main>
+<main id="cmdView" class="hide" style="padding-bottom:80px">
+<div class="top"><div class="wrap"><button id="mBack">← 목록</button><span class="sp" id="mvState"></span><button id="mSave" style="background:var(--acc);color:#fff">저장</button></div></div>
+<div class="wrap" id="mForm">
+<section class="sec"><h2>명령어</h2>
+<div class="row"><div class="fld"><label for="mv_name">명령어 (예: !상태창)</label><input id="mv_name" data-m="name" placeholder="!상태창"></div>
+<div class="fld"><label for="mv_tags">분류 · 태그</label><input id="mv_tags" data-m="tags" placeholder="상태창, 휴대폰, 커뮤니티"></div></div>
+<div class="fld"><div class="tb"><label for="mv_rule" style="margin:0">명령어 규칙 (지시문)</label><span><span class="cnt" id="mvRuleCnt"></span> <button data-mcopy="rule">복사</button></span></div><textarea id="mv_rule" data-m="rule" rows="8" placeholder="유저가 !상태창 입력 시 아래 형식을 그대로 출력하고 …"></textarea></div>
+<div class="fld"><div class="tb"><label for="mv_code" style="margin:0">HTML / JSX 코드</label><span><span class="cnt" id="mvCodeCnt"></span> <button data-mcopy="code">복사</button></span></div><textarea id="mv_code" data-m="code" class="code" spellcheck="false" rows="12"></textarea>
+<div class="pvbar"><button id="mvPv">미리보기</button><select id="mvPvt" aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option></select><select id="mvPvw" aria-label="미리보기 폭"><option value="390">모바일 폭</option><option value="100%">넓게</option></select></div>
+<div class="pv hide" id="mvPvBox"><iframe sandbox="allow-scripts allow-popups" title="미리보기" id="mvPf"></iframe></div></div>
+<div class="fld"><label for="mv_memo">메모 (어떤 플랫폼용인지 등)</label><textarea id="mv_memo" data-m="memo" rows="3"></textarea></div>
+</section>
+<section class="sec"><h2>이 명령어를 쓰는 캐릭터</h2><div id="mvChars"></div></section>
+<button id="mDel" style="background:transparent;color:var(--acc);border:1px solid var(--acc);margin-top:20px">이 명령어 삭제</button>
+<div id="mDelAsk" class="sec hide"><p style="margin:0 0 10px">명령어 탭에서 지워요. 이미 캐릭터에 불러온 명령어는 그대로 남아요. 삭제할까요?</p><div style="display:flex;gap:8px"><button id="mDelYes" style="background:var(--acc);color:#fff">삭제</button><button id="mDelNo">취소</button></div></div>
+</div></main>
 <main id="worldView" class="hide" style="padding-bottom:80px">
 <div class="top"><div class="wrap"><button id="wBack">← 목록</button><span class="sp" id="wvState"></span><button id="wSave" style="background:var(--acc);color:#fff">저장</button></div></div>
 <div class="wrap">
@@ -254,11 +277,13 @@ let items={}, cur=null, W=null, wTimer=null, wLoadT=null, timer=null, pushT=null
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,meta}))}catch(e){}}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');if(o.items){meta=Object.assign({pend:{},gone:{},sha:{},mpend:{},mgone:{}},o.meta);return o.items}return o}catch(e){return {}}}
 function cfg(){try{const c=JSON.parse(localStorage.getItem(LC)||'null');return c&&c.tok?c:null}catch(e){return null}}
-function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',ui:'',memo:'',updated:Date.now()}}
+function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],cmds:[],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',ui:'',memo:'',updated:Date.now()}}
 
 function wid(n){let h=5381;for(const c of n.trim())h=((h<<5)+h+c.codePointAt(0))>>>0;return 'w'+h.toString(36)}
-function norm(x){return x.type==='world'?Object.assign({kb:[{k:'',t:''}],common:'',about:'',memo:'',media:[]},x):Object.assign(blank(),x)}
-const chars=()=>Object.values(items).filter(x=>x.type!=='world');
+function norm(x){return x.type==='cmd'?Object.assign({name:'',rule:'',code:'',memo:'',tags:''},x):x.type==='world'?Object.assign({kb:[{k:'',t:''}],common:'',about:'',memo:'',media:[]},x):Object.assign(blank(),x)}
+const chars=()=>Object.values(items).filter(x=>x.type!=='world'&&x.type!=='cmd');
+const cmdItems=()=>Object.values(items).filter(x=>x.type==='cmd');
+let M=null,mTimer=null;
 const worldItems=()=>Object.values(items).filter(x=>x.type==='world');
 const findWorld=n=>{n=(n||'').trim();return n?(items[wid(n)]&&items[wid(n)].type==='world'&&items[wid(n)].name.trim()===n?items[wid(n)]:worldItems().find(w=>(w.name||'').trim()===n)):null};
 let tab='c';
@@ -275,7 +300,15 @@ function renderList(){
  const up=arr.filter(x=>x.status==='업로드됨').length;
  $('#stats').innerHTML=`<div><b>${arr.length}</b><span>캐릭터</span></div><div><b>${worlds.length}</b><span>세계관</span></div><div><b>${up}</b><span>업로드됨</span></div>`;
  $('#worldPick').innerHTML='<option value="">저장된 세계관 불러오기…</option>'+worldItems().map(w=>w.name).sort().map(w=>`<option>${esc(w)}</option>`).join('');
- $('#filters').classList.toggle('hide',tab==='w');$('#newBtn').textContent=tab==='w'?'+ 새 세계관':'+ 새 캐릭터';$('#bulkRow').classList.toggle('hide',tab==='w');
+ $('#filters').classList.toggle('hide',tab!=='c');$('#newBtn').textContent=tab==='w'?'+ 새 세계관':tab==='m'?'+ 새 명령어':'+ 새 캐릭터';$('#bulkRow').classList.toggle('hide',tab!=='c');
+ $('#ccPick').innerHTML='<option value="">저장된 명령어 불러오기…</option>'+cmdItems().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko')).map(m=>`<option value="${esc(m.id)}">${esc(m.name||'(이름 없음)')}${m.tags?' · '+esc(m.tags):''}</option>`).join('');
+ if(tab==='m'){
+  const q=$('#q').value.trim().toLowerCase();
+  const ms=cmdItems().filter(m=>!q||[m.name,m.tags,m.rule,m.code,m.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  $('#grid').innerHTML=ms.map(m=>{const n=arr.filter(x=>(x.cmds||[]).some(c=>c.from===m.id)).length;return `<button class="card" data-mid="${esc(m.id)}"><h3>${esc(m.name||'이름 없음')}</h3><div class="w">${esc(m.tags||'분류 없음')}</div><div class="meta">규칙 ${len(m.rule).toLocaleString()}자 · 코드 ${len(m.code).toLocaleString()}자${m.code?' ('+(isJSX(m.code)?'JSX':'HTML')+')':''} · 캐릭터 ${n}명 · ${new Date(m.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
+  $('#empty').textContent='아직 저장한 명령어가 없어요. ‘+ 새 명령어’로 만들거나, 캐릭터 화면에서 만든 명령어를 저장해 보세요.';
+  $('#empty').classList.toggle('hide',cmdItems().length>0);return;
+ }
  if(tab==='w'){
   const q=$('#q').value.trim().toLowerCase();
   const ws=worldItems().filter(w=>!q||[w.name,w.common,w.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
@@ -285,17 +318,17 @@ function renderList(){
  }
  $('#empty').textContent='아직 보관한 캐릭터가 없어요. ‘+ 새 캐릭터’로 첫 프롬프트를 넣어보세요.';
  const q=$('#q').value.trim().toLowerCase(), fs=$('#fStatus').value, fp=$('#fPlat').value;
- let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
+ let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,(x.cmds||[]).map(c=>c.name+' '+c.rule).join(' '),x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
  list.sort($('#fSort').value==='n'?(a,b)=>(a.name||'').localeCompare(b.name||'','ko'):(a,b)=>(b.updated||0)-(a.updated||0));
  $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}">${coverDiv(x)}<h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div>
  <div class="chips"><span class="chip st st-${esc(x.status)}">${esc(x.status)}</span>${(x.platforms||[]).map(p=>`<span class="chip pc">${esc(p)}${(x.ptags&&x.ptags[p]&&x.ptags[p].length)?' · 태그 '+x.ptags[p].length:''}</span>`).join('')}</div>
- <div class="meta">${x.tags?esc(x.tags)+' · ':''}키워드북 ${(x.kb||[]).filter(k=>k.t).length}개 · 챕터 ${(x.chapters||[]).filter(c=>c.x).length||(x.intro?1:0)}개${(x.media||[]).length?` · 미디어 ${x.media.length}개`:''} · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
+ <div class="meta">${x.tags?esc(x.tags)+' · ':''}키워드북 ${(x.kb||[]).filter(k=>k.t).length}개 · 챕터 ${(x.chapters||[]).filter(c=>c.x).length||(x.intro?1:0)}개${(x.cmds||[]).length?` · 명령어 ${x.cmds.length}개`:''}${(x.media||[]).length?` · 미디어 ${x.media.length}개`:''} · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
  $('#empty').classList.toggle('hide',arr.length>0);
 }
 ['#q','#fWorld','#fStatus','#fPlat','#fSort'].forEach(s=>$(s).addEventListener('input',renderList));
-$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(c.dataset.wid)openWorld(c.dataset.wid);else openEdit(c.dataset.id)});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(c.dataset.wid)openWorld(c.dataset.wid);else if(c.dataset.mid)openCmd(c.dataset.mid);else openEdit(c.dataset.id)});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
-$('#newBtn').addEventListener('click',()=>{if(tab==='w'){const w={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'world',name:'',common:'',memo:'',kb:[{k:'',t:''}],updated:Date.now()};items[w.id]=w;openWorld(w.id);$('#wv_name').focus();return}const x=blank();items[x.id]=x;openEdit(x.id);save(true)});
+$('#newBtn').addEventListener('click',()=>{if(tab==='m'){const m={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'cmd',name:'',rule:'',code:'',memo:'',tags:'',updated:Date.now()};items[m.id]=m;openCmd(m.id);$('#mv_name').focus();return}if(tab==='w'){const w={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'world',name:'',common:'',memo:'',kb:[{k:'',t:''}],updated:Date.now()};items[w.id]=w;openWorld(w.id);$('#wv_name').focus();return}const x=blank();items[x.id]=x;openEdit(x.id);save(true)});
 
 /* editor */
 function blockHTML([k,t,lim,code]){return `<div class="fld"><div class="tb"><label for="e_${k}" style="margin:0">${t}</label><span><span class="cnt" id="c_${k}"></span> <label class="upsm">파일<input type="file" class="hide" data-file="${k}" accept=".txt,.md,.html,.jsx,.js,.css,text/*"></label> <button data-copy="${k}">복사</button></span></div><textarea id="e_${k}" data-k="${k}" rows="${k==='full'?14:k==='comp'||k==='ui'?10:6}"${code?' class="code" spellcheck="false"':''}></textarea>${code?`<div class="pvbar"><button data-pv="${k}">미리보기</button><select data-pvt="${k}" aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option></select><select data-pvw="${k}" aria-label="미리보기 폭"><option value="390">모바일 폭</option><option value="100%">넓게</option></select></div><div class="pv hide" id="pv_${k}"><div class="pvinfo" id="pvi_${k}"></div><iframe sandbox="allow-scripts allow-popups" title="미리보기" id="pf_${k}"></iframe></div>`:''}</div>`}
@@ -314,7 +347,7 @@ function openEdit(id){
  cur=JSON.parse(JSON.stringify(items[id]));if(!cur.kb||!cur.kb.length)cur.kb=[{k:'',t:''}];
  document.querySelectorAll('[data-k]').forEach(el=>{el.value=cur[el.dataset.k]??'';if(LIM[el.dataset.k]!==undefined)cnt(el.dataset.k)});
  document.querySelectorAll('#plats input').forEach(c=>c.checked=(cur.platforms||[]).includes(c.value));
- if(!cur.media)cur.media=[];if(!cur.ptags)cur.ptags={};if(!cur.chapters||!cur.chapters.length)cur.chapters=[{t:cur.intro?'도입부 1':'',x:cur.intro||''}];renderCh();renderPTags();renderKB();renderLinks();loadWorld();renderMedia('cm');document.querySelectorAll('.pv').forEach(b=>{b.classList.add('hide');b.querySelector('iframe').srcdoc=''});$('#delAsk').classList.add('hide');$('#saveState').textContent='';
+ if(!cur.media)cur.media=[];if(!cur.ptags)cur.ptags={};if(!cur.chapters||!cur.chapters.length)cur.chapters=[{t:cur.intro?'도입부 1':'',x:cur.intro||''}];renderCh();if(!cur.cmds)cur.cmds=[];renderCC();renderPTags();renderKB();renderLinks();loadWorld();renderMedia('cm');document.querySelectorAll('.pv').forEach(b=>{b.classList.add('hide');b.querySelector('iframe').srcdoc=''});$('#delAsk').classList.add('hide');$('#saveState').textContent='';
  $('#listView').classList.add('hide');$('#editView').classList.remove('hide');scrollTo(0,0);
 }
 function closeEdit(){flush();cur=null;W=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList()}
@@ -462,6 +495,66 @@ chl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 chl.addEventListener('change',async e=>{const t=e.target;if(!t.hasAttribute('data-cfile')||!t.files[0])return;e.stopPropagation();const i=+t.closest('.ch').dataset.ci,c=cur.chapters[i],txt=await t.files[0].text();c.x=c.x?c.x+'\n\n'+txt:txt;if(!c.t)c.t=t.files[0].name.replace(/\.[^.]+$/,'');t.value='';chSync();renderCh();dirty()},true);
 $('#chAdd').addEventListener('click',()=>{if(cur.chapters.length>=CHMAX)return;cur.chapters.push({t:'',x:''});renderCh();dirty();document.querySelector('#chList .ch:last-child input').focus()});
 $('#chCopyAll').addEventListener('click',e=>copy(cur.chapters.filter(c=>c.x).map((c,i)=>`[${c.t||'챕터 '+(i+1)}]\n${c.x}`).join('\n\n'),e.target));
+/* 코드 미리보기 (공통) */
+function codeDoc(code,t){t=t||(isJSX(code)?'jsx':'html');return t==='jsx'?jsxDoc(code):code}
+function showPv(frame,box,code,t,w){box.classList.remove('hide');frame.style.width=w==='100%'?'100%':'390px';frame.srcdoc=code.trim()?codeDoc(code,t):'<p style="font:14px sans-serif;color:#888;padding:12px">코드를 넣으면 여기에 보여요.</p>'}
+/* 명령어 탭 (보관함) */
+function openCmd(id){
+ M=JSON.parse(JSON.stringify(items[id]));
+ document.querySelectorAll('#mForm [data-m]').forEach(el=>el.value=M[el.dataset.m]||'');mCnt();renderMvChars();
+ $('#mvPvBox').classList.add('hide');$('#mvPf').srcdoc='';$('#mDelAsk').classList.add('hide');st('');
+ $('#listView').classList.add('hide');$('#cmdView').classList.remove('hide');scrollTo(0,0);
+}
+function mCnt(){$('#mvRuleCnt').textContent=`${len(M.rule).toLocaleString()}자 · 공백제외 ${lenNS(M.rule).toLocaleString()}`;$('#mvCodeCnt').textContent=`${len(M.code).toLocaleString()}자${M.code?' · '+(isJSX(M.code)?'JSX':'HTML'):''}`}
+function renderMvChars(){const cs=chars().filter(c=>(c.cmds||[]).some(x=>x.from===M.id));$('#mvChars').innerHTML=cs.length?cs.map(c=>`<button class="wchar" data-id="${esc(c.id)}">${esc(c.name||'이름 없음')}</button>`).join(''):'<p class="winfo">아직 이 명령어를 불러온 캐릭터가 없어요.</p>'}
+function saveCmd(){mTimer=null;if(!M)return;M.updated=Date.now();items[M.id]=JSON.parse(JSON.stringify(M));meta.pend[M.id]=1;delete meta.gone[M.id];lsSave();
+ if(!cfg()){st('이 기기에 저장됨');return}st('이 기기에 저장됨 · GitHub 올리는 중…');clearTimeout(pushT);pushT=setTimeout(pushPending,8000)}
+function closeCmd(){if(mTimer){clearTimeout(mTimer);saveCmd()}if(M&&!M.name.trim()&&!M.rule&&!M.code){delete items[M.id];delete meta.pend[M.id];lsSave()}M=null;$('#cmdView').classList.add('hide');$('#listView').classList.remove('hide');renderList()}
+$('#mForm').addEventListener('input',e=>{const t=e.target;if(!M||!t.dataset.m)return;M[t.dataset.m]=t.value;mCnt();st('저장 대기…');clearTimeout(mTimer);mTimer=setTimeout(saveCmd,800);
+ if(t.dataset.m==='code'&&!$('#mvPvBox').classList.contains('hide')){clearTimeout(pvT);pvT=setTimeout(()=>showPv($('#mvPf'),$('#mvPvBox'),M.code,$('#mvPvt').value,$('#mvPvw').value),900)}});
+$('#mForm').addEventListener('click',e=>{const b=e.target.closest('[data-mcopy]');if(b&&M)copy(M[b.dataset.mcopy],b);const w=e.target.closest('.wchar');if(w){const id=w.dataset.id;closeCmd();openEdit(id)}});
+$('#mvPv').addEventListener('click',()=>{const bx=$('#mvPvBox');if(!bx.classList.contains('hide')){bx.classList.add('hide');$('#mvPf').srcdoc='';return}showPv($('#mvPf'),bx,M.code,$('#mvPvt').value,$('#mvPvw').value)});
+['#mvPvt','#mvPvw'].forEach(x=>$(x).addEventListener('change',()=>{if(!$('#mvPvBox').classList.contains('hide'))showPv($('#mvPf'),$('#mvPvBox'),M.code,$('#mvPvt').value,$('#mvPvw').value)}));
+$('#mBack').addEventListener('click',closeCmd);
+$('#mSave').addEventListener('click',()=>{clearTimeout(mTimer);saveCmd();if(cfg())pushPending();else st('이 기기에 저장됨 ✓')});
+$('#mDel').addEventListener('click',()=>$('#mDelAsk').classList.remove('hide'));
+$('#mDelNo').addEventListener('click',()=>$('#mDelAsk').classList.add('hide'));
+$('#mDelYes').addEventListener('click',()=>{const id=M.id;clearTimeout(mTimer);mTimer=null;delete items[id];delete meta.pend[id];meta.gone[id]=1;lsSave();M=null;$('#cmdView').classList.add('hide');$('#listView').classList.remove('hide');renderList();if(cfg())pushPending()});
+/* 캐릭터 명령어 */
+function renderCC(){
+ const L=cur.cmds;
+ $('#ccList').innerHTML=L.length?L.map((c,i)=>{const lib=c.from&&items[c.from];return `<div class="kb cc" data-ci="${i}"><div class="h"><b>${i+1}</b><input data-cc="name" placeholder="!명령어" value="${esc(c.name)}"><button class="mv" data-ccmv="-1" aria-label="위로" ${i?'':'disabled'}>↑</button><button class="mv" data-ccmv="1" aria-label="아래로" ${i<L.length-1?'':'disabled'}>↓</button><button class="del" data-ccdel aria-label="명령어 빼기">✕</button></div>
+ ${lib?`<div class="from">명령어 탭의 「${esc(lib.name)}」에서 불러옴${(lib.updated||0)>(c.at||0)?' · 명령어 탭 쪽이 더 최근에 고쳐졌어요':''}</div>`:''}
+ <div class="tb"><label class="sm">명령어 규칙 (지시문)</label><span><span class="cnt" data-ccr="${i}"></span> <button data-cccopy="rule">복사</button></span></div><textarea data-cc="rule" rows="5">${esc(c.rule)}</textarea>
+ <div class="tb"><label class="sm">HTML / JSX 코드</label><span><span class="cnt" data-ccc="${i}"></span> <button data-cccopy="code">복사</button></span></div><textarea data-cc="code" class="code" spellcheck="false" rows="7">${esc(c.code)}</textarea>
+ <div class="pvbar"><button data-ccpv>미리보기</button><select data-ccpvt aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option></select>${lib&&(lib.updated||0)>(c.at||0)?'<button data-ccpull style="background:var(--soft);color:var(--ink)">명령어 탭 내용으로 새로고침</button>':''}<button data-ccsave style="background:var(--soft);color:var(--ink)">${lib?'명령어 탭에 덮어쓰기':'명령어 탭에 저장'}</button></div>
+ <div class="pv hide"><iframe sandbox="allow-scripts allow-popups" title="미리보기"></iframe></div></div>`}).join(''):'<p class="winfo">아직 명령어가 없어요.</p>';
+ L.forEach((_,i)=>ccCnt(i));$('#ccCount').textContent=L.length?`${L.length}개`:'';
+}
+function ccCnt(i){const c=cur.cmds[i],a=document.querySelector(`[data-ccr="${i}"]`),b=document.querySelector(`[data-ccc="${i}"]`);if(a)a.textContent=`${len(c.rule).toLocaleString()}자`;if(b)b.textContent=`${len(c.code).toLocaleString()}자${c.code?' · '+(isJSX(c.code)?'JSX':'HTML'):''}`}
+const ccl=$('#ccList');
+ccl.addEventListener('input',e=>{const t=e.target;if(!t.dataset.cc)return;e.stopPropagation();const box=t.closest('.cc'),i=+box.dataset.ci;cur.cmds[i][t.dataset.cc]=t.value;ccCnt(i);dirty();
+ if(t.dataset.cc==='code'){const pv=box.querySelector('.pv');if(!pv.classList.contains('hide')){clearTimeout(pvT);pvT=setTimeout(()=>showPv(pv.querySelector('iframe'),pv,cur.cmds[i].code,box.querySelector('[data-ccpvt]').value,'390'),900)}}},true);
+ccl.addEventListener('change',e=>{const t=e.target;if(!t.hasAttribute('data-ccpvt'))return;e.stopPropagation();const box=t.closest('.cc'),pv=box.querySelector('.pv');if(!pv.classList.contains('hide'))showPv(pv.querySelector('iframe'),pv,cur.cmds[+box.dataset.ci].code,t.value,'390')},true);
+ccl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const box=b.closest('.cc'),i=+box.dataset.ci,L=cur.cmds,c=L[i];
+ if(b.dataset.cccopy)return copy(c[b.dataset.cccopy],b);
+ if(b.hasAttribute('data-ccpv')){const pv=box.querySelector('.pv');if(!pv.classList.contains('hide')){pv.classList.add('hide');pv.querySelector('iframe').srcdoc='';return}return showPv(pv.querySelector('iframe'),pv,c.code,box.querySelector('[data-ccpvt]').value,'390')}
+ if(b.hasAttribute('data-ccsave')){
+  let m=c.from&&items[c.from];
+  if(m){m=Object.assign(JSON.parse(JSON.stringify(m)),{name:c.name,rule:c.rule,code:c.code,updated:Date.now()})}
+  else m={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'cmd',name:c.name,rule:c.rule,code:c.code,memo:'',tags:'',updated:Date.now()};
+  items[m.id]=m;meta.pend[m.id]=1;c.from=m.id;c.at=m.updated;lsSave();renderCC();dirty();b.textContent='저장했어요';return}
+ if(b.hasAttribute('data-ccpull')){const m=items[c.from];if(m){c.name=m.name;c.rule=m.rule;c.code=m.code;c.at=m.updated}renderCC();dirty();return}
+ if(b.dataset.ccmv){const j=i+ +b.dataset.ccmv;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}
+ else if(b.hasAttribute('data-ccdel')){if(b.dataset.sure!=='1'&&(c.rule||c.code)){b.dataset.sure='1';b.textContent='빼기?';setTimeout(()=>{b.dataset.sure='';b.textContent='✕'},2500);return}L.splice(i,1)}
+ else return;
+ renderCC();dirty();
+},true);
+$('#ccAdd').addEventListener('click',()=>{cur.cmds.push({name:'',rule:'',code:''});renderCC();dirty();document.querySelector('#ccList .cc:last-child input').focus()});
+$('#ccPick').addEventListener('change',e=>{const m=items[e.target.value];e.target.value='';if(!m||!cur)return;
+ if(cur.cmds.some(c=>c.from===m.id)){const i=cur.cmds.findIndex(c=>c.from===m.id);Object.assign(cur.cmds[i],{name:m.name,rule:m.rule,code:m.code,at:m.updated})}
+ else cur.cmds.push({name:m.name,rule:m.rule,code:m.code,from:m.id,at:m.updated});renderCC();dirty()});
+$('#ccCopyRules').addEventListener('click',e=>copy(cur.cmds.filter(c=>c.rule).map(c=>`[${c.name||'명령어'}]\n${c.rule}`).join('\n\n'),e.target));
 /* world (shared across characters with the same 세계관) */
 function loadWorld(){
  if(wTimer){clearTimeout(wTimer);wTimer=null;saveWorld()}
@@ -482,7 +575,7 @@ function renderWKB(){
  W.kb.forEach((_,i)=>wkbCnt(i));
 }
 function wkbCnt(i){const b=W.kb[i],el=document.querySelector(`[data-wkc="${i}"]`);if(!el)return;const kw=b.k.split(',').map(s=>s.trim()).filter(Boolean).length;el.textContent=`${len(b.t)}자 · 공백제외 ${lenNS(b.t)} / 300 · 키워드 ${kw}/5`;el.classList.toggle('over',len(b.t)>300||kw>5)}
-function st(t){$('#saveState').textContent=t;$('#wvState').textContent=t}
+function st(t){$('#saveState').textContent=t;$('#wvState').textContent=t;$('#mvState').textContent=t}
 function wDirty(){W.updated=Date.now();st('저장 대기…');clearTimeout(wTimer);wTimer=setTimeout(saveWorld,800)}
 function saveWorld(){
  wTimer=null;if(!W)return;
@@ -649,11 +742,11 @@ async function pushPending(){
   }
   const left=Object.keys(meta.pend).length+Object.keys(meta.mpend||{}).length;
   sync.textContent=left?'올리는 중…':'GitHub에 동기화됨 ✓';
-  if(cur||W)st(Object.keys(meta.pend).length?'올리는 중…':'GitHub에 저장됨 ✓');
+  if(cur||W||M)st(Object.keys(meta.pend).length?'올리는 중…':'GitHub에 저장됨 ✓');
   if(left)pushT=setTimeout(pushPending,1500);
  }catch(e){
   sync.textContent=e.status===401?'토큰이 만료됐거나 틀렸어요 — GitHub 동기화 설정에서 다시 넣어 주세요':e.status===403?'토큰에 쓰기 권한이 없어요 (Contents: Read and write 필요)':'GitHub 저장 실패 ('+(e.status||'네트워크')+') — 이 기기에는 저장됨, 잠시 후 재시도';
-  if(cur||W)st('이 기기에 저장됨 · GitHub 대기');
+  if(cur||W||M)st('이 기기에 저장됨 · GitHub 대기');
   pushT=setTimeout(pushPending,15000);
  }finally{busy=false}
 }
@@ -672,10 +765,11 @@ async function pull(){
    if(meta.pend[id]&&loc&&(loc.updated||0)>(x.updated||0)){meta.sha[id]=sha;continue}
    if(cur&&cur.id===id&&timer)continue;
    if(W&&W.id===id)continue;
+   if(M&&M.id===id)continue;
    items[id]=Object.assign(norm(x),{id});meta.sha[id]=sha;delete meta.pend[id];
   }
   for(const id of Object.keys(items)){if(!remoteIds.has(id)&&!meta.pend[id]){if(meta.sha[id]){delete items[id];delete meta.sha[id]}else meta.pend[id]=1}}
-  lsSave();if(!cur&&!W)renderList();
+  lsSave();if(!cur&&!W&&!M)renderList();
   sync.textContent='GitHub에 동기화됨 ✓';pushPending();
  }catch(e){sync.textContent=e.status===401?'토큰이 만료됐거나 틀렸어요 — 다시 넣어 주세요':e.status===403?'토큰에 Contents 권한이 없어요 (Read and write 필요)':e.status?'GitHub 연결 오류 ('+e.status+')':'오프라인 — 이 기기에 저장 중'}
 }
@@ -700,7 +794,7 @@ $('#gSave').addEventListener('click',async()=>{
 });
 $('#gSync').addEventListener('click',()=>{if(!cfg()){$('#gMsg').textContent='먼저 연결해 주세요.';return}pull()});
 $('#gOff').addEventListener('click',()=>{try{localStorage.removeItem(LC)}catch(e){}$('#gTok').value='';$('#gMsg').textContent='이 기기에서 토큰을 지웠어요. 보관함 내용은 이 기기에 남아 있어요.';sync.textContent='이 기기에만 저장 중'});
-addEventListener('visibilitychange',()=>{if(document.hidden){flush();pushPending()}else if(!cur&&!W)pull()});
+addEventListener('visibilitychange',()=>{if(document.hidden){flush();pushPending()}else if(!cur&&!W&&!M)pull()});
 
 items=lsLoad();renderList();
 if(cfg())pull();else{sync.textContent='이 기기에만 저장 중 · 아래 ‘GitHub 동기화 설정’에서 연결';}
