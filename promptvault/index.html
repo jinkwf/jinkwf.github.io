@@ -198,13 +198,13 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <p id="wInfo" class="winfo"></p>
 <div id="wBody" class="hide">
 <div class="fld"><div class="tb"><label for="w_common" style="margin:0">세계관 공통 프롬프트</label><span><span class="cnt" id="wc_common"></span> <label class="upsm">파일<input type="file" class="hide" data-wfile="common" accept=".txt,.md,text/*"></label> <button data-wcopy="common">복사</button></span></div><textarea id="w_common" data-w="common" rows="8"></textarea></div>
-<h3 style="font-size:20px;margin:6px 0 8px">세계관 키워드북</h3>
+<h3 style="font-size:20px;margin:6px 0 8px">세계관 키워드북 <span class="cnt" id="wkbN" style="font-family:inherit;font-size:14px"></span></h3>
 <div id="wkbList"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="wkbAdd">+ 항목 추가</button><button id="wkbCopy">전체 복사</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="wkbAdd" class="hide">+ 항목 추가</button><button id="wkbCopy">전체 복사</button></div>
 </div></section>
 <section class="sec"><h2>프롬프트</h2><div id="blocksA"></div><button id="copyAll">세계관 공통 + 압축본 함께 복사</button></section>
-<section class="sec"><h2>키워드북</h2><div id="kbList"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="kbAdd">+ 항목 추가</button><button id="kbCopy">전체 복사</button></div></section>
+<section class="sec"><h2>키워드북 <span class="cnt" id="kbN" style="font-family:inherit;font-size:14px"></span></h2><p class="winfo">캐릭터 키워드북은 15칸이에요. 항목마다 키워드 5개, 본문 300자 기준이에요.</p><div id="kbList"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="kbAdd" class="hide">+ 항목 추가</button><button id="kbCopy">전체 복사</button></div></section>
 <section class="sec"><h2>도입부 · 챕터 <span class="cnt" id="chCount" style="font-family:inherit;font-size:14px"></span></h2>
 <p class="winfo">챕터(도입부)는 10개까지 저장할 수 있어요. 화살표로 순서를 바꿀 수 있어요.</p>
 <div id="chList"></div>
@@ -337,12 +337,15 @@ const LIM={common:1000};for(const id in BLOCKS)BLOCKS[id].forEach(b=>LIM[b[0]]=b
 $('#plats').innerHTML=PLAT.map(p=>`<label><input type="checkbox" value="${p}">${p}</label>`).join('');
 function cnt(k){const v=cur[k],el=$('#c_'+k);if(!el)return;el.textContent=`${len(v).toLocaleString()}자 · 공백제외 ${lenNS(v).toLocaleString()}`+(LIM[k]?` / ${LIM[k].toLocaleString()}`:'');el.classList.toggle('over',!!LIM[k]&&len(v)>LIM[k])}
 function renderLinks(){$('#linkOut').innerHTML=(cur.links||'').split('\n').map(l=>{const m=l.match(/https:\/\/\S+/);return m?`<div><a href="${esc(m[0])}" target="_blank" rel="noopener">${esc(l.trim())}</a></div>`:''}).join('')}
+const KBMAX=15,WKBMAX=5;
+function padKB(L,n){while(L.length<n)L.push({k:'',t:''});return L}
 function renderKB(){
+ padKB(cur.kb,KBMAX);$('#kbN').textContent=`${cur.kb.filter(b=>b.t||b.k).length}/${KBMAX}`+(cur.kb.length>KBMAX?` · ${cur.kb.length-KBMAX}개 초과`:'');
  $('#kbList').innerHTML=cur.kb.map((b,i)=>`<div class="kb" data-i="${i}"><div class="h"><b>${i+1}</b><input data-kb="k" placeholder="키워드 (쉼표로, 최대 5개)" value="${esc(b.k)}"><button class="del" data-kdel="${i}" aria-label="항목 삭제">✕</button></div>
  <div class="tb"><span class="cnt" data-kc="${i}"></span><button data-kcopy="${i}">복사</button></div><textarea data-kb="t" rows="4">${esc(b.t)}</textarea></div>`).join('');
  cur.kb.forEach((_,i)=>kbCnt(i));
 }
-function kbCnt(i){const b=cur.kb[i],el=document.querySelector(`[data-kc="${i}"]`);if(!el)return;const kw=b.k.split(',').map(s=>s.trim()).filter(Boolean).length;el.textContent=`${len(b.t)}자 · 공백제외 ${lenNS(b.t)} / 300 · 키워드 ${kw}/5`;el.classList.toggle('over',len(b.t)>300||kw>5)}
+function kbCnt(i){{const n=$('#kbN');if(n&&cur)n.textContent=`${cur.kb.filter(b=>b.t||b.k).length}/${KBMAX}`}const b=cur.kb[i],el=document.querySelector(`[data-kc="${i}"]`);if(!el)return;const kw=b.k.split(',').map(s=>s.trim()).filter(Boolean).length;el.textContent=`${len(b.t)}자 · 공백제외 ${lenNS(b.t)} / 300 · 키워드 ${kw}/5`;el.classList.toggle('over',len(b.t)>300||kw>5)}
 function openEdit(id){
  cur=JSON.parse(JSON.stringify(items[id]));if(!cur.kb||!cur.kb.length)cur.kb=[{k:'',t:''}];
  document.querySelectorAll('[data-k]').forEach(el=>{el.value=cur[el.dataset.k]??'';if(LIM[el.dataset.k]!==undefined)cnt(el.dataset.k)});
@@ -570,11 +573,12 @@ function loadWorld(){
 }
 function wcnt(){const el=$('#wc_common');el.textContent=`${len(W.common).toLocaleString()}자 · 공백제외 ${lenNS(W.common).toLocaleString()} / 1,000`;el.classList.toggle('over',len(W.common)>1000)}
 function renderWKB(){
+ padKB(W.kb,WKBMAX);$('#wkbN').textContent=`${W.kb.filter(b=>b.t||b.k).length}/${WKBMAX}`+(W.kb.length>WKBMAX?` · ${W.kb.length-WKBMAX}개 초과`:'');
  $('#wkbList').innerHTML=W.kb.map((b,i)=>`<div class="kb" data-wi="${i}"><div class="h"><b>${i+1}</b><input data-wkb="k" placeholder="키워드 (쉼표로, 최대 5개)" value="${esc(b.k)}"><button class="del" data-wkdel="${i}" aria-label="항목 삭제">✕</button></div>
  <div class="tb"><span class="cnt" data-wkc="${i}"></span><button data-wkcopy="${i}">복사</button></div><textarea data-wkb="t" rows="4">${esc(b.t)}</textarea></div>`).join('');
  W.kb.forEach((_,i)=>wkbCnt(i));
 }
-function wkbCnt(i){const b=W.kb[i],el=document.querySelector(`[data-wkc="${i}"]`);if(!el)return;const kw=b.k.split(',').map(s=>s.trim()).filter(Boolean).length;el.textContent=`${len(b.t)}자 · 공백제외 ${lenNS(b.t)} / 300 · 키워드 ${kw}/5`;el.classList.toggle('over',len(b.t)>300||kw>5)}
+function wkbCnt(i){{const n=$('#wkbN');if(n&&W)n.textContent=`${W.kb.filter(b=>b.t||b.k).length}/${WKBMAX}`}const b=W.kb[i],el=document.querySelector(`[data-wkc="${i}"]`);if(!el)return;const kw=b.k.split(',').map(s=>s.trim()).filter(Boolean).length;el.textContent=`${len(b.t)}자 · 공백제외 ${lenNS(b.t)} / 300 · 키워드 ${kw}/5`;el.classList.toggle('over',len(b.t)>300||kw>5)}
 function st(t){$('#saveState').textContent=t;$('#wvState').textContent=t;$('#mvState').textContent=t}
 function wDirty(){W.updated=Date.now();st('저장 대기…');clearTimeout(wTimer);wTimer=setTimeout(saveWorld,800)}
 function saveWorld(){
