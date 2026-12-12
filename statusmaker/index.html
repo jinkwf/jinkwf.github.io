@@ -80,6 +80,7 @@ ol.flow small{display:block;color:var(--sub);font-size:12px}
   <div class="grp">우리가 만든 도구</div>
   <button data-go="../jinksseeworld/">🎲 진크스씨월드</button>
   <button data-go="../jinjinzara/">🖌 진진자라 웹툰공방 🔒</button>
+  <button data-go="../promptvault/">🗂 프롬프트 보관함 🔒</button>
   <div class="foot">작업 내용은 이 브라우저에 저장됩니다. 다른 기기로 옮기려면 각 도구의 내보내기 / 불러오기를 쓰세요.</div>
 </aside>
 
@@ -122,6 +123,7 @@ ol.flow small{display:block;color:var(--sub);font-size:12px}
         <div class="tool" data-go="status.html#guides"><span class="cat">가이드</span><div class="ic">📚</div><b>가이드 모음집</b><span>젤로 · 케이브덕 · 누아룸 · 나인테일즈 · 팅글 · 위프 · 티키타 공식 가이드와 규격.</span></div>
         <div class="tool" data-go="../jinksseeworld/"><span class="cat">우리가 만든 도구</span><div class="ic">🎲</div><b>진크스씨월드</b><span>NSFW 에셋 랜덤 프롬프트 생성기</span></div>
         <div class="tool" data-go="../jinjinzara/"><span class="cat">우리가 만든 도구</span><div class="ic">🖌</div><b>진진자라 웹툰공방 🔒</b><span>캐릭터와 대본을 세로 스크롤 웹툰으로 만드는 도구</span></div>
+        <div class="tool" data-go="../promptvault/"><span class="cat">우리가 만든 도구</span><div class="ic">🗂</div><b>프롬프트 보관함 🔒</b><span>캐릭터·세계관 프롬프트, 키워드북, HTML·JSX 상태창을 보관하고 미리보기</span></div>
       </div>
     </div>
   </div>
@@ -134,7 +136,7 @@ ol.flow small{display:block;color:var(--sub);font-size:12px}
 const $ = s => document.querySelector(s);
 const view = $('#view'), home = $('#home');
 const ROUTES = { 'builder.html': 'builder', 'review.html': 'review', 'status.html': 'status', 'ktheme.html': 'ktheme', 'dryrun.html': 'dryrun', 'gif.html': 'gif',
-  '../jinksseeworld/': 'jinksseeworld', '../jinjinzara/': 'jinjinzara' };
+  '../jinksseeworld/': 'jinksseeworld', '../jinjinzara/': 'jinjinzara', '../promptvault/': 'promptvault' };
 const NAMES = Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [v, k]));
 
 // 주소창 해시(#builder/3, #status/guides …) ↔ 페이지
@@ -174,7 +176,7 @@ window.go = href => { const h = toHash(href); if (location.hash.replace('#', '')
 window.addEventListener('hashchange', () => show(fromHash(location.hash)));
 
 /* maker 토글: 잠금을 풀어야 하위 단계가 보임 */
-const LOCKED = h => /^builder\.html|^\.\.\/jinjinzara\//.test(h || '');
+const LOCKED = h => /^builder\.html|^\.\.\/jinjinzara\/|^\.\.\/promptvault\//.test(h || '');
 function setMk(open) {
   const ok = jinkLock.ok();
   $('#side').classList.toggle('mk-open', ok && open);
@@ -192,7 +194,7 @@ document.addEventListener('click', e => {
       setMk(open); if (open) go(href);
       return;
     }
-    if (LOCKED(href) && !jinkLock.ok()) return jinkLock.ask(href.startsWith('builder') ? 'maker' : '진진자라 웹툰공방', () => { if (href.startsWith('builder')) setMk(true); go(href); });
+    if (LOCKED(href) && !jinkLock.ok()) return jinkLock.ask(href.startsWith('builder') ? 'maker' : href.includes('promptvault') ? '프롬프트 보관함' : '진진자라 웹툰공방', () => { if (href.startsWith('builder')) setMk(true); go(href); });
     if (href.startsWith('builder')) setMk(true);
     go(href); return;
   }
