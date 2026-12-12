@@ -73,6 +73,10 @@ table.pt select{width:46px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .hide{display:none!important}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.conv{grid-template-columns:minmax(0,1fr)}}
+.cvw{font-size:12.5px;margin:4px 0;padding:6px 8px;border-radius:6px;background:#fff4e5;color:#8a4b00}
+.cvw.ok{background:#e9f8ef;color:#126b35}
 </style>
 </head>
 <body>
@@ -210,6 +214,31 @@ table.pt select{width:46px}
 </main>
 
 <section class="wide">
+  <details class="card" id="convBox" open>
+    <summary>🔁 명령어 변환기 <span class="hint" style="font-weight:400">이미 만든 상태창 코드를 디자인은 살린 채 다른 플랫폼·형식으로 바꿔요</span></summary>
+    <div class="conv">
+      <div>
+        <div class="out-head" style="margin-top:0"><strong>원본</strong><span class="hint" id="cvSrcInfo">HTML · JSX · 마크다운 · 「이름: 값」 목록 무엇이든</span></div>
+        <textarea id="cvIn" rows="14" spellcheck="false" placeholder="예) 위프용 마크다운 상태창, 젤로용 HTML, 누아룸 JSX 카드, {var.호감도} 같은 나인테일즈 변수 …"></textarea>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap"><label for="cvName">명령어</label><input id="cvName" value="!상태창" style="flex:1;min-width:120px"></div>
+        <div class="row" style="flex-wrap:wrap"><label for="cvPlat">바꿀 플랫폼</label><select id="cvPlat" style="flex:1;min-width:120px"></select></div>
+        <div class="row" style="flex-wrap:wrap"><label for="cvFmt">형식</label><select id="cvFmt" style="flex:1;min-width:120px"><option value="html">HTML</option><option value="jsx">JSX</option><option value="md">마크다운</option><option value="block">마크다운 코드블록</option></select></div>
+        <div class="row" style="flex-wrap:wrap"><label for="cvVar">변수 표기</label><select id="cvVar" style="flex:1;min-width:120px"><option value="auto">플랫폼에 맞게</option><option value="brace">{{이름}}</option><option value="nine">{var.이름}</option><option value="props">JSX props (컴포넌트)</option></select></div>
+        <div class="row"><label></label><label class="hint" style="flex:1"><input type="checkbox" id="cvCode"> 지시문에 코드 틀 포함</label></div>
+        <div class="row"><span class="spacer"></span><button id="cvToGen" class="sm" title="변환한 결과를 위 생성기의 명령어로 추가해 색·변수를 이어서 고칠 수 있어요">생성기로 보내기</button><button class="pri" id="cvGo">변환하기</button></div>
+        <div id="cvWarn"></div>
+      </div>
+      <div>
+        <div class="out-head" style="margin-top:0"><strong>① 변환된 코드</strong><span><span class="count" id="cvCount"></span> <button class="pri sm" id="cvCopy">복사</button></span></div>
+        <textarea id="cvOut" rows="11" spellcheck="false"></textarea>
+        <div class="out-head"><strong>② 지시문</strong><span><span class="count" id="cvICount"></span> <button class="pri sm" id="cvICopy">복사</button></span></div>
+        <textarea id="cvInstr" rows="6" readonly spellcheck="false"></textarea>
+        <div class="out-head"><strong>미리보기</strong><span class="hint">변수는 예시값(없으면 이름)으로 채워 보여요</span></div>
+        <div class="preview check"><iframe id="cvPv" sandbox="allow-same-origin" style="min-height:160px"></iframe></div>
+      </div>
+    </div>
+  </details>
+
   <details class="card" id="guideBox" open>
     <summary>가이드 모음집</summary>
     <div class="guides" id="guides"></div>
@@ -1099,6 +1128,206 @@ function bulkApply() {
 }
 $('#bulkGo').onclick = bulkApply;
 $('#includeCode').onchange = e => { S.includeCode = e.target.checked; update(); };
+
+/* =========================================================
+   명령어 변환기: 원본(HTML·JSX·마크다운·목록) → 공통 HTML → 목표 플랫폼·형식
+   ========================================================= */
+const CV = { vars: [], html: '' };
+const cvDetect = s => /export\s+default|className\s*=|style=\{\{|return\s*\(\s*</.test(s) ? 'jsx'
+  : /<\s*(div|span|p|b|br|table|section|img|strong|font|ul|li|h\d)\b/i.test(s) ? 'html'
+  : /(^|\n)\s*(```|#{1,3}\s|[-*]\s|>\s|:::)|\*\*[^*]+\*\*/.test(s) ? 'md' : 'text';
+const CV_KIND = { jsx: 'JSX', html: 'HTML', md: '마크다운', text: '「이름: 값」 목록' };
+// 여러 플랫폼 변수 표기를 {{이름}}으로 통일
+const cvNormVars = s => s.replace(/\[\[\s*var\s*:\s*([^=\]]+?)\s*(?:=[^\]]*)?\]\]/g, '{{$1}}')
+  .replace(/\{\s*var\.([^\s{}]+)\s*\}/g, '{{$1}}').replace(/\{\{\s*([^{}]+?)\s*\}\}/g, '{{$1}}');
+const PX = /^(width|height|min|max|padding|margin|top|left|right|bottom|fontSize|borderRadius|gap|rowGap|columnGap|borderWidth|letterSpacing|outlineWidth)/;
+function cvJsxToHtml(src) {
+  const warn = [];
+  let s = src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+  const r = s.search(/return\s*\(\s*</);
+  if (r >= 0) { s = s.slice(s.indexOf('<', r)); const end = s.lastIndexOf('>'); s = s.slice(0, end + 1); }
+  else if (s.indexOf('<') > 0) s = s.slice(s.indexOf('<'), s.lastIndexOf('>') + 1);
+  s = s.replace(/<\/?>/g, '');
+  s = s.replace(/style=\{\{([\s\S]*?)\}\}(?=[\s/>])/g, (_, body) => {
+    const out = [];
+    body.replace(/(['"]?)([\w-]+)\1\s*:\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`]*`|[^,]+)/g, (m, q, k, v) => {
+      v = v.trim();
+      if (/^['"`]/.test(v)) v = v.slice(1, -1);
+      else if (/^-?\d+(\.\d+)?$/.test(v) && +v !== 0 && PX.test(k)) v += 'px';
+      else if (!/^-?\d/.test(v)) { const m2 = v.match(/^([\w.$\uAC00-\uD7A3]+)$/); if (m2) v = '{{' + m2[1].split('.').pop() + '}}'; }
+      v = v.replace(/\$\{\s*([^{}\s]+)\s*\}/g, (_, x) => '{{' + x.split('.').pop() + '}}');
+      out.push(k.startsWith('--') ? k : k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + ':' + v);
+    });
+    return `style="${out.join(';').replace(/"/g, "'")}"`;
+  });
+  s = s.replace(/\bclassName=/g, 'class=').replace(/\bhtmlFor=/g, 'for=');
+  s = s.replace(/(\s[\w-]+)=\{\s*(['"])(.*?)\2\s*\}/g, '$1="$3"');
+  s = s.replace(/\{\s*'([{}])'\s*\}/g, '$1');
+  s = s.replace(/(?<!\{)\{\s*([A-Za-z_$가-힣][\w$.가-힣]*)\s*\}(?!\})/g, (_, x) => '{{' + x.split('.').pop() + '}}');
+  if (/\{[^{}]*(=>|\?|&&|\.map\()/.test(s.replace(/\{\{[^{}]+\}\}/g, ''))) warn.push('조건문·반복문 같은 계산식은 바꾸지 못해 그대로 남겼어요. 결과에서 확인해 주세요.');
+  return { html: s, warn };
+}
+function cvMdToHtml(md, c) {
+  const body = mdRender(md.replace(/^```\w*\s*$/gm, '```'));
+  return `<div style="padding:10px 12px;background:${color(c.bg)};color:${color(c.fg)};border-left:3px solid ${color(c.accent)};font-size:14px;line-height:1.6">${body}</div>`;
+}
+// 공통 HTML → 마크다운 (디자인 대신 구조·강조만 살림)
+function cvHtmlToMd(html, block) {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+  const BLOCK = /^(div|p|section|article|header|footer|li|tr|table|ul|ol|blockquote|h[1-6]|details|summary|figure)$/;
+  const lines = [''];
+  const add = t => { lines[lines.length - 1] += t; };
+  const nl = () => { if (lines[lines.length - 1].trim()) lines.push(''); };
+  const walk = n => {
+    if (n.nodeType === 3) { add(n.textContent.replace(/\s+/g, ' ')); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName.toLowerCase();
+    if (/^(style|script)$/.test(tag)) return;
+    if (tag === 'br') { lines.push(''); return; }
+    if (tag === 'hr') { nl(); lines.push(block ? '──────' : '---', ''); return; }
+    if (tag === 'img') { const src = n.getAttribute('src') || ''; if (src) { nl(); lines.push(/^\{\{img::/.test(src) ? src : (block ? '' : '> ' + src), ''); } return; }
+    const isB = BLOCK.test(tag);
+    if (isB) nl();
+    if (tag === 'li') add('- ');
+    const hm = tag.match(/^h([1-6])$/);
+    const strong = !block && (tag === 'b' || tag === 'strong' || hm || /font-weight\s*:\s*(bold|[6-9]00)/.test(n.getAttribute('style') || ''));
+    const em = !block && (tag === 'i' || tag === 'em');
+    const st = n.getAttribute('style') || '', bar = st.match(/width\s*:\s*\{\{([^}]+)\}\}%/);
+    const before = lines.join('\n');
+    if (strong) add('**'); if (em) add('*');
+    [...n.childNodes].forEach(walk);
+    if (em) add('*'); if (strong) add('**');
+    if (bar && !before.includes('{{' + bar[1] + '}}') && !lines.join('\n').slice(before.length).includes('{{' + bar[1] + '}}')) add(` {{${bar[1]}}}%`);
+    if (isB) nl();
+  };
+  [...doc.body.childNodes].forEach(walk);
+  let out = lines.map(l => l.replace(/\*\*\s*\*\*/g, '').replace(/\*\*(\s+)/g, '$1**').trim()).filter((l, i, a) => l || (a[i - 1] && a[i - 1].trim())).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  out = out.replace(/(\*\*)([^*\n]+?)\s+(\*\*)/g, '$1$2$3');
+  return out;
+}
+// 플랫폼 규칙에 맞게 HTML 정리 (<style> 인라인화, 막힌 태그 바꾸기)
+function cvSanitize(html, p, jsx) {
+  const warn = [];
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html'), b = doc.body;
+  const inlineOnly = jsx || /젤로|케이브덕|티키타/.test(p.name);
+  if (b.querySelector('script')) { b.querySelectorAll('script').forEach(x => x.remove()); warn.push('&lt;script&gt;는 상태창에서 실행되지 않아 뺐어요.'); }
+  const styles = [...b.querySelectorAll('style')];
+  if (styles.length && inlineOnly) {
+    let skipped = 0;
+    styles.forEach(st => {
+      const css = st.textContent.replace(/\/\*[\s\S]*?\*\//g, '');
+      css.replace(/@[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, () => { skipped++; return ''; })
+        .replace(/([^{}]+)\{([^{}]*)\}/g, (_, sel, decl) => {
+          sel = sel.trim(); decl = decl.trim().replace(/;?\s*$/, ';');
+          if (/:(hover|active|focus|before|after|nth|not)/.test(sel)) { skipped++; return ''; }
+          try { b.querySelectorAll(sel).forEach(el => el.setAttribute('style', decl + (el.getAttribute('style') || ''))); } catch (e) { skipped++; }
+          return '';
+        });
+      st.remove();
+    });
+    b.querySelectorAll('[class]').forEach(el => el.removeAttribute('class'));
+    warn.push(`&lt;style&gt; 블록을 각 태그의 style="…"로 옮겼어요${skipped ? ` (hover·@media 등 ${skipped}개는 이 플랫폼에서 못 써서 뺐어요)` : ''}.`);
+  }
+  if (/케이브덕/.test(p.name)) {
+    let n = 0;
+    const swap = (el, tag, extra) => { const d = doc.createElement(tag); [...el.attributes].forEach(a => d.setAttribute(a.name, a.value)); if (extra) d.setAttribute('style', extra + (d.getAttribute('style') || '')); while (el.firstChild) d.appendChild(el.firstChild); el.replaceWith(d); n++; return d; };
+    b.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(el => swap(el, 'div', `font-weight:700;font-size:${[0, 22, 19, 17, 15, 14, 13][+el.tagName[1]]}px;`));
+    b.querySelectorAll('li').forEach(el => { const d = swap(el, 'div', ''); d.insertBefore(doc.createTextNode('• '), d.firstChild); });
+    b.querySelectorAll('ul,ol,table,tbody,thead,details,section,article').forEach(el => swap(el, 'div', ''));
+    b.querySelectorAll('tr').forEach(el => swap(el, 'div', 'display:flex;gap:8px;'));
+    b.querySelectorAll('td,th').forEach(el => swap(el, 'span', ''));
+    b.querySelectorAll('summary').forEach(el => swap(el, 'div', 'font-weight:700;'));
+    if (n) warn.push(`케이브덕에서 막힌 태그(h·목록·표·접기) ${n}개를 div·span으로 바꿨어요.`);
+  }
+  return { html: b.innerHTML.trim(), warn };
+}
+const cvVarNames = s => [...new Set([...s.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map(m => m[1]).filter(n => !/^(user|char|img::)/i.test(n)))];
+const cvId = n => /^[A-Za-z_$가-힣][\w$가-힣]*$/.test(n) ? n : n.replace(/[^\w$가-힣]/g, '_').replace(/^(\d)/, '_$1');
+function cvConvert() {
+  const raw = $('#cvIn').value;
+  if (!raw.trim()) { toast('원본 코드를 넣어 주세요'); return null; }
+  const p = S.platforms[+$('#cvPlat').value] || plat(), fmt = $('#cvFmt').value;
+  let vs = $('#cvVar').value; if (vs === 'auto') vs = /나인테일즈/.test(p.name) ? 'nine' : 'brace';
+  const kind = cvDetect(raw), src = cvNormVars(raw), warn = [], base = cmd() || mkCmd(PRESETS[0]);
+  let html, md = null, vars = [];
+  if (kind === 'jsx') { const r = cvJsxToHtml(src); html = r.html; warn.push(...r.warn); }
+  else if (kind === 'html') html = src;
+  else if (kind === 'md') { md = src.trim(); html = cvMdToHtml(md, base); }
+  else {
+    const found = parseCmds(src);
+    if (!found.length) { $('#cvWarn').innerHTML = '<div class="cvw">변수를 찾지 못했어요. 「이름: 예시값」 줄이나 코드를 넣어 주세요.</div>'; return null; }
+    const f = found[0];
+    if (f.name && $('#cvName').value === '!상태창') $('#cvName').value = f.name;
+    vars = f.vars; const c = mkCmd({ name: f.name || '!상태창', title: f.title || '', layout: 'list', vars }, base);
+    html = f.custom || genCmd(c, 0); md = genCmdMd({ ...c, mdStyle: 'list' }, 0);
+    if (found.length > 1) warn.push(`명령어가 ${found.length}개라 첫 번째(${esc(f.name)})만 바꿨어요. 나머지는 하나씩 넣어 주세요.`);
+  }
+  const names = cvVarNames(html + (md || ''));
+  if (!vars.length) vars = names.map(n => ({ n, ex: '', d: '', t: /width\s*:\s*\{\{\s*/.test(html) && new RegExp('width\\s*:\\s*\\{\\{' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\}\\}%').test(html) ? 'bar' : 'text', opt: '' }));
+  if (fmt === 'html' || fmt === 'jsx') { const r = cvSanitize(html, p, fmt === 'jsx'); html = r.html; warn.push(...r.warn); }
+  let out;
+  if (fmt === 'html') out = html;
+  else if (fmt === 'jsx') {
+    out = toJSX(html);
+    if (vs === 'props') {
+      out = out.replace(/\{\{([^{}:'",]+)\}\}/g, (_, n) => '{' + cvId(n.trim()) + '}');
+      out = `export default function StatusCard({ ${names.map(cvId).join(', ')} }) {\n  return (\n${out.split('\n').map(l => '    ' + l).join('\n')}\n  );\n}`;
+    }
+  } else {
+    if (fmt === 'block') {
+      const plain = (md || cvHtmlToMd(html, true)).replace(/\*\*|__/g, '').replace(/^#{1,6}\s+/gm, '').replace(/^```.*$/gm, '').replace(/^\s*[-*]\s+/gm, '').trim();
+      out = '```' + ($('#cvName').value.replace(/^!/, '') || '') + '\n' + plain + '\n```';
+    } else {
+      out = md && kind === 'md' ? md : (md && kind === 'text' ? md : cvHtmlToMd(html, false));
+      const tg = /팅글/.test(p.name), wf = p.mdRules;
+      if (tg || wf) out = out.split('\n').map(l => /^```/.test(l) ? l : (tg ? tgLine(l) : mdLine(l)).line).join('\n');
+      if (wf) warn.push('위프 마크다운 규칙(～, 링크 빼기 등)을 적용했어요.');
+    }
+  }
+  if (vs === 'nine' && !(fmt === 'jsx' && $('#cvVar').value === 'props')) out = out.replace(/\{\{([^{}:'",]+)\}\}/g, (m, n) => /^(user|char|img::)/i.test(n) ? m : `{var.${n.trim()}}`);
+  // 지시문
+  const fmtName = { html: '형식', jsx: 'JSX 형식', md: '마크다운 형식', block: '코드블록 형식' }[fmt];
+  const ph = n => vs === 'nine' ? `{var.${n}}` : vs === 'props' && fmt === 'jsx' ? n : `{{${n}}}`;
+  const nm = $('#cvName').value.trim() || '!상태창';
+  let ins;
+  if (/티키타/.test(p.name)) ins = vars.map(v => `[[var:${v.n}=${[v.d, varRule(v)].filter(Boolean).join(', ') || '현재 상황에 맞게'}]]`).join('\n');
+  else {
+    ins = `유저가 ${nm} 입력 시 ${$('#cvCode').checked ? '아래' : '지정된'} ${fmtName}을 그대로 출력하고 ${vs === 'nine' ? '{var.이름}' : '{{ }}'} 자리를 현재 상황에 맞게 채울 것. 코드 외 다른 말 금지.`;
+    if (+p.limit) ins += ` 출력 전체는 ${p.limit}자 이내.`;
+    if (vars.length) ins += '\n[변수]' + vars.map(v => `\n- ${ph(v.n)}: ${[v.d, varRule(v)].filter(Boolean).join(', ') || '현재 상황에 맞게'}${v.ex ? ` (예: ${v.ex})` : ''}`).join('');
+    if ($('#cvCode').checked) ins += '\n[형식]\n' + out;
+    if (p.mdRules) ins = ins.replace(/(?<!~)~(?!~)/g, '～');
+  }
+  if (p[{ html: 'cmdHtml', jsx: 'cmdJsx', md: 'cmdMd', block: 'cmdMd' }[fmt]] === 'X') warn.unshift(`${esc(p.name)}은(는) 이 형식의 상태창을 지원하지 않아요. 다른 형식을 골라 주세요.`);
+  CV.vars = vars; CV.html = html; CV.fmt = fmt;
+  $('#cvOut').value = out; $('#cvInstr').value = ins;
+  const lim = +p.limit, il = +p.instrLimit, n1 = len(out), n2 = len(ins);
+  $('#cvCount').textContent = `${n1.toLocaleString()}자${lim ? ' / ' + lim.toLocaleString() : ''}`; $('#cvCount').className = 'count' + (lim ? (n1 > lim ? ' over' : ' fit') : '');
+  $('#cvICount').textContent = `${n2.toLocaleString()}자${il ? ' / ' + il.toLocaleString() : ''}`; $('#cvICount').className = 'count' + (il ? (n2 > il ? ' over' : ' fit') : '');
+  if (lim && n1 > lim) warn.push(`출력 제한 ${lim}자를 넘어요. 생성기로 보내서 ‘압축’을 쓰거나 꾸밈을 줄여 주세요.`);
+  $('#cvSrcInfo').textContent = `원본: ${CV_KIND[kind]} · 변수 ${names.length || vars.length}개 (${(names.length ? names : vars.map(v => v.n)).join(', ') || '없음'})`;
+  $('#cvWarn').innerHTML = (warn.length ? warn : ['변환했어요.']).map((w, i) => `<div class="cvw${warn.length ? '' : ' ok'}">${w}</div>`).join('');
+  const sample = s => s.replace(/width\s*:\s*\{\{[^}]+\}\}%/g, 'width:60%').replace(/\{\{([^{}]+)\}\}/g, (m, n) => { const v = vars.find(x => x.n === n.trim()); return esc(v && v.ex ? v.ex : (v && v.t === 'bar' ? '60' : n.trim())); });
+  const pvHtml = fmt === 'html' || fmt === 'jsx' ? sample(html) : mdRender(sample(out.replace(/\{var\.([^{}]+)\}/g, '{{$1}}')));
+  $('#cvPv').srcdoc = `<!doctype html><meta charset="utf-8"><body style="margin:8px;font:14px/1.5 -apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">${pvHtml}</body>`;
+  return true;
+}
+$('#cvPlat').innerHTML = S.platforms.map((p, i) => `<option value="${i}">${esc(p.name || '(이름 없음)')}</option>`).join('');
+$('#cvPlat').value = S.platform;
+$('#cvGo').onclick = cvConvert;
+['#cvPlat', '#cvFmt', '#cvVar', '#cvCode'].forEach(id => $(id).onchange = () => { if ($('#cvIn').value.trim()) cvConvert(); });
+$('#cvCopy').onclick = () => $('#cvOut').value && copy($('#cvOut').value, '변환된 코드');
+$('#cvICopy').onclick = () => $('#cvInstr').value && copy($('#cvInstr').value, '지시문');
+$('#cvToGen').onclick = () => {
+  if (!CV.html && !cvConvert()) return;
+  const nm = $('#cvName').value.trim() || '!상태창', base = cmd() || mkCmd(PRESETS[0]);
+  const c = mkCmd({ name: nm, title: nm.replace(/^!/, ''), layout: 'list', vars: CV.vars.length ? CV.vars : [{ n: '', ex: '', d: '', t: 'text', opt: '' }] }, base);
+  c.custom = CV.html;
+  const at = S.cmds.findIndex(m => m.name === nm);
+  if (at >= 0) { S.cmds[at] = c; S.cur = at; } else { S.cmds.push(c); S.cur = S.cmds.length - 1; }
+  S.tab = { html: 'cmdHtml', jsx: 'cmdJsx', md: 'cmdMd', block: 'cmdMd' }[CV.fmt] || 'cmdHtml';
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast(`${nm} 명령어로 보냈어요`);
+};
 
 render();
 const openGuides = () => { if (location.hash === '#guides') { $('#guideBox').open = true; $('#guideBox').scrollIntoView(); } };
