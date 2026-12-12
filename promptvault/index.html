@@ -120,6 +120,8 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .del{background:transparent;color:var(--mute)}
 #delBtn{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-top:20px}
 .links a{color:var(--acc);word-break:break-all}
+.ch .h input{font-weight:600}
+.ch .mv{min-height:36px;width:36px;padding:0;background:transparent;color:var(--mute)}
 .pt{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
 .pt .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .pt .ph b{font-family:"Do Hyeon";font-weight:400;font-size:20px;color:var(--acc);flex:1}
@@ -191,7 +193,11 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <section class="sec"><h2>프롬프트</h2><div id="blocksA"></div><button id="copyAll">세계관 공통 + 압축본 함께 복사</button></section>
 <section class="sec"><h2>키워드북</h2><div id="kbList"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="kbAdd">+ 항목 추가</button><button id="kbCopy">전체 복사</button></div></section>
-<section class="sec"><h2>도입부 · 상태창</h2><div id="blocksB"></div></section>
+<section class="sec"><h2>도입부 · 챕터 <span class="cnt" id="chCount" style="font-family:inherit;font-size:14px"></span></h2>
+<p class="winfo">챕터(도입부)는 10개까지 저장할 수 있어요. 화살표로 순서를 바꿀 수 있어요.</p>
+<div id="chList"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="chAdd">+ 챕터 추가</button><button id="chCopyAll">전체 복사</button></div></section>
+<section class="sec"><h2>상태창 · 소개 페이지 코드</h2><div id="blocksB"></div></section>
 <section class="sec"><h2>메모</h2><div id="blocksC"></div></section>
 <button id="delBtn">이 캐릭터 삭제</button>
 <div id="lbox" class="hide" role="dialog" aria-label="크게 보기"><div class="lbin" id="lbin"></div><button id="lbClose">닫기</button></div>
@@ -227,7 +233,7 @@ const STAT=['구상','제작중','완료','업로드됨','보류'];
 const PLAT=['위프','팅글','포스타입','젤로','누아룸','매들랭','INK Chat','로판AI','케이브덕','둠칫','티팟'];
 const BLOCKS={
  blocksA:[['full','프롬프트 본문 (미압축)',0,0],['comp','압축본',3000,0]],
- blocksB:[['intro','도입부',0,0],['ui','상태창 코드 (HTML/JSX)',0,1],['introHtml','소개 페이지 (HTML/JSX)',0,1]],
+ blocksB:[['ui','상태창 코드 (HTML/JSX)',0,1],['introHtml','소개 페이지 (HTML/JSX)',0,1]],
  blocksC:[['memo','메모 · 수정 기록',0,0]],
  blocksD:[['about','소개글',0,0]]};
 const $=s=>document.querySelector(s);
@@ -238,7 +244,7 @@ let items={}, cur=null, W=null, wTimer=null, wLoadT=null, timer=null, pushT=null
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,meta}))}catch(e){}}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');if(o.items){meta=Object.assign({pend:{},gone:{},sha:{},mpend:{},mgone:{}},o.meta);return o.items}return o}catch(e){return {}}}
 function cfg(){try{const c=JSON.parse(localStorage.getItem(LC)||'null');return c&&c.tok?c:null}catch(e){return null}}
-function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',ui:'',memo:'',updated:Date.now()}}
+function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',ui:'',memo:'',updated:Date.now()}}
 
 function wid(n){let h=5381;for(const c of n.trim())h=((h<<5)+h+c.codePointAt(0))>>>0;return 'w'+h.toString(36)}
 function norm(x){return x.type==='world'?Object.assign({kb:[{k:'',t:''}],common:'',about:'',memo:'',media:[]},x):Object.assign(blank(),x)}
@@ -269,11 +275,11 @@ function renderList(){
  }
  $('#empty').textContent='아직 보관한 캐릭터가 없어요. ‘+ 새 캐릭터’로 첫 프롬프트를 넣어보세요.';
  const q=$('#q').value.trim().toLowerCase(), fs=$('#fStatus').value, fp=$('#fPlat').value;
- let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),x.full,x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
+ let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
  list.sort($('#fSort').value==='n'?(a,b)=>(a.name||'').localeCompare(b.name||'','ko'):(a,b)=>(b.updated||0)-(a.updated||0));
  $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}"><h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div>
  <div class="chips"><span class="chip st st-${esc(x.status)}">${esc(x.status)}</span>${(x.platforms||[]).map(p=>`<span class="chip pc">${esc(p)}${(x.ptags&&x.ptags[p]&&x.ptags[p].length)?' · 태그 '+x.ptags[p].length:''}</span>`).join('')}</div>
- <div class="meta">${x.tags?esc(x.tags)+' · ':''}키워드북 ${(x.kb||[]).filter(k=>k.t).length}개${(x.media||[]).length?` · 미디어 ${x.media.length}개`:''} · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
+ <div class="meta">${x.tags?esc(x.tags)+' · ':''}키워드북 ${(x.kb||[]).filter(k=>k.t).length}개 · 챕터 ${(x.chapters||[]).filter(c=>c.x).length||(x.intro?1:0)}개${(x.media||[]).length?` · 미디어 ${x.media.length}개`:''} · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
  $('#empty').classList.toggle('hide',arr.length>0);
 }
 ['#q','#fWorld','#fStatus','#fPlat','#fSort'].forEach(s=>$(s).addEventListener('input',renderList));
@@ -298,7 +304,7 @@ function openEdit(id){
  cur=JSON.parse(JSON.stringify(items[id]));if(!cur.kb||!cur.kb.length)cur.kb=[{k:'',t:''}];
  document.querySelectorAll('[data-k]').forEach(el=>{el.value=cur[el.dataset.k]??'';if(LIM[el.dataset.k]!==undefined)cnt(el.dataset.k)});
  document.querySelectorAll('#plats input').forEach(c=>c.checked=(cur.platforms||[]).includes(c.value));
- if(!cur.media)cur.media=[];if(!cur.ptags)cur.ptags={};renderPTags();renderKB();renderLinks();loadWorld();renderMedia('cm');document.querySelectorAll('.pv').forEach(b=>{b.classList.add('hide');b.querySelector('iframe').srcdoc=''});$('#delAsk').classList.add('hide');$('#saveState').textContent='';
+ if(!cur.media)cur.media=[];if(!cur.ptags)cur.ptags={};if(!cur.chapters||!cur.chapters.length)cur.chapters=[{t:cur.intro?'도입부 1':'',x:cur.intro||''}];renderCh();renderPTags();renderKB();renderLinks();loadWorld();renderMedia('cm');document.querySelectorAll('.pv').forEach(b=>{b.classList.add('hide');b.querySelector('iframe').srcdoc=''});$('#delAsk').classList.add('hide');$('#saveState').textContent='';
  $('#listView').classList.add('hide');$('#editView').classList.remove('hide');scrollTo(0,0);
 }
 function closeEdit(){flush();cur=null;W=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList()}
@@ -403,6 +409,29 @@ $('#ptags').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(b.hasAttribute('data-ptfill'))addTags(p,cur.tags||'');
  else if(b.hasAttribute('data-ptcopy'))copy((cur.ptags[p]||[]).map(t=>'#'+t.replace(/\s+/g,'')).join(' '),b);
 },true);
+/* 챕터(도입부) 최대 10개 */
+const CHMAX=10;
+function renderCh(){
+ const L=cur.chapters;
+ $('#chList').innerHTML=L.map((c,i)=>`<div class="kb ch" data-ci="${i}"><div class="h"><b>${i+1}</b><input data-cf="t" placeholder="챕터 제목 (예: 도입부1 · 신규 배정)" value="${esc(c.t)}"><button class="mv" data-cmv="-1" aria-label="위로" ${i?'':'disabled'}>↑</button><button class="mv" data-cmv="1" aria-label="아래로" ${i<L.length-1?'':'disabled'}>↓</button><button class="del" data-cdel aria-label="챕터 삭제">✕</button></div>
+ <div class="tb"><span class="cnt" data-cc="${i}"></span><span><label class="upsm">파일<input type="file" class="hide" data-cfile accept=".txt,.md,text/*"></label> <button data-ccopy>복사</button></span></div><textarea data-cf="x" rows="8">${esc(c.x)}</textarea></div>`).join('');
+ L.forEach((_,i)=>chCnt(i));
+ $('#chCount').textContent=`${L.length}/${CHMAX}`;$('#chAdd').disabled=L.length>=CHMAX;$('#chAdd').textContent=L.length>=CHMAX?'최대 10개까지예요':'+ 챕터 추가';
+}
+function chCnt(i){const c=cur.chapters[i],el=document.querySelector(`[data-cc="${i}"]`);if(el)el.textContent=`${len(c.x).toLocaleString()}자 · 공백제외 ${lenNS(c.x).toLocaleString()}`}
+function chSync(){cur.intro=(cur.chapters[0]&&cur.chapters[0].x)||''}
+const chl=$('#chList');
+chl.addEventListener('input',e=>{const t=e.target;if(!t.dataset.cf)return;e.stopPropagation();const i=+t.closest('.ch').dataset.ci;cur.chapters[i][t.dataset.cf]=t.value;if(t.dataset.cf==='x')chCnt(i);chSync();dirty()},true);
+chl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const i=+b.closest('.ch').dataset.ci,L=cur.chapters;
+ if(b.hasAttribute('data-ccopy'))return copy(L[i].x,b);
+ if(b.dataset.cmv){const j=i+ +b.dataset.cmv;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}
+ else if(b.hasAttribute('data-cdel')){if(b.dataset.sure!=='1'&&(L[i].x||L[i].t)){b.dataset.sure='1';b.textContent='삭제?';setTimeout(()=>{b.dataset.sure='';b.textContent='✕'},2500);return}L.splice(i,1);if(!L.length)L.push({t:'',x:''})}
+ else return;
+ chSync();renderCh();dirty();
+},true);
+chl.addEventListener('change',async e=>{const t=e.target;if(!t.hasAttribute('data-cfile')||!t.files[0])return;e.stopPropagation();const i=+t.closest('.ch').dataset.ci,c=cur.chapters[i],txt=await t.files[0].text();c.x=c.x?c.x+'\n\n'+txt:txt;if(!c.t)c.t=t.files[0].name.replace(/\.[^.]+$/,'');t.value='';chSync();renderCh();dirty()},true);
+$('#chAdd').addEventListener('click',()=>{if(cur.chapters.length>=CHMAX)return;cur.chapters.push({t:'',x:''});renderCh();dirty();document.querySelector('#chList .ch:last-child input').focus()});
+$('#chCopyAll').addEventListener('click',e=>copy(cur.chapters.filter(c=>c.x).map((c,i)=>`[${c.t||'챕터 '+(i+1)}]\n${c.x}`).join('\n\n'),e.target));
 /* world (shared across characters with the same 세계관) */
 function loadWorld(){
  if(wTimer){clearTimeout(wTimer);wTimer=null;saveWorld()}
