@@ -593,7 +593,7 @@ async function pushPending(){
   if(cur||W)st(Object.keys(meta.pend).length?'올리는 중…':'GitHub에 저장됨 ✓');
   if(left)pushT=setTimeout(pushPending,1500);
  }catch(e){
-  sync.textContent=e.status===401||e.status===403?'토큰 권한 오류 — 설정을 확인해 주세요':'GitHub 저장 실패 — 이 기기에는 저장됨 (잠시 후 재시도)';
+  sync.textContent=e.status===401?'토큰이 만료됐거나 틀렸어요 — GitHub 동기화 설정에서 다시 넣어 주세요':e.status===403?'토큰에 쓰기 권한이 없어요 (Contents: Read and write 필요)':'GitHub 저장 실패 ('+(e.status||'네트워크')+') — 이 기기에는 저장됨, 잠시 후 재시도';
   if(cur||W)st('이 기기에 저장됨 · GitHub 대기');
   pushT=setTimeout(pushPending,15000);
  }finally{busy=false}
@@ -618,7 +618,7 @@ async function pull(){
   for(const id of Object.keys(items)){if(!remoteIds.has(id)&&!meta.pend[id]){if(meta.sha[id]){delete items[id];delete meta.sha[id]}else meta.pend[id]=1}}
   lsSave();if(!cur&&!W)renderList();
   sync.textContent='GitHub에 동기화됨 ✓';pushPending();
- }catch(e){sync.textContent=e.status===401||e.status===403?'토큰 권한 오류 — 설정을 확인해 주세요':e.status?'GitHub 연결 오류 ('+e.status+')':'오프라인 — 이 기기에 저장 중'}
+ }catch(e){sync.textContent=e.status===401?'토큰이 만료됐거나 틀렸어요 — 다시 넣어 주세요':e.status===403?'토큰에 Contents 권한이 없어요 (Read and write 필요)':e.status?'GitHub 연결 오류 ('+e.status+')':'오프라인 — 이 기기에 저장 중'}
 }
 /* settings */
 {const c=cfg();if(c){$('#gOwner').value=c.owner;$('#gRepo').value=c.repo;$('#gTok').value=c.tok}}
@@ -631,6 +631,8 @@ $('#gSave').addEventListener('click',async()=>{
   if(!r.ok){$('#gMsg').textContent=r.status===404?'저장소를 찾을 수 없어요. 이름과 토큰의 저장소 접근 범위를 확인해 주세요.':'연결 실패 ('+r.status+'). 토큰을 확인해 주세요.';return}
   const j=await r.json();
   if(!j.private){$('#gMsg').textContent='이 저장소는 공개 상태예요. 프롬프트가 노출될 수 있어 연결하지 않았어요. Private 저장소를 써 주세요.';return}
+  const t=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/README.md`,{cache:'no-store',headers:{Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json'}});
+  if(t.status===403||t.status===401){$('#gMsg').textContent='토큰에 Contents 권한이 없어요. 토큰 설정에서 Repository permissions → Contents를 ‘Read and write’로 바꿔 주세요. (토큰 값은 그대로라 다시 넣을 필요 없어요)';return}
   if(j.permissions&&!j.permissions.push){$('#gMsg').textContent='토큰에 쓰기 권한이 없어요. Contents — Read and write로 다시 발급해 주세요.';return}
   try{localStorage.setItem(LC,JSON.stringify(c))}catch(e){$('#gMsg').textContent='이 브라우저에 설정을 저장할 수 없어요.';return}
   $('#gMsg').textContent='연결됐어요. 지금 내용을 동기화합니다.';
