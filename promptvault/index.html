@@ -51,13 +51,17 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 .st-완료{background:#2e7d5b;color:#fff}
 .st-보류{background:var(--line)}
 .card .meta{margin-top:10px;font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-top:16px}
+.tabs button{flex:1;background:var(--card);border:1px solid var(--line)}
+.tabs button[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
 .upbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px dashed var(--acc);color:var(--acc);font-weight:600;cursor:pointer;margin:0}
 .upsm{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:var(--soft);font-size:14px;font-weight:600;cursor:pointer;margin:0;color:var(--ink)}
 </style>
 <main class="wrap" id="listView">
+<div class="tabs" id="tabs"><button data-tab="c" aria-pressed="true">캐릭터</button><button data-tab="w" aria-pressed="false">세계관</button></div>
 <div class="bar"><input id="q" type="search" placeholder="이름·세계관·태그·본문 검색"><button id="newBtn">+ 새 캐릭터</button></div>
-<div class="filters">
+<div class="filters" id="filters">
 <select id="fWorld"><option value="">모든 세계관</option></select>
 <select id="fStatus"><option value="">모든 상태</option></select>
 <select id="fPlat"><option value="">모든 플랫폼</option></select>
@@ -65,7 +69,7 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 </div>
 <div class="grid" id="grid"></div>
 <p class="empty hide" id="empty">아직 보관한 캐릭터가 없어요. ‘+ 새 캐릭터’로 첫 프롬프트를 넣어보세요.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin:-20px 0 24px"><label for="bulk" class="upbtn">파일로 새 캐릭터 만들기 (.txt · .md · .json)</label><input id="bulk" type="file" accept=".txt,.md,.json,text/plain" multiple class="hide"></div>
+<div id="bulkRow" style="display:flex;gap:8px;flex-wrap:wrap;margin:-20px 0 24px"><label for="bulk" class="upbtn">파일로 새 캐릭터 만들기 (.txt · .md · .json)</label><input id="bulk" type="file" accept=".txt,.md,.json,text/plain" multiple class="hide"></div>
 <details id="gh" style="margin:0 0 16px;font-size:14px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">GitHub 동기화 설정</summary>
 <div class="sec" style="margin-top:6px">
 <p style="margin-top:0">프롬프트는 이 사이트(공개)가 아니라 <b>비공개 저장소</b>에 캐릭터마다 파일 하나씩 저장돼요. 토큰은 이 기기 브라우저에만 남고, 다른 기기에서는 한 번 더 입력하면 같은 내용이 보여요.</p>
@@ -115,16 +119,17 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .del{background:transparent;color:var(--mute)}
 #delBtn{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-top:20px}
 .links a{color:var(--acc);word-break:break-all}
+.wchar{display:block;width:100%;text-align:left;margin-bottom:6px;background:var(--soft);font-weight:400}
 .winfo{margin:0 0 10px;font-size:14px;color:var(--mute)}
 .winfo b{color:var(--acc)}
 </style>
 <main id="editView" class="hide">
-<div class="top"><div class="wrap"><button id="backBtn">← 목록</button><span class="sp" id="saveState"></span></div></div>
+<div class="top"><div class="wrap"><button id="backBtn">← 목록</button><span class="sp" id="saveState"></span><button id="saveBtn" style="background:var(--acc);color:#fff">저장</button></div></div>
 <div class="wrap" id="form">
 <section class="sec"><h2>기본 정보</h2>
 <div class="row">
 <div class="fld"><label for="e_name">캐릭터 이름</label><input id="e_name" data-k="name"></div>
-<div class="fld"><label for="e_world">세계관</label><input id="e_world" data-k="world" list="worlds"></div>
+<div class="fld"><label for="e_world">세계관</label><input id="e_world" data-k="world" list="worlds" placeholder="이름 입력 또는 아래에서 불러오기"><select id="worldPick" style="margin-top:6px" aria-label="저장된 세계관 불러오기"></select></div>
 </div>
 <div class="row">
 <div class="fld"><label for="e_status">상태</label><select id="e_status" data-k="status"></select></div>
@@ -155,6 +160,19 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <div id="delAsk" class="sec hide"><p style="margin:0 0 10px">정말 삭제할까요? 되돌릴 수 없어요.</p><div style="display:flex;gap:8px"><button id="delYes" style="background:var(--acc);color:#fff">삭제</button><button id="delNo">취소</button></div></div>
 </div>
 </main>
+<main id="worldView" class="hide" style="padding-bottom:80px">
+<div class="top"><div class="wrap"><button id="wBack">← 목록</button><span class="sp" id="wvState"></span><button id="wSave" style="background:var(--acc);color:#fff">저장</button></div></div>
+<div class="wrap">
+<section class="sec"><h2>세계관 정보</h2>
+<div class="fld"><label for="wv_name">세계관 이름</label><input id="wv_name"></div>
+<p class="winfo" style="margin-top:-4px">이름을 바꾸면 이 세계관을 쓰는 캐릭터들의 세계관 이름도 같이 바뀌어요.</p>
+<div class="fld"><label for="wv_memo">설정 메모</label><textarea id="wv_memo" rows="4"></textarea></div>
+</section>
+<section class="sec" id="wvSlot"><h2>공통 프롬프트 · 키워드북</h2></section>
+<section class="sec"><h2>이 세계관 캐릭터</h2><div id="wvChars"></div><button id="wvNewChar" style="margin-top:10px">+ 이 세계관으로 새 캐릭터</button></section>
+<button id="wDel" style="background:transparent;color:var(--acc);border:1px solid var(--acc);margin-top:20px">이 세계관 삭제</button>
+<div id="wDelAsk" class="sec hide"><p style="margin:0 0 10px">세계관 공통 프롬프트와 키워드북이 지워져요. 캐릭터들은 그대로 남아요. 삭제할까요?</p><div style="display:flex;gap:8px"><button id="wDelYes" style="background:var(--acc);color:#fff">삭제</button><button id="wDelNo">취소</button></div></div>
+</div></main>
 <datalist id="worlds"></datalist>
 
 <script>
@@ -178,6 +196,9 @@ function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36
 function wid(n){let h=5381;for(const c of n.trim())h=((h<<5)+h+c.codePointAt(0))>>>0;return 'w'+h.toString(36)}
 function norm(x){return x.type==='world'?Object.assign({kb:[{k:'',t:''}],common:''},x):Object.assign(blank(),x)}
 const chars=()=>Object.values(items).filter(x=>x.type!=='world');
+const worldItems=()=>Object.values(items).filter(x=>x.type==='world');
+const findWorld=n=>{n=(n||'').trim();return n?(items[wid(n)]&&items[wid(n)].type==='world'&&items[wid(n)].name.trim()===n?items[wid(n)]:worldItems().find(w=>(w.name||'').trim()===n)):null};
+let tab='c';
 /* list */
 $('#fStatus').innerHTML+=STAT.map(s=>`<option>${s}</option>`).join('');
 $('#fPlat').innerHTML+=PLAT.map(s=>`<option>${s}</option>`).join('');
@@ -190,6 +211,16 @@ function renderList(){
  $('#worlds').innerHTML=worlds.map(w=>`<option value="${esc(w)}">`).join('');
  const up=arr.filter(x=>x.status==='업로드됨').length;
  $('#stats').innerHTML=`<div><b>${arr.length}</b><span>캐릭터</span></div><div><b>${worlds.length}</b><span>세계관</span></div><div><b>${up}</b><span>업로드됨</span></div>`;
+ $('#worldPick').innerHTML='<option value="">저장된 세계관 불러오기…</option>'+worldItems().map(w=>w.name).sort().map(w=>`<option>${esc(w)}</option>`).join('');
+ $('#filters').classList.toggle('hide',tab==='w');$('#newBtn').textContent=tab==='w'?'+ 새 세계관':'+ 새 캐릭터';$('#bulkRow').classList.toggle('hide',tab==='w');
+ if(tab==='w'){
+  const q=$('#q').value.trim().toLowerCase();
+  const ws=worldItems().filter(w=>!q||[w.name,w.common,w.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  $('#grid').innerHTML=ws.map(w=>{const n=arr.filter(x=>(x.world||'').trim()===(w.name||'').trim()).length;return `<button class="card" data-wid="${esc(w.id)}"><h3>${esc(w.name||'이름 없음')}</h3><div class="w">캐릭터 ${n}명</div><div class="meta">공통 프롬프트 ${len(w.common).toLocaleString()}자 · 키워드북 ${(w.kb||[]).filter(k=>k.t).length}개 · ${new Date(w.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
+  $('#empty').textContent='아직 저장한 세계관이 없어요. ‘+ 새 세계관’으로 만들어 두면 캐릭터에서 불러올 수 있어요.';
+  $('#empty').classList.toggle('hide',worldItems().length>0);return;
+ }
+ $('#empty').textContent='아직 보관한 캐릭터가 없어요. ‘+ 새 캐릭터’로 첫 프롬프트를 넣어보세요.';
  const q=$('#q').value.trim().toLowerCase(), fs=$('#fStatus').value, fp=$('#fPlat').value;
  let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,x.full,x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
  list.sort($('#fSort').value==='n'?(a,b)=>(a.name||'').localeCompare(b.name||'','ko'):(a,b)=>(b.updated||0)-(a.updated||0));
@@ -199,8 +230,9 @@ function renderList(){
  $('#empty').classList.toggle('hide',arr.length>0);
 }
 ['#q','#fWorld','#fStatus','#fPlat','#fSort'].forEach(s=>$(s).addEventListener('input',renderList));
-$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openEdit(c.dataset.id)});
-$('#newBtn').addEventListener('click',()=>{const x=blank();items[x.id]=x;openEdit(x.id);save(true)});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(c.dataset.wid)openWorld(c.dataset.wid);else openEdit(c.dataset.id)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
+$('#newBtn').addEventListener('click',()=>{if(tab==='w'){const w={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'world',name:'',common:'',memo:'',kb:[{k:'',t:''}],updated:Date.now()};items[w.id]=w;openWorld(w.id);$('#wv_name').focus();return}const x=blank();items[x.id]=x;openEdit(x.id);save(true)});
 
 /* editor */
 function blockHTML([k,t,lim,code]){return `<div class="fld"><div class="tb"><label for="e_${k}" style="margin:0">${t}</label><span><span class="cnt" id="c_${k}"></span> <label class="upsm">파일<input type="file" class="hide" data-file="${k}" accept=".txt,.md,.html,.jsx,.js,.css,text/*"></label> <button data-copy="${k}">복사</button></span></div><textarea id="e_${k}" data-k="${k}" rows="${k==='full'?14:k==='comp'||k==='ui'?10:6}"${code?' class="code" spellcheck="false"':''}></textarea></div>`}
@@ -222,7 +254,7 @@ function openEdit(id){
  renderKB();renderLinks();loadWorld();$('#delAsk').classList.add('hide');$('#saveState').textContent='';
  $('#listView').classList.add('hide');$('#editView').classList.remove('hide');scrollTo(0,0);
 }
-function closeEdit(){flush();cur=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList()}
+function closeEdit(){flush();cur=null;W=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList()}
 $('#backBtn').addEventListener('click',closeEdit);
 function dirty(){cur.updated=Date.now();$('#saveState').textContent='저장 대기…';clearTimeout(timer);timer=setTimeout(()=>save(),800)}
 function flush(){if(timer){clearTimeout(timer);timer=null;save()}if(wTimer){clearTimeout(wTimer);wTimer=null;saveWorld()}}
@@ -239,8 +271,8 @@ function loadWorld(){
  if(wTimer){clearTimeout(wTimer);wTimer=null;saveWorld()}
  const name=(cur.world||'').trim();
  if(!name){W=null;$('#wBody').classList.add('hide');$('#wInfo').textContent='기본 정보에 세계관 이름을 넣으면, 같은 세계관의 공통 프롬프트·키워드북을 불러와 함께 적용해요.';return}
- const id=wid(name),ex=items[id];
- W=ex?JSON.parse(JSON.stringify(ex)):{id,type:'world',name,common:'',kb:[{k:'',t:''}],updated:0};
+ const ex=findWorld(name);
+ W=ex?JSON.parse(JSON.stringify(ex)):{id:wid(name),type:'world',name,common:'',memo:'',kb:[{k:'',t:''}],updated:0};
  if(!W.kb||!W.kb.length)W.kb=[{k:'',t:''}];
  if(!W.common&&cur.common)W.common=cur.common;
  const n=chars().filter(x=>x.id!==cur.id&&(x.world||'').trim()===name).length;
@@ -254,21 +286,58 @@ function renderWKB(){
  W.kb.forEach((_,i)=>wkbCnt(i));
 }
 function wkbCnt(i){const b=W.kb[i],el=document.querySelector(`[data-wkc="${i}"]`);if(!el)return;const kw=b.k.split(',').map(s=>s.trim()).filter(Boolean).length;el.textContent=`${len(b.t)}자 · 공백제외 ${lenNS(b.t)} / 300 · 키워드 ${kw}/5`;el.classList.toggle('over',len(b.t)>300||kw>5)}
-function wDirty(){W.updated=Date.now();$('#saveState').textContent='저장 대기…';clearTimeout(wTimer);wTimer=setTimeout(saveWorld,800)}
+function st(t){$('#saveState').textContent=t;$('#wvState').textContent=t}
+function wDirty(){W.updated=Date.now();st('저장 대기…');clearTimeout(wTimer);wTimer=setTimeout(saveWorld,800)}
 function saveWorld(){
- wTimer=null;if(!W)return;items[W.id]=JSON.parse(JSON.stringify(W));meta.pend[W.id]=1;delete meta.gone[W.id];lsSave();
- if(!cfg()){$('#saveState').textContent='이 기기에 저장됨';return}
- $('#saveState').textContent='이 기기에 저장됨 · GitHub 올리는 중…';clearTimeout(pushT);pushT=setTimeout(pushPending,2500);
+ wTimer=null;if(!W)return;
+ const old=items[W.id]&&items[W.id].name,nw=(W.name||'').trim();
+ if(old&&nw&&old.trim()!==nw){for(const c of chars())if((c.world||'').trim()===old.trim()){c.world=nw;c.updated=Date.now();meta.pend[c.id]=1}}
+ items[W.id]=JSON.parse(JSON.stringify(W));meta.pend[W.id]=1;delete meta.gone[W.id];lsSave();
+ if(!cfg()){st('이 기기에 저장됨');return}
+ st('이 기기에 저장됨 · GitHub 올리는 중…');clearTimeout(pushT);pushT=setTimeout(pushPending,2500);
 }
 $('#e_world').addEventListener('input',()=>{clearTimeout(wLoadT);wLoadT=setTimeout(loadWorld,500)});
 $('#wkbAdd').addEventListener('click',()=>{if(!W)return;W.kb.push({k:'',t:''});renderWKB();wDirty();document.querySelector('#wkbList .kb:last-child input').focus()});
 $('#wkbCopy').addEventListener('click',e=>W&&copy(W.kb.filter(b=>b.t).map((b,i)=>`[${i+1}] 키워드: ${b.k}\n${b.t}`).join('\n\n'),e.target));
 $('#copyAll').addEventListener('click',e=>copy([W&&W.common,cur.comp].filter(Boolean).join('\n\n'),e.target));
+const wb=$('#wBody');
+wb.addEventListener('input',e=>{const t=e.target;if(!W)return;
+ if(t.dataset.w){W[t.dataset.w]=t.value;wcnt();wDirty()}
+ else if(t.dataset.wkb){const i=+t.closest('.kb').dataset.wi;W.kb[i][t.dataset.wkb]=t.value;wkbCnt(i);wDirty()}
+ e.stopPropagation()});
+wb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!W)return;
+ if(b.dataset.wcopy)copy(W[b.dataset.wcopy],b);
+ else if(b.dataset.wkcopy!==undefined)copy(W.kb[+b.dataset.wkcopy].t,b);
+ else if(b.dataset.wkdel!==undefined){W.kb.splice(+b.dataset.wkdel,1);if(!W.kb.length)W.kb.push({k:'',t:''});renderWKB();wDirty()}
+ else return;e.stopPropagation()});
+wb.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.wfile||!t.files[0]||!W)return;e.stopPropagation();const txt=await t.files[0].text(),ta=$('#w_common');ta.value=ta.value?ta.value+'\n\n'+txt:txt;W.common=ta.value;wcnt();t.value='';wDirty()});
+$('#worldPick').addEventListener('change',e=>{const v=e.target.value;if(!v||!cur)return;$('#e_world').value=v;cur.world=v;dirty();loadWorld();e.target.value=''});
+$('#saveBtn').addEventListener('click',()=>{if(timer){clearTimeout(timer);timer=null}save();if(wTimer){clearTimeout(wTimer);saveWorld()}if(cfg())pushPending();else st('이 기기에 저장됨 ✓')});
+/* world editor */
+function openWorld(id){
+ W=JSON.parse(JSON.stringify(items[id]));if(!W.kb||!W.kb.length)W.kb=[{k:'',t:''}];
+ $('#wv_name').value=W.name||'';$('#wv_memo').value=W.memo||'';$('#w_common').value=W.common||'';wcnt();renderWKB();
+ $('#wvSlot').appendChild(wb);wb.classList.remove('hide');renderWvChars();
+ $('#wDelAsk').classList.add('hide');st('');
+ $('#listView').classList.add('hide');$('#worldView').classList.remove('hide');scrollTo(0,0);
+}
+function renderWvChars(){const n=(W.name||'').trim();const cs=chars().filter(c=>n&&(c.world||'').trim()===n);
+ $('#wvChars').innerHTML=cs.length?cs.map(c=>`<button class="wchar" data-id="${esc(c.id)}">${esc(c.name||'이름 없음')} · ${esc(c.status)}</button>`).join(''):'<p class="winfo">아직 이 세계관을 쓰는 캐릭터가 없어요.</p>'}
+function closeWorld(){if(wTimer){clearTimeout(wTimer);saveWorld()}if(!(W.name||'').trim()&&!W.common&&!(W.kb||[]).some(k=>k.t)){delete items[W.id];delete meta.pend[W.id];lsSave()}
+ $('#wSec').appendChild(wb);W=null;$('#worldView').classList.add('hide');$('#listView').classList.remove('hide');renderList()}
+$('#wBack').addEventListener('click',closeWorld);
+$('#wSave').addEventListener('click',()=>{if(wTimer)clearTimeout(wTimer);saveWorld();if(cfg())pushPending();else st('이 기기에 저장됨 ✓')});
+$('#wv_name').addEventListener('input',e=>{W.name=e.target.value;wDirty()});
+$('#wv_name').addEventListener('change',renderWvChars);
+$('#wv_memo').addEventListener('input',e=>{W.memo=e.target.value;wDirty()});
+$('#wvChars').addEventListener('click',e=>{const b=e.target.closest('.wchar');if(!b)return;const id=b.dataset.id;closeWorld();openEdit(id)});
+$('#wvNewChar').addEventListener('click',()=>{const n=(W.name||'').trim();if(!n){$('#wv_name').focus();return}closeWorld();const x=blank();x.world=n;items[x.id]=x;openEdit(x.id);save(true)});
+$('#wDel').addEventListener('click',()=>$('#wDelAsk').classList.remove('hide'));
+$('#wDelNo').addEventListener('click',()=>$('#wDelAsk').classList.add('hide'));
+$('#wDelYes').addEventListener('click',()=>{const id=W.id;clearTimeout(wTimer);wTimer=null;delete items[id];delete meta.pend[id];meta.gone[id]=1;lsSave();$('#wSec').appendChild(wb);W=null;$('#worldView').classList.add('hide');$('#listView').classList.remove('hide');renderList();if(cfg())pushPending()});
 $('#form').addEventListener('input',e=>{
  const t=e.target;if(!cur)return;
  if(t.dataset.k){cur[t.dataset.k]=t.value;if(LIM[t.dataset.k]!==undefined)cnt(t.dataset.k);if(t.dataset.k==='links')renderLinks()}
- else if(t.dataset.w&&W){W[t.dataset.w]=t.value;wcnt();wDirty();return}
- else if(t.dataset.wkb&&W){const i=+t.closest('.kb').dataset.wi;W.kb[i][t.dataset.wkb]=t.value;wkbCnt(i);wDirty();return}
  else if(t.dataset.kb){const i=+t.closest('.kb').dataset.i;cur.kb[i][t.dataset.kb]=t.value;kbCnt(i)}
  else if(t.closest('#plats')){cur.platforms=[...document.querySelectorAll('#plats input:checked')].map(c=>c.value)}
  else return;
@@ -278,9 +347,7 @@ async function copy(text,btn){try{await navigator.clipboard.writeText(text||'');
 $('#form').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!cur)return;
  if(b.dataset.copy)copy(cur[b.dataset.copy],b);
- else if(b.dataset.wcopy&&W)copy(W[b.dataset.wcopy],b);
- else if(b.dataset.wkcopy!==undefined&&W)copy(W.kb[+b.dataset.wkcopy].t,b);
- else if(b.dataset.wkdel!==undefined&&W){W.kb.splice(+b.dataset.wkdel,1);if(!W.kb.length)W.kb.push({k:'',t:''});renderWKB();wDirty()}
+
  else if(b.dataset.kcopy!==undefined)copy(cur.kb[+b.dataset.kcopy].t,b);
  else if(b.dataset.kdel!==undefined){cur.kb.splice(+b.dataset.kdel,1);if(!cur.kb.length)cur.kb.push({k:'',t:''});renderKB();dirty()}
 });
@@ -288,9 +355,9 @@ $('#kbAdd').addEventListener('click',()=>{cur.kb.push({k:'',t:''});renderKB();di
 $('#kbCopy').addEventListener('click',e=>copy(cur.kb.filter(b=>b.t).map((b,i)=>`[${i+1}] 키워드: ${b.k}\n${b.t}`).join('\n\n'),e.target));
 $('#delBtn').addEventListener('click',()=>$('#delAsk').classList.remove('hide'));
 $('#delNo').addEventListener('click',()=>$('#delAsk').classList.add('hide'));
-$('#delYes').addEventListener('click',()=>{const id=cur.id;clearTimeout(timer);timer=null;delete items[id];delete meta.pend[id];meta.gone[id]=1;lsSave();cur=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList();if(cfg())pushPending()});
+$('#delYes').addEventListener('click',()=>{const id=cur.id;clearTimeout(timer);timer=null;delete items[id];delete meta.pend[id];meta.gone[id]=1;lsSave();cur=null;W=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList();if(cfg())pushPending()});
 $('#form').addEventListener('change',async e=>{
- const t=e.target;if(t.dataset.wfile&&t.files[0]&&W){const txt=await t.files[0].text(),ta=$('#w_common');ta.value=ta.value?ta.value+'\n\n'+txt:txt;W.common=ta.value;wcnt();t.value='';wDirty();return}
+ const t=e.target;if(t.dataset.wfile)return;
  if(!t.dataset.file||!t.files[0]||!cur)return;
  const k=t.dataset.file,txt=await t.files[0].text(),ta=$('#e_'+k);
  ta.value=ta.value?ta.value+'\n\n'+txt:txt;cur[k]=ta.value;cnt(k);t.value='';dirty();
@@ -343,11 +410,11 @@ async function pushPending(){
   }
   const left=Object.keys(meta.pend).length;
   sync.textContent=left?'올리는 중…':'GitHub에 동기화됨 ✓';
-  if(cur)$('#saveState').textContent=meta.pend[cur.id]?'올리는 중…':'GitHub에 저장됨 ✓';
+  if(cur||W)st(Object.keys(meta.pend).length?'올리는 중…':'GitHub에 저장됨 ✓');
   if(left)pushT=setTimeout(pushPending,1500);
  }catch(e){
   sync.textContent=e.status===401||e.status===403?'토큰 권한 오류 — 설정을 확인해 주세요':'GitHub 저장 실패 — 이 기기에는 저장됨 (잠시 후 재시도)';
-  if(cur)$('#saveState').textContent='이 기기에 저장됨 · GitHub 대기';
+  if(cur||W)st('이 기기에 저장됨 · GitHub 대기');
   pushT=setTimeout(pushPending,15000);
  }finally{busy=false}
 }
@@ -365,11 +432,11 @@ async function pull(){
    const loc=items[id];
    if(meta.pend[id]&&loc&&(loc.updated||0)>(x.updated||0)){meta.sha[id]=sha;continue}
    if(cur&&cur.id===id&&timer)continue;
-   if(W&&W.id===id&&wTimer)continue;
+   if(W&&W.id===id)continue;
    items[id]=Object.assign(norm(x),{id});meta.sha[id]=sha;delete meta.pend[id];
   }
   for(const id of Object.keys(items)){if(!remoteIds.has(id)&&!meta.pend[id]){if(meta.sha[id]){delete items[id];delete meta.sha[id]}else meta.pend[id]=1}}
-  lsSave();if(!cur)renderList();
+  lsSave();if(!cur&&!W)renderList();
   sync.textContent='GitHub에 동기화됨 ✓';pushPending();
  }catch(e){sync.textContent=e.status===401||e.status===403?'토큰 권한 오류 — 설정을 확인해 주세요':e.status?'GitHub 연결 오류 ('+e.status+')':'오프라인 — 이 기기에 저장 중'}
 }
@@ -392,7 +459,7 @@ $('#gSave').addEventListener('click',async()=>{
 });
 $('#gSync').addEventListener('click',()=>{if(!cfg()){$('#gMsg').textContent='먼저 연결해 주세요.';return}pull()});
 $('#gOff').addEventListener('click',()=>{try{localStorage.removeItem(LC)}catch(e){}$('#gTok').value='';$('#gMsg').textContent='이 기기에서 토큰을 지웠어요. 보관함 내용은 이 기기에 남아 있어요.';sync.textContent='이 기기에만 저장 중'});
-addEventListener('visibilitychange',()=>{if(document.hidden){flush();pushPending()}else if(!cur)pull()});
+addEventListener('visibilitychange',()=>{if(document.hidden){flush();pushPending()}else if(!cur&&!W)pull()});
 
 items=lsLoad();renderList();
 if(cfg())pull();else{sync.textContent='이 기기에만 저장 중 · 아래 ‘GitHub 동기화 설정’에서 연결';}
