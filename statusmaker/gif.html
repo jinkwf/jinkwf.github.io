@@ -54,6 +54,12 @@ button.on{background:#eef1ff;border-color:var(--ac);color:var(--ac);font-weight:
 .fr.dragover{border-left:4px solid var(--bad)}
 .texts .t{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px}
 .texts .t.act{border-color:var(--ac)}
+.texts .t select{max-width:100%}
+.texts .fx{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:4px;font-size:12px;color:var(--sub)}
+.texts .fx label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.texts .fx input[type=number]{width:46px!important;padding:3px 4px!important}
+.texts select[data-k=weight]{width:auto!important}
+.texts select[data-k=preset]{margin-top:5px;background:#f7f8ff}
 .res img{max-width:100%;border-radius:8px;border:1px solid var(--line);background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/12px 12px}
 .bar{height:8px;background:#eef0f3;border-radius:4px;overflow:hidden;margin:6px 0}
 .bar i{display:block;height:100%;background:var(--ac);width:0}
@@ -397,18 +403,29 @@ $('#vExtract').onclick = async () => {
 };
 
 /* ================= 그리기 (한 프레임 → 캔버스) ================= */
+function fontStack(t) { const f = FONT_BY[t.font]; return `"${f ? f.f : 'Pretendard'}",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`; }
+function tWeight(t) { return t.weight || (t.bold ? 800 : 500); }
 function drawTexts(g, i, ox, oy, sx, sy, cw, ch) {
   for (const t of texts) {
     if (!t.text || i + 1 < t.from || i + 1 > t.to) continue;
-    const fs = t.size * sx;
-    g.font = `${t.bold ? 800 : 500} ${fs}px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
+    const fs = t.size * sx, sp = (t.spacing || 0) * sx;
+    g.save();
+    g.font = `${t.italic ? 'italic ' : ''}${tWeight(t)} ${fs}px ${fontStack(t)}`;
+    if ('letterSpacing' in g) g.letterSpacing = sp + 'px';
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    const lines = t.text.split('\n'), lh = fs * 1.2;
-    const cx = ox + t.x * cw, cy = oy + t.y * ch - (lines.length - 1) * lh / 2;
+    const lines = t.text.split('\n'), lh = fs * (t.lineH || 1.2);
+    const cx = ox + t.x * cw + sp / 2, cy = oy + t.y * ch - (lines.length - 1) * lh / 2;
+    let fill = t.color;
+    if (t.grad) { const gr = g.createLinearGradient(0, cy - fs * .55, 0, cy + (lines.length - 1) * lh + fs * .55); gr.addColorStop(0, t.color); gr.addColorStop(1, t.color2 || t.color); fill = gr; }
+    const sh = t.shBlur > 0 || t.shY > 0;
+    const setSh = on => { g.shadowColor = on ? t.shColor : 'transparent'; g.shadowBlur = on ? (t.shBlur || 0) * sx : 0; g.shadowOffsetX = 0; g.shadowOffsetY = on ? (t.shY || 0) * sx : 0; };
     lines.forEach((ln, k) => {
-      if (t.strokeW > 0) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(ln, cx, cy + k * lh); }
-      g.fillStyle = t.color; g.fillText(ln, cx, cy + k * lh);
+      const y = cy + k * lh;
+      if (sh) { setSh(true); if (t.strokeW > 0) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(ln, cx, y); } else { g.fillStyle = fill; g.fillText(ln, cx, y); } setSh(false); }
+      if (t.strokeW > 0 && !sh) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(ln, cx, y); }
+      g.fillStyle = fill; g.fillText(ln, cx, y);
     });
+    g.restore();
   }
 }
 // 결과용: 자른 영역을 outW×outH로
@@ -686,30 +703,132 @@ $('#applySel').onclick = () => { pushUndo(); const d = Math.max(20, +$('#selDela
 $('#applyAll').onclick = () => { pushUndo(); const d = Math.max(20, +$('#allDelay').value || 100); frames.forEach(f => f.delay = d); renderTimeline(); drawStage(); };
 
 /* ================= 글자 ================= */
+/* 폰트 목록: Google Fonts(한글) + Pretendard(jsDelivr). 쓸 때만 불러와요. */
+const FONTS = [
+  { k: 'pretendard', f: 'Pretendard', n: '프리텐다드', g: '고딕', w: [300, 400, 500, 600, 700, 800, 900], css: 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css', fam: 'Pretendard Variable' },
+  { k: 'notosans', f: 'Noto Sans KR', n: '본고딕 (Noto Sans)', g: '고딕', w: [100, 300, 400, 500, 700, 900] },
+  { k: 'gothica1', f: 'Gothic A1', n: '고딕 A1', g: '고딕', w: [300, 400, 500, 700, 800, 900] },
+  { k: 'nanumgothic', f: 'Nanum Gothic', n: '나눔고딕', g: '고딕', w: [400, 700, 800] },
+  { k: 'ibmplex', f: 'IBM Plex Sans KR', n: 'IBM Plex 고딕', g: '고딕', w: [300, 400, 500, 700] },
+  { k: 'gowundodum', f: 'Gowun Dodum', n: '고운돋움', g: '고딕', w: [400] },
+  { k: 'notoserif', f: 'Noto Serif KR', n: '본명조 (Noto Serif)', g: '명조', w: [300, 400, 500, 700, 900] },
+  { k: 'nanummyeongjo', f: 'Nanum Myeongjo', n: '나눔명조', g: '명조', w: [400, 700, 800] },
+  { k: 'gowunbatang', f: 'Gowun Batang', n: '고운바탕', g: '명조', w: [400, 700] },
+  { k: 'hahmlet', f: 'Hahmlet', n: '함렛', g: '명조', w: [300, 400, 500, 700, 900] },
+  { k: 'songmyung', f: 'Song Myung', n: '송명', g: '명조', w: [400] },
+  { k: 'diphylleia', f: 'Diphylleia', n: '디필레이아', g: '명조', w: [400] },
+  { k: 'blackhan', f: 'Black Han Sans', n: '검은고딕', g: '제목·굵은', w: [400] },
+  { k: 'dohyeon', f: 'Do Hyeon', n: '도현', g: '제목·굵은', w: [400] },
+  { k: 'jua', f: 'Jua', n: '주아', g: '제목·굵은', w: [400] },
+  { k: 'bagel', f: 'Bagel Fat One', n: '베이글', g: '제목·굵은', w: [400] },
+  { k: 'gugi', f: 'Gugi', n: '구기', g: '제목·굵은', w: [400] },
+  { k: 'orbit', f: 'Orbit', n: '오르빗 (SF)', g: '제목·굵은', w: [400] },
+  { k: 'moirai', f: 'Moirai One', n: '모이라이', g: '제목·굵은', w: [400] },
+  { k: 'eastsea', f: 'East Sea Dokdo', n: '동해독도 (붓)', g: '붓·손글씨', w: [400] },
+  { k: 'dokdo', f: 'Dokdo', n: '독도 (붓)', g: '붓·손글씨', w: [400] },
+  { k: 'brush', f: 'Nanum Brush Script', n: '나눔손글씨 붓', g: '붓·손글씨', w: [400] },
+  { k: 'yeonsung', f: 'Yeon Sung', n: '연성', g: '붓·손글씨', w: [400] },
+  { k: 'pen', f: 'Nanum Pen Script', n: '나눔손글씨 펜', g: '붓·손글씨', w: [400] },
+  { k: 'gaegu', f: 'Gaegu', n: '개구', g: '붓·손글씨', w: [300, 400, 700] },
+  { k: 'himelody', f: 'Hi Melody', n: '하이멜로디', g: '붓·손글씨', w: [400] },
+  { k: 'gamja', f: 'Gamja Flower', n: '감자꽃', g: '붓·손글씨', w: [400] },
+  { k: 'poorstory', f: 'Poor Story', n: '푸어스토리', g: '붓·손글씨', w: [400] },
+  { k: 'singleday', f: 'Single Day', n: '싱글데이', g: '장식', w: [400] },
+  { k: 'cute', f: 'Cute Font', n: '귀여운', g: '장식', w: [400] },
+  { k: 'stylish', f: 'Stylish', n: '스타일리시', g: '장식', w: [400] },
+  { k: 'grandiflora', f: 'Grandiflora One', n: '그랜디플로라', g: '장식', w: [400] },
+  { k: 'kirang', f: 'Kirang Haerang', n: '기랑해랑', g: '장식', w: [400] },
+  { k: 'bwpicture', f: 'Black And White Picture', n: '흑백사진 (낡은)', g: '장식', w: [400] },
+];
+FONTS.forEach(x => { if (x.fam) x.f = x.fam; });
+const FONT_BY = Object.fromEntries(FONTS.map(x => [x.k, x]));
+const fontLinks = {};
+function loadFont(k) {
+  const f = FONT_BY[k]; if (!f || fontLinks[k]) return;
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = f.css || `https://fonts.googleapis.com/css2?family=${f.f.replace(/ /g, '+')}${f.w.length > 1 ? ':wght@' + f.w.join(';') : ''}&display=swap`;
+  document.head.appendChild(l);
+  fontLinks[k] = new Promise(r => { l.onload = r; l.onerror = r; });
+}
+// 캔버스는 폰트가 다 받아진 뒤에 그려야 해서, 쓰는 글자만큼 미리 받아요
+async function fontsReady() {
+  const jobs = texts.filter(t => t.text).map(async t => {
+    loadFont(t.font); await fontLinks[t.font];
+    try { await document.fonts.load(`${t.italic ? 'italic ' : ''}${tWeight(t)} 40px "${FONT_BY[t.font]?.f}"`, t.text); } catch (e) {}
+  });
+  await Promise.all(jobs);
+}
+let fontRedrawT = 0;
+function refreshFonts() { clearTimeout(fontRedrawT); fontRedrawT = setTimeout(() => fontsReady().then(() => drawStage()), 50); }
+document.fonts && document.fonts.addEventListener('loadingdone', () => drawStage());
+
+/* 장르 프리셋: 폰트·굵기·자간·색·테두리·그림자 한 번에 */
+const TEXT_PRESETS = [
+  { n: '👑 로판', d: '로맨스 판타지: 우아한 명조 + 금빛 그라데이션 + 은은한 빛', p: { font: 'gowunbatang', weight: 700, spacing: 2, italic: false, color: '#fff7dc', grad: true, color2: '#d9a441', stroke: '#4a2c12', strokeW: 1.5, shColor: '#ffe7a3', shBlur: 14, shY: 0 } },
+  { n: '🗡 무협', d: '거친 붓글씨 + 먹빛 테두리', p: { font: 'eastsea', weight: 400, spacing: 3, italic: false, color: '#f3ead3', grad: false, color2: '#f3ead3', stroke: '#1a0f08', strokeW: 4, shColor: '#000000', shBlur: 8, shY: 3 } },
+  { n: '🏯 사극·궁중', d: '단정한 굵은 명조 + 넓은 자간', p: { font: 'nanummyeongjo', weight: 800, spacing: 6, italic: false, color: '#f7e7b4', grad: false, color2: '#f7e7b4', stroke: '#3b1c0c', strokeW: 3, shColor: '#000000', shBlur: 6, shY: 2 } },
+  { n: '🔮 판타지', d: '세리프 + 푸른 마법 빛', p: { font: 'hahmlet', weight: 900, spacing: 3, italic: false, color: '#ffffff', grad: true, color2: '#8fc3ff', stroke: '#0b1a3a', strokeW: 2, shColor: '#5aa8ff', shBlur: 18, shY: 0 } },
+  { n: '🌙 다크판타지', d: '보랏빛 어둠 + 날카로운 명조', p: { font: 'notoserif', weight: 900, spacing: 4, italic: false, color: '#e9dcff', grad: true, color2: '#8a5cff', stroke: '#14051f', strokeW: 3, shColor: '#7a2cff', shBlur: 16, shY: 0 } },
+  { n: '🏙 현대물', d: '깔끔한 고딕, 테두리 없이 그림자만', p: { font: 'pretendard', weight: 700, spacing: -0.5, italic: false, color: '#ffffff', grad: false, color2: '#ffffff', stroke: '#000000', strokeW: 0, shColor: '#000000', shBlur: 10, shY: 2 } },
+  { n: '💗 로맨스', d: '부드러운 손글씨 + 분홍 테두리', p: { font: 'gaegu', weight: 700, spacing: 0, italic: false, color: '#ffffff', grad: false, color2: '#ffffff', stroke: '#ff6f9c', strokeW: 3, shColor: '#ffb3c9', shBlur: 10, shY: 0 } },
+  { n: '🩸 공포', d: '낡은 글씨 + 핏빛, 어두운 번짐', p: { font: 'bwpicture', weight: 400, spacing: 2, italic: false, color: '#e0161b', grad: true, color2: '#6b0000', stroke: '#000000', strokeW: 2, shColor: '#000000', shBlur: 16, shY: 4 } },
+  { n: '🕶 느와르', d: '차가운 굵은 고딕 + 넓은 자간', p: { font: 'notosans', weight: 900, spacing: 8, italic: false, color: '#f2f2f2', grad: false, color2: '#f2f2f2', stroke: '#000000', strokeW: 0, shColor: '#000000', shBlur: 4, shY: 4 } },
+  { n: '🚀 SF·사이버', d: '미래 느낌 글꼴 + 네온 청록 빛', p: { font: 'orbit', weight: 400, spacing: 4, italic: false, color: '#d6ffff', grad: false, color2: '#d6ffff', stroke: '#003b44', strokeW: 1.5, shColor: '#00e5ff', shBlur: 16, shY: 0 } },
+  { n: '🎒 학원·일상', d: '동글한 제목체 + 하늘색 테두리', p: { font: 'jua', weight: 400, spacing: 0, italic: false, color: '#ffffff', grad: false, color2: '#ffffff', stroke: '#3a8dde', strokeW: 4, shColor: '#000000', shBlur: 0, shY: 0 } },
+  { n: '📺 예능 자막', d: '두꺼운 고딕 + 노랑 + 굵은 테두리', p: { font: 'blackhan', weight: 400, spacing: 0, italic: false, color: '#ffe14d', grad: false, color2: '#ffe14d', stroke: '#000000', strokeW: 6, shColor: '#000000', shBlur: 0, shY: 4 } },
+  { n: '✍ 감성', d: '펜 손글씨 + 은은한 그림자', p: { font: 'pen', weight: 400, spacing: 1, italic: false, color: '#ffffff', grad: false, color2: '#ffffff', stroke: '#000000', strokeW: 0, shColor: '#000000', shBlur: 8, shY: 1 } },
+];
+const TEXT_DEF = { font: 'pretendard', weight: 800, spacing: 0, italic: false, grad: false, color2: '#ffd36b', shColor: '#000000', shBlur: 0, shY: 0 };
+function fontOptions(cur) {
+  const groups = [...new Set(FONTS.map(f => f.g))];
+  return groups.map(g => `<optgroup label="${g}">${FONTS.filter(f => f.g === g).map(f => `<option value="${f.k}" ${f.k === cur ? 'selected' : ''}>${f.n}</option>`).join('')}</optgroup>`).join('');
+}
+function weightOptions(t) {
+  const ws = FONT_BY[t.font]?.w || [400, 700], w = tWeight(t);
+  const list = ws.includes(w) ? ws : [...ws, w].sort((a, b) => a - b);
+  return list.map(x => `<option value="${x}" ${x === w ? 'selected' : ''}>${x}${ws.includes(x) ? '' : ' (흉내)'}</option>`).join('');
+}
 function renderTexts() {
   const box = $('#texts');
   if (!texts.length) { box.innerHTML = '<div class="hint">아직 글자가 없어요. 추가한 뒤 "T 글자 위치" 모드에서 작업판을 눌러 옮길 수 있어요.</div>'; return; }
+  texts.forEach(t => { for (const k in TEXT_DEF) if (t[k] == null) t[k] = k === 'weight' ? tWeight(t) : TEXT_DEF[k]; loadFont(t.font); });
   box.innerHTML = texts.map((t, i) => `<div class="t ${i === actText ? 'act' : ''}" data-i="${i}">
     <textarea rows="2" data-k="text" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:4px 7px">${t.text.replace(/</g, '&lt;')}</textarea>
+    <select data-k="preset" title="폰트·굵기·자간·색·테두리·그림자를 한 번에 바꿔요"><option value="">🎨 장르 프리셋 고르기…</option>${TEXT_PRESETS.map((p, k) => `<option value="${k}">${p.n} · ${p.d}</option>`).join('')}</select>
+    <div class="row"><label style="min-width:0">폰트</label><select data-k="font" style="flex:1;min-width:120px">${fontOptions(t.font)}</select>
+      <select data-k="weight" title="굵기">${weightOptions(t)}</select></div>
     <div class="row"><label style="min-width:0">크기</label><input type="number" data-k="size" value="${t.size}" style="width:60px">
       <input type="color" data-k="color" value="${t.color}" title="글자색"><input type="color" data-k="stroke" value="${t.stroke}" title="테두리색">
-      <input type="number" data-k="strokeW" value="${t.strokeW}" min="0" max="20" style="width:48px" title="테두리 두께"></div>
+      <input type="number" data-k="strokeW" value="${t.strokeW}" min="0" max="20" step="0.5" style="width:48px" title="테두리 두께"></div>
+    <div class="fx">
+      <label>자간 <input type="number" data-k="spacing" value="${t.spacing}" min="-10" max="40" step="0.5"></label>
+      <label title="기울임"><input type="checkbox" data-k="italic" ${t.italic ? 'checked' : ''}> 기울임</label>
+      <label><input type="checkbox" data-k="grad" ${t.grad ? 'checked' : ''}> 그라데</label>${t.grad ? `<input type="color" data-k="color2" value="${t.color2}" title="아래쪽 색">` : ''}
+    </div>
+    <div class="fx"><label>그림자</label><input type="color" data-k="shColor" value="${t.shColor}" title="그림자/빛 색">
+      <label>번짐 <input type="number" data-k="shBlur" value="${t.shBlur}" min="0" max="60"></label>
+      <label title="아래로 내리기">↓ <input type="number" data-k="shY" value="${t.shY}" min="0" max="30"></label></div>
     <div class="row"><label style="min-width:0">프레임</label><input type="number" data-k="from" value="${t.from}" min="1" style="width:56px">~<input type="number" data-k="to" value="${t.to}" min="1" style="width:56px">
-      <label style="min-width:0"><input type="checkbox" data-k="bold" ${t.bold ? 'checked' : ''}> 굵게</label><span class="spacer"></span>
+      <span class="spacer"></span>
       <button class="sm" data-act="pos" title="위·가운데·아래">위치</button><button class="sm" data-act="del">삭제</button></div></div>`).join('');
 }
 $('#tAdd').onclick = () => {
   pushUndo();
-  texts.push({ text: '텍스트', size: Math.max(16, Math.round((crop ? crop.h : 400) / 10)), color: '#ffffff', stroke: '#000000', strokeW: 3, bold: true, x: .5, y: .85, from: 1, to: Math.max(1, frames.length || 1) });
-  actText = texts.length - 1; renderTexts(); setMode('text'); renderTimeline();
+  const last = texts[texts.length - 1], style = last ? Object.fromEntries(Object.keys(TEXT_DEF).concat(['color', 'stroke', 'strokeW']).map(k => [k, last[k]])) : {};
+  texts.push({ text: '텍스트', size: Math.max(16, Math.round((crop ? crop.h : 400) / 10)), color: '#ffffff', stroke: '#000000', strokeW: 3, ...TEXT_DEF, ...style, x: .5, y: .85, from: 1, to: Math.max(1, frames.length || 1) });
+  actText = texts.length - 1; renderTexts(); setMode('text'); renderTimeline(); refreshFonts();
 };
 $('#texts').addEventListener('focusin', e => { const el = e.target.closest('.t'); if (el && +el.dataset.i !== actText) { actText = +el.dataset.i; document.querySelectorAll('#texts .t').forEach((x, k) => x.classList.toggle('act', k === actText)); drawStage(); } });
 let textEditT = 0;
 $('#texts').addEventListener('input', e => {
   const el = e.target.closest('.t'), k = e.target.dataset.k; if (!el || !k) return;
   const t = texts[+el.dataset.i];
+  if (k === 'preset') { if (e.target.value === '') return; pushUndo(); const p = TEXT_PRESETS[+e.target.value]; Object.assign(t, p.p); toast(`${p.n} 프리셋을 적용했어요. 아래에서 더 바꿀 수 있어요.`); renderTexts(); refreshFonts(); drawStage(); return; }
   if (!textEditT) pushUndo(); clearTimeout(textEditT); textEditT = setTimeout(() => { textEditT = 0; renderTimeline(); }, 600);
-  t[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? +e.target.value : e.target.value;
+  t[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'number' || k === 'weight') ? +e.target.value : e.target.value;
+  if (k === 'font') { const ws = FONT_BY[t.font].w; if (!ws.includes(t.weight)) t.weight = ws.reduce((a, b) => Math.abs(b - t.weight) < Math.abs(a - t.weight) ? b : a); }
+  if (k === 'font' || k === 'grad') { const a = document.activeElement === e.target; renderTexts(); if (a) $(`#texts .t[data-i="${el.dataset.i}"] [data-k="${k}"]`)?.focus(); }
+  if (k === 'font' || k === 'weight' || k === 'italic' || k === 'text') refreshFonts();
   drawStage();
 });
 $('#texts').addEventListener('click', e => {
@@ -880,6 +999,7 @@ $('#make').onclick = async () => {
   const btn = $('#make'); btn.disabled = true; $('#prog').hidden = false;
   const t0 = performance.now();
   try {
+    $('#progTxt').textContent = '폰트 불러오는 중'; await fontsReady();
     const blob = await encodeGif((p, m) => { $('#progBar').style.width = (p * 100).toFixed(1) + '%'; $('#progTxt').textContent = m; });
     if (lastResult) URL.revokeObjectURL(lastResult);
     const url = lastResult = URL.createObjectURL(blob), [W, H] = outSize();
@@ -936,7 +1056,7 @@ const GUIDE = [
   { t: '1. 불러오기', b: `<ul><li><b>사진 여러 장</b>: 파일을 끌어다 놓거나 골라요. 이름 순서대로 프레임이 돼요.</li><li><b>영상</b>: 시작·끝 시간과 초당 프레임 수를 정하고 <b>프레임 뽑기</b>를 눌러요.</li><li><b>추가 방식</b>에서 새로 시작할지, 지금 프레임 뒤에 이어 붙일지 고를 수 있어요.</li></ul>
     <div class="tip">💡 영상은 2~4초, 초당 10~15장이면 부드럽고 용량도 적당해요.</div>` },
   { t: '2. 타임라인에서 프레임 편집', b: `<ul><li>프레임을 끌어서 순서를 바꾸고, 프레임마다 보여 줄 시간(ms)을 정해요.</li><li>Shift/Ctrl로 여러 개 골라 한꺼번에 지우거나 복제할 수 있어요.</li><li><kbd>Space</kbd> 재생 · <kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Delete</kbd> 지우기 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</li></ul>` },
-  { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요.</li></ul>
+  { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요. 한글 폰트 30여 종과 <b>장르 프리셋</b>(로판·무협·판타지·공포 등)을 한 번에 고를 수 있어요.</li></ul>
     <div class="tip">💡 글자는 마지막 크기에서 따로 그려서, 업스케일해도 흐려지지 않아요.</div>` },
   { t: '4. 크기와 업스케일', b: `<ul><li><b>프리셋</b>으로 가로 크기를 고르거나 직접 입력해요.</li><li><b>×2 ×3 ×4</b>: 자른 영역을 그 배수만큼 키워요 (최대 2000px).</li><li><b>확대 방식</b>: 사진·영상은 <b>부드럽게</b>, 도트·픽셀 이모티콘은 <b>픽셀 그대로</b>(뭉개지지 않고 칸이 또렷하게 커져요).</li><li><b>선명하게</b>: 키운 뒤 흐릿하면 20~40 정도로 올려요. 너무 높이면 테두리에 하얀 띠가 생겨요.</li></ul>
     <div class="tip">💡 작은 원본을 크게 키우면 정보가 없는 부분을 채우는 것이라 어느 정도는 흐려져요. 가능하면 원본을 크게 불러오는 게 가장 좋아요.</div>` },
