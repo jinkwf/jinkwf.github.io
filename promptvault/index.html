@@ -317,7 +317,7 @@ function save(fresh){
  meta.pend[it.id]=1;lsSave();
  if(!cfg()){$('#saveState').textContent='이 기기에 저장됨';return}
  $('#saveState').textContent='이 기기에 저장됨 · GitHub 올리는 중…';
- clearTimeout(pushT);pushT=setTimeout(pushPending,2500);
+ clearTimeout(pushT);pushT=setTimeout(pushPending,8000);
 }
 /* media: blobs in IndexedDB (this device) + private GitHub repo (media/<id>/<file>) */
 let _db=null;
@@ -460,7 +460,7 @@ function saveWorld(){
  if(old&&nw&&old.trim()!==nw){for(const c of chars())if((c.world||'').trim()===old.trim()){c.world=nw;c.updated=Date.now();meta.pend[c.id]=1}}
  items[W.id]=JSON.parse(JSON.stringify(W));meta.pend[W.id]=1;delete meta.gone[W.id];lsSave();
  if(!cfg()){st('이 기기에 저장됨');return}
- st('이 기기에 저장됨 · GitHub 올리는 중…');clearTimeout(pushT);pushT=setTimeout(pushPending,2500);
+ st('이 기기에 저장됨 · GitHub 올리는 중…');clearTimeout(pushT);pushT=setTimeout(pushPending,8000);
 }
 $('#e_world').addEventListener('input',()=>{clearTimeout(wLoadT);wLoadT=setTimeout(loadWorld,500)});
 $('#wkbAdd').addEventListener('click',()=>{if(!W)return;W.kb.push({k:'',t:''});renderWKB();wDirty();document.querySelector('#wkbList .kb:last-child input').focus()});
