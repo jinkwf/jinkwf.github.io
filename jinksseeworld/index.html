@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1.0" name="viewport"/>
 <meta content="#0e0c12" name="theme-color"/>
-<title>NSFW 에셋 랜덤 프롬프트 생성기 v4.5</title>
+<title>NSFW 에셋 랜덤 프롬프트 생성기 v4.6</title>
 <style>
 :root{--bg:#0e0c12;--panel:#17141d;--panel2:#201c28;--panel3:#292333;--line:rgba(255,255,255,.09);--text:#f7f3fa;--sub:#aaa3b4;--accent:#a68cff;--pink:#e694c4;--gold:#f0c978;--green:#9fdfb6;--red:#ff9aa5;--shadow:0 20px 60px rgba(0,0,0,.35)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 8% 0,rgba(166,140,255,.13),transparent 27%),radial-gradient(circle at 100% 15%,rgba(230,148,196,.08),transparent 27%),var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Arial,sans-serif}button,select,input,textarea{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}.page{width:min(1220px,calc(100% - 28px));margin:auto;padding:28px 0 70px}.hero,.panel{border:1px solid var(--line);background:rgba(23,20,29,.96);box-shadow:var(--shadow)}.hero{position:relative;overflow:hidden;border-radius:26px;padding:31px;margin-bottom:17px}.hero:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-100px;top:-135px;background:rgba(166,140,255,.12);filter:blur(12px);pointer-events:none}.eyebrow{font-size:11px;font-weight:900;letter-spacing:.2em;color:var(--accent)}
 .eyebrow-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
@@ -1520,9 +1520,12 @@ body[data-ui-mode="detail"] .current-setup-detail{display:none}
    - 새 항목은 배열 맨 위에 추가하세요.
 ========================================================= */
 /* 빌드 ID가 바뀌면 성인/접속코드 인증보다 먼저 새로고침 팝업을 띄웁니다. 매 배포 시 반드시 이 값을 새 고유값으로 변경하세요. */
-const APP_BUILD_ID='20261213-v4.5';
-const APP_BUILD_LABEL = 'v4.5 · 화면 전면 개편 + 미사용 슬롯·최적화 수정';
+const APP_BUILD_ID='20261213-v4.6';
+const APP_BUILD_LABEL = 'v4.6 · 화면 4개 분리 + 보관소 + 메타데이터 삭제';
 const UPDATE_NOTES = [
+  { date:'12.13', text:'v4.6 · 첫 화면 메뉴에서 간편 SFW / 간편 NSFW / 상세 SFW / 상세 NSFW 중 하나를 골라 들어갑니다. 간편 화면은 그 모드의 핵심 슬롯만 보이고, 안 보이는 슬롯은 프롬프트에도 들어가지 않습니다. 상세 화면은 모든 슬롯과 세부 설정을 씁니다.' },
+  { date:'12.13', text:'v4.6 · 📦 프롬프트 보관소 추가: 만든 프롬프트(Novel·Pix·Niji·Negative)를 이름 붙여 저장하고 이미지도 함께 보관. 검색·복사·삭제, JSON 백업 내보내기/가져오기 지원. 보관함은 이 브라우저에만 저장됩니다.' },
+  { date:'12.13', text:'v4.6 · 🧹 메타데이터 삭제 화면 추가: 이미지를 여러 장 한 번에 넣으면 NovelAI 생성 정보(텍스트·알파 채널 숨은 정보), EXIF, XMP 등을 지우고 한 장씩 또는 zip으로 한꺼번에 받습니다. 모두 이 기기 안에서 처리되고 서버로 올라가지 않습니다.' },
   { date:'12.13', text:'v4.5 · 화면 전면 개편: 상단 한 줄 바(간편/상세·SFW/NSFW·테마), 왼쪽 설정 / 오른쪽 결과 2단, 슬롯은 컴팩트 그리드, 출력은 NovelAI·PixAI·Niji·Negative 탭 하나로, 고급 설정·기록·방명록은 기본 접힘. 하단 바의 📋는 지금 보는 탭을 바로 복사합니다.' },
   { date:'12.13', text:'v4.4 · 모드에 따라 화면에서 숨겨진 슬롯(배경·날씨·구도·조명·시선 등)이 꺼지지 않은 채 프롬프트에 계속 들어가던 문제 수정. 이제 모든 슬롯 카드가 항상 보이고 ◉/○로 직접 켜고 끌 수 있습니다.' },
   { date:'12.13', text:'v4.4 · 슬롯 미사용(○) 상태가 저장되어 새로고침 후에도 유지됩니다. 꺼진 슬롯은 다른 슬롯 추첨·빠른 추천·자동 구도(medium shot 등)에도 더 이상 영향을 주지 않습니다.' },
@@ -1837,7 +1840,7 @@ renderAdminUpdateNote();
 })();
 </script>
 <div class="page">
-<section class="hero"><div class="usage-counter loading" id="usageCounter" title="메인 주사위 돌리기 누적 횟수"><div class="usage-item"><span class="usage-label">TODAY</span><span class="usage-value" id="todayCount">--</span></div><div class="usage-item"><span class="usage-label">TOTAL</span><span class="usage-value" id="totalCount">--</span></div></div><div class="usage-note" id="usageNote">🎲 통계 연결 중…</div><div class="eyebrow-row"><div class="eyebrow">NOVELAI ASSET GACHA · NSFW</div><span class="version-badge">v4.5</span></div><h1>NSFW 에셋 랜덤 프롬프트 생성기 v4.5</h1><p>성인 전용 장르와 세부 카테고리를 기준으로 배경·의상·표정·행동뿐 아니라 계절·시간/날씨·구도·조명·시선·자세·소품·분위기까지 조합합니다. 각 슬롯은 개별 잠금/재추첨/사용 제외가 가능하며, 상세 설정과 빠른효과/흔적 태그로 장면 강도를 조절할 수 있습니다.</p><div class="chips"><span class="chip">🔞 18금</span><span class="chip">🔒 개별 잠금</span><span class="chip">↻ 개별 재추첨</span><span class="chip">◉ 슬롯 ON/OFF</span><span class="chip">🎲 카테고리 자동 랜덤</span><span class="chip">⭐ 즐겨찾기</span><span class="chip">🕘 최근 기록</span><span class="chip">📋 NovelAI 복사</span><span class="chip">🚫 Negative Prompt</span><span class="chip">🤝 관계 프리셋</span><span class="chip">🎬 장면 프리셋</span><span class="chip">🧩 충돌 방지</span>
+<section class="hero"><div class="usage-counter loading" id="usageCounter" title="메인 주사위 돌리기 누적 횟수"><div class="usage-item"><span class="usage-label">TODAY</span><span class="usage-value" id="todayCount">--</span></div><div class="usage-item"><span class="usage-label">TOTAL</span><span class="usage-value" id="totalCount">--</span></div></div><div class="usage-note" id="usageNote">🎲 통계 연결 중…</div><div class="eyebrow-row"><div class="eyebrow">NOVELAI ASSET GACHA · NSFW</div><span class="version-badge">v4.6</span></div><h1>NSFW 에셋 랜덤 프롬프트 생성기 v4.6</h1><p>성인 전용 장르와 세부 카테고리를 기준으로 배경·의상·표정·행동뿐 아니라 계절·시간/날씨·구도·조명·시선·자세·소품·분위기까지 조합합니다. 각 슬롯은 개별 잠금/재추첨/사용 제외가 가능하며, 상세 설정과 빠른효과/흔적 태그로 장면 강도를 조절할 수 있습니다.</p><div class="chips"><span class="chip">🔞 18금</span><span class="chip">🔒 개별 잠금</span><span class="chip">↻ 개별 재추첨</span><span class="chip">◉ 슬롯 ON/OFF</span><span class="chip">🎲 카테고리 자동 랜덤</span><span class="chip">⭐ 즐겨찾기</span><span class="chip">🕘 최근 기록</span><span class="chip">📋 NovelAI 복사</span><span class="chip">🚫 Negative Prompt</span><span class="chip">🤝 관계 프리셋</span><span class="chip">🎬 장면 프리셋</span><span class="chip">🧩 충돌 방지</span>
 <div id="themeModeToggle" class="theme-mode-toggle" role="group" aria-label="화면 테마 선택" data-current-mode="dark">
 <button type="button" class="theme-mode-btn active" data-theme-mode-btn="dark" aria-pressed="true">블랙</button>
 <button type="button" class="theme-mode-btn" data-theme-mode-btn="light" aria-pressed="false">화이트</button>
@@ -1961,7 +1964,7 @@ renderAdminUpdateNote();
 </div>
 <div aria-live="polite" class="guestbook-status" id="guestStatus" role="status"></div>
 </section>
-<footer><div>문의사항 : <a href="https://open.kakao.com/o/sFqjQmBi" rel="noopener noreferrer" target="_blank">Jin_K</a></div><div>NSFW Asset Gacha v4.5 · GitHub Ready · 18+</div><div style="margin-top:5px"><button id="analyticsPing" style="border:0;background:transparent;color:#6f6978;font-size:8px;cursor:pointer" type="button">통계 연결 테스트 · v1 NSFW</button></div></footer>
+<footer><div>문의사항 : <a href="https://open.kakao.com/o/sFqjQmBi" rel="noopener noreferrer" target="_blank">Jin_K</a></div><div>NSFW Asset Gacha v4.6 · GitHub Ready · 18+</div><div style="margin-top:5px"><button id="analyticsPing" style="border:0;background:transparent;color:#6f6978;font-size:8px;cursor:pointer" type="button">통계 연결 테스트 · v1 NSFW</button></div></footer>
 </div>
 <script>
 (function(){
@@ -8387,6 +8390,9 @@ function nijiHumanizeList(items,lastJoin='and'){
    ========================================================= */
 function slotOn(k){
   if(!state||!state.active)return true;
+  // v4.6: 지금 화면(간편 SFW 등)에 안 보이는 슬롯은 프롬프트에서도 제외 (저장된 사용/미사용 설정은 건드리지 않음)
+  const ph=window.__pageHiddenSlots;
+  if(ph&&ph.size){if(ph.has(k))return false;if(k==='pose'&&ph.has('action'))return false;if(k==='season'&&ph.has('weather'))return false;}
   if(k==='pose')return state.active.action!==false&&state.active.pose!==false;
   if(k==='season')return state.active.weather!==false&&state.active.season!==false;
   return state.active[k]!==false;
@@ -8657,6 +8663,7 @@ function copyReviewedPrompt(target,label){
   if(!(el?.value||'').trim()){show('⚠️ 먼저 랜덤 생성해주세요.');return}
   copyText(el.value,`✅ ${label} 검수 후 복사${n?` · 자동 수정 ${n}`:''}${r&&r.warns.length?` · 확인 필요 ${r.warns.length}`:''}`);
 }
+window.__v46Refresh=()=>{try{render()}catch(_){};try{rebuildAllOptimizedPrompts()}catch(_){}};
 window.__assetPromptApi={review:(opts)=>optimizeAndReviewPrompts(opts||{}),copy:copyReviewedPrompt,show:(m)=>show(m),rebuild:()=>rebuildAllOptimizedPrompts()};
 function resolveSceneExclusiveTokens(tokens){
   let arr=[...(tokens||[])];
@@ -9034,6 +9041,7 @@ function seasonsConflict(seasonEn,weatherEn){
   return false;
 }
 function slotExportText(k){
+  if(!slotOn(k))return'';
   if(k==='action'){
     const a=state.selected.action?.en||'';
     const p=state.selected.pose?.en||'';
@@ -9106,7 +9114,7 @@ function buildPrompt(){
   let a=applyExcludedTokens([$('quality').value,charPanelVal('gender'),$('style').value,artStyleTag(),...aiPresetPromptTags('novel'),...detailBoosterTags('novel'),...themeNovelTags(),...guideverseCoreVisualPromptTags(),...guideUniformPromptTags(),...nsfwBase,...speciesTags,...specialPromptTags(),...multiAxisPromptTags(),...povPromptTags(),...presetPromptTags(),...relationNsfwPromptTags(),...roleLayoutTags(),...strongerTwoPersonCommonTags(),customTagsForPrompt()]);
   promptSlotKeys().forEach(k=>{
     const slotEn=slotExportText(k);
-    if(!state.active[k]||!slotEn)return;
+    if(!slotOn(k)||!slotEn)return;
     if(shouldSkipSlotForQuick(k))return;
     if(n>=2&&!multiSceneKeys.has(k))return;
     if(k==='outfit'){
@@ -12170,7 +12178,7 @@ html body.v45[data-ui-mode] #helpPanelFab{bottom:calc(92px + env(safe-area-inset
     // 상단 바: 간편/상세 · SFW/NSFW · 테마 · 사용 횟수
     const top=document.createElement('header');top.id='v45Top';
     const brand=document.createElement('div');brand.className='v45-brand';
-    brand.innerHTML='<b>에셋 가차</b><span class="v45-ver">v4.5</span>';
+    brand.innerHTML='<b>에셋 가차</b><span class="v45-ver">v4.6</span>';
     const ctrls=document.createElement('div');ctrls.className='v45-ctrls';
     top.appendChild(brand);top.appendChild(ctrls);
     [[document.querySelector('#workflowModePanel .workflow-mode-switch'),'간편 / 상세'],
@@ -12234,6 +12242,740 @@ html body.v45[data-ui-mode] #helpPanelFab{bottom:calc(92px + env(safe-area-inset
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{build();keepTabs();fixDock()});
   else setTimeout(fixDock,0);
   window.addEventListener('load',()=>{build();keepTabs();fixDock();setTimeout(keepTabs,800)});
+})();
+</script>
+<style id="v46MetaStyle">
+#v46Meta{max-width:1000px;margin:14px auto 40px;padding:0 12px}
+#v46Meta .v46m-head h2{margin:0 0 4px;font-size:20px}
+#v46Meta .v46m-head p{margin:0 0 12px;color:var(--sub);font-size:13px;line-height:1.5}
+#v46Meta .v46m-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:18px;border:2px dashed var(--line);border-radius:16px;background:var(--panel);cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
+#v46Meta .v46m-drop:hover,#v46Meta .v46m-drop.over{border-color:var(--accent);background:var(--panel2)}
+#v46Meta .v46m-drop b{font-size:15px}
+#v46Meta .v46m-drop span{font-size:12px;color:var(--sub)}
+#v46Meta .v46m-drop input{display:none}
+#v46Meta .v46m-opts{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 2px;font-size:13px}
+#v46Meta .v46m-opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#v46Meta .v46m-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px}
+#v46Meta .v46m-bar .v46m-count{flex:1;min-width:160px;font-size:13px;color:var(--sub)}
+#v46Meta button.v46m-btn{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:13px;font-weight:800}
+#v46Meta button.v46m-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+#v46Meta button.v46m-btn[disabled]{opacity:.45;cursor:default}
+#v46Meta .v46m-list{display:grid;gap:8px}
+#v46Meta .v46m-row{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#v46Meta .v46m-row img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--panel3)}
+#v46Meta .v46m-name{font-size:13px;font-weight:800;word-break:break-all}
+#v46Meta .v46m-info{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.45}
+#v46Meta .v46m-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#v46Meta .v46m-tags i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--panel3);border:1px solid var(--line)}
+#v46Meta .v46m-tags i.hot{border-color:var(--accent)}
+#v46Meta .v46m-ok{color:#3fb67a;font-weight:800}
+#v46Meta .v46m-err{color:#e2556b;font-weight:800}
+#v46Meta .v46m-empty{padding:16px;text-align:center;color:var(--sub);font-size:13px}
+@media(max-width:560px){#v46Meta .v46m-row{grid-template-columns:44px 1fr}#v46Meta .v46m-row img{width:44px;height:44px}#v46Meta .v46m-row .v46m-act{grid-column:1/-1}}
+</style>
+<script id="v46MetaScript">
+(function(){
+  'use strict';
+  /* ---------- pure helpers (no DOM) ---------- */
+  const enc={encode(s){if(typeof TextEncoder==='function')return new TextEncoder().encode(s);const u=unescape(encodeURIComponent(s)),o=new Uint8Array(u.length);for(let i=0;i<u.length;i++)o[i]=u.charCodeAt(i);return o}};
+  let CRC_T=null;
+  function crc32(u8,start,end){
+    if(!CRC_T){CRC_T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_T[n]=c>>>0}}
+    let c=0xFFFFFFFF;const s=start||0,e=end==null?u8.length:end;
+    for(let i=s;i<e;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);
+    return (c^0xFFFFFFFF)>>>0;
+  }
+  const u32=(b,o)=>((b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3])>>>0;
+  const asc=(b,o,n)=>{let s='';for(let i=0;i<n&&o+i<b.length;i++)s+=String.fromCharCode(b[o+i]);return s};
+  function concat(parts){let n=0;for(const p of parts)n+=p.length;const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
+  function sniff(b){
+    if(b.length>=8&&b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47)return 'png';
+    if(b.length>=3&&b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF)return 'jpeg';
+    if(b.length>=12&&asc(b,0,4)==='RIFF'&&asc(b,8,4)==='WEBP')return 'webp';
+    if(b.length>=6&&asc(b,0,3)==='GIF')return 'gif';
+    return 'other';
+  }
+  /* PNG: keep only the chunks needed to draw the picture */
+  const PNG_KEEP=new Set(['IHDR','PLTE','IDAT','IEND','tRNS','gAMA','cHRM','sRGB','iCCP','sBIT','acTL','fcTL','fdAT']);
+  function stripPng(b){
+    if(sniff(b)!=='png')throw new Error('PNG가 아니에요');
+    const keep=[b.subarray(0,8)],removed=[];let o=8,sawEnd=false;
+    while(o+12<=b.length){
+      const len=u32(b,o),type=asc(b,o+4,4),end=o+12+len;
+      if(end>b.length)throw new Error('PNG가 손상됐어요');
+      if(PNG_KEEP.has(type))keep.push(b.subarray(o,end));
+      else{
+        let label=type;
+        if(type==='tEXt'||type==='iTXt'||type==='zTXt'){let k='';for(let i=o+8;i<o+8+Math.min(len,80)&&b[i];i++)k+=String.fromCharCode(b[i]);label=type+':'+k}
+        removed.push(label);
+      }
+      o=end;
+      if(type==='IEND'){sawEnd=true;break}
+    }
+    if(!sawEnd)throw new Error('PNG 끝(IEND)을 찾지 못했어요');
+    if(o<b.length)removed.push('뒤에 붙은 데이터 '+(b.length-o)+'B');
+    return {data:concat(keep),removed};
+  }
+  function pngChunks(b){const out=[];let o=8;while(o+12<=b.length){const len=u32(b,o),t=asc(b,o+4,4);out.push(t);o+=12+len;if(t==='IEND')break}return out}
+  /* JPEG: drop EXIF/XMP/IPTC/comments; keep JFIF, ICC colour profile, Adobe colour info */
+  function jpegOrientation(b,o,len){
+    try{
+      if(asc(b,o+4,6)!=='Exif\0\0')return 1;
+      const t=o+10,le=asc(b,t,2)==='II';
+      const r16=p=>le?(b[p]|(b[p+1]<<8)):((b[p]<<8)|b[p+1]);
+      const r32=p=>le?((b[p]|(b[p+1]<<8)|(b[p+2]<<16)|(b[p+3]<<24))>>>0):u32(b,p);
+      const ifd=t+r32(t+4),n=r16(ifd);
+      for(let i=0;i<n;i++){const e=ifd+2+i*12;if(e+12>o+2+len)break;if(r16(e)===0x0112)return r16(e+8)}
+    }catch(_){}
+    return 1;
+  }
+  function stripJpeg(b){
+    if(sniff(b)!=='jpeg')throw new Error('JPEG가 아니에요');
+    const keep=[b.subarray(0,2)],removed=[];let o=2,orientation=1;
+    while(o<b.length){
+      if(b[o]!==0xFF)throw new Error('JPEG 구조를 읽지 못했어요');
+      let m=b[o+1];
+      if(m===0xFF){o++;continue}
+      if(m===0xD9){keep.push(b.subarray(o,o+2));o+=2;break}
+      if(m===0x01||(m>=0xD0&&m<=0xD7)){keep.push(b.subarray(o,o+2));o+=2;continue}
+      const len=(b[o+2]<<8)|b[o+3],end=o+2+len;
+      if(end>b.length)throw new Error('JPEG가 손상됐어요');
+      if(m===0xDA){
+        // start of scan: copy through to the last end-of-image marker
+        let last=-1;for(let i=b.length-2;i>=end;i--){if(b[i]===0xFF&&b[i+1]===0xD9){last=i;break}}
+        const stop=last<0?b.length:last+2;
+        keep.push(b.subarray(o,stop));
+        if(stop<b.length)removed.push('뒤에 붙은 데이터 '+(b.length-stop)+'B');
+        o=b.length;break;
+      }
+      let drop=false,label='';
+      if(m===0xE1){drop=true;const id=asc(b,o+4,4);label=id==='Exif'?'EXIF':(asc(b,o+4,28).indexOf('ns.adobe.com/xap')>=0?'XMP':'APP1');if(id==='Exif')orientation=jpegOrientation(b,o,len)}
+      else if(m===0xE2){const icc=asc(b,o+4,12)==='ICC_PROFILE\0';if(!icc){drop=true;label='APP2'}}
+      else if(m===0xED){drop=true;label='IPTC'}
+      else if(m===0xFE){drop=true;label='주석(COM)'}
+      else if(m>=0xE3&&m<=0xEF&&m!==0xEE){drop=true;label='APP'+(m-0xE0)}
+      if(drop)removed.push(label);else keep.push(b.subarray(o,end));
+      o=end;
+    }
+    // keep only the rotation (a phone photo would otherwise show sideways): a tiny EXIF with that one value and nothing else
+    if(orientation>1&&orientation<=8){
+      const app1=new Uint8Array([0xFF,0xE1,0,34,0x45,0x78,0x69,0x66,0,0,0x4D,0x4D,0,0x2A,0,0,0,8,0,1,0x01,0x12,0,3,0,0,0,1,0,orientation,0,0,0,0,0,0]);
+      let at=1;if(keep.length>1&&keep[1][1]===0xE0)at=2;
+      keep.splice(at,0,app1);
+    }
+    return {data:concat(keep),removed,orientation};
+  }
+  /* WebP: drop EXIF and XMP chunks, clear their flags */
+  function stripWebp(b){
+    if(sniff(b)!=='webp')throw new Error('WebP가 아니에요');
+    const chunks=[],removed=[];let o=12;const total=Math.min(b.length,8+(((b[4])|(b[5]<<8)|(b[6]<<16)|(b[7]<<24))>>>0));
+    while(o+8<=total){
+      const id=asc(b,o,4),len=((b[o+4])|(b[o+5]<<8)|(b[o+6]<<16)|(b[o+7]<<24))>>>0,end=o+8+len+(len&1);
+      if(o+8+len>b.length)throw new Error('WebP가 손상됐어요');
+      if(id==='EXIF'||id==='XMP ')removed.push(id.trim());
+      else chunks.push(b.slice(o,Math.min(end,b.length)));
+      o=end;
+    }
+    if(total<b.length)removed.push('뒤에 붙은 데이터 '+(b.length-total)+'B');
+    for(const c of chunks){if(asc(c,0,4)==='VP8X')c[8]&=~(0x08|0x04)}
+    const body=concat(chunks),head=new Uint8Array(12);
+    head.set(enc.encode('RIFF'),0);const sz=body.length+4;
+    head[4]=sz&255;head[5]=(sz>>>8)&255;head[6]=(sz>>>16)&255;head[7]=(sz>>>24)&255;
+    head.set(enc.encode('WEBP'),8);
+    return {data:concat([head,body]),removed};
+  }
+  /* NovelAI hides its data in the lowest bit of the alpha channel, read column by column */
+  function scanStealth(rgba,w,h){
+    let any=false;for(let i=3;i<rgba.length;i+=4){if(rgba[i]!==255){any=true;break}}
+    if(!any)return {alpha:false,novelai:false};
+    let bits=0,byte=0,s='';
+    outer:for(let x=0;x<w;x++)for(let y=0;y<h;y++){byte=(byte<<1)|(rgba[(y*w+x)*4+3]&1);if(++bits%8===0){s+=String.fromCharCode(byte);byte=0;if(s.length>=15)break outer}}
+    return {alpha:true,novelai:s.indexOf('stealth_')===0};
+  }
+  /* clear the hidden alpha bits: fully opaque pictures become plain opaque, others keep their shape */
+  function clearAlphaBits(rgba){
+    let nearOpaque=true;for(let i=3;i<rgba.length;i+=4){if(rgba[i]<254){nearOpaque=false;break}}
+    for(let i=3;i<rgba.length;i+=4)rgba[i]=nearOpaque?255:(rgba[i]|1);
+    return nearOpaque;
+  }
+  /* ZIP (stored, no compression; pictures are already compressed) */
+  function dosTime(d){
+    const t=((d.getHours()&31)<<11)|((d.getMinutes()&63)<<5)|((d.getSeconds()/2)&31);
+    const dt=(((Math.max(1980,d.getFullYear())-1980)&127)<<9)|(((d.getMonth()+1)&15)<<5)|(d.getDate()&31);
+    return [t,dt];
+  }
+  function makeZip(files,date){
+    const d=date||new Date(),[tm,dt]=dosTime(d),parts=[],central=[];let off=0;
+    const w16=(a,o,v)=>{a[o]=v&255;a[o+1]=(v>>>8)&255},w32=(a,o,v)=>{a[o]=v&255;a[o+1]=(v>>>8)&255;a[o+2]=(v>>>16)&255;a[o+3]=(v>>>24)&255};
+    for(const f of files){
+      const name=enc.encode(f.name),data=f.data,crc=crc32(data);
+      const lh=new Uint8Array(30);
+      w32(lh,0,0x04034b50);w16(lh,4,20);w16(lh,6,0x0800);w16(lh,8,0);w16(lh,10,tm);w16(lh,12,dt);
+      w32(lh,14,crc);w32(lh,18,data.length);w32(lh,22,data.length);w16(lh,26,name.length);w16(lh,28,0);
+      parts.push(lh,name,data);
+      const ch=new Uint8Array(46);
+      w32(ch,0,0x02014b50);w16(ch,4,20);w16(ch,6,20);w16(ch,8,0x0800);w16(ch,10,0);w16(ch,12,tm);w16(ch,14,dt);
+      w32(ch,16,crc);w32(ch,20,data.length);w32(ch,24,data.length);w16(ch,28,name.length);
+      w32(ch,42,off);
+      central.push(ch,name);
+      off+=30+name.length+data.length;
+    }
+    let csz=0;for(const c of central)csz+=c.length;
+    const eo=new Uint8Array(22);
+    w32(eo,0,0x06054b50);w16(eo,8,files.length);w16(eo,10,files.length);w32(eo,12,csz);w32(eo,16,off);
+    return [...parts,...central,eo];
+  }
+  function uniqueName(name,used){
+    let n=name,i=1;const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';
+    while(used.has(n.toLowerCase()))n=base+' ('+(i++)+')'+ext;
+    used.add(n.toLowerCase());return n;
+  }
+  window.__v46Meta={sniff,stripPng,stripJpeg,stripWebp,scanStealth,clearAlphaBits,makeZip,crc32,pngChunks,concat,uniqueName};
+  if(typeof document==='undefined')return;
+
+  /* ---------- page ---------- */
+  window.__v46MetaBuild=function(root,ctx){
+    const el=ctx.el,toast=ctx.toast||function(){};
+    const items=[];let busy=0;
+    const opt={alpha:true,rename:false};
+    const input=el('input',{type:'file',accept:'image/*',multiple:'multiple'});
+    const drop=el('label',{class:'v46m-drop'},[el('b',{text:'🖼️ 이미지를 끌어다 놓거나 눌러서 여러 장 고르기'}),el('span',{text:'PNG · JPG · WebP · GIF, 여러 장 한 번에 가능'}),input]);
+    const cbAlpha=el('input',{type:'checkbox'});cbAlpha.checked=true;
+    const cbRename=el('input',{type:'checkbox'});
+    const opts=el('div',{class:'v46m-opts'},[
+      el('label',{},[cbAlpha,el('span',{text:'NovelAI 숨은 정보(알파 채널)도 지우기'})]),
+      el('label',{},[cbRename,el('span',{text:'파일 이름을 번호로 바꾸기'})])]);
+    const count=el('div',{class:'v46m-count',text:''});
+    const zipBtn=el('button',{type:'button',class:'v46m-btn primary',text:'📦 zip으로 모두 받기'});
+    const clearBtn=el('button',{type:'button',class:'v46m-btn',text:'목록 비우기'});
+    const list=el('div',{class:'v46m-list'});
+    root.append(
+      el('div',{class:'v46m-head'},[el('h2',{text:'🧹 메타데이터 삭제'}),el('p',{text:'NovelAI 프롬프트·시드, EXIF(촬영 정보·위치), XMP 같은 숨은 정보를 지워요. 이미지는 서버로 올라가지 않고 이 기기 안에서만 처리돼요.'})]),
+      drop,opts,el('div',{class:'v46m-bar'},[count,clearBtn,zipBtn]),list);
+    cbAlpha.addEventListener('change',()=>{opt.alpha=cbAlpha.checked});
+    cbRename.addEventListener('change',()=>{opt.rename=cbRename.checked;refresh()});
+    input.addEventListener('change',()=>{add(input.files);input.value=''});
+    ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+    ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+    drop.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files)add(e.dataTransfer.files)});
+    // a picture dropped anywhere on this page goes into the list instead of opening in the tab
+    window.addEventListener('dragover',e=>{if(document.body.classList.contains('v46-meta'))e.preventDefault()});
+    window.addEventListener('drop',e=>{if(!document.body.classList.contains('v46-meta'))return;e.preventDefault();if(!drop.contains(e.target)&&e.dataTransfer&&e.dataTransfer.files)add(e.dataTransfer.files)});
+    clearBtn.addEventListener('click',()=>{for(const it of items){if(it.thumb)URL.revokeObjectURL(it.thumb)}items.length=0;refresh()});
+    zipBtn.addEventListener('click',downloadZip);
+
+    const kb=n=>n<1024?n+'B':n<1048576?(n/1024).toFixed(1)+'KB':(n/1048576).toFixed(2)+'MB';
+    const LABEL={'tEXt':'텍스트','iTXt':'텍스트','zTXt':'압축 텍스트','eXIf':'EXIF','tIME':'수정 시각','pHYs':'해상도(DPI)'};
+    function friendly(r){
+      const c=r.indexOf(':');if(c<0)return LABEL[r]||r;
+      const key=r.slice(c+1);
+      if(/^(Comment|Description|Software|Source|Generation time|Title)$/i.test(key))return 'NovelAI·생성 정보('+key+')';
+      if(/^parameters$/i.test(key))return 'WebUI 생성 정보';
+      if(/^prompt|workflow$/i.test(key))return 'ComfyUI 생성 정보('+key+')';
+      return (LABEL[r.slice(0,c)]||r.slice(0,c))+'('+key+')';
+    }
+    function outName(it,i){
+      const ext={png:'.png',jpeg:'.jpg',webp:'.webp'}[it.outKind]||'.png';
+      if(opt.rename)return 'image_'+String(i+1).padStart(3,'0')+ext;
+      const dot=it.name.lastIndexOf('.'),base=dot>0?it.name.slice(0,dot):it.name;
+      return base+ext;
+    }
+    function add(fileList){
+      const arr=Array.from(fileList||[]).filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name));
+      if(!arr.length){toast('이미지 파일만 넣을 수 있어요');return}
+      for(const f of arr){const it={file:f,name:f.name,before:f.size,status:'wait'};items.push(it)}
+      refresh();pump();
+    }
+    async function pump(){
+      if(busy)return;busy=1;
+      try{for(const it of items){if(it.status==='wait'){it.status='work';refresh();await processOne(it);refresh()}}}
+      finally{busy=0}
+      if(items.some(it=>it.status==='wait'))pump();
+    }
+    async function decode(blob){
+      if(typeof createImageBitmap==='function'){try{return await createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(_){}}
+      return await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();const fail=()=>{clearTimeout(t);URL.revokeObjectURL(u);rej(new Error('이 브라우저가 열 수 없는 형식이에요'))};const t=setTimeout(fail,20000);im.onload=()=>{clearTimeout(t);URL.revokeObjectURL(u);res(im)};im.onerror=fail;im.src=u});
+    }
+    function toBlob(c,type,q){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('다시 저장하지 못했어요')),type,q))}
+    async function rasterize(blob,clearBits){
+      const img=await decode(blob),w=img.width,h=img.height;
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
+      let info={alpha:false,novelai:false};
+      if(clearBits){const d=g.getImageData(0,0,w,h);info=scanStealth(d.data,w,h);if(info.alpha){clearAlphaBits(d.data);g.putImageData(d,0,0)}}
+      if(img.close)try{img.close()}catch(_){}
+      return {blob:await toBlob(c,'image/png'),info};
+    }
+    async function processOne(it){
+      try{
+        const buf=new Uint8Array(await it.file.arrayBuffer()),kind=sniff(buf);
+        let res,notes=[];
+        if(kind==='png'){
+          res=stripPng(buf);it.outKind='png';
+          if(opt.alpha){
+            const probe=await decode(new Blob([res.data],{type:'image/png'}));
+            const c=document.createElement('canvas');c.width=probe.width;c.height=probe.height;
+            const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(probe,0,0);
+            const info=scanStealth(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+            if(probe.close)try{probe.close()}catch(_){}
+            if(info.alpha){
+              const r=await rasterize(new Blob([res.data],{type:'image/png'}),true);
+              const again=stripPng(new Uint8Array(await r.blob.arrayBuffer()));
+              res={data:again.data,removed:res.removed.concat(info.novelai?['NovelAI 숨은 정보(알파)']:['알파 채널 하위 비트'])};
+            }
+          }
+        }else if(kind==='jpeg'){
+          res=stripJpeg(buf);it.outKind='jpeg';
+          if(res.orientation&&res.orientation!==1)notes.push('사진 방향 값만 남겼어요(다른 정보는 없음)');
+        }else if(kind==='webp'){
+          res=stripWebp(buf);it.outKind='webp';
+        }else{
+          const r=await rasterize(it.file,false);
+          res={data:stripPng(new Uint8Array(await r.blob.arrayBuffer())).data,removed:['원본 형식 정보']};
+          it.outKind='png';notes.push('PNG로 바꿔 저장해요'+(kind==='gif'?' (움직이는 GIF는 첫 장면만 남아요)':''));
+        }
+        it.data=res.data;it.after=res.data.length;it.removed=res.removed;it.notes=notes;it.status='done';
+        it.thumb=URL.createObjectURL(new Blob([res.data],{type:'image/'+(it.outKind==='jpeg'?'jpeg':it.outKind)}));
+      }catch(e){it.status='error';it.error=(e&&e.message)||'처리하지 못했어요'}
+    }
+    function saveBlob(blob,name){
+      const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),4000);
+    }
+    function doneList(){const used=new Set();return items.filter(it=>it.status==='done').map((it,i)=>({it,name:uniqueName(outName(it,i),used)}))}
+    function downloadZip(){
+      const ready=doneList();
+      if(!ready.length){toast('받을 이미지가 아직 없어요');return}
+      const now=new Date(),p=n=>String(n).padStart(2,'0');
+      const zname='metadata-free-'+now.getFullYear()+p(now.getMonth()+1)+p(now.getDate())+'-'+p(now.getHours())+p(now.getMinutes())+'.zip';
+      saveBlob(new Blob(makeZip(ready.map(x=>({name:x.name,data:x.it.data})),now),{type:'application/zip'}),zname);
+      toast(ready.length+'장을 zip으로 받았어요');
+    }
+    function refresh(){
+      const done=items.filter(it=>it.status==='done').length,err=items.filter(it=>it.status==='error').length,work=items.length-done-err;
+      count.textContent=items.length?('총 '+items.length+'장 · 완료 '+done+(work?' · 처리 중 '+work:'')+(err?' · 실패 '+err:'')):'아직 넣은 이미지가 없어요';
+      zipBtn.disabled=!done;clearBtn.disabled=!items.length||!!work;
+      list.textContent='';
+      if(!items.length){list.appendChild(el('div',{class:'v46m-empty',text:'이미지를 넣으면 여기서 지운 결과를 보여 줘요.'}));return}
+      const names=new Map(doneList().map(x=>[x.it,x.name]));
+      items.forEach(it=>{
+        const img=el('img',{alt:''});if(it.thumb)img.src=it.thumb;
+        const info=[];
+        if(it.status==='done'){
+          info.push(el('div',{class:'v46m-info'},[el('span',{class:'v46m-ok',text:it.removed.length?'✔ 지움 ':'✔ 지울 정보 없음 '}),el('span',{text:kb(it.before)+' → '+kb(it.after)+' · 저장 이름 '+(names.get(it)||'')})]));
+          if(it.removed.length)info.push(el('div',{class:'v46m-tags'},Array.from(new Set(it.removed)).map(r=>el('i',{class:/NovelAI|WebUI|ComfyUI|EXIF|XMP/.test(friendly(r))?'hot':'',text:friendly(r)}))));
+          (it.notes||[]).forEach(n=>info.push(el('div',{class:'v46m-info',text:'· '+n})));
+        }else if(it.status==='error')info.push(el('div',{class:'v46m-info'},[el('span',{class:'v46m-err',text:'✖ '+it.error})]));
+        else info.push(el('div',{class:'v46m-info',text:it.status==='work'?'처리 중…':'대기 중'}));
+        const dl=el('button',{type:'button',class:'v46m-btn',text:'받기'});dl.disabled=it.status!=='done';
+        dl.addEventListener('click',()=>saveBlob(new Blob([it.data],{type:'image/'+(it.outKind==='jpeg'?'jpeg':it.outKind)}),names.get(it)||outName(it,0)));
+        const rm=el('button',{type:'button',class:'v46m-btn',text:'빼기'});rm.disabled=it.status==='work';
+        rm.addEventListener('click',()=>{const i=items.indexOf(it);if(i>=0){items.splice(i,1);if(it.thumb)URL.revokeObjectURL(it.thumb);refresh()}});
+        list.appendChild(el('div',{class:'v46m-row'},[img,el('div',{},[el('div',{class:'v46m-name',text:it.name})].concat(info)),el('div',{class:'v46m-act'},[dl,document.createTextNode(' '),rm])]));
+      });
+    }
+    refresh();
+  };
+})();
+</script>
+<style id="v46PagesStyle">
+/* ===== v4.6 · 화면 4개 분리 + 프롬프트 보관소 ===== */
+#v46Hold{display:none!important}
+body.v46-home #v45Shell,body.v46-home #v45Advanced,body.v46-home #v45Guest,body.v46-home #simpleStickyDock,body.v46-home #v46Nav,body.v46-home #v46Back,
+body.v46-tool #v45Shell,body.v46-tool #v45Advanced,body.v46-tool #v45Guest,body.v46-tool #simpleStickyDock{display:none!important}
+html body.v46-home #simpleStickyDock,html body.v46-tool #simpleStickyDock{display:none!important}
+#v46Home,#v46Vault,#v46Meta{display:none}
+body.v46-meta #v46Meta{display:block}
+body.v46-home #v46Home{display:block}
+body.v46-vault #v46Vault{display:block}
+html body.v46-home .page,html body.v46-tool .page{padding-bottom:40px!important}
+
+/* 상단 바: 메뉴 버튼 + 화면 이름 + 화면 이동 */
+#v46Back{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:12px;font-weight:800;white-space:nowrap}
+#v46Back:hover{border-color:var(--accent)}
+#v46Title{font-size:15px;font-weight:900;color:var(--text);white-space:nowrap}
+#v46Title small{font-size:11px;font-weight:700;color:var(--sub);margin-left:6px}
+#v46Nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#v46Nav .v46-nav-group{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+#v46Nav .v46-nav-group > span{font-size:11px;font-weight:900;color:var(--sub);padding:0 6px 0 4px}
+#v46Nav a{padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800;color:var(--sub);text-decoration:none;white-space:nowrap}
+#v46Nav a:hover{color:var(--text)}
+#v46Nav a.on{background:var(--accent);color:#fff}
+#v46Nav a.v46-nav-vault{border:1px solid var(--line);background:var(--panel2)}
+body.v46-home #v45Top .v45-brand{display:flex}
+body:not(.v46-home) #v45Top .v45-brand{display:none}
+body.v46-home #v46Nav{display:none!important}
+
+/* 첫 화면 메뉴 */
+#v46Home{padding:6px 0 20px}
+#v46Home .v46-hero{text-align:center;margin:18px 0 20px}
+#v46Home .v46-hero h1{margin:0;font-size:clamp(22px,4vw,30px);letter-spacing:-.03em;color:var(--text)}
+#v46Home .v46-hero p{margin:8px 0 0;color:var(--sub);font-size:13px}
+#v46Home .v46-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;max-width:1000px;margin:0 auto}
+#v46Home .v46-col{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
+#v46Home .v46-col h2{margin:0;font-size:17px;color:var(--text)}
+#v46Home .v46-col > p{margin:4px 0 12px;color:var(--sub);font-size:12px;line-height:1.5}
+#v46Home .v46-pick{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:12px 14px;margin-top:8px;color:var(--text);transition:border-color .15s,transform .15s}
+#v46Home .v46-pick:hover{border-color:var(--accent);transform:translateY(-1px)}
+#v46Home .v46-pick b{display:flex;align-items:center;gap:6px;font-size:15px}
+#v46Home .v46-pick span{display:block;margin-top:4px;color:var(--sub);font-size:11px;line-height:1.5}
+#v46Home .v46-pick.nsfw b::after{content:"18+";font-size:9px;padding:2px 6px;border-radius:999px;background:rgba(255,154,165,.16);color:#ff9aa5}
+#v46Home .v46-pick.recent{border-color:var(--accent)}
+#v46Home .v46-pick.recent b::before{content:"최근";font-size:9px;padding:2px 6px;border-radius:999px;background:var(--accent);color:#fff;order:2}
+#v46Home .v46-col.vault .v46-pick b{font-size:15px}
+
+/* 보관소 */
+#v46Vault{max-width:1180px;margin:0 auto}
+.v46-vault-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.v46-vault-head h1{margin:0 auto 0 0;font-size:20px;color:var(--text)}
+.v46-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:12px;font-weight:800;white-space:nowrap}
+.v46-btn:hover{border-color:var(--accent)}
+.v46-btn.primary{background:var(--accent);border-color:transparent;color:#fff}
+.v46-btn.danger{color:#ff9aa5}
+html[data-color-mode="light"] .v46-btn.danger{color:#c4384a}
+.v46-box{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;margin-bottom:12px}
+.v46-new{display:grid;gap:8px}
+.v46-new-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.v46-input{flex:1 1 220px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;outline:none}
+.v46-input:focus{border-color:var(--accent)}
+.v46-hint{font-size:11px;color:var(--sub);line-height:1.5}
+.v46-preview{display:flex;gap:6px;flex-wrap:wrap}
+.v46-preview img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.v46-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.v46-item{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.v46-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--panel2);min-height:0}
+.v46-thumbs img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;cursor:zoom-in}
+.v46-thumbs.one{grid-template-columns:1fr}
+.v46-thumbs.one img{aspect-ratio:4/3}
+.v46-noimg{padding:18px;text-align:center;color:var(--sub);font-size:11px;background:var(--panel2)}
+.v46-item-body{padding:11px 12px;display:grid;gap:6px}
+.v46-item-title{font-size:14px;font-weight:900;color:var(--text);word-break:break-all}
+.v46-item-meta{font-size:11px;color:var(--sub)}
+.v46-item-text{font-family:Consolas,monospace;font-size:10.5px;color:var(--sub);line-height:1.5;max-height:4.5em;overflow:hidden;word-break:break-word}
+.v46-item-actions{display:flex;gap:5px;flex-wrap:wrap}
+.v46-item-actions .v46-btn{padding:6px 9px;font-size:11px}
+.v46-detail{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px}
+.v46-detail label{font-size:11px;font-weight:900;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
+.v46-detail textarea{width:100%;min-height:90px;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-family:Consolas,monospace;font-size:11px;line-height:1.5;resize:vertical}
+.v46-empty{padding:30px;text-align:center;color:var(--sub);font-size:13px}
+#v46Light{position:fixed;inset:0;z-index:12000;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+#v46Light.show{display:flex}
+#v46Light img{max-width:100%;max-height:100%;border-radius:10px}
+#v46Toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:12001;padding:9px 14px;border-radius:999px;background:rgba(20,17,26,.94);color:#fff;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s}
+#v46Toast.show{opacity:1}
+#v45Out .v45-tabs .v46-save-tab{margin-left:auto;color:var(--accent)}
+
+/* 화면에 안 보이는 슬롯 */
+html body.v45 #cards .card.v46-hide{display:none!important}
+@media(max-width:720px){
+  #v46Title small{display:none}
+  #v46Nav{width:100%}
+}
+</style>
+<script id="v46PagesScript">
+(()=>{
+  const $=id=>document.getElementById(id);
+  const ALL_SLOTS=['background','outfit','expression','action','weather','composition','lighting','gaze','prop','mood'];
+  const PAGES={
+    'simple-sfw':{ui:'simple',nsfw:false,title:'간편 · SFW',sub:'핵심 슬롯 6개',slots:['background','outfit','expression','weather','composition','mood']},
+    'simple-nsfw':{ui:'simple',nsfw:true,title:'간편 · NSFW',sub:'핵심 슬롯 5개',slots:['outfit','expression','action','mood','prop']},
+    'detail-sfw':{ui:'detail',nsfw:false,title:'상세 · SFW',sub:'모든 슬롯 · 세부 설정',slots:null},
+    'detail-nsfw':{ui:'detail',nsfw:true,title:'상세 · NSFW',sub:'모든 슬롯 · 세부 설정',slots:null}
+  };
+  const LAST_KEY='assetGachaV46LastPage';
+  let current=null;
+
+  function routeFromHash(){
+    const h=(location.hash||'').replace(/^#\/?/,'');
+    if(PAGES[h]||h==='vault'||h==='meta')return h;
+    return 'home';
+  }
+  function go(route){
+    const target=route==='home'?'#/':'#/'+route;
+    if(location.hash!==target)location.hash=target;else apply();
+  }
+
+  // 페이지에 맞게 엔진 모드 맞추기 (이미 같으면 아무것도 누르지 않음)
+  function syncEngine(p){
+    const uiBtn=document.querySelector(`[data-ui-mode-btn="${p.ui}"]`);
+    if(uiBtn&&document.body.dataset.uiMode!==p.ui)uiBtn.click();
+    const chk=$('nsfwMode');
+    const isNsfw=chk?chk.checked:document.body.classList.contains('nsfw-mode');
+    if(isNsfw!==p.nsfw){const b=$(p.nsfw?'modePillNsfw':'modePillSfw');if(b)b.click();}
+  }
+  function applySlots(p){
+    const shown=p.slots?new Set(p.slots):null;
+    const hidden=new Set(shown?ALL_SLOTS.filter(k=>!shown.has(k)):[]);
+    window.__pageHiddenSlots=hidden;
+    document.querySelectorAll('#cards .card').forEach(c=>c.classList.toggle('v46-hide',hidden.has(c.dataset.slotKey)));
+  }
+  function apply(){
+    const route=routeFromHash();
+    const body=document.body;
+    body.classList.toggle('v46-home',route==='home');
+    body.classList.toggle('v46-vault',route==='vault');
+    body.classList.toggle('v46-meta',route==='meta');
+    body.classList.toggle('v46-tool',route==='vault'||route==='meta');
+    const titleEl=$('v46Title');
+    if(PAGES[route]){
+      const p=PAGES[route];
+      syncEngine(p);applySlots(p);
+      body.dataset.v46Page=route;
+      if(titleEl)titleEl.innerHTML='';
+      if(titleEl){titleEl.textContent=p.title;const s=document.createElement('small');s.textContent=p.sub;titleEl.appendChild(s)}
+      try{localStorage.setItem(LAST_KEY,route)}catch(_){}
+      if(current!==route){try{window.__v46Refresh&&window.__v46Refresh()}catch(_){}}
+    }else{
+      // 메뉴·보관소에서는 슬롯 제외를 풀어 둠(프롬프트에는 영향 없음: 다시 화면에 들어오면 적용)
+      body.dataset.v46Page=route;
+      if(titleEl)titleEl.textContent=route==='vault'?'📦 프롬프트 보관소':route==='meta'?'🧹 메타데이터 삭제':'';
+      if(route==='vault')renderVault();
+      if(route==='home')markRecent();
+    }
+    document.querySelectorAll('#v46Nav a[data-route]').forEach(a=>a.classList.toggle('on',a.dataset.route===route));
+    if(current!==route)window.scrollTo(0,0);
+    current=route;
+  }
+  function markRecent(){
+    let last=null;try{last=localStorage.getItem(LAST_KEY)}catch(_){}
+    document.querySelectorAll('#v46Home .v46-pick').forEach(a=>a.classList.toggle('recent',a.dataset.route===last));
+  }
+
+  function el(tag,attrs,kids){
+    const e=document.createElement(tag);
+    if(attrs)Object.entries(attrs).forEach(([k,v])=>{if(k==='text')e.textContent=v;else if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)});
+    (kids||[]).forEach(c=>c&&e.appendChild(c));
+    return e;
+  }
+
+  function buildChrome(){
+    if($('v46Nav'))return true;
+    const top=$('v45Top'),page=document.querySelector('.page');
+    if(!top||!page)return false;
+    // 기존 간편/상세 · SFW/NSFW 스위치는 숨겨 두고(엔진이 그대로 쓰도록) 화면 이동 메뉴로 대체
+    const hold=el('div',{id:'v46Hold'});
+    [document.querySelector('#v45Top .workflow-mode-switch'),$('contentModeSwitch')].forEach(x=>x&&hold.appendChild(x));
+    top.appendChild(hold);
+    const back=el('button',{id:'v46Back',type:'button',text:'☰ 메뉴',onclick:()=>go('home')});
+    const title=el('div',{id:'v46Title'});
+    top.insertBefore(title,top.firstChild);
+    top.insertBefore(back,top.firstChild);
+    const nav=el('nav',{id:'v46Nav','aria-label':'화면 이동'});
+    [['간편','simple'],['상세','detail']].forEach(([label,ui])=>{
+      const g=el('div',{class:'v46-nav-group'},[el('span',{text:label})]);
+      ['sfw','nsfw'].forEach(m=>{const r=ui+'-'+m;g.appendChild(el('a',{href:'#/'+r,'data-route':r,text:m.toUpperCase()}))});
+      nav.appendChild(g);
+    });
+    nav.appendChild(el('a',{href:'#/vault','data-route':'vault',class:'v46-nav-vault',text:'📦 보관소'}));
+    nav.appendChild(el('a',{href:'#/meta','data-route':'meta',class:'v46-nav-vault',text:'🧹 메타데이터'}));
+    const ctrls=top.querySelector('.v45-ctrls');
+    top.insertBefore(nav,ctrls);
+
+    // 첫 화면 메뉴
+    const pick=(route,name,desc,nsfw)=>el('a',{class:'v46-pick'+(nsfw?' nsfw':''),href:'#/'+route,'data-route':route},[el('b',{text:name}),el('span',{text:desc})]);
+    const home=el('section',{id:'v46Home'},[
+      el('div',{class:'v46-hero'},[el('h1',{text:'에셋 랜덤 프롬프트 생성기'}),el('p',{text:'어떤 화면에서 시작할까요?'})]),
+      el('div',{class:'v46-cols'},[
+        el('div',{class:'v46-col'},[el('h2',{text:'⚡ 간편'}),el('p',{text:'핵심 슬롯만 보여요. 뽑고 바로 복사.'}),
+          pick('simple-sfw','SFW','배경 · 의상 · 표정 · 날씨 · 구도 · 분위기',false),
+          pick('simple-nsfw','NSFW','의상 · 표정 · 행동 · 분위기 · 소품',true)]),
+        el('div',{class:'v46-col'},[el('h2',{text:'🛠️ 상세'}),el('p',{text:'모든 슬롯과 캐릭터 · 테마 · 랜덤 제어 같은 세부 설정.'}),
+          pick('detail-sfw','SFW','슬롯 10개 전부 · 세부 설정',false),
+          pick('detail-nsfw','NSFW','슬롯 10개 전부 · NSFW 디렉터 · 빠른 효과',true)]),
+        el('div',{class:'v46-col vault'},[el('h2',{text:'📦 프롬프트 보관소'}),el('p',{text:'저장한 프롬프트와 이미지를 모아 보고, 복사하고, 백업해요.'}),
+          el('a',{class:'v46-pick',href:'#/vault','data-route':'vault'},[el('b',{text:'보관소 열기'}),el('span',{text:'이 브라우저에 저장돼요'})])]),
+        el('div',{class:'v46-col vault'},[el('h2',{text:'🧹 메타데이터 삭제'}),el('p',{text:'이미지 여러 장의 생성 정보(NovelAI 프롬프트·EXIF 등)를 지우고 zip으로 받아요.'}),
+          el('a',{class:'v46-pick',href:'#/meta','data-route':'meta'},[el('b',{text:'메타데이터 지우기'}),el('span',{text:'이미지는 서버로 올라가지 않고 이 기기에서만 처리돼요'})])])
+      ])
+    ]);
+    top.after(home);
+    const vault=el('section',{id:'v46Vault'});
+    home.after(vault);
+    buildVault(vault);
+    const meta=el('section',{id:'v46Meta'});
+    vault.after(meta);
+    try{window.__v46MetaBuild&&window.__v46MetaBuild(meta,{el,toast})}catch(e){console.error(e)}
+
+    // 출력 탭 옆 '보관소에 저장'
+    const tabs=document.querySelector('#v45Out .v45-tabs');
+    if(tabs&&!tabs.querySelector('.v46-save-tab')){
+      const b=el('button',{type:'button',class:'v46-save-tab',text:'📦 보관소에 저장',onclick:()=>quickSave()});
+      tabs.appendChild(b);
+    }
+    document.body.appendChild(el('div',{id:'v46Light',onclick:e=>e.currentTarget.classList.remove('show')},[el('img',{alt:''})]));
+    document.body.appendChild(el('div',{id:'v46Toast'}));
+    document.body.classList.add('v46');
+    return true;
+  }
+  let toastT=0;
+  function toast(m){const t=$('v46Toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
+
+  /* ---------- 보관소 (IndexedDB) ---------- */
+  const DB_NAME='assetGachaVault',STORE='items';
+  let dbp=null;
+  function db(){
+    if(dbp)return dbp;
+    dbp=new Promise((res,rej)=>{
+      if(!window.indexedDB){rej(new Error('이 브라우저는 보관소 저장을 지원하지 않아요'));return}
+      const r=indexedDB.open(DB_NAME,1);
+      r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};
+      r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+    });
+    return dbp;
+  }
+  async function tx(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(STORE,mode);const st=t.objectStore(STORE);let out;Promise.resolve(fn(st)).then(v=>{out=v});t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+  const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  async function allItems(){const d=await db();const t=d.transaction(STORE,'readonly');const items=await req(t.objectStore(STORE).getAll());return items.sort((a,b)=>b.createdAt-a.createdAt)}
+  async function putItem(it){await tx('readwrite',st=>st.put(it))}
+  async function delItem(id){await tx('readwrite',st=>st.delete(id))}
+  const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+  function currentPrompts(){
+    const v=id=>($(id)?.value||'').trim();
+    return {novel:v('prompt'),pix:v('pixPrompt'),niji:v('nijiPrompt'),negative:v('negative'),ko:($('summary')?.textContent||'').trim()};
+  }
+  function pageLabel(){const r=document.body.dataset.v46Page;return PAGES[r]?PAGES[r].title:(PAGES[(()=>{try{return localStorage.getItem(LAST_KEY)}catch(_){return ''}})()]?.title||'')}
+  function defaultTitle(){const d=new Date();const pad=n=>String(n).padStart(2,'0');return `${pageLabel()||'프롬프트'} ${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+  async function quickSave(){
+    const p=currentPrompts();
+    if(!p.novel&&!p.pix&&!p.niji){toast('저장할 프롬프트가 없어요. 먼저 🎲 생성을 눌러 주세요');return}
+    try{await putItem({id:newId(),createdAt:Date.now(),title:defaultTitle(),page:pageLabel(),...p,memo:'',images:[]});toast('📦 보관소에 저장했어요');}
+    catch(e){toast('저장하지 못했어요: '+(e&&e.message||e))}
+  }
+
+  let pendingFiles=[];
+  function buildVault(root){
+    const fileIn=el('input',{type:'file',accept:'image/*',multiple:'',style:'display:none'});
+    const preview=el('div',{class:'v46-preview'});
+    const titleIn=el('input',{class:'v46-input',type:'text',placeholder:'이름 (비우면 화면·시간으로 저장)'});
+    fileIn.addEventListener('change',()=>{pendingFiles=[...fileIn.files].filter(f=>/^image\//.test(f.type));renderPreview(preview);});
+    const importIn=el('input',{type:'file',accept:'application/json,.json',style:'display:none'});
+    importIn.addEventListener('change',()=>{const f=importIn.files[0];importIn.value='';if(f)importJson(f)});
+    const search=el('input',{class:'v46-input',id:'v46Search',type:'search',placeholder:'이름 · 프롬프트 · 메모 검색'});
+    search.addEventListener('input',()=>renderVault());
+    root.append(
+      el('div',{class:'v46-vault-head'},[el('h1',{text:'📦 프롬프트 보관소'}),
+        el('button',{class:'v46-btn',type:'button',text:'⬇ 백업 내보내기',onclick:exportJson}),
+        el('button',{class:'v46-btn',type:'button',text:'⬆ 백업 가져오기',onclick:()=>importIn.click()}),importIn]),
+      el('div',{class:'v46-box v46-new'},[
+        el('div',{class:'v46-new-row'},[titleIn,
+          el('button',{class:'v46-btn',type:'button',text:'🖼️ 이미지 고르기',onclick:()=>fileIn.click()}),fileIn,
+          el('button',{class:'v46-btn primary',type:'button',text:'현재 프롬프트 저장',onclick:async()=>{
+            const p=currentPrompts();
+            if(!p.novel&&!p.pix&&!p.niji&&!pendingFiles.length){toast('저장할 프롬프트나 이미지가 없어요');return}
+            try{
+              await putItem({id:newId(),createdAt:Date.now(),title:titleIn.value.trim()||defaultTitle(),page:pageLabel(),...p,memo:'',images:pendingFiles.map(f=>({blob:f,name:f.name,type:f.type}))});
+              titleIn.value='';pendingFiles=[];fileIn.value='';renderPreview(preview);toast('📦 저장했어요');renderVault();
+            }catch(e){toast('저장하지 못했어요: '+(e&&e.message||e))}
+          }})]),
+        preview,
+        el('div',{class:'v46-hint',text:'생성 화면에서 마지막으로 만든 NovelAI · PixAI · Niji · Negative 프롬프트가 함께 저장돼요. 보관소는 이 브라우저에만 저장되니, 가끔 백업 내보내기를 해 두세요.'})
+      ]),
+      el('div',{class:'v46-new-row',style:'margin-bottom:10px'},[search]),
+      el('div',{class:'v46-list',id:'v46List'})
+    );
+  }
+  const urls=new Set();
+  function objUrl(blob){const u=URL.createObjectURL(blob);urls.add(u);return u}
+  function freeUrls(){urls.forEach(u=>URL.revokeObjectURL(u));urls.clear()}
+  function renderPreview(box){box.innerHTML='';pendingFiles.forEach(f=>box.appendChild(el('img',{src:objUrl(f),alt:f.name})));}
+  function openLight(src){const l=$('v46Light');if(!l)return;l.querySelector('img').src=src;l.classList.add('show')}
+  async function copyText(t,label){
+    if(!t){toast('비어 있어요');return}
+    try{await navigator.clipboard.writeText(t)}catch(_){const ta=el('textarea',{style:'position:fixed;opacity:0'});ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(__){}ta.remove()}
+    toast('📋 '+label+' 복사했어요');
+  }
+  let renderSeq=0;
+  async function renderVault(){
+    const list=$('v46List');if(!list)return;
+    const seq=++renderSeq;
+    let items;
+    try{items=await allItems()}catch(e){list.innerHTML='';list.appendChild(el('div',{class:'v46-empty',text:'보관소를 열지 못했어요: '+(e&&e.message||e)}));return}
+    if(seq!==renderSeq)return;
+    const q=($('v46Search')?.value||'').trim().toLowerCase();
+    if(q)items=items.filter(it=>[it.title,it.novel,it.pix,it.niji,it.negative,it.memo,it.page].join('\n').toLowerCase().includes(q));
+    freeUrls();list.innerHTML='';
+    if(!items.length){list.appendChild(el('div',{class:'v46-empty',text:q?'검색 결과가 없어요':'아직 저장한 프롬프트가 없어요. 생성 화면에서 「📦 보관소에 저장」을 누르거나 여기서 저장해 보세요.'}));return}
+    items.forEach(it=>list.appendChild(itemCard(it)));
+  }
+  function itemCard(it){
+    const imgs=(it.images||[]).filter(x=>x&&x.blob);
+    const thumbs=imgs.length?el('div',{class:'v46-thumbs'+(imgs.length===1?' one':'')},imgs.slice(0,imgs.length===1?1:6).map(x=>{const u=objUrl(x.blob);return el('img',{src:u,alt:x.name||'',onclick:()=>openLight(u)})})):el('div',{class:'v46-noimg',text:'이미지 없음'});
+    const d=new Date(it.createdAt);
+    const addIn=el('input',{type:'file',accept:'image/*',multiple:'',style:'display:none'});
+    addIn.addEventListener('change',async()=>{const fs=[...addIn.files].filter(f=>/^image\//.test(f.type));if(!fs.length)return;it.images=(it.images||[]).concat(fs.map(f=>({blob:f,name:f.name,type:f.type})));try{await putItem(it);toast('🖼️ 이미지를 추가했어요');renderVault()}catch(e){toast('추가하지 못했어요: '+(e&&e.message||e))}});
+    let detail=null;
+    const card=el('div',{class:'v46-item'});
+    const toggle=()=>{
+      if(detail){detail.remove();detail=null;return}
+      detail=el('div',{class:'v46-detail'});
+      [['novel','NovelAI'],['pix','PixAI'],['niji','Niji'],['negative','Negative'],['memo','메모']].forEach(([k,label])=>{
+        const ta=el('textarea');ta.value=it[k]||'';
+        ta.addEventListener('change',async()=>{it[k]=ta.value;try{await putItem(it);toast('수정 내용을 저장했어요')}catch(_){}});
+        detail.append(el('label',{},[el('span',{text:label}),k==='memo'?null:el('button',{class:'v46-btn',type:'button',text:'복사',onclick:()=>copyText(ta.value,label)})]),ta);
+      });
+      if(imgs.length)detail.append(el('div',{class:'v46-item-actions'},imgs.map((x,i)=>el('button',{class:'v46-btn danger',type:'button',text:`🗑 이미지 ${i+1}`,onclick:async()=>{if(!confirm('이 이미지를 보관소에서 지울까요?'))return;it.images=imgs.filter((_,j)=>j!==i);try{await putItem(it);renderVault()}catch(_){}}}))));
+      card.appendChild(detail);
+    };
+    card.append(thumbs,el('div',{class:'v46-item-body'},[
+      el('div',{class:'v46-item-title',text:it.title||'(이름 없음)'}),
+      el('div',{class:'v46-item-meta',text:`${it.page?it.page+' · ':''}${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} · 이미지 ${imgs.length}장`}),
+      el('div',{class:'v46-item-text',text:it.novel||it.pix||it.niji||''}),
+      el('div',{class:'v46-item-actions'},[
+        el('button',{class:'v46-btn',type:'button',text:'📋 Novel',onclick:()=>copyText(it.novel,'NovelAI')}),
+        el('button',{class:'v46-btn',type:'button',text:'📋 Pix',onclick:()=>copyText(it.pix,'PixAI')}),
+        el('button',{class:'v46-btn',type:'button',text:'📋 Niji',onclick:()=>copyText(it.niji,'Niji')}),
+        el('button',{class:'v46-btn',type:'button',text:'펼치기',onclick:toggle}),
+        el('button',{class:'v46-btn',type:'button',text:'🖼️ 추가',onclick:()=>addIn.click()}),addIn,
+        el('button',{class:'v46-btn',type:'button',text:'✏️ 이름',onclick:async()=>{const t=prompt('새 이름',it.title||'');if(t==null)return;it.title=t.trim()||it.title;try{await putItem(it);renderVault()}catch(_){}}}),
+        el('button',{class:'v46-btn danger',type:'button',text:'🗑 삭제',onclick:async()=>{if(!confirm(`「${it.title}」을(를) 보관소에서 지울까요? 되돌릴 수 없어요.`))return;try{await delItem(it.id);toast('지웠어요');renderVault()}catch(_){}}})
+      ])
+    ]));
+    return card;
+  }
+  const blobToDataUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+  function dataUrlToBlob(u){const m=/^data:([^;,]+)?(;base64)?,(.*)$/s.exec(u||'');if(!m)return null;const type=m[1]||'application/octet-stream';if(!/^image\//.test(type))return null;const bin=m[2]?atob(m[3]):decodeURIComponent(m[3]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type})}
+  async function exportJson(){
+    try{
+      const items=await allItems();
+      if(!items.length){toast('내보낼 항목이 없어요');return}
+      const out=[];
+      for(const it of items){const images=[];for(const x of (it.images||[]))if(x&&x.blob)images.push({name:x.name||'',type:x.type||x.blob.type,data:await blobToDataUrl(x.blob)});out.push({...it,images})}
+      const blob=new Blob([JSON.stringify({app:'asset-gacha-vault',version:1,exportedAt:new Date().toISOString(),items:out})],{type:'application/json'});
+      const a=el('a',{href:URL.createObjectURL(blob),download:`prompt-vault-${new Date().toISOString().slice(0,10)}.json`});
+      document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+      toast(`⬇ ${items.length}개를 내보냈어요`);
+    }catch(e){toast('내보내지 못했어요: '+(e&&e.message||e))}
+  }
+  async function importJson(file){
+    try{
+      const data=JSON.parse(await file.text());
+      const list=Array.isArray(data)?data:data&&Array.isArray(data.items)?data.items:null;
+      if(!list){toast('보관소 백업 파일이 아니에요');return}
+      const existing=new Set((await allItems()).map(x=>x.id));
+      let added=0;
+      for(const raw of list){
+        if(!raw||typeof raw!=='object')continue;
+        const str=v=>typeof v==='string'?v:'';
+        const it={id:str(raw.id)&&!existing.has(raw.id)?raw.id:newId(),createdAt:Number(raw.createdAt)||Date.now(),title:str(raw.title)||'가져온 프롬프트',page:str(raw.page),novel:str(raw.novel),pix:str(raw.pix),niji:str(raw.niji),negative:str(raw.negative),ko:str(raw.ko),memo:str(raw.memo),
+          images:(Array.isArray(raw.images)?raw.images:[]).map(x=>{const b=x&&dataUrlToBlob(x.data);return b?{blob:b,name:str(x.name),type:b.type}:null}).filter(Boolean)};
+        await putItem(it);existing.add(it.id);added++;
+      }
+      toast(`⬆ ${added}개를 가져왔어요`);renderVault();
+    }catch(e){toast('가져오지 못했어요: '+(e&&e.message||e))}
+  }
+
+  function start(){if(!buildChrome())return;apply();}
+  window.addEventListener('hashchange',apply);
+  start();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{start()});
+  window.addEventListener('load',()=>{start();setTimeout(apply,600)});
+  // 인증 후 엔진이 켜지면 화면 모드를 다시 맞춤
+  window.addEventListener('nsfw-auth-ready',()=>setTimeout(apply,400));
+  // 카드가 다시 그려져도 화면별 숨김 유지
+  const keep=()=>{const r=routeFromHash();if(PAGES[r])applySlots(PAGES[r])};
+  try{const mo=new MutationObserver(keep);const c=$('cards');if(c)mo.observe(c,{childList:true})}catch(_){}
+  window.__v46={go,apply,quickSave,allItems,exportJson};
 })();
 </script>
 </body></html>
