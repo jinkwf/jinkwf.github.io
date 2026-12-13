@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1.0" name="viewport"/>
 <meta content="#0e0c12" name="theme-color"/>
-<title>NSFW 에셋 랜덤 프롬프트 생성기 v4.4</title>
+<title>NSFW 에셋 랜덤 프롬프트 생성기 v4.5</title>
 <style>
 :root{--bg:#0e0c12;--panel:#17141d;--panel2:#201c28;--panel3:#292333;--line:rgba(255,255,255,.09);--text:#f7f3fa;--sub:#aaa3b4;--accent:#a68cff;--pink:#e694c4;--gold:#f0c978;--green:#9fdfb6;--red:#ff9aa5;--shadow:0 20px 60px rgba(0,0,0,.35)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 8% 0,rgba(166,140,255,.13),transparent 27%),radial-gradient(circle at 100% 15%,rgba(230,148,196,.08),transparent 27%),var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Arial,sans-serif}button,select,input,textarea{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}.page{width:min(1220px,calc(100% - 28px));margin:auto;padding:28px 0 70px}.hero,.panel{border:1px solid var(--line);background:rgba(23,20,29,.96);box-shadow:var(--shadow)}.hero{position:relative;overflow:hidden;border-radius:26px;padding:31px;margin-bottom:17px}.hero:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-100px;top:-135px;background:rgba(166,140,255,.12);filter:blur(12px);pointer-events:none}.eyebrow{font-size:11px;font-weight:900;letter-spacing:.2em;color:var(--accent)}
 .eyebrow-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
@@ -1520,13 +1520,14 @@ body[data-ui-mode="detail"] .current-setup-detail{display:none}
    - 새 항목은 배열 맨 위에 추가하세요.
 ========================================================= */
 /* 빌드 ID가 바뀌면 성인/접속코드 인증보다 먼저 새로고침 팝업을 띄웁니다. 매 배포 시 반드시 이 값을 새 고유값으로 변경하세요. */
-const APP_BUILD_ID='20261213-v4.4';
-const APP_BUILD_LABEL = 'v4.4 · 미사용 슬롯·최적화 수정 + 화면 정리';
+const APP_BUILD_ID='20261213-v4.5';
+const APP_BUILD_LABEL = 'v4.5 · 화면 전면 개편 + 미사용 슬롯·최적화 수정';
 const UPDATE_NOTES = [
+  { date:'12.13', text:'v4.5 · 화면 전면 개편: 상단 한 줄 바(간편/상세·SFW/NSFW·테마), 왼쪽 설정 / 오른쪽 결과 2단, 슬롯은 컴팩트 그리드, 출력은 NovelAI·PixAI·Niji·Negative 탭 하나로, 고급 설정·기록·방명록은 기본 접힘. 하단 바의 📋는 지금 보는 탭을 바로 복사합니다.' },
   { date:'12.13', text:'v4.4 · 모드에 따라 화면에서 숨겨진 슬롯(배경·날씨·구도·조명·시선 등)이 꺼지지 않은 채 프롬프트에 계속 들어가던 문제 수정. 이제 모든 슬롯 카드가 항상 보이고 ◉/○로 직접 켜고 끌 수 있습니다.' },
   { date:'12.13', text:'v4.4 · 슬롯 미사용(○) 상태가 저장되어 새로고침 후에도 유지됩니다. 꺼진 슬롯은 다른 슬롯 추첨·빠른 추천·자동 구도(medium shot 등)에도 더 이상 영향을 주지 않습니다.' },
   { date:'12.13', text:'v4.4 · 🔍최종 검수 → ✨최적화·검수. 직접 수정하지 않았으면 현재 슬롯 기준으로 다시 정리하고, 수정했으면 그 텍스트를 최적화한 뒤 검수합니다. PixAI 최적화가 문단 라벨 때문에 중복을 못 지우던 문제 수정.' },
-  { date:'12.13', text:'v4.4 · 화면 정리: 긴 설명·칩 숨김, 하단 🎲 생성 / 📋 프롬프트 바를 간편·상세 공통으로 사용, 중복 주사위 버튼과 우측 메뉴 제거, 꺼진 슬롯에 미사용 표시.' },
+  { date:'12.13', text:'v4.4 · 꺼진 슬롯 카드에 미사용 표시, 중복 주사위 버튼과 우측 메뉴 제거.' },
   { date:'11.24', text:'v4.3 · 체위 6종(69·스푸닝·파일드라이버·아마존·페이스시팅·네발) + 배 볼록 4종 추가. 빠른 태그로 고른 체위가 구도·시선·표정·분위기·소품 추천에 바로 반영됩니다.' },
   { date:'11.24', text:'v4.3 · 후배위 태그가 다른 체위와 동시 선택되고 랜덤 행동과 섞이던 충돌 수정. 체위는 하나만 선택되며, 벽 밀착·네발 자세는 어울리는 체위와 함께 쓸 수 있습니다.' },
   { date:'11.24', text:'v4.3 · 02A 캐릭터 설정을 닫으면 인원·역할·A/B/C 태그·위치·행동이 프롬프트에 적용되던 오류 수정. 모바일 상단 카운터·하단 버튼 겹침 수정.' },
@@ -1836,7 +1837,7 @@ renderAdminUpdateNote();
 })();
 </script>
 <div class="page">
-<section class="hero"><div class="usage-counter loading" id="usageCounter" title="메인 주사위 돌리기 누적 횟수"><div class="usage-item"><span class="usage-label">TODAY</span><span class="usage-value" id="todayCount">--</span></div><div class="usage-item"><span class="usage-label">TOTAL</span><span class="usage-value" id="totalCount">--</span></div></div><div class="usage-note" id="usageNote">🎲 통계 연결 중…</div><div class="eyebrow-row"><div class="eyebrow">NOVELAI ASSET GACHA · NSFW</div><span class="version-badge">v4.4</span></div><h1>NSFW 에셋 랜덤 프롬프트 생성기 v4.4</h1><p>성인 전용 장르와 세부 카테고리를 기준으로 배경·의상·표정·행동뿐 아니라 계절·시간/날씨·구도·조명·시선·자세·소품·분위기까지 조합합니다. 각 슬롯은 개별 잠금/재추첨/사용 제외가 가능하며, 상세 설정과 빠른효과/흔적 태그로 장면 강도를 조절할 수 있습니다.</p><div class="chips"><span class="chip">🔞 18금</span><span class="chip">🔒 개별 잠금</span><span class="chip">↻ 개별 재추첨</span><span class="chip">◉ 슬롯 ON/OFF</span><span class="chip">🎲 카테고리 자동 랜덤</span><span class="chip">⭐ 즐겨찾기</span><span class="chip">🕘 최근 기록</span><span class="chip">📋 NovelAI 복사</span><span class="chip">🚫 Negative Prompt</span><span class="chip">🤝 관계 프리셋</span><span class="chip">🎬 장면 프리셋</span><span class="chip">🧩 충돌 방지</span>
+<section class="hero"><div class="usage-counter loading" id="usageCounter" title="메인 주사위 돌리기 누적 횟수"><div class="usage-item"><span class="usage-label">TODAY</span><span class="usage-value" id="todayCount">--</span></div><div class="usage-item"><span class="usage-label">TOTAL</span><span class="usage-value" id="totalCount">--</span></div></div><div class="usage-note" id="usageNote">🎲 통계 연결 중…</div><div class="eyebrow-row"><div class="eyebrow">NOVELAI ASSET GACHA · NSFW</div><span class="version-badge">v4.5</span></div><h1>NSFW 에셋 랜덤 프롬프트 생성기 v4.5</h1><p>성인 전용 장르와 세부 카테고리를 기준으로 배경·의상·표정·행동뿐 아니라 계절·시간/날씨·구도·조명·시선·자세·소품·분위기까지 조합합니다. 각 슬롯은 개별 잠금/재추첨/사용 제외가 가능하며, 상세 설정과 빠른효과/흔적 태그로 장면 강도를 조절할 수 있습니다.</p><div class="chips"><span class="chip">🔞 18금</span><span class="chip">🔒 개별 잠금</span><span class="chip">↻ 개별 재추첨</span><span class="chip">◉ 슬롯 ON/OFF</span><span class="chip">🎲 카테고리 자동 랜덤</span><span class="chip">⭐ 즐겨찾기</span><span class="chip">🕘 최근 기록</span><span class="chip">📋 NovelAI 복사</span><span class="chip">🚫 Negative Prompt</span><span class="chip">🤝 관계 프리셋</span><span class="chip">🎬 장면 프리셋</span><span class="chip">🧩 충돌 방지</span>
 <div id="themeModeToggle" class="theme-mode-toggle" role="group" aria-label="화면 테마 선택" data-current-mode="dark">
 <button type="button" class="theme-mode-btn active" data-theme-mode-btn="dark" aria-pressed="true">블랙</button>
 <button type="button" class="theme-mode-btn" data-theme-mode-btn="light" aria-pressed="false">화이트</button>
@@ -1960,7 +1961,7 @@ renderAdminUpdateNote();
 </div>
 <div aria-live="polite" class="guestbook-status" id="guestStatus" role="status"></div>
 </section>
-<footer><div>문의사항 : <a href="https://open.kakao.com/o/sFqjQmBi" rel="noopener noreferrer" target="_blank">Jin_K</a></div><div>NSFW Asset Gacha v4.4 · GitHub Ready · 18+</div><div style="margin-top:5px"><button id="analyticsPing" style="border:0;background:transparent;color:#6f6978;font-size:8px;cursor:pointer" type="button">통계 연결 테스트 · v1 NSFW</button></div></footer>
+<footer><div>문의사항 : <a href="https://open.kakao.com/o/sFqjQmBi" rel="noopener noreferrer" target="_blank">Jin_K</a></div><div>NSFW Asset Gacha v4.5 · GitHub Ready · 18+</div><div style="margin-top:5px"><button id="analyticsPing" style="border:0;background:transparent;color:#6f6978;font-size:8px;cursor:pointer" type="button">통계 연결 테스트 · v1 NSFW</button></div></footer>
 </div>
 <script>
 (function(){
@@ -11992,50 +11993,247 @@ html body[data-ui-mode="detail"] #basicTagsPanel #negativeBase{width:100%}
 })();
 </script>
 
-<style id="v44CleanUI">
-/* ===== v4.4 · 간결한 화면 =====
-   기능(슬롯·랜덤·출력 3종·최적화·저장)은 그대로, 보이는 것만 줄인다. */
-/* 상단: 설명 문단·칩 숨기고 제목만 작게 */
-.hero > p,.hero .chips{display:none!important}
-.hero h1{font-size:clamp(22px,3.2vw,30px)!important}
-@media(min-width:721px){.hero{padding-top:24px!important;padding-bottom:22px!important}}
-@media(max-width:720px){.hero{padding-bottom:18px!important}}
-/* 패널 안내문 숨김 (제목만 남김) */
-.panel .head .desc,.collapse-desc,.workflow-mode-hint,#contentModeHint{display:none!important}
-.panel{margin-bottom:12px}
-#contentModePanel > .head{display:none!important}
-#contentModePanel{padding-top:14px!important;padding-bottom:14px!important}
-/* 슬롯 카드: 모드와 상관없이 항상 전부 표시 (숨은 채 켜져 있던 슬롯 문제 해결) */
-html body #cards .card{display:block!important}
-#simpleSlotsToggleRow,#simpleSlotsToggle{display:none!important}
-#cards{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))!important;gap:8px!important}
-#cards .card{position:relative;min-height:0!important}
-#cards .card.off{opacity:.45!important;filter:grayscale(.7)}
-#cards .card.off .card-title::after{content:" · 미사용";color:#ff9aa5;font-weight:800}
-html[data-color-mode="light"] #cards .card.off .card-title::after{color:#c4384a}
-/* 중복 버튼·메뉴 정리: 주사위는 하단 바 하나로 */
-#sideRollBtn,#rightPinNav{display:none!important}
-@media (min-width:901px){html body .page,html body[data-ui-mode] .page{width:min(1220px,calc(100% - 32px))!important}}
-html body[data-ui-mode] #simpleStickyDock{display:block!important}
-html body[data-ui-mode] .page{padding-bottom:112px!important}
-html body[data-ui-mode] #promptFloatDock{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
-html body[data-ui-mode] #helpPanelFab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
-#simpleStickyDock .dock-meta{display:none!important}
-#simpleStickyDock .dock-inner{padding:8px!important}
-html[data-color-mode="light"] #simpleStickyDock{background:linear-gradient(180deg,rgba(245,243,250,0),rgba(245,243,250,.92) 28%,rgba(245,243,250,.98))}
-html[data-color-mode="light"] #simpleStickyDock .dock-inner{background:rgba(255,255,255,.95);border-color:rgba(120,100,216,.25)}
-/* 출력 패널 머리글 간격 축소 */
-.prompt-output-panel > summary{padding-top:4px;padding-bottom:4px}
+<style id="v45AppLayout">
+/* ===== v4.5 · 화면 전면 개편 =====
+   상단 바 1줄 / 왼쪽 설정 · 오른쪽 결과 2단 / 슬롯 컴팩트 그리드 / 출력 탭 / 고급·기록·방명록 접힘
+   모든 규칙은 body.v45(레이아웃이 만들어진 뒤)에서만 적용 */
+body.v45{--v45-r:14px;--v45-gap:10px}
+
+/* 옛 장식·중복 요소 숨김 */
+body.v45 .hero,body.v45 #workflowModePanel,body.v45 #contentModePanel,
+body.v45 #rightPinNav,body.v45 #sideRollBtn,body.v45 #promptFloatDock,
+body.v45 #simpleSlotsToggleRow,body.v45 #simpleSlotsToggle,body.v45 #usageNote{display:none!important}
+body.v45 .panel::before{display:none!important}
+
+/* 페이지 폭 */
+html body.v45 .page,html body.v45[data-ui-mode] .page{width:min(1360px,calc(100% - 24px))!important;padding-top:0!important;padding-bottom:112px!important;display:block!important}
+
+/* 상단 바 */
+#v45Top{position:sticky;top:0;z-index:8000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 14px;margin:0 0 12px;background:var(--panel);border:1px solid var(--line);border-top:0;
+  border-radius:0 0 var(--v45-r) var(--v45-r);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#v45Top .v45-brand{display:flex;align-items:center;gap:7px;margin-right:auto;font-size:15px;color:var(--text);white-space:nowrap}
+#v45Top .v45-brand b{font-weight:900;letter-spacing:-.02em}
+#v45Top .v45-ver{font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(166,140,255,.16);color:var(--accent)}
+#v45Top .v45-ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#v45Top .v45-seg{position:static!important;display:inline-flex!important;align-items:center;gap:2px!important;padding:3px!important;margin:0!important;
+  border:1px solid var(--line)!important;border-radius:10px!important;background:var(--panel2)!important;box-shadow:none!important;width:auto!important;transform:none!important}
+#v45Top .v45-seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;color:var(--sub);line-height:1.2;white-space:nowrap}
+#v45Top .v45-seg button:hover{color:var(--text)}
+#v45Top .v45-seg button.active,#v45Top .v45-seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+#v45Top .v45-usage{position:static!important;top:auto!important;right:auto!important;transform:none!important;box-shadow:none!important;border-radius:10px!important;background:var(--panel2)!important;border:1px solid var(--line)!important}
+#v45Top .v45-usage .usage-item{min-width:0!important;padding:4px 9px!important}
+#v45Top .v45-usage .usage-label{font-size:8px!important}
+#v45Top .v45-usage .usage-value{font-size:12px!important}
+
+/* 2단 레이아웃 */
+#v45Shell{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+@media(min-width:1100px){
+  #v45Shell{grid-template-columns:minmax(330px,380px) minmax(0,1fr)}
+  #v45Shell > #resultsColumn{position:sticky;top:66px;max-height:calc(100vh - 78px);overflow:auto;overscroll-behavior:contain;padding-right:2px}
+}
+html body.v45 #v45Shell .results-column{display:block!important;width:auto!important;margin:0!important}
+html body.v45 #v45Shell .results-sticky-inner{position:static!important;max-height:none!important;overflow:visible!important;padding:0!important}
+
+/* 패널 공통: 같은 테두리·간격·글자 */
+html body.v45 .panel{border-radius:var(--v45-r)!important;padding:14px 16px!important;margin:0 0 var(--v45-gap)!important;
+  background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html body.v45 .panel.collapsible-panel{padding:0!important}
+body.v45 .panel .head{margin-bottom:10px!important;align-items:center!important}
+body.v45 .panel .title,body.v45 .collapse-title{font-size:14px!important;font-weight:900!important;letter-spacing:-.01em!important}
+body.v45 .panel .head .desc,body.v45 .collapse-desc,body.v45 .workflow-mode-hint,body.v45 #contentModeHint{display:none!important}
+body.v45 .current-setup-bar{border-radius:var(--v45-r)!important;margin:0 0 var(--v45-gap)!important;box-shadow:none!important}
+body.v45 #v45Settings .options{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.v45 #v45Settings .select-grid{grid-template-columns:1fr 1fr!important}
+
+/* 랜덤 슬롯: 컴팩트 그리드 · 항상 전부 표시 */
+html body.v45 #cards .card{display:block!important}
+html body.v45 #cards{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,178px),1fr))!important;gap:8px!important}
+html body.v45 #cards .card{position:relative;min-height:0!important;padding:9px 10px!important;border-radius:12px!important;box-shadow:none!important}
+body.v45 #cards .card-top{margin-bottom:5px!important;gap:4px!important}
+body.v45 #cards .card-title{font-size:11px!important;font-weight:900!important;color:var(--sub)!important;white-space:nowrap}
+body.v45 #cards .card-actions{gap:3px!important}
+body.v45 #cards .icon{width:24px!important;height:24px!important;font-size:11px!important;border-radius:7px!important}
+body.v45 #cards .ko{font-size:13px!important;line-height:1.4!important;min-height:0!important;font-weight:750!important}
+body.v45 #cards .en{font-size:10px!important;line-height:1.4!important;margin-top:4px!important;padding-top:4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.v45 #cards .slot-source,body.v45 #cards .lock-note{display:none!important}
+body.v45[data-ui-mode="simple"] #cards .slot-detail-picker{display:none!important}
+body.v45 #cards .card.off{opacity:.45!important;filter:grayscale(.7)}
+body.v45 #cards .card.off .card-title::after{content:" · 미사용";color:#ff9aa5}
+html[data-color-mode="light"] body.v45 #cards .card.off .card-title::after{color:#c4384a}
+body.v45 #rollAll{min-height:46px!important;font-size:15px!important;margin-bottom:10px!important;border-radius:12px!important}
+body.v45 #stats{margin-top:8px!important}
+
+/* 출력 탭 */
+#v45Out{padding:0!important;overflow:hidden}
+#v45Out .v45-tabs{display:flex;gap:2px;padding:6px;border-bottom:1px solid var(--line);background:var(--panel2);overflow-x:auto}
+#v45Out .v45-tabs button{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 14px;border-radius:9px;font-size:12px;font-weight:900;color:var(--sub);white-space:nowrap}
+#v45Out .v45-tabs button:hover{color:var(--text)}
+#v45Out .v45-tabs button.active{background:var(--panel);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+html body.v45 #v45Out > details.prompt-output-panel{display:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+html body.v45 #v45Out > details.prompt-output-panel.v45-active{display:block!important}
+body.v45 #v45Out > details > summary{display:none!important}
+body.v45 #v45Out .collapse-body{padding:12px!important;border-top:0!important}
+body.v45 #v45Out textarea.prompt{min-height:190px}
+body.v45 #v45Out textarea.negative{min-height:120px}
+body.v45 #v45Out .toolbar{gap:6px!important}
+body.v45 #v45Out .tool{min-height:38px!important;border-radius:10px!important}
+
+/* 접히는 그룹 (고급 설정 · 기록 · 방명록) */
+.v45-group{border:1px solid var(--line);border-radius:var(--v45-r);background:var(--panel);margin:0 0 var(--v45-gap)}
+.v45-group > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;user-select:none;color:var(--text)}
+.v45-group > summary::-webkit-details-marker{display:none}
+.v45-group > summary b{font-size:14px;font-weight:900}
+.v45-group > summary small{color:var(--sub);font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.v45-group > summary::after{content:"▾";margin-left:auto;color:var(--sub);transition:transform .18s ease}
+.v45-group[open] > summary::after{transform:rotate(180deg)}
+.v45-group[open] > summary{border-bottom:1px solid var(--line)}
+.v45-group > .v45-group-body{padding:10px}
+html body.v45 .v45-group .panel{background:var(--panel2)!important;margin-bottom:8px!important}
+body.v45[data-ui-mode="simple"] #v45Advanced{display:none!important}
+html body.v45 #v45Guest .guestbook-panel{display:block!important}
+
+/* 하단 바 */
+html body.v45[data-ui-mode] #simpleStickyDock{display:block!important}
+body.v45 #simpleStickyDock .dock-meta{display:none!important}
+body.v45 #simpleStickyDock .dock-inner{padding:8px!important;width:min(760px,calc(100% - 16px))!important}
+html[data-color-mode="light"] body.v45 #simpleStickyDock{background:linear-gradient(180deg,rgba(245,243,250,0),rgba(245,243,250,.92) 28%,rgba(245,243,250,.98))}
+html[data-color-mode="light"] body.v45 #simpleStickyDock .dock-inner{background:rgba(255,255,255,.96);border-color:rgba(120,100,216,.25)}
+html body.v45[data-ui-mode] #helpPanelFab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+
+@media(max-width:720px){
+  #v45Top{padding:8px 10px;gap:8px}
+  #v45Top .v45-brand{font-size:14px}
+  #v45Top .v45-ctrls{width:100%;justify-content:space-between}
+  #v45Top .v45-seg button{padding:6px 10px}
+  #v45Top .v45-usage{display:none!important}
+  html body.v45 .panel{padding:12px!important}
+  html body.v45 #cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
 </style>
-<script id="v44CleanUIScript">
+<script id="v45AppLayoutScript">
 (()=>{
-  const apply=()=>{
-    document.body.classList.add('simple-show-all-slots');
-    const r=document.getElementById('dockRollAll');if(r)r.textContent='🎲 생성';
-    const p=document.getElementById('dockOpenPromptFloat');if(p)p.textContent='📋 프롬프트 보기·복사';
+  const $=id=>document.getElementById(id);
+  const TABS=[
+    ['novelPromptPanel','NovelAI','copyPrompt'],
+    ['pixPromptPanel','PixAI','copyPixPrompt'],
+    ['nijiPromptPanel','Niji','copyNijiPrompt'],
+    ['negativePromptPanel','Negative','copyNegative']
+  ];
+  const TAB_KEY='assetGachaV45OutputTab';
+  const TITLES={
+    sceneCategoryPanel:'🎬 장면 분류',themeTropePanel:'🎭 장면 테마',subSettingHub:'🔎 하위 카테고리',
+    basicTagsPanel:'🏷️ 기본 태그',characterAppearancePanel:'👥 캐릭터 외형 · 역할',characterSlotPanel:'캐릭터 A / B / C',
+    directorPanel:'🎥 NSFW 디렉터',randomControlPanel:'🎯 장면 목적 · 랜덤 제어',guideverseAbilityPanel:'🧭 가이드버스 능력',
+    slotPanel:'🎲 랜덤 슬롯',quickEffectsPanel:'⚡ 빠른 효과 · 흔적 태그',characterPresetPanel:'💾 캐릭터 프리셋'
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
-  window.addEventListener('load',apply);
+  let active=null;
+  try{active=localStorage.getItem(TAB_KEY)}catch(_){}
+  if(!TABS.some(t=>t[0]===active))active=TABS[0][0];
+
+  function group(id,title,sub){
+    const d=document.createElement('details');d.className='v45-group';d.id=id;
+    const s=document.createElement('summary');
+    const b=document.createElement('b');b.textContent=title;s.appendChild(b);
+    if(sub){const m=document.createElement('small');m.textContent=sub;s.appendChild(m)}
+    const body=document.createElement('div');body.className='v45-group-body';
+    d.appendChild(s);d.appendChild(body);
+    return {el:d,body};
+  }
+  function setTab(id){
+    active=id;
+    TABS.forEach(([pid])=>{
+      const p=$(pid);if(!p)return;
+      if(!p.open)p.open=true;
+      p.classList.toggle('v45-active',pid===id);
+    });
+    document.querySelectorAll('#v45Out [data-v45-tab]').forEach(b=>{
+      const on=b.dataset.v45Tab===id;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');
+    });
+    const t=TABS.find(x=>x[0]===id);
+    const dock=$('dockOpenPromptFloat');if(dock&&t)dock.textContent='📋 '+t[1]+' 복사';
+    try{localStorage.setItem(TAB_KEY,id)}catch(_){}
+  }
+  function fixDock(){
+    // 📋 버튼: 옛 팝업 대신 지금 보는 탭을 바로 복사 (기존 리스너를 떼기 위해 새 버튼으로 교체)
+    const dock=$('dockOpenPromptFloat');
+    if(!dock||dock.dataset.v45==='1')return;
+    const fresh=dock.cloneNode(false);fresh.dataset.v45='1';
+    dock.replaceWith(fresh);
+    fresh.addEventListener('click',()=>{const t=TABS.find(x=>x[0]===active);if(t)$(t[2])?.click()});
+    setTab(active);
+  }
+  function build(){
+    if($('v45Top'))return;
+    const page=document.querySelector('.page');if(!page)return;
+
+    // 상단 바: 간편/상세 · SFW/NSFW · 테마 · 사용 횟수
+    const top=document.createElement('header');top.id='v45Top';
+    const brand=document.createElement('div');brand.className='v45-brand';
+    brand.innerHTML='<b>에셋 가차</b><span class="v45-ver">v4.5</span>';
+    const ctrls=document.createElement('div');ctrls.className='v45-ctrls';
+    top.appendChild(brand);top.appendChild(ctrls);
+    [[document.querySelector('#workflowModePanel .workflow-mode-switch'),'간편 / 상세'],
+     [$('contentModeSwitch'),'SFW / NSFW'],
+     [$('themeModeToggle'),'화면 테마']].forEach(([el,label])=>{
+      if(!el)return;el.classList.add('v45-seg');el.setAttribute('aria-label',label);ctrls.appendChild(el);
+    });
+    const uc=$('usageCounter');if(uc){uc.classList.add('v45-usage');top.appendChild(uc)}
+    page.insertBefore(top,page.firstChild);
+
+    // 2단: 왼쪽 설정 / 오른쪽 결과
+    const shell=document.createElement('div');shell.id='v45Shell';
+    const left=document.createElement('aside');left.id='v45Settings';
+    ['sceneCategoryPanel','themeTropePanel','currentSetupBar','subSettingHub','basicTagsPanel'].forEach(id=>{const el=$(id);if(el)left.appendChild(el)});
+    shell.appendChild(left);
+    const res=$('resultsColumn');if(res)shell.appendChild(res);
+    top.after(shell);
+
+    // 고급 설정 (기본 접힘, 전체 폭)
+    const adv=group('v45Advanced','⚙️ 고급 설정','캐릭터 · 디렉터 · 프리셋 · 랜덤 제어 · 능력');
+    ['characterAppearancePanel','directorPanel','characterPresetPanel','randomControlPanel','guideverseAbilityPanel'].forEach(id=>{const el=$(id);if(el)adv.body.appendChild(el)});
+    shell.after(adv.el);
+
+    // 출력 3종 + Negative → 탭 하나
+    const first=$(TABS[0][0]);
+    if(first){
+      const out=document.createElement('section');out.id='v45Out';out.className='panel';
+      const bar=document.createElement('div');bar.className='v45-tabs';bar.setAttribute('role','tablist');
+      TABS.forEach(([pid,label])=>{
+        if(!$(pid))return;
+        const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.v45Tab=pid;b.textContent=label;
+        b.addEventListener('click',()=>setTab(pid));bar.appendChild(b);
+      });
+      out.appendChild(bar);
+      first.before(out);
+      TABS.forEach(([pid])=>{const p=$(pid);if(!p)return;out.appendChild(p);p.addEventListener('toggle',()=>{if(!p.open)p.open=true})});
+      // 기록 (현재 한글 조합 · 저장된 조합)
+      const hist=group('v45History','🕘 기록','현재 한글 조합 · 즐겨찾기 · 최근 결과');
+      ['summaryDetails','savedDetails'].forEach(id=>{const el=$(id);if(el)hist.body.appendChild(el)});
+      out.after(hist.el);
+    }
+
+    // 방명록 · 문의 (기본 접힘)
+    const gb=document.getElementById('guestbookSection');
+    if(gb){const g=group('v45Guest','💌 방명록 · 문의',null);g.body.appendChild(gb);adv.el.after(g.el)}
+
+    // 패널 제목을 짧은 한글로
+    Object.entries(TITLES).forEach(([id,t])=>{
+      const p=$(id);if(!p)return;
+      const h=p.querySelector(':scope > .head h2, :scope > .head .title, :scope > summary .collapse-title');
+      if(h)h.textContent=t;
+    });
+
+    // 하단 바: 🎲 생성 + 📋 지금 보는 탭 복사
+    const roll=$('dockRollAll');if(roll)roll.textContent='🎲 생성';
+    document.body.classList.add('v45','simple-show-all-slots');
+    setTab(active);
+  }
+  const keepTabs=()=>{if($('v45Out'))setTab(active)};
+  build();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{build();keepTabs();fixDock()});
+  else setTimeout(fixDock,0);
+  window.addEventListener('load',()=>{build();keepTabs();fixDock();setTimeout(keepTabs,800)});
 })();
 </script>
 </body></html>
