@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1.0" name="viewport"/>
 <meta content="#0e0c12" name="theme-color"/>
-<title>NSFW 에셋 랜덤 프롬프트 생성기 v4.6</title>
+<title>NSFW 에셋 랜덤 프롬프트 생성기 v4.6.1</title>
 <style>
 :root{--bg:#0e0c12;--panel:#17141d;--panel2:#201c28;--panel3:#292333;--line:rgba(255,255,255,.09);--text:#f7f3fa;--sub:#aaa3b4;--accent:#a68cff;--pink:#e694c4;--gold:#f0c978;--green:#9fdfb6;--red:#ff9aa5;--shadow:0 20px 60px rgba(0,0,0,.35)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 8% 0,rgba(166,140,255,.13),transparent 27%),radial-gradient(circle at 100% 15%,rgba(230,148,196,.08),transparent 27%),var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Arial,sans-serif}button,select,input,textarea{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}.page{width:min(1220px,calc(100% - 28px));margin:auto;padding:28px 0 70px}.hero,.panel{border:1px solid var(--line);background:rgba(23,20,29,.96);box-shadow:var(--shadow)}.hero{position:relative;overflow:hidden;border-radius:26px;padding:31px;margin-bottom:17px}.hero:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-100px;top:-135px;background:rgba(166,140,255,.12);filter:blur(12px);pointer-events:none}.eyebrow{font-size:11px;font-weight:900;letter-spacing:.2em;color:var(--accent)}
 .eyebrow-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
@@ -1520,9 +1520,10 @@ body[data-ui-mode="detail"] .current-setup-detail{display:none}
    - 새 항목은 배열 맨 위에 추가하세요.
 ========================================================= */
 /* 빌드 ID가 바뀌면 성인/접속코드 인증보다 먼저 새로고침 팝업을 띄웁니다. 매 배포 시 반드시 이 값을 새 고유값으로 변경하세요. */
-const APP_BUILD_ID='20261213-v4.6';
-const APP_BUILD_LABEL = 'v4.6 · 화면 4개 분리 + 보관소 + 메타데이터 삭제';
+const APP_BUILD_ID='20261213-v4.6.1';
+const APP_BUILD_LABEL = 'v4.6.1 · 도움말 새 구조로 업데이트';
 const UPDATE_NOTES = [
+  { date:'12.13', text:'v4.6.1 · ❓ 도움말과 첫 방문 안내를 새 화면 구조(첫 화면 메뉴, 간편/상세 × SFW/NSFW, 결과 탭·최적화, 보관소, 메타데이터 삭제)에 맞게 다시 썼습니다.' },
   { date:'12.13', text:'v4.6 · 첫 화면 메뉴에서 간편 SFW / 간편 NSFW / 상세 SFW / 상세 NSFW 중 하나를 골라 들어갑니다. 간편 화면은 그 모드의 핵심 슬롯만 보이고, 안 보이는 슬롯은 프롬프트에도 들어가지 않습니다. 상세 화면은 모든 슬롯과 세부 설정을 씁니다.' },
   { date:'12.13', text:'v4.6 · 📦 프롬프트 보관소 추가: 만든 프롬프트(Novel·Pix·Niji·Negative)를 이름 붙여 저장하고 이미지도 함께 보관. 검색·복사·삭제, JSON 백업 내보내기/가져오기 지원. 보관함은 이 브라우저에만 저장됩니다.' },
   { date:'12.13', text:'v4.6 · 🧹 메타데이터 삭제 화면 추가: 이미지를 여러 장 한 번에 넣으면 NovelAI 생성 정보(텍스트·알파 채널 숨은 정보), EXIF, XMP 등을 지우고 한 장씩 또는 zip으로 한꺼번에 받습니다. 모두 이 기기 안에서 처리되고 서버로 올라가지 않습니다.' },
@@ -1840,7 +1841,7 @@ renderAdminUpdateNote();
 })();
 </script>
 <div class="page">
-<section class="hero"><div class="usage-counter loading" id="usageCounter" title="메인 주사위 돌리기 누적 횟수"><div class="usage-item"><span class="usage-label">TODAY</span><span class="usage-value" id="todayCount">--</span></div><div class="usage-item"><span class="usage-label">TOTAL</span><span class="usage-value" id="totalCount">--</span></div></div><div class="usage-note" id="usageNote">🎲 통계 연결 중…</div><div class="eyebrow-row"><div class="eyebrow">NOVELAI ASSET GACHA · NSFW</div><span class="version-badge">v4.6</span></div><h1>NSFW 에셋 랜덤 프롬프트 생성기 v4.6</h1><p>성인 전용 장르와 세부 카테고리를 기준으로 배경·의상·표정·행동뿐 아니라 계절·시간/날씨·구도·조명·시선·자세·소품·분위기까지 조합합니다. 각 슬롯은 개별 잠금/재추첨/사용 제외가 가능하며, 상세 설정과 빠른효과/흔적 태그로 장면 강도를 조절할 수 있습니다.</p><div class="chips"><span class="chip">🔞 18금</span><span class="chip">🔒 개별 잠금</span><span class="chip">↻ 개별 재추첨</span><span class="chip">◉ 슬롯 ON/OFF</span><span class="chip">🎲 카테고리 자동 랜덤</span><span class="chip">⭐ 즐겨찾기</span><span class="chip">🕘 최근 기록</span><span class="chip">📋 NovelAI 복사</span><span class="chip">🚫 Negative Prompt</span><span class="chip">🤝 관계 프리셋</span><span class="chip">🎬 장면 프리셋</span><span class="chip">🧩 충돌 방지</span>
+<section class="hero"><div class="usage-counter loading" id="usageCounter" title="메인 주사위 돌리기 누적 횟수"><div class="usage-item"><span class="usage-label">TODAY</span><span class="usage-value" id="todayCount">--</span></div><div class="usage-item"><span class="usage-label">TOTAL</span><span class="usage-value" id="totalCount">--</span></div></div><div class="usage-note" id="usageNote">🎲 통계 연결 중…</div><div class="eyebrow-row"><div class="eyebrow">NOVELAI ASSET GACHA · NSFW</div><span class="version-badge">v4.6.1</span></div><h1>NSFW 에셋 랜덤 프롬프트 생성기 v4.6.1</h1><p>성인 전용 장르와 세부 카테고리를 기준으로 배경·의상·표정·행동뿐 아니라 계절·시간/날씨·구도·조명·시선·자세·소품·분위기까지 조합합니다. 각 슬롯은 개별 잠금/재추첨/사용 제외가 가능하며, 상세 설정과 빠른효과/흔적 태그로 장면 강도를 조절할 수 있습니다.</p><div class="chips"><span class="chip">🔞 18금</span><span class="chip">🔒 개별 잠금</span><span class="chip">↻ 개별 재추첨</span><span class="chip">◉ 슬롯 ON/OFF</span><span class="chip">🎲 카테고리 자동 랜덤</span><span class="chip">⭐ 즐겨찾기</span><span class="chip">🕘 최근 기록</span><span class="chip">📋 NovelAI 복사</span><span class="chip">🚫 Negative Prompt</span><span class="chip">🤝 관계 프리셋</span><span class="chip">🎬 장면 프리셋</span><span class="chip">🧩 충돌 방지</span>
 <div id="themeModeToggle" class="theme-mode-toggle" role="group" aria-label="화면 테마 선택" data-current-mode="dark">
 <button type="button" class="theme-mode-btn active" data-theme-mode-btn="dark" aria-pressed="true">블랙</button>
 <button type="button" class="theme-mode-btn" data-theme-mode-btn="light" aria-pressed="false">화이트</button>
@@ -1964,7 +1965,7 @@ renderAdminUpdateNote();
 </div>
 <div aria-live="polite" class="guestbook-status" id="guestStatus" role="status"></div>
 </section>
-<footer><div>문의사항 : <a href="https://open.kakao.com/o/sFqjQmBi" rel="noopener noreferrer" target="_blank">Jin_K</a></div><div>NSFW Asset Gacha v4.6 · GitHub Ready · 18+</div><div style="margin-top:5px"><button id="analyticsPing" style="border:0;background:transparent;color:#6f6978;font-size:8px;cursor:pointer" type="button">통계 연결 테스트 · v1 NSFW</button></div></footer>
+<footer><div>문의사항 : <a href="https://open.kakao.com/o/sFqjQmBi" rel="noopener noreferrer" target="_blank">Jin_K</a></div><div>NSFW Asset Gacha v4.6.1 · GitHub Ready · 18+</div><div style="margin-top:5px"><button id="analyticsPing" style="border:0;background:transparent;color:#6f6978;font-size:8px;cursor:pointer" type="button">통계 연결 테스트 · v1 NSFW</button></div></footer>
 </div>
 <script>
 (function(){
@@ -10487,76 +10488,89 @@ if(document.body.classList.contains('access-locked')){
 <button id="helpPanelFab" title="사용 방법 도움말" type="button">❓ 도움말</button>
 <div aria-labelledby="helpPanelTitle" aria-modal="true" id="helpPanelOverlay" role="dialog">
 <div id="helpPanelBox">
-<h2 id="helpPanelTitle">생성기 사용 방법 · 상세</h2>
-<p>이 도구는 <b>랜덤 제안</b>과 <b>직접 고른 규칙</b>을 조합해서 NovelAI / PixAI / NijiJourney용 프롬프트를 만듭니다. 아래 순서대로 사용하면 가장 안정적입니다.</p>
+<h2 id="helpPanelTitle">생성기 사용 방법 · v4.6.1</h2>
+<p>첫 화면 메뉴에서 쓸 화면을 고르고, <b>🎲 생성</b> → 결과 탭에서 <b>복사</b>하면 끝이에요. 화면 위 <b>☰ 메뉴</b>를 누르면 언제든 첫 화면으로 돌아옵니다.</p>
 
-<h3>1. 기본 사용 흐름 (추천)</h3>
+<h3>1. 첫 화면 메뉴</h3>
+<ul>
+<li><b>간편 SFW · 간편 NSFW · 상세 SFW · 상세 NSFW</b>: 프롬프트를 만드는 화면 4개</li>
+<li><b>📦 프롬프트 보관소</b>: 만든 프롬프트와 이미지를 모아 두는 곳</li>
+<li><b>🧹 메타데이터 삭제</b>: 이미지 속 생성 정보를 지우는 곳</li>
+<li>위쪽 메뉴 줄에서 다른 화면으로 바로 이동할 수 있고, 마지막으로 쓴 화면은 첫 화면에 <b>최근</b>으로 표시돼요.</li>
+</ul>
+
+<h3>2. 화면별 차이</h3>
+<ul>
+<li><b>간편 SFW</b>: 배경 · 의상 · 표정 · 계절/날씨 · 구도 · 분위기, 슬롯 6개만 보여요.</li>
+<li><b>간편 NSFW</b>: 의상 · 표정 · 행동/자세 · 분위기 · 소품, 슬롯 5개만 보여요.</li>
+<li>간편 화면에 <b>보이지 않는 슬롯은 프롬프트에도 들어가지 않아요.</b> 다른 슬롯이 필요하면 상세 화면으로 가세요.</li>
+<li><b>상세 SFW / NSFW</b>: 슬롯 10개 전부와 <b>⚙️ 고급 설정</b>(캐릭터 외형 · 역할, NSFW 디렉터, 캐릭터 프리셋, 장면 목적 · 랜덤 제어, 가이드버스 능력)을 써요.</li>
+<li><b>NSFW 화면</b>에서만 <b>⚡ 빠른 효과 · 흔적 태그</b>가 열려요.</li>
+<li><b>캐릭터</b>(상세 화면 고급 설정): 1인 / 2인 / 3인에 따라 Character A / B / C가 생기고, 외형 태그 · 역할 · 위치 · 행동 · 시선을 따로 정해요. 2인 이상이면 상호작용이 더 강하게 들어가고, {{user}} 캐릭터를 켜면 별도 문단으로 들어가요.</li>
+</ul>
+
+<h3>3. 기본 흐름</h3>
 <ol>
-<li><b>콘텐츠 모드</b> 선택 (SFW / NSFW)<br>→ NSFW를 선택하면 수위·행위 관련 기능이 열리고, 랜덤 슬롯이 핵심 항목만 남습니다.</li>
-<li><b>장르 · 중분류 · 소분류</b> 선택<br>→ 장면에 맞는 배경·의상·행동 풀이 자동으로 필터링됩니다.</li>
-<li><b>인원 / 성별 / 관계</b> 설정<br>→ 1인 / 2인 / 3인에 따라 캐릭터 블록이 달라집니다.</li>
-<li>(선택) <b>테마 · 트롭</b>, 캐릭터 외형, 역할 배치 등을 상세 모드에서 추가</li>
-<li><b>🎲 랜덤 생성</b> 버튼 클릭 (또는 하단 바)</li>
-<li>나온 슬롯 결과를 확인하고, 마음에 안 드는 항목만 <b>↻ 재추첨</b> 또는 <b>🔒 잠금</b></li>
-<li>NSFW일 경우 <b>빠른 효과 / 흔적 태그</b>에서 원하는 행위·표정·흔적을 체크</li>
-<li>우측 하단 <b>📋 프롬프트</b> 팝업에서 Novel / Pix / Niji 중 원하는 형식으로 복사</li>
+<li>왼쪽 <b>🎬 장면 분류</b>에서 대분류 → 중분류 → 소분류를 골라요. 장면에 맞게 배경 · 의상 · 행동 후보가 걸러져요.</li>
+<li>필요하면 <b>🎭 장면 테마</b>, <b>🏷️ 기본 태그</b>(화풍 · POV · 관계 등)를 정해요.</li>
+<li>아래 바의 <b>🎲 생성</b>을 눌러요.</li>
+<li>마음에 안 드는 슬롯만 <b>↻</b>로 다시 뽑거나 <b>🔒</b>로 잠가요.</li>
+<li>오른쪽 결과 탭에서 형식을 골라 복사해요.</li>
 </ol>
 
-<h3>2. 모드별 차이</h3>
+<h3>4. 랜덤 슬롯</h3>
 <ul>
-<li><b>간편 모드</b>: 핵심만 빠르게. 하단 바로 생성 → 복사. 슬롯은 핵심 6개 정도만 보입니다.</li>
-<li><b>상세 모드</b>: 모든 슬롯, 테마, 캐릭터 A/B/C 세부 설정, 디렉터, 가이드버스 능력 등을 직접 제어합니다.</li>
-<li><b>SFW / NSFW</b>:
-  <ul>
-  <li>SFW → 장면·배경·날씨·구도 중심 슬롯이 기본 표시됩니다. 빠른효과 패널은 숨겨집니다.</li>
-  <li>NSFW → 의상·표정·행동·분위기·소품 위주로 슬롯이 최소화됩니다. 빠른효과/흔적 태그가 슬롯 바로 아래에 나타납니다.</li>
-  </ul>
-</li>
+<li><b>◉ / ○ 사용 · 미사용</b>: 끄면 그 슬롯은 프롬프트에서 빠지고, 다음에 열어도 꺼진 채로 기억돼요.</li>
+<li><b>↻</b>: 그 슬롯만 다시 뽑기 · <b>🔒</b>: 잠근 슬롯은 다음 생성에도 그대로</li>
+<li>직접 고르고 싶으면 카드 아래 <b>직접 선택 · 등록 후보</b>를 열어 검색해서 골라요.</li>
 </ul>
 
-<h3>3. 랜덤 슬롯 사용법</h3>
+<h3>5. 빠른 효과 · 흔적 태그 (NSFW)</h3>
 <ul>
-<li>각 카드: <b>◉/○</b> 사용 여부 토글, <b>↻</b> 해당 항목만 재추첨, <b>🔓/🔒</b> 잠금</li>
-<li>잠근 항목은 다음 전체 생성 시에도 유지됩니다.</li>
-<li>NSFW 모드에서는 핵심 슬롯만 보이며, <b>슬롯 더보기</b> 버튼으로 나머지(배경·조명·카메라 등)를 펼칠 수 있습니다.</li>
-<li>직접 선택하고 싶으면 카드 하단의 “직접 선택 · 등록 후보”를 열어 검색 후 고르세요. (상세 모드에서 더 잘 보입니다)</li>
+<li>체크한 태그는 프롬프트에 바로 들어가요.</li>
+<li><b>누드</b> 계열을 체크하면 의상 슬롯 태그가 빠져요.</li>
+<li><b>행위 · 체위</b>를 체크하면 행동 · 자세 슬롯과 부딪치는 태그가 정리돼요.</li>
+<li><b>자연스럽게 / 더 강하게 / 연출 강화 / 초기화</b>로 한 번에 추천받거나 되돌릴 수 있어요.</li>
 </ul>
 
-<h3>4. 빠른 효과 / 흔적 태그 (NSFW)</h3>
+<h3>6. 결과 탭 · 복사 · 최적화</h3>
 <ul>
-<li>랜덤 슬롯 바로 아래에 위치합니다. (기존 팝업에서 이동됨)</li>
-<li>체크한 태그는 프롬프트에 즉시 반영됩니다.</li>
-<li><b>누드</b> 계열 체크 시 → 의상 슬롯 태그가 자동으로 제외됩니다.</li>
-<li><b>행위·체위</b> 체크 시 → 행동·자세 슬롯과 충돌하는 태그가 정리됩니다.</li>
-<li>“자연스럽게 / 더 강하게 / 연출 강화 / 초기화” 버튼으로 일괄 추천 또는 리셋 가능합니다.</li>
+<li><b>NovelAI</b>(쉼표 태그) · <b>PixAI</b>(문단) · <b>Niji</b>(서술 문장) · <b>Negative</b> 탭 중 하나를 골라요.</li>
+<li>탭 안의 복사 버튼, 또는 아래 바의 <b>📋 … 복사</b>로 지금 보고 있는 탭을 복사해요.</li>
+<li><b>✨ 최적화·검수</b>: 겹치는 태그, 남은 '미지정' 같은 빈칸, 서로 부딪치는 카메라 높이 · 시선 태그를 정리하고, 무엇을 고쳤는지 창으로 보여 줘요. 낮 ↔ 밤처럼 직접 판단할 부분은 경고로만 알려요.</li>
+<li><b>📦 보관소에 저장</b>: 탭 줄의 이 버튼으로 지금 결과를 바로 보관소에 넣어요.</li>
+<li><b>🕘 기록</b>: 현재 한글 조합 · 즐겨찾기 · 최근 결과를 다시 볼 수 있어요.</li>
 </ul>
 
-<h3>5. 캐릭터 관련</h3>
+<h3>7. 📦 프롬프트 보관소</h3>
 <ul>
-<li>1인 / 2인 / 3인 모드에 따라 Character A/B/C 블록이 생성됩니다.</li>
-<li>외형 태그, 역할(공/수 등), 위치, 행동, 시선을 각각 지정할 수 있습니다.</li>
-<li>2인 이상일 때 상호작용이 더 강하게 반영되도록 자동 보정됩니다.</li>
-<li>{{user}} 캐릭터를 켜면 별도 문단으로 추가됩니다.</li>
+<li>보관소 화면에서 이름과 이미지를 붙여 <b>현재 프롬프트 저장</b>을 누르면 Novel · Pix · Niji · Negative가 함께 저장돼요.</li>
+<li>검색, 형식별 복사, 펼쳐서 내용 수정, 이미지 추가 · 삭제, 항목 삭제가 돼요.</li>
+<li><b>이 브라우저에만 저장돼요.</b> 다른 기기 · 다른 브라우저에서는 보이지 않고, 브라우저 데이터를 지우면 함께 사라져요.</li>
+<li><b>⬇ 백업 내보내기</b>로 이미지까지 담긴 JSON 파일을 받아 두고, 다른 곳에서 <b>⬆ 백업 가져오기</b>로 옮길 수 있어요.</li>
 </ul>
 
-<h3>6. 프롬프트 출력</h3>
+<h3>8. 🧹 메타데이터 삭제</h3>
 <ul>
-<li><b>NovelAI</b>: 태그 형식 (쉼표 구분)</li>
-<li><b>PixAI</b>: 문단 형식</li>
-<li><b>NijiJourney</b>: 자연스러운 서술 문장</li>
-<li>세 형식 모두 같은 의미를 담지만 표현 방식이 다릅니다. 복사 전에 원하는 탭을 선택하세요.</li>
-<li>생성/복사 시 중복·충돌 태그가 한 번 더 정리됩니다.</li>
+<li>이미지를 여러 장 한 번에 끌어다 놓거나 눌러서 골라요. (PNG · JPG · WebP · GIF)</li>
+<li>NovelAI 생성 정보(프롬프트 · 시드), WebUI · ComfyUI 정보, EXIF(기기 · 위치), XMP, IPTC, 주석을 지워요.</li>
+<li><b>NovelAI 숨은 정보(알파 채널)도 지우기</b>는 기본으로 켜져 있어요. PNG 투명도 값에 숨겨 둔 정보까지 지워요.</li>
+<li>JPG는 사진 방향 값만 남겨서 옆으로 돌아가 보이지 않아요. GIF 등 다른 형식은 PNG로 바뀌고, 움직이는 GIF는 첫 장면만 남아요.</li>
+<li>한 장씩 <b>받기</b>, 또는 <b>📦 zip으로 모두 받기</b>. <b>파일 이름을 번호로 바꾸기</b>를 켜면 image_001처럼 저장돼요.</li>
+<li>이미지는 서버로 올라가지 않고 이 기기 안에서만 처리돼요.</li>
 </ul>
 
-<h3>7. 자주 하는 실수 & 해결</h3>
+<h3>9. 자주 막히는 곳</h3>
 <ul>
-<li>태그가 이상하거나 섞여 나옴 → 카테고리 확인 → 빠른효과 확인 → 해당 슬롯만 재추첨 → 다시 생성</li>
-<li>의상이 안 바뀜 → “누드” 관련 빠른효과가 켜져 있는지 확인</li>
-<li>캐릭터가 섞임 → 2인/3인 모드에서 각 캐릭터의 고유 외형·의상·행동을 명확히 다르게 적어주세요</li>
-<li>화면이 이상함 → 강력 새로고침 (Ctrl+Shift+R) 또는 캐시 삭제</li>
+<li>원하는 슬롯이 안 보임 → 간편 화면은 핵심 슬롯만 있어요. 상세 화면으로 가세요.</li>
+<li>의상이 안 바뀜 → 누드 계열 빠른 효과가 켜져 있는지 확인</li>
+<li>슬롯 내용이 프롬프트에 안 나옴 → 그 슬롯이 ○ 미사용인지 확인</li>
+<li>캐릭터가 섞임 → 상세 화면 고급 설정에서 캐릭터마다 외형 · 의상 · 행동을 다르게 적어 주세요.</li>
+<li>보관소가 비어 있음 → 처음 저장한 그 브라우저인지 확인, 아니면 백업 가져오기</li>
+<li>화면이 이상함 → 강력 새로고침(Ctrl+Shift+R) 또는 캐시 삭제</li>
 </ul>
 
-<p class="help-foot">우선순위 요약: MODE → 카테고리 → 인원/역할 → 빠른효과 → 수위 → 랜덤 슬롯. 위에 있는 설정이 아래 결과를 덮습니다.</p>
+<p class="help-foot">우선순위 요약: 화면(간편/상세 · SFW/NSFW) → 장면 분류 → 인원/역할 → 빠른 효과 → 수위 → 랜덤 슬롯. 위에 있는 설정이 아래 결과를 덮어요.</p>
 <button id="reopenTutorial" type="button" style="width:100%;height:38px;margin-bottom:8px;border:1px solid rgba(166,140,255,.35);border-radius:10px;background:rgba(166,140,255,.08);color:#d8ceff;font-weight:900;cursor:pointer">👋 튜토리얼 다시 보기</button>
 <button id="helpPanelClose" type="button">닫기</button>
 </div>
@@ -11241,24 +11255,24 @@ document.getElementById('toggleSlotPanel')?.addEventListener('click', function()
       body: '이 생성기는 <b>랜덤 제안</b>과 <b>직접 고른 설정</b>을 조합해 NovelAI / PixAI / NijiJourney용 프롬프트를 만듭니다.<br>처음이라면 아래 순서만 기억해 주세요.'
     },
     {
-      icon: '🔀',
-      title: '1. 모드 선택',
-      body: '상단에서 <b>SFW / NSFW</b>를 먼저 고르세요.<br>• NSFW → 수위·행위 기능이 열리고 슬롯이 핵심만 남습니다.<br>• 간편 / 상세 모드도 함께 선택할 수 있습니다.'
+      icon: '🧭',
+      title: '1. 화면 고르기',
+      body: '첫 화면 메뉴에서 <b>간편 SFW · 간편 NSFW · 상세 SFW · 상세 NSFW</b> 중 하나를 고르세요.<br>• 간편 → 핵심 슬롯만, 안 보이는 슬롯은 프롬프트에서도 빠져요.<br>• 상세 → 모든 슬롯과 고급 설정.<br>위쪽 <b>☰ 메뉴</b>로 언제든 돌아올 수 있어요.'
     },
     {
       icon: '🎲',
-      title: '2. 랜덤 생성',
-      body: '<b>🎲 랜덤 생성</b> 버튼을 누르면 현재 설정에 맞는 슬롯(배경, 의상, 표정, 행동 등)이 채워집니다.<br>마음에 안 드는 항목만 ↻ 재추첨하거나 🔒 잠글 수 있습니다.'
+      title: '2. 생성하기',
+      body: '아래 바의 <b>🎲 생성</b>을 누르면 슬롯이 채워집니다.<br>마음에 안 드는 슬롯만 ↻ 다시 뽑거나 🔒 잠그고, ◉/○로 끈 슬롯은 프롬프트에서 빠져요.'
     },
     {
       icon: '⚡',
       title: '3. 빠른 효과 (NSFW)',
-      body: 'NSFW 모드에서는 랜덤 슬롯 바로 아래에 <b>빠른 효과 / 흔적 태그</b>가 나타납니다.<br>원하는 행위·표정·흔적을 체크하면 프롬프트에 즉시 반영됩니다.'
+      body: 'NSFW 화면에서는 랜덤 슬롯 아래에 <b>빠른 효과 / 흔적 태그</b>가 나타납니다.<br>원하는 행위·표정·흔적을 체크하면 프롬프트에 바로 반영됩니다.'
     },
     {
       icon: '📋',
-      title: '4. 복사하기',
-      body: '우측 하단 <b>📋 프롬프트</b> 버튼을 눌러 Novel / Pix / Niji 중 원하는 형식으로 복사하세요.<br>세 형식 모두 같은 의미를 담지만 표현 방식이 다릅니다.'
+      title: '4. 복사 · 보관',
+      body: '오른쪽 결과 탭에서 <b>NovelAI / PixAI / Niji / Negative</b>를 골라 복사하세요.<br><b>✨ 최적화·검수</b>로 겹치거나 부딪치는 태그를 정리하고, <b>📦 보관소에 저장</b>으로 모아 둘 수 있어요.<br>이미지 생성 정보를 지우려면 메뉴의 <b>🧹 메타데이터 삭제</b>로 가세요.'
     }
   ];
 
@@ -12178,7 +12192,7 @@ html body.v45[data-ui-mode] #helpPanelFab{bottom:calc(92px + env(safe-area-inset
     // 상단 바: 간편/상세 · SFW/NSFW · 테마 · 사용 횟수
     const top=document.createElement('header');top.id='v45Top';
     const brand=document.createElement('div');brand.className='v45-brand';
-    brand.innerHTML='<b>에셋 가차</b><span class="v45-ver">v4.6</span>';
+    brand.innerHTML='<b>에셋 가차</b><span class="v45-ver">v4.6.1</span>';
     const ctrls=document.createElement('div');ctrls.className='v45-ctrls';
     top.appendChild(brand);top.appendChild(ctrls);
     [[document.querySelector('#workflowModePanel .workflow-mode-switch'),'간편 / 상세'],
