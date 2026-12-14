@@ -236,6 +236,7 @@ dl.info dt{color:var(--sd)}
 .m .fade{margin:-56px -22px -48px;bottom:-48px}
 .sep{border:0;height:1px;background:var(--sd);opacity:.45;margin:12px 0 14px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#view,.nav button,.pick,.toc button{touch-action:manipulation}.scrolly,.m .page{touch-action:pan-y}html.m body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.m .page p,.m .sold p{font-size:16.5px}.m dl,.m dl.info{font-size:15.5px}.m h3{font-size:17px}.m .qt{font-size:16.5px}.m .chips span{font-size:14px}
 </style>
 </head>
 <body>
@@ -536,10 +537,13 @@ sndBtn.onclick=e=>{
 
 /* ---------- book ---------- */
 function layout(){
- const IW=Math.min(innerWidth,screen.width||innerWidth),IH=Math.min(innerHeight,screen.height||innerHeight);const was=single;single=IW<820||IH<560;
+ const sw=screen.width||innerWidth,IW=Math.min(innerWidth,sw);const was=single;single=IW<820||Math.min(innerHeight,screen.height||innerHeight)<560;
+ /* phones that ignore the viewport tag (embeds, in-app browsers) lay out at ~980px: zoom the book back up to the real screen width */
+ const z=single&&innerWidth>IW*1.1?innerWidth/IW:1;const IH=innerHeight/z;
+ document.querySelectorAll('.nav,#resume').forEach(e=>e.style.zoom=z>1?z:'');
  if(single&&!was)side=k===N?'L':'R';
  let s;
- if(single){s=1;PW=Math.round(Math.min(IW-16,460));H=Math.round(Math.max(260,Math.min(IH-(IH<560?66:96)-(document.getElementById('resume').hidden?0:50),840)))}
+ if(single){s=z;PW=Math.round(Math.min(IW-12,520));H=Math.round(Math.max(260,Math.min(IH-(IH<560?60:84)-(document.getElementById('resume').hidden?0:50),900)))}
  else{PW=550;H=720;s=Math.min((innerWidth-40)/(2*PW),(innerHeight-110-(document.getElementById('resume').hidden?0:52))/H,1.2)}
  const rs=document.documentElement.style;rs.setProperty('--pw',PW+'px');rs.setProperty('--ph',H+'px');document.documentElement.classList.toggle('m',single);
  const vw=single?PW:2*PW;
