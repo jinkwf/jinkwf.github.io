@@ -237,6 +237,7 @@ dl.info dt{color:var(--sd)}
 .sep{border:0;height:1px;background:var(--sd);opacity:.45;margin:12px 0 14px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#view,.nav button,.pick,.toc button{touch-action:manipulation}.scrolly,.m .page{touch-action:pan-y}html.m body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .m .page p,.m .sold p{font-size:16.5px}.m dl,.m dl.info{font-size:15.5px}.m h3{font-size:17px}.m .qt{font-size:16.5px}.m .chips span{font-size:14px}
+.m .face:not(.cur){visibility:hidden}.m .face.cur{animation:fadein .35s}
 </style>
 </head>
 <body>
@@ -553,6 +554,7 @@ function layout(){
  view.classList.toggle('single',single);place();
 }
 function place(){
+ if(single){const p=curPage();document.querySelectorAll('.face').forEach(f=>f.classList.toggle('cur',+f.dataset.p===p))}else document.querySelectorAll('.face.cur').forEach(f=>f.classList.remove('cur'));
  let x;
  if(single)x=side==='R'?-PW:0;
  else x=k===0?-PW/2:k===N?PW/2:0;
