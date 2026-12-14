@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE LAST CHRISTMAS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -235,6 +235,7 @@ dl.info dt{color:var(--sd)}
 .scrolly.end .fade,.scrolly:not(.more) .fade{opacity:0}
 .m .fade{margin:-56px -22px -48px;bottom:-48px}
 .sep{border:0;height:1px;background:var(--sd);opacity:.45;margin:12px 0 14px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#view,.nav button,.pick,.toc button{touch-action:manipulation}.scrolly,.m .page{touch-action:pan-y}html.m body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 </style>
 </head>
 <body>
@@ -589,6 +590,14 @@ addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLe
 let tx0=null,swiped=false;
 let ty0=0;view.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;swiped=false},{passive:true});
 view.addEventListener('touchend',e=>{if(tx0==null)return;const d=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;if(Math.abs(d)>40&&Math.abs(d)>Math.abs(dy)*1.4){swiped=true;go(d<0?1:-1)}tx0=null});
+/* page scroll: works inside the 3D book on every browser */
+function pgEl(p){return document.querySelector('.face[data-p="'+p+'"] .page')}
+function scrollTarget(cx){let p;if(single)p=curPage();else{const r=view.getBoundingClientRect();p=(cx-r.left>r.width/2)?2*k:2*k-1}const el=pgEl(p);return el&&el.scrollHeight>el.clientHeight+2?el:null}
+view.addEventListener('wheel',e=>{const el=scrollTarget(e.clientX);if(!el)return;e.preventDefault();el.scrollTop+=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?el.clientHeight:1)},{passive:false});
+let sEl=null,sY=0,sT=0,sV=0,sLast=0,sMode=0,sRaf=0;
+view.addEventListener('touchstart',e=>{cancelAnimationFrame(sRaf);const t=e.touches[0];sEl=scrollTarget(t.clientX);sY=t.clientY;sT=sEl?sEl.scrollTop:0;sV=0;sLast=performance.now();sMode=0},{passive:true});
+view.addEventListener('touchmove',e=>{if(!sEl||e.touches.length>1)return;const t=e.touches[0],dy=t.clientY-sY,dx=t.clientX-(tx0==null?t.clientX:tx0);if(!sMode){if(Math.abs(dy)<6&&Math.abs(dx)<6)return;sMode=Math.abs(dy)>Math.abs(dx)?1:2}if(sMode!==1)return;e.preventDefault();const now=performance.now(),prev=sEl.scrollTop;sEl.scrollTop=sT-dy;sV=(sEl.scrollTop-prev)/Math.max(1,now-sLast);sLast=now},{passive:false});
+view.addEventListener('touchend',()=>{if(sMode===1){tx0=null;swiped=true;setTimeout(()=>swiped=false,350);const el=sEl;let v=sV*16;const step=()=>{if(Math.abs(v)<.4)return;el.scrollTop+=v;v*=.94;sRaf=requestAnimationFrame(step)};step()}sEl=null},{passive:true});
 view.addEventListener('click',e=>{
  if(swiped){swiped=false;return}
  const g=e.target.closest('[data-go]');if(g)return goPage(IDX[g.dataset.go]);
