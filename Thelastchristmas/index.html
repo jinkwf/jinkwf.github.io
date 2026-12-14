@@ -491,9 +491,9 @@ document.querySelectorAll('.face').forEach(f=>{const p=+f.dataset.p,pn=f.querySe
 
 /* ---------- snow ---------- */
 const sc=document.getElementById('snow'),sx=sc.getContext('2d');let flakes=[];
-function sizeSnow(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio;flakes=Array.from({length:Math.round(innerWidth/9)},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:(Math.random()*1.8+.6)*devicePixelRatio,v:Math.random()*.5+.25,p:Math.random()*6}))}
+const SDPR=Math.min(window.devicePixelRatio||1,1.5);function sizeSnow(){sc.width=(innerWidth/(+document.documentElement.style.zoom||1))*SDPR;sc.height=(innerHeight/(+document.documentElement.style.zoom||1))*SDPR;flakes=Array.from({length:Math.round((innerWidth/(+document.documentElement.style.zoom||1))/9)},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:(Math.random()*1.8+.6)*SDPR,v:Math.random()*.5+.25,p:Math.random()*6}))}
 function star4(x,y,r){sx.beginPath();sx.moveTo(x,y-r*2.4);sx.lineTo(x+r*.6,y-r*.6);sx.lineTo(x+r*2.4,y);sx.lineTo(x+r*.6,y+r*.6);sx.lineTo(x,y+r*2.4);sx.lineTo(x-r*.6,y+r*.6);sx.lineTo(x-r*2.4,y);sx.lineTo(x-r*.6,y-r*.6);sx.closePath();sx.fill()}
-function snow(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle=XMAS?'rgba(255,215,110,.9)':'rgba(255,248,235,.75)';if(XMAS){sx.shadowColor='rgba(255,210,90,.8)';sx.shadowBlur=8*devicePixelRatio}for(const f of flakes){f.y+=f.v*devicePixelRatio;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>sc.height){f.y=-4;f.x=Math.random()*sc.width}if(XMAS)star4(f.x,f.y,f.r);else{sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}}if(!reduce)requestAnimationFrame(snow)}
+function snow(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle=XMAS?'rgba(255,215,110,.9)':'rgba(255,248,235,.75)';if(XMAS){sx.shadowColor='rgba(255,210,90,.8)';sx.shadowBlur=8*SDPR}for(const f of flakes){f.y+=f.v*devicePixelRatio;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>sc.height){f.y=-4;f.x=Math.random()*sc.width}if(XMAS)star4(f.x,f.y,f.r);else{sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}}if(!reduce)requestAnimationFrame(snow)}
 
 /* ---------- sound (synthesised, off until the reader turns it on) ---------- */
 let AC=null,master=null,sndOn=false,timer=0,nextT=0,mstep=0;
@@ -537,14 +537,14 @@ sndBtn.onclick=e=>{
 
 /* ---------- book ---------- */
 function layout(){
- const sw=screen.width||innerWidth,IW=Math.min(innerWidth,sw);const was=single;single=IW<820||Math.min(innerHeight,screen.height||innerHeight)<560;
- /* phones that ignore the viewport tag (embeds, in-app browsers) lay out at ~980px: zoom the book back up to the real screen width */
- const z=single&&innerWidth>IW*1.1?innerWidth/IW:1;const IH=innerHeight/z;
- document.querySelectorAll('.nav,#resume').forEach(e=>e.style.zoom=z>1?z:'');
+ const sw=screen.width||innerWidth,coarse=matchMedia('(pointer:coarse)').matches;
+ /* phones in desktop mode / in-app browsers ignore the viewport tag and lay out ~980px wide: zoom the whole page back to the real screen width */
+ const z=coarse&&innerWidth>sw*1.1?innerWidth/sw:1;const de=document.documentElement;if((+de.style.zoom||1)!==z)de.style.zoom=z>1?z:'';
+ const W=innerWidth/z,VH=innerHeight/z;document.body.style.height=z>1?VH+'px':'';const sn=document.getElementById('snow');sn.style.width=z>1?W+'px':'';sn.style.height=z>1?VH+'px':'';const IW=Math.min(W,sw),IH=VH;const was=single;single=IW<820||IH<560;
  if(single&&!was)side=k===N?'L':'R';
  let s;
- if(single){s=z;PW=Math.round(Math.min(IW-12,520));H=Math.round(Math.max(260,Math.min(IH-(IH<560?60:84)-(document.getElementById('resume').hidden?0:50),900)))}
- else{PW=550;H=720;s=Math.min((innerWidth-40)/(2*PW),(innerHeight-110-(document.getElementById('resume').hidden?0:52))/H,1.2)}
+ if(single){s=1;PW=Math.round(Math.min(IW-12,520));H=Math.round(Math.max(260,Math.min(IH-(IH<560?60:84)-(document.getElementById('resume').hidden?0:50),900)))}
+ else{PW=550;H=720;s=Math.min((W-40)/(2*PW),(VH-110-(document.getElementById('resume').hidden?0:52))/H,1.2)}
  const rs=document.documentElement.style;rs.setProperty('--pw',PW+'px');rs.setProperty('--ph',H+'px');document.documentElement.classList.toggle('m',single);
  const vw=single?PW:2*PW;
  sizeSand();drawThreads();
