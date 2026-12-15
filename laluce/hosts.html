@@ -261,6 +261,56 @@
     .staff{grid-template-columns:repeat(2,1fr);grid-auto-flow:row;gap:12px;padding:0;overflow:visible}
   }
   @media (max-width:480px){ .facts{grid-template-columns:1fr} }
+  /* ================= 방명록 · 후기 ================= */
+  .book{max-width:860px}
+  .tabs{display:flex;justify-content:center;gap:0;margin:0 auto 26px;border:.5px solid rgba(201,169,106,.35);width:max-content}
+  .tabs button{background:none;border:0;cursor:pointer;padding:10px 22px;font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.3em;color:var(--muted);transition:.3s}
+  .tabs button small{display:block;font-family:'Noto Serif KR',serif;font-size:10px;letter-spacing:.1em;margin-top:2px}
+  .tabs button.on{background:rgba(201,169,106,.14);color:var(--gold-hi)}
+  .pane{display:none}.pane.on{display:block}
+  .form{border:.5px solid rgba(201,169,106,.3);background:rgba(8,13,10,.75);padding:20px;display:grid;gap:12px;margin-bottom:26px}
+  .form .row{display:flex;gap:10px;flex-wrap:wrap}
+  .form input,.form textarea,.form select{font:inherit;font-size:13.5px;color:var(--cream);background:#0a0f0c;border:.5px solid rgba(201,169,106,.35);padding:10px 12px;outline:none;border-radius:0;-webkit-appearance:none;appearance:none}
+  .form input:focus,.form textarea:focus,.form select:focus{border-color:var(--gold)}
+  .form input[name=name]{flex:1 1 140px;min-width:0}
+  .form select{flex:1 1 140px;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+  .form textarea{resize:vertical;min-height:84px;line-height:1.7}
+  .form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .form .foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .form .cnt{font-size:11px;color:var(--muted)}
+  .send{background:none;cursor:pointer;border:.5px solid var(--gold);color:var(--gold-hi);padding:9px 22px;font-family:'Cormorant Garamond',serif;font-size:12.5px;letter-spacing:.35em;transition:.3s}
+  .send:hover{background:rgba(201,169,106,.15)}
+  .send:disabled{opacity:.4;cursor:default}
+  .stars{display:flex;gap:4px;align-items:center}
+  .stars button{background:none;border:0;cursor:pointer;font-size:22px;line-height:1;color:rgba(201,169,106,.3);padding:0 1px;transition:.15s}
+  .stars button.on{color:var(--gold-hi);text-shadow:0 0 8px rgba(236,215,166,.45)}
+  .stars span{font-size:11px;color:var(--muted);margin-left:6px}
+  .notice{font-size:11px;color:var(--muted);text-align:center;margin:-14px 0 20px}
+  .list{display:grid;gap:12px}
+  .entry{padding:14px 16px;border-left:2px solid var(--gold-lo);background:rgba(8,13,10,.75)}
+  .entry .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px;height:auto;background:none}
+  .entry b{font-weight:500;color:var(--gold-hi);font-size:13.5px}
+  .entry .tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12.5px;color:var(--c-text,var(--gold));padding:0 6px;border:.5px solid currentColor}
+  .entry .st{color:var(--gold-hi);font-size:12px;letter-spacing:1px}
+  .entry time{margin-left:auto;font-size:11px;color:var(--muted)}
+  .entry p{font-size:13.5px;line-height:1.75;color:#ddd3bc;white-space:pre-wrap;word-break:break-word}
+  .empty{text-align:center;font-size:12.5px;color:var(--muted);padding:26px 0}
+  .more{display:block;margin:18px auto 0;background:none;border:0;cursor:pointer;font-family:'Cormorant Garamond',serif;font-size:11.5px;letter-spacing:.35em;color:var(--muted)}
+  .more:hover{color:var(--gold)}
+  .summary{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px}
+  .summary button{background:rgba(8,13,10,.75);cursor:pointer;border:.5px solid rgba(201,169,106,.3);padding:6px 12px;font-size:12px;color:#d9c9a2;transition:.3s}
+  .summary button b{font-weight:500;color:var(--gold-hi);margin-left:4px}
+  .summary button.on{border-color:var(--gold);background:rgba(201,169,106,.14)}
+
+  @media (max-width:560px){
+    .nav{gap:0;justify-content:space-around;padding:12px 4px}
+    .nav a{font-size:10px;letter-spacing:.14em}
+    .nav a small{font-size:9px;letter-spacing:.05em}
+    .tabs{width:100%}
+    .tabs button{flex:1;padding:10px 6px;font-size:10.5px;letter-spacing:.14em}
+    .form{padding:14px}
+  }
+
 
   /* ================= 스크롤 등장 + 빛 배경 ================= */
   .rv{opacity:0;transform:translateY(28px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
@@ -347,6 +397,7 @@
     <a href="#casa">LA CASA<small>라 루체</small></a>
     <a href="#direzione">LA DIREZIONE<small>운영진</small></a>
     <a href="#ospiti">GLI OSPITI<small>호스트</small></a>
+    <a href="#libro">IL LIBRO<small>방명록 · 후기</small></a>
   </nav>
 
   <!-- 세계관 -->
@@ -426,6 +477,47 @@
     <div class="cards" id="cards"></div>
     <div class="swipe-hint"><button id="prev" aria-label="이전">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="다음">›</button></div>
   </section>
+  <!-- 방명록 · 후기 -->
+  <section class="block book" id="libro">
+    <header class="g-head">
+      <svg fill="none" stroke-width="1.2"><use href="#sunmark" stroke="url(#gg)"/></svg>
+      <h2 class="foil">IL LIBRO</h2>
+      <p>라 루체에 남기는 한마디</p>
+    </header>
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="guest" role="tab">LIBRO DEGLI OSPITI<small>방명록</small></button>
+      <button data-tab="review" role="tab">RECENSIONI<small>지명 후기</small></button>
+    </div>
+    <p class="notice" id="bookNotice"></p>
+
+    <div class="pane on" id="pane-guest">
+      <form class="form" id="formGuest" autocomplete="off">
+        <div class="row"><input name="name" maxlength="12" placeholder="이름 (12자)" required></div>
+        <textarea name="text" maxlength="200" placeholder="라 루체에 한마디 남겨 주세요 (200자)" required></textarea>
+        <input class="hp" name="website" tabindex="-1" aria-hidden="true">
+        <div class="foot"><span class="cnt"><span data-cnt>0</span> / 200</span><button class="send" type="submit">LASCIA</button></div>
+      </form>
+      <div class="list" id="listGuest"></div>
+      <button class="more" id="moreGuest" hidden>MORE</button>
+    </div>
+
+    <div class="pane" id="pane-review">
+      <form class="form" id="formReview" autocomplete="off">
+        <div class="row">
+          <input name="name" maxlength="12" placeholder="이름 (12자)" required>
+          <select name="host" required id="hostSel"><option value="" disabled selected>지명한 호스트</option></select>
+        </div>
+        <div class="stars" id="starPick"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button><button type="button" data-v="4">★</button><button type="button" data-v="5">★</button><span>별점을 골라 주세요</span></div>
+        <textarea name="text" maxlength="300" placeholder="지명 후기를 남겨 주세요 (300자)" required></textarea>
+        <input class="hp" name="website" tabindex="-1" aria-hidden="true">
+        <div class="foot"><span class="cnt"><span data-cnt>0</span> / 300</span><button class="send" type="submit">LASCIA</button></div>
+      </form>
+      <div class="summary" id="revSummary"></div>
+      <div class="list" id="listReview"></div>
+      <button class="more" id="moreReview" hidden>MORE</button>
+    </div>
+  </section>
+
   <button class="back-intro" id="replay">REPLAY INTRO</button>
 </main>
 
@@ -1123,6 +1215,113 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   new MutationObserver(() => document.body.classList.contains('gallery-on') ? run() : stop()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', () => document.hidden ? stop() : run());
   addEventListener('resize', () => minis.forEach(m => { m.x = Math.min(m.x, W() - 30); m.y = Math.min(m.y, H() - 20); pick(m); }));
+})();
+
+/* =========================================================
+   방명록 · 후기
+   BOOK_URL 에 구글 Apps Script 웹 앱 주소를 넣으면 모두에게 공유됩니다.
+   비워 두면 '미리보기 모드'로 이 기기(브라우저)에만 저장돼요.
+   ========================================================= */
+const BOOK_URL = '';
+(() => {
+  const LS = 'laluce_book_v1', PAGE = 8;
+  const local = { get(){ try { return JSON.parse(localStorage.getItem(LS)) || []; } catch(e){ return []; } },
+                  add(it){ const a = this.get(); a.unshift(it); try { localStorage.setItem(LS, JSON.stringify(a.slice(0, 300))); } catch(e){} } };
+  const api = {
+    async list(type){
+      if (!BOOK_URL) return local.get().filter(x => x.type === type);
+      const r = await fetch(`${BOOK_URL}?action=list&type=${type}`); const j = await r.json(); return j.items || [];
+    },
+    async add(it){
+      if (!BOOK_URL) { const x = { ...it, ts: Date.now() }; local.add(x); return x; }
+      const r = await fetch(BOOK_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(it) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error || 'fail'); return j.item;
+    }
+  };
+  document.getElementById('bookNotice').textContent = BOOK_URL ? '' : '※ 미리보기 모드 — 지금은 이 기기에만 저장돼요';
+
+  const hostColor = Object.fromEntries(HOSTS.map(h => [h.name, h.text || h.color]));
+  const sel = document.getElementById('hostSel');
+  [...HOSTS].sort((a, b) => a.rank - b.rank).forEach(h => sel.insertAdjacentHTML('beforeend', `<option value="${h.name}">${h.name} · ${h.room}</option>`));
+
+  /* 탭 */
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + b.dataset.tab));
+  }));
+
+  /* 별점 */
+  let stars = 0;
+  const sp = document.getElementById('starPick'), spBtns = [...sp.querySelectorAll('button')];
+  const paint = v => spBtns.forEach(b => b.classList.toggle('on', +b.dataset.v <= v));
+  spBtns.forEach(b => { b.addEventListener('click', () => { stars = +b.dataset.v; paint(stars); sp.querySelector('span').textContent = ['', '아쉬워요', '그저 그래요', '괜찮아요', '좋아요', '최고예요'][stars]; });
+    b.addEventListener('mouseenter', () => paint(+b.dataset.v)); b.addEventListener('mouseleave', () => paint(stars)); });
+
+  /* 글자 수 */
+  document.querySelectorAll('.form textarea').forEach(t => t.addEventListener('input', () => t.closest('.form').querySelector('[data-cnt]').textContent = t.value.length));
+
+  const fmt = ts => { const d = new Date(ts); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  function entry(it){
+    const el = document.createElement('div'); el.className = 'entry';
+    if (it.host) el.style.setProperty('--c-text', hostColor[it.host] || 'var(--gold)');
+    const top = document.createElement('div'); top.className = 'top';
+    const b = document.createElement('b'); b.textContent = it.name; top.appendChild(b);
+    if (it.host) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = it.host; top.appendChild(t);
+      const st = document.createElement('span'); st.className = 'st'; st.textContent = '★'.repeat(it.stars) + '☆'.repeat(5 - it.stars); top.appendChild(st); }
+    const tm = document.createElement('time'); tm.textContent = fmt(it.ts); top.appendChild(tm);
+    const p = document.createElement('p'); p.textContent = it.text;
+    el.append(top, p); return el;
+  }
+  const state = { guest:{ items:[], shown:PAGE }, review:{ items:[], shown:PAGE, filter:'' } };
+  function render(type){
+    const S = state[type], list = document.getElementById(type === 'guest' ? 'listGuest' : 'listReview'),
+          more = document.getElementById(type === 'guest' ? 'moreGuest' : 'moreReview');
+    const items = type === 'review' && S.filter ? S.items.filter(x => x.host === S.filter) : S.items;
+    list.innerHTML = '';
+    if (!items.length) list.innerHTML = `<div class="empty">${type === 'guest' ? '아직 방명록이 비어 있어요. 첫 한마디를 남겨 주세요.' : '아직 후기가 없어요.'}</div>`;
+    items.slice(0, S.shown).forEach(it => list.appendChild(entry(it)));
+    more.hidden = items.length <= S.shown;
+    if (type === 'review') summary();
+  }
+  function summary(){
+    const box = document.getElementById('revSummary'), S = state.review; box.innerHTML = '';
+    const mk = (label, key, extra) => { const b = document.createElement('button'); b.type = 'button'; b.className = S.filter === key ? 'on' : '';
+      b.textContent = label; if (extra) { const x = document.createElement('b'); x.textContent = extra; b.appendChild(x); }
+      b.addEventListener('click', () => { S.filter = S.filter === key ? '' : key; S.shown = PAGE; render('review'); }); box.appendChild(b); };
+    mk('전체', '', S.items.length ? `${S.items.length}` : '');
+    [...HOSTS].sort((a, b) => a.rank - b.rank).forEach(h => { const r = S.items.filter(x => x.host === h.name);
+      mk(h.name, h.name, r.length ? `★${(r.reduce((a, x) => a + +x.stars, 0) / r.length).toFixed(1)} · ${r.length}` : ''); });
+  }
+  document.getElementById('moreGuest').addEventListener('click', () => { state.guest.shown += PAGE; render('guest'); });
+  document.getElementById('moreReview').addEventListener('click', () => { state.review.shown += PAGE; render('review'); });
+
+  async function load(type){
+    try { state[type].items = (await api.list(type)).sort((a, b) => b.ts - a.ts); } catch(e) { state[type].items = []; }
+    render(type);
+  }
+  function bind(formId, type){
+    const f = document.getElementById(formId);
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); if (f.website.value) return; /* 봇 차단 */
+      const name = f.name.value.trim(), text = f.text.value.trim();
+      if (!name || !text) return;
+      if (type === 'review' && (!f.host.value || !stars)) { toast(!f.host.value ? '지명한 호스트를 골라 주세요' : '별점을 골라 주세요'); return; }
+      const last = +localStorage.getItem('laluce_last') || 0;
+      if (Date.now() - last < 30000) { toast('잠시 후에 다시 남겨 주세요'); return; }
+      const btn = f.querySelector('.send'); btn.disabled = true;
+      try {
+        const it = await api.add(type === 'guest' ? { type, name, text } : { type, name, text, host: f.host.value, stars });
+        try { localStorage.setItem('laluce_last', Date.now()); } catch(e){}
+        state[type].items.unshift(it); render(type);
+        f.reset(); f.querySelector('[data-cnt]').textContent = 0;
+        if (type === 'review') { stars = 0; paint(0); sp.querySelector('span').textContent = '별점을 골라 주세요'; }
+        toast(type === 'guest' ? 'Grazie! 방명록에 남겼어요' : 'Grazie! 후기를 남겼어요');
+      } catch(err) { toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요'); }
+      btn.disabled = false;
+    });
+  }
+  bind('formGuest', 'guest'); bind('formReview', 'review');
+  load('guest'); load('review');
 })();
 
 play();
