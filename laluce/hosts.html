@@ -555,7 +555,7 @@
 <div class="toast" id="toast"></div>
 <div class="theater" id="theater" aria-hidden="true">
   <button class="x" id="theaterX" aria-label="닫기">✕</button>
-  <video id="trailer" src="video/trailer.mp4" poster="video/trailer_poster.jpg" controls playsinline preload="none"></video>
+  <video id="trailer" src="video/trailer.mp4" poster="video/trailer_poster.jpg" controls muted playsinline preload="none"></video>
 </div>
 <button class="bgm off" id="bgmBtn" aria-label="배경음악 켜기/끄기"><span class="eq"><i></i><i></i><i></i></span><span id="bgmTxt">MUSIC</span></button>
 <audio id="bgm" loop preload="auto">
@@ -1371,14 +1371,15 @@ const BOOK_URL = 'https://script.google.com/macros/s/AKfycbyzteE1qoPZk68JI0CeWxg
   const bgv = document.querySelector('.casa-bg video');
   let bgmWas = false;
   function open(){
-    bgmWas = bgm && !bgm.paused; if (bgmWas) bgm.pause();
+    /* 트레일러는 무음 영상 — 페이지 배경음악과 함께 재생 */
+    bgmWas = bgm && !bgm.paused;
+    if (!bgmWas && bgm) document.getElementById('bgmBtn').click();
     bgv && bgv.pause();
     th.classList.add('on'); th.setAttribute('aria-hidden', 'false');
-    tv.currentTime = 0; tv.volume = 1; const p = tv.play(); if (p) p.catch(() => {});
+    tv.currentTime = 0; tv.muted = true; const p = tv.play(); if (p) p.catch(() => {});
   }
   function close(){
     tv.pause(); th.classList.remove('on'); th.setAttribute('aria-hidden', 'true');
-    if (bgmWas) bgm.play().catch(() => {});
     playBg();
   }
   document.getElementById('trailerBtn').addEventListener('click', open);
