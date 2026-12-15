@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La Luce — I Nostri Ospiti</title>
+<meta name="description" content="청담동 회원제 호스트바 「라 루체」 — 호스트 5인과 운영진 소개, 방명록·지명 후기">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LA LUCE · 라 루체">
+<meta property="og:description" content="l'ultimo salotto dei gentiluomini — 마지막 신사의 가게">
+<meta property="og:image" content="https://jinkwf.github.io/laluce/img/vito.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060908">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23060908'/%3E%3Cg fill='none' stroke='%23d9be86' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='20' cy='20' r='6.5'/%3E%3Cpath d='M20 4v6M20 30v6M4 20h6M30 20h6M8.7 8.7l4.2 4.2M27.1 27.1l4.2 4.2M31.3 8.7l-4.2 4.2M12.9 27.1l-4.2 4.2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -833,7 +841,9 @@ function makeCard(h, i, target, badge){
   c.innerHTML = `<div class="top"></div>
     <div class="portrait">${pic}<span class="rank${h.room ? '' : ' role'}">${badge}</span></div>
     <div class="info">${sub}<h3>${h.name}</h3><p class="one">${h.one}</p></div>`;
+  c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', h.name + ' 상세 보기');
   c.addEventListener('click', () => openDetail(h));
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(h); } });
   target.appendChild(c);
 }
 [...HOSTS].sort((a,b) => a.rank - b.rank).forEach((h, i) => makeCard(h, i, document.getElementById('cards'), `N°${h.rank}`));
@@ -978,7 +988,9 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   const fade = (to, ms, done) => { clearInterval(fadeT); const from = a.volume, st = performance.now();
     fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - st) / ms); a.volume = from + (to - from) * k;
       if (k === 1) { clearInterval(fadeT); done && done(); } }, 30); };
-  const on = () => { a.volume = 0; const p = a.play(); if (p) p.then(() => { btn.classList.remove('off'); fade(VOL, 2500); }).catch(() => btn.classList.add('off')); };
+  const on = () => { a.volume = 0; const p = a.play(); if (p) p.then(() => { btn.classList.remove('off'); fade(VOL, 2500); }).catch(() => { btn.classList.add('off'); }); };
+  a.addEventListener('error', () => {}, true);
+  a.querySelectorAll('source')[1]?.addEventListener('error', () => { btn.classList.add('off'); if (document.body.classList.contains('gallery-on')) toast('음악을 불러오지 못했어요'); });
   const off = () => { btn.classList.add('off'); fade(0, 600, () => a.pause()); };
   document.getElementById('entra').addEventListener('click', on);
   btn.addEventListener('click', () => a.paused || btn.classList.contains('off') ? on() : off());
@@ -998,7 +1010,7 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
     '택':     { hair:'#ece6da', hair2:'#2a2320', style:'roots', eye:'#3fb39a', mouth:'flat', jacket:'#141414', shirt:'#141414', tie:null, pants:'#141414', extra:['tattoo','candy'], s:1.06,
                grab:'뭐, 뭐예요! 놔요!', lines:['뭐요.','…칭찬해 주든가요.','쯧.','시킨 건 하잖아요.','왜 쳐다봐요? 왜요?','사탕 드실래요? …아니 그냥요.','박하사탕 하나 남았는데요.','쓰다듬지 마요. …하지 말란 건 아니고.','명령이면 해요. 부탁이면 생각해 보고.','무릎 시큰한데. 비 오려나.','동정하지 마요. 진짜 싫으니까.','저 스물여섯이에요. 진짜로요.','주인님은 무슨. …왜요.','방치하면 물어요.'] },
     '비토 한': { hair:'#b98a5e', hair2:'#8f6643', style:'swept', eye:'#9fc7a4', mouth:'flat', jacket:'#f3f1ea', shirt:'#f3f1ea', tie:null, pants:'#1f1f24', extra:['rolled','lily'], s:1.02,
-               grab:'Lasciami! (놔!)', lines:['…귀찮아.','Che palle. (아, 귀찮아.)','시간 됐다. 가.','앉아.','순위? 관심 없어.','그 돈이면 적금을 들어.','이탈리아어 할 줄 알아? …의외네.','돈 아껴. 니 돈이잖아.','Dio mio… (맙소사…)','말티즈 좋아해?','화분? 내가 준 거 아냐.','해온씨는 어디 갔지.','정장? 그냥.','시끄러워. 꺼져.'] },
+               grab:'Lasciami! (놔!)', lines:['…귀찮아.','Che palle. (아, 귀찮아.)','시간 됐다. 가.','앉아.','순위? 관심 없어.','그 돈이면 ETF를 사.','이탈리아어 할 줄 알아? …의외네.','돈 아껴. 니 돈이잖아.','Dio mio… (맙소사…)','해온씨 봤어?','화분? 내가 준 거 아냐.','해온씨는 어디 갔지.','정장? 그냥.','시끄러워. 꺼져.'] },
     '리오':   { hair:'#3a2618', hair2:'#2a1a10', style:'wavy', eye:'#7a4f2e', mouth:'grin', jacket:'#1b1512', shirt:'#1b1512', tie:null, pants:'#1b1512', extra:['earring','beads'], s:1.0,
                grab:'야야, 나 무거워!', lines:['밥은 먹고 다니냐?','우리 딸이 그랬는데~','…빨리 들어가야 되는데.','야, 물 좀 마셔.','오토바이 얘기는 하지 마라.','티라노 알아? 존나 멋있어.','하율이가 오늘 티라노 그렸다? 존나 잘 그림.','담배는… 이따 피울게.','야, 너 몇 살이야? 밥 사 줄까?','웃으면서 말할 때 선 넘지 마라.','아, 오늘 유치원 학예회인데.','새끼손가락 걸었거든. 빨리 가야 돼.','돈? 어떻게든 되겠지 뭐.','울지 마. 형이 들어 줄게.'] },
     '윤해온': { hair:'#a5432a', hair2:'#7c2f1c', style:'curly', eye:'#9a7a3e', mouth:'smile', jacket:'#d8c3a2', shirt:'#fbf8f0', tie:'#1f5a3a', pants:'#cdb796', extra:['freckle','flower'], s:.96,
@@ -1109,6 +1121,7 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   @keyframes dangleL{0%,100%{transform:scaleX(-1) rotate(-8deg)}50%{transform:scaleX(-1) rotate(8deg)}}
   @keyframes drop{0%{transform:translateY(-8px) scaleY(1.05)}45%{transform:translateY(0) scale(1.08,.88)}100%{transform:none}}
   .mini.talk{z-index:9999!important}
+  .town.quiet{opacity:.15!important}.town.quiet .mini{pointer-events:none}
   .mini.edgeL .say{left:0;transform:translate(0,6px)}.mini.edgeL.talk .say{transform:none}
   .mini.edgeR .say{left:auto;right:0;transform:translate(0,6px)}.mini.edgeR.talk .say{transform:none}
   .mini.edgeL .say::after{left:24px}.mini.edgeR .say::after{left:auto;right:20px}
@@ -1167,7 +1180,7 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
     [rio, taek, '사탕 하나만.', '금연 중인 사람 거 뺏지 마요.'],
     [rio, haeon, '사장님, 오늘 좀 일찍 들어가도 돼요?', '네! 하율이 보러 가세요!'],
     [taek, vito, '선배는 순위 안 궁금해요?', '관심 없어.'],
-    [yuchan, vito, '야, 비토. 사장님 또 쳐다보냐?', 'Stai zitto. (닥쳐.)'],
+    [yuchan, vito, '야, 비토. 사장님 또 쳐다보냐?', '…닥쳐.'],
     [haeon, vito, '비토 씨, 오늘도 정장이네요?', '…그냥요.'],
     [taek, sion, '형은 왜 맨날 불 꺼요?', '보면 알아.'],
     [rio, yuchan, '유찬아, 너 어제 몇 시에 들어갔냐.', '들어가? 안 들어갔는데.'],
@@ -1322,10 +1335,18 @@ const BOOK_URL = 'https://script.google.com/macros/s/AKfycbyzteE1qoPZk68JI0CeWxg
     });
   }
   bind('formGuest', 'guest'); bind('formReview', 'review');
+  document.querySelectorAll('.form').forEach(f => { f.addEventListener('focusin', () => document.querySelector('.town')?.classList.add('quiet'));
+    f.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.closest('.form')) document.querySelector('.town')?.classList.remove('quiet'); }, 50)); });
   load('guest'); load('review');
 })();
 
-play();
+/* 인트로 이미지가 준비되면 시작 (느린 인터넷 대비, 최대 3초 대기) */
+(() => {
+  const imgs = [...document.querySelectorAll('.pic img.main')];
+  const ready = Promise.all(imgs.map(i => i.complete ? Promise.resolve() : new Promise(r => { i.addEventListener('load', r, { once:true }); i.addEventListener('error', r, { once:true }); })));
+  let started = false; const go = () => { if (!started) { started = true; play(); } };
+  ready.then(go); setTimeout(go, 3000);
+})();
 </script>
 </body>
 </html>
