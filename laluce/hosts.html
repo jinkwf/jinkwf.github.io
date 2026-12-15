@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Luce — I Nostri Ospiti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060908; --gold:#c9a96a; --gold-hi:#ecd7a6; --gold-lo:#8a6f3e;
+    --cream:#ece3cf; --muted:#9c9584;
+    --foil:linear-gradient(170deg,#8a6f3e 0%,#d9be86 35%,#f0deb2 48%,#b8995c 62%,#8a6f3e 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--cream);font-family:'Noto Serif KR',serif;font-weight:300;overflow:hidden}
+  body.gallery-on{overflow:auto}
+  .en{font-family:'Cormorant Garamond',serif}
+  .foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+  button{font:inherit;color:inherit}
+
+  /* ================= 1. 실루엣 인트로 ================= */
+  .intro{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 60%,#121010,#050404 70%);transition:opacity 1.2s ease}
+  .intro.out{opacity:0;pointer-events:none}
+  .line-up{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(980px,100vw);height:100%;display:grid;grid-template-columns:repeat(5,1fr)}
+  .slot{position:relative;height:100%;overflow:hidden}
+  .band{position:absolute;inset:0 8%;transform:scaleY(0);transform-origin:top;opacity:.0;
+    background:linear-gradient(180deg,var(--c) 0%,color-mix(in srgb,var(--c) 70%,#000) 75%,transparent 100%)}
+  .band::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 6px)}
+  .slot.on .band{animation:band .55s cubic-bezier(.3,.9,.3,1) forwards}
+  @keyframes band{0%{transform:scaleY(0);opacity:.0}100%{transform:scaleY(1);opacity:.55}}
+  .letter{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);font-family:'Cormorant Garamond',serif;font-weight:600;
+    font-size:clamp(46px,11vw,120px);color:rgba(0,0,0,.28);opacity:0;transition:opacity .8s .2s;letter-spacing:-.02em}
+  .slot.on .letter{opacity:1}
+  .sil{position:absolute;left:50%;bottom:9%;width:88%;max-width:150px;transform:translateX(-50%);opacity:0;filter:drop-shadow(0 12px 18px rgba(0,0,0,.7))}
+  .sil svg{width:100%;height:auto;display:block}
+  .slot.on .sil{animation:swoosh .55s cubic-bezier(.2,1.3,.4,1) forwards}
+  .slot.from-l .sil{--sx:-120px}.slot.from-r .sil{--sx:120px}
+  @keyframes swoosh{0%{opacity:0;transform:translateX(calc(-50% + var(--sx))) skewX(-14deg);filter:blur(10px)}
+    60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateX(-50%) skewX(0)}}
+  .streak{position:absolute;left:-40%;top:58%;width:180%;height:2px;opacity:0;
+    background:linear-gradient(90deg,transparent,rgba(255,240,210,.9),transparent);transform:rotate(-8deg)}
+  .slot.on .streak{animation:streak .5s ease-out}
+  @keyframes streak{0%{opacity:0;transform:translateX(-60%) rotate(-8deg)}30%{opacity:1}100%{opacity:0;transform:translateX(40%) rotate(-8deg)}}
+  .tag{position:absolute;left:0;right:0;bottom:3.5%;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .6s .35s,transform .6s .35s}
+  .slot.on .tag{opacity:1;transform:none}
+  .tag b{display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:clamp(13px,2.6vw,19px);color:var(--cream)}
+  .tag i{font-style:normal;font-size:clamp(9px,1.6vw,11px);letter-spacing:.2em;color:var(--muted)}
+
+  .pic{position:absolute;inset:0 8%;opacity:0;overflow:hidden}
+  .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block;filter:saturate(.85) brightness(.92)}
+  .pic::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 35%,transparent) 0%,transparent 30%,transparent 55%,rgba(5,4,4,.85) 82%,#050404 100%)}
+  .pic::after{content:"";position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 70%,transparent),inset 0 -2px 0 var(--c)}
+  .slot.on .pic{animation:picIn .7s cubic-bezier(.2,1,.3,1) forwards}
+  .slot.from-l .pic{--sx:-90px}.slot.from-r .pic{--sx:90px}
+  @keyframes picIn{0%{opacity:0;transform:translateX(var(--sx)) skewX(-10deg);filter:blur(12px) brightness(2)}
+    55%{opacity:1;filter:blur(0) brightness(1.3)}100%{opacity:1;transform:none;filter:none}}
+  .slot.has-pic .letter{display:none}
+  .slot.has-pic .tag{z-index:2}
+  .floor-line{position:absolute;left:0;right:0;bottom:8.5%;height:1px;background:linear-gradient(90deg,transparent,rgba(201,169,106,.4),transparent)}
+  .skip{position:absolute;right:18px;top:16px;z-index:3;background:none;border:.5px solid rgba(201,169,106,.45);padding:6px 14px;
+    font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.3em;color:var(--gold);cursor:pointer}
+  .skip:hover{background:rgba(201,169,106,.12)}
+
+  /* ================= 2. 로고 ================= */
+  .logo{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    background:radial-gradient(ellipse 50% 40% at 50% 45%,#0f1813,#030504 75%);opacity:0;pointer-events:none;transition:opacity 1.4s ease}
+  .logo.on{opacity:1;pointer-events:auto}
+  .logo.out{opacity:0;pointer-events:none}
+  .mark{width:78px;height:78px}
+  .mark use{stroke-dasharray:160;stroke-dashoffset:160}
+  .logo.on .mark use{animation:draw 2.2s .3s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .logo h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(40px,10vw,72px);letter-spacing:.42em;padding-left:.42em;margin-top:22px;line-height:1}
+  .logo .rule{width:44px;height:.5px;background:rgba(201,169,106,.7);margin:20px auto 16px}
+  .logo p{font-size:12px;letter-spacing:.3em;color:var(--muted)}
+  .logo .it{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;letter-spacing:.06em;color:#cdb98d;margin-bottom:8px}
+  .fadein{opacity:0;transform:translateY(8px);transition:opacity 1.4s,transform 1.4s}
+  .logo.on .fadein{opacity:1;transform:none}
+  .logo.on .d1{transition-delay:1.2s}.logo.on .d2{transition-delay:1.7s}.logo.on .d3{transition-delay:2.1s}.logo.on .d4{transition-delay:2.8s}
+  .entra{margin-top:46px;background:none;border:0;cursor:pointer;color:var(--gold-hi);position:relative;
+    font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:.55em;padding:10px 0 8px .55em}
+  .entra::after{content:"";position:absolute;left:50%;bottom:0;width:24px;height:.5px;background:var(--gold);transform:translateX(-50%);transition:width .6s}
+  .entra:hover::after{width:100%}
+  .entra small{display:block;font-family:'Noto Serif KR',serif;font-size:10px;letter-spacing:.25em;color:var(--muted);margin-top:4px}
+
+  /* ================= 3. 호스트 갤러리 ================= */
+  .gallery{min-height:100vh;opacity:0;transition:opacity 1.4s ease;padding:0 0 70px;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%,rgba(201,169,106,.10),transparent 70%),
+      radial-gradient(ellipse at 50% 30%,#0d1712,#060908 70%)}
+  body.gallery-on .gallery{opacity:1}
+  .g-head{text-align:center;margin-bottom:clamp(30px,6vh,54px);padding:0 20px}
+  .g-head svg{width:26px;height:26px}
+  .g-head h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(28px,6vw,42px);letter-spacing:.32em;padding-left:.32em;margin-top:10px}
+  .g-head p{font-size:12px;letter-spacing:.25em;color:var(--muted);margin-top:8px}
+
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;max-width:1180px;margin:0 auto;padding:0 28px}
+  .card{position:relative;cursor:pointer;background:#0b100d;border:.5px solid rgba(201,169,106,.22);transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .5s,box-shadow .5s;
+    opacity:0;transform:translateY(20px)}
+  body.gallery-on .card{opacity:1;transform:none;transition:opacity 1s,transform 1s,border-color .5s,box-shadow .5s}
+  .card:hover{transform:translateY(-6px)!important;border-color:var(--c);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 .5px var(--c)}
+  .card .top{height:4px;background:var(--c)}
+  .portrait{position:relative;aspect-ratio:3/4;overflow:hidden;
+    background:radial-gradient(ellipse 80% 60% at 50% 30%,color-mix(in srgb,var(--c) 45%,#0b100d),#0b100d 80%)}
+  .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;transition:transform 1.2s ease}
+  .card:hover .portrait img{transform:scale(1.04)}
+  .portrait .ps{position:absolute;left:50%;bottom:-3%;width:52%;transform:translateX(-50%)}
+  .portrait .ps svg{width:100%;height:auto;display:block}
+  .rank{position:absolute;left:10px;top:10px;font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.15em;
+    padding:3px 8px;background:rgba(6,9,8,.75);border:.5px solid rgba(201,169,106,.5);color:var(--gold-hi)}
+  .card.top1 .rank{background:linear-gradient(170deg,#8a6f3e,#e6cf9c 45%,#a88a52);color:#1a1209;font-weight:600;border:0}
+  .q{position:absolute;left:0;right:0;top:44%;text-align:center;font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1;color:rgba(236,227,207,.35);z-index:1}
+  .info{padding:14px 14px 16px;text-align:center}
+  .info .room{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;color:var(--c-text,var(--gold))}
+  .info .room span{font-family:'Noto Serif KR',serif;font-style:normal;font-size:10.5px;color:var(--muted);margin-left:4px}
+  .info h3{font-weight:500;font-size:17px;margin-top:4px;letter-spacing:.04em}
+  .info .one{font-size:11.5px;color:#b5ad98;margin-top:6px;line-height:1.6;word-break:keep-all}
+  .card.locked{cursor:default}
+  .card.locked .info h3{color:#6f6a5e}
+  .card.locked:hover{transform:none!important;box-shadow:none;border-color:rgba(201,169,106,.22)}
+  .soon{font-family:'Cormorant Garamond',serif;font-size:10px;letter-spacing:.35em;color:#6f6a5e;margin-top:6px}
+
+  .back-intro{display:block;margin:54px auto 0;background:none;border:0;cursor:pointer;font-family:'Cormorant Garamond',serif;
+    font-size:11px;letter-spacing:.35em;color:var(--muted)}
+  .back-intro:hover{color:var(--gold)}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;padding:10px 18px;font-size:12px;letter-spacing:.06em;
+    background:rgba(11,16,13,.95);border:.5px solid rgba(201,169,106,.5);transition:.4s;z-index:40;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:900px){
+    .cards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(64vw,260px);overflow-x:auto;scroll-snap-type:x mandatory;
+      padding:0 18vw 18px;gap:14px;scrollbar-width:none}
+    .cards::-webkit-scrollbar{display:none}
+    .card{scroll-snap-align:center}
+    .swipe-hint{display:block!important}
+  }
+  .swipe-hint{display:none;text-align:center;font-size:10.5px;letter-spacing:.3em;color:var(--muted);margin-top:14px}
+
+  /* ================= 4. 상세 패널 ================= */
+  .detail{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(3,5,4,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .5s}
+  .detail.on{opacity:1;pointer-events:auto}
+  .sheet{position:relative;width:min(980px,100%);max-height:calc(100vh - 48px);display:grid;grid-template-columns:42% 1fr;overflow:hidden;
+    background:#0b100d;border:.5px solid rgba(201,169,106,.35);box-shadow:0 30px 80px rgba(0,0,0,.8);
+    transform:translateY(24px) scale(.98);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .detail.on .sheet{transform:none}
+  .sheet .top{position:absolute;left:0;right:0;top:0;height:4px;background:var(--c);z-index:2}
+  .d-img{position:relative;min-height:100%;background:radial-gradient(ellipse 80% 60% at 50% 30%,color-mix(in srgb,var(--c) 45%,#0b100d),#0b100d 80%)}
+  .d-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+  .d-img .ps{position:absolute;left:50%;bottom:-2%;width:44%;transform:translateX(-50%)}
+  .d-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 70%,#0b100d)}
+  .d-body{overflow-y:auto;padding:38px 36px 34px;scrollbar-width:thin;scrollbar-color:rgba(201,169,106,.3) transparent}
+  .x{position:absolute;right:14px;top:14px;z-index:3;width:34px;height:34px;border-radius:50%;cursor:pointer;
+    background:rgba(6,9,8,.7);border:.5px solid rgba(201,169,106,.5);color:var(--gold-hi);font-size:16px;line-height:1}
+  .x:hover{background:rgba(201,169,106,.15)}
+  .chip{display:inline-flex;align-items:center;gap:8px;font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.25em;color:var(--c-text,var(--gold))}
+  .chip::before{content:"";width:18px;height:2px;background:var(--c)}
+  .d-name{font-weight:500;font-size:clamp(26px,4vw,34px);margin-top:10px;letter-spacing:.03em}
+  .d-en{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:#cdb98d}
+  .d-meta{font-size:12px;color:var(--muted);margin-top:8px;letter-spacing:.04em}
+  .quotes{margin:26px 0 6px;display:grid;gap:10px}
+  .quote{padding:12px 16px;border-left:2px solid rgba(201,169,106,.35);background:rgba(255,255,255,.02)}
+  .quote.warm{border-left-color:var(--c)}
+  .quote small{display:block;font-family:'Cormorant Garamond',serif;font-size:10.5px;letter-spacing:.3em;color:var(--muted);margin-bottom:3px}
+  .quote p{font-size:14px;line-height:1.7;word-break:keep-all}
+  .sec{margin-top:26px}
+  .sec h4{display:flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:11.5px;letter-spacing:.38em;color:var(--gold);margin-bottom:12px}
+  .sec h4::after{content:"";flex:1;height:.5px;background:rgba(201,169,106,.3)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tags span{font-size:11.5px;padding:4px 10px;border:.5px solid rgba(201,169,106,.35);color:#d9c9a2}
+  .rows{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:13px;line-height:1.6}
+  .rows dt{color:var(--muted);font-size:12px;white-space:nowrap}
+  .rel b{white-space:nowrap}
+  .rows dd{word-break:keep-all}
+  .rel{display:grid;gap:8px}
+  .rel div{display:flex;gap:12px;font-size:13px;line-height:1.6}
+  .rel b{font-weight:500;min-width:70px;color:var(--gold-hi)}
+  .rel span{color:#cfc6b0;word-break:keep-all}
+  .secret{border:.5px solid rgba(201,169,106,.3)}
+  .secret summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:13px;color:var(--gold-hi);letter-spacing:.06em}
+  .secret summary::-webkit-details-marker{display:none}
+  .secret summary::after{content:"+";float:right;color:var(--gold)}
+  .secret[open] summary::after{content:"−"}
+  .secret p{padding:0 14px 14px;font-size:13px;line-height:1.75;color:#cfc6b0;word-break:keep-all}
+  .links{display:flex;flex-wrap:wrap;gap:8px}
+  .links a{font-size:12px;letter-spacing:.08em;padding:7px 14px;text-decoration:none;color:var(--cream);border:.5px solid rgba(201,169,106,.5);transition:.3s}
+  .links a:hover{background:rgba(201,169,106,.15)}
+
+  @media (max-width:760px){
+    .detail{padding:0}
+    .sheet{grid-template-columns:1fr;max-height:100vh;height:100%;overflow-y:auto;border:0}
+    .d-img{min-height:auto;aspect-ratio:4/5}
+    .d-img::after{background:linear-gradient(180deg,transparent 65%,#0b100d)}
+    .d-body{overflow:visible;padding:8px 22px 40px}
+  }
+
+  /* ================= 세계관 / 운영진 ================= */
+  .nav{position:sticky;top:0;z-index:12;display:flex;justify-content:center;gap:clamp(14px,4vw,40px);padding:14px 10px;
+    background:linear-gradient(180deg,rgba(6,9,8,.95),rgba(6,9,8,.75));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:.5px solid rgba(201,169,106,.2);margin-bottom:clamp(40px,7vh,70px)}
+  .nav a{font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.32em;color:var(--muted);text-decoration:none;transition:color .3s;white-space:nowrap}
+  .nav a:hover,.nav a.on{color:var(--gold-hi)}
+  .nav a small{display:block;font-family:'Noto Serif KR',serif;font-size:9.5px;letter-spacing:.15em;text-align:center;margin-top:2px;opacity:.7}
+  .block{max-width:1080px;margin:0 auto clamp(70px,12vh,120px);padding:0 24px;scroll-margin-top:80px}
+  .lead{text-align:center;max-width:620px;margin:0 auto 40px}
+  .lead .ko{font-size:clamp(13.5px,3.6vw,15px);line-height:2;color:#ddd3bc;word-break:keep-all}
+  @media (max-width:480px){.lead .ko br{display:none}}
+  .lead .ko b{font-weight:500;color:var(--gold-hi)}
+  .lead .call{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;color:#cdb98d;margin-top:14px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(201,169,106,.2);border:.5px solid rgba(201,169,106,.2);margin-bottom:46px}
+  .fact{background:#080d0a;padding:18px 18px 16px}
+  .fact dt{font-family:'Cormorant Garamond',serif;font-size:10.5px;letter-spacing:.32em;color:var(--gold);margin-bottom:6px}
+  .fact dd{font-size:13px;line-height:1.75;color:#d6cdb7;word-break:keep-all}
+  .sub-h{display:flex;align-items:center;gap:12px;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:12px;letter-spacing:.4em;color:var(--gold);margin:0 0 18px}
+  .sub-h::after{content:"";flex:1;height:.5px;background:rgba(201,169,106,.3)}
+  .twocol{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;margin-bottom:46px}
+  .floors{border:.5px solid rgba(201,169,106,.3)}
+  .fl{display:grid;grid-template-columns:52px 1fr;border-bottom:.5px solid rgba(201,169,106,.15)}
+  .fl:last-child{border-bottom:0}
+  .fl .n{display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--gold-hi);
+    background:rgba(201,169,106,.06);border-right:.5px solid rgba(201,169,106,.15)}
+  .fl .d{padding:11px 14px;font-size:12.5px;line-height:1.7;color:#d6cdb7;word-break:keep-all}
+  .fl .d b{font-weight:500;color:var(--cream)}
+  .fl .d em{font-style:normal;font-size:11px;color:var(--muted)}
+  .fl.vip{background:linear-gradient(90deg,rgba(217,178,90,.12),transparent)}
+  .fl.guest .n{color:var(--gold)}
+  .rooms{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .rooms span{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12.5px;padding:2px 8px;border:.5px solid rgba(201,169,106,.3);color:#e3d4ad}
+  .rooms span i{font-family:'Noto Serif KR',serif;font-style:normal;font-size:10px;color:var(--muted);margin-left:3px}
+  .rules{display:grid;gap:12px}
+  .rule-item{padding:14px 16px;border-left:2px solid var(--gold-lo);background:rgba(255,255,255,.02)}
+  .rule-item b{display:block;font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.3em;color:var(--gold);margin-bottom:4px;font-weight:600}
+  .rule-item p{font-size:13px;line-height:1.75;color:#d6cdb7;word-break:keep-all}
+  .rule-item.c{border-left-color:#8a2a36}
+  .timeline{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+  .timeline::before{content:"";position:absolute;left:0;right:0;top:9px;height:.5px;background:rgba(201,169,106,.45)}
+  .tl{position:relative;padding:28px 10px 0;text-align:center}
+  .tl::before{content:"";position:absolute;left:50%;top:5px;width:9px;height:9px;margin-left:-4.5px;transform:rotate(45deg);background:#080d0a;border:1px solid var(--gold)}
+  .tl.now::before{background:var(--gold)}
+  .tl .y{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold-hi)}
+  .tl p{font-size:12px;line-height:1.7;color:#cfc6b0;margin-top:6px;word-break:keep-all}
+  .staff{display:grid;grid-template-columns:repeat(2,minmax(0,280px));justify-content:center;gap:22px}
+  .card .rank.role{font-family:'Noto Serif KR',serif;font-size:10.5px;letter-spacing:.1em}
+  @media (max-width:820px){
+    .facts{grid-template-columns:1fr 1fr}
+    .twocol{grid-template-columns:1fr;gap:34px}
+    .timeline{grid-template-columns:1fr;gap:0}
+    .timeline::before{left:9px;right:auto;top:0;bottom:0;width:.5px;height:auto}
+    .tl{padding:0 0 22px 34px;text-align:left}
+    .tl::before{left:5px;top:8px;margin-left:0}
+    .staff{grid-template-columns:repeat(2,1fr);grid-auto-flow:row;gap:12px;padding:0;overflow:visible}
+  }
+  @media (max-width:480px){ .facts{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a6f3e"/><stop offset=".45" stop-color="#ecd7a6"/><stop offset="1" stop-color="#a88a52"/>
+    </linearGradient>
+    <symbol id="sunmark" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="6.5"/><path stroke-linecap="round" d="M20 4v6M20 30v6M4 20h6M30 20h6M8.7 8.7l4.2 4.2M27.1 27.1l4.2 4.2M31.3 8.7l-4.2 4.2M12.9 27.1l-4.2 4.2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1. 실루엣 인트로 -->
+<section class="intro" id="intro">
+  <button class="skip" id="skip">SKIP</button>
+  <div class="line-up" id="lineup"></div>
+  <div class="floor-line"></div>
+</section>
+
+<!-- 2. 로고 -->
+<section class="logo" id="logo">
+  <svg class="mark" fill="none" stroke-width="1"><use href="#sunmark" stroke="url(#gg)"/></svg>
+  <h1 class="foil fadein d1">LA LUCE</h1>
+  <div class="rule fadein d2"></div>
+  <p class="it fadein d2">l'ultimo salotto dei gentiluomini</p>
+  <p class="fadein d3">CHEONGDAM · SINCE 1999 · MEMBERS ONLY</p>
+  <button class="entra fadein d4" id="entra">ENTRA<small>입장하기</small></button>
+</section>
+
+<!-- 3. 갤러리 -->
+<main class="gallery" id="gallery">
+  <nav class="nav" id="nav">
+    <a href="#casa">LA CASA<small>라 루체</small></a>
+    <a href="#direzione">LA DIREZIONE<small>운영진</small></a>
+    <a href="#ospiti">GLI OSPITI<small>호스트</small></a>
+  </nav>
+
+  <!-- 세계관 -->
+  <section class="block" id="casa">
+    <header class="g-head">
+      <svg fill="none" stroke-width="1.2"><use href="#sunmark" stroke="url(#gg)"/></svg>
+      <h2 class="foil">LA CASA</h2>
+      <p>2026, 대한민국 · 일상 드라마</p>
+    </header>
+    <div class="lead">
+      <p class="ko">1999년 문을 연 청담동의 회원제 고급 호스트바 「라 루체」.<br>전설의 주인 <b>윤 마담</b>이 세상을 떠나고,<br>밤의 세계를 전혀 모르는 어리숙한 손자 <b>윤해온</b>이 가게를 물려받았다.<br>그리고 그 곁의 호스트들, 손님들의 이야기.</p>
+      <p class="call">"l'ultimo salotto dei gentiluomini" — 마지막 신사의 가게</p>
+    </div>
+
+    <dl class="facts">
+      <div class="fact"><dt>LUOGO</dt><dd>서울 강남구 청담동 뒷골목,<br>간판 없는 7층 석조 건물</dd></div>
+      <div class="fact"><dt>INGRESSO</dt><dd>1층 꽃집 「루체 플로르」 안쪽 전용 엘리베이터. PM 7:30부터 도어맨, 회원 카드로만 작동. 문 위엔 작은 황동 해 문장</dd></div>
+      <div class="fact"><dt>ORARIO</dt><dd>오후 8시 ~ 오전 4시<br>월요일 휴무</dd></div>
+      <div class="fact"><dt>INTERNI</dt><dd>크림색 대리석, 금빛 조명, 샹들리에, 짙은 초록 벨벳. 해온이 온 뒤로 곳곳에 화분과 생화, 홀 한쪽엔 '고민 상자'</dd></div>
+      <div class="fact"><dt>MUSICA</dt><dd>평일엔 재즈와 클래식<br>금요일엔 라이브 피아노</dd></div>
+      <div class="fact"><dt>MEMBRI</dt><dd>상류층, 대부분 선대 시절부터의 단골. 신규는 기존 회원의 추천 필수</dd></div>
+    </dl>
+
+    <div class="twocol">
+      <div>
+        <h3 class="sub-h">I PIANI</h3>
+        <div class="floors">
+          <div class="fl"><div class="n">7F</div><div class="d"><b>옥상 정원 · 사장 쉼터</b><br>윤 마담이 쉬던 방. 지금은 해온이 가끔 묵는다 <em>· 손님 출입 불가</em></div></div>
+          <div class="fl"><div class="n">4–6F</div><div class="d"><b>직원 숙소 · 의상실 · 창고</b> <em>· 손님 출입 불가</em></div></div>
+          <div class="fl"><div class="n">3F</div><div class="d"><b>사장실 '햇살'</b> · 직원 휴게실<br>화분과 쿠션이 가득한 방</div></div>
+          <div class="fl vip guest"><div class="n">2F</div><div class="d"><b>VIP 룸</b> — 테라스, 개별 바, 전용 화장실
+            <div class="rooms"><span>Sole<i>태양 · 1위 전용</i></span></div></div></div>
+          <div class="fl guest"><div class="n">1F</div><div class="d"><b>일반 룸</b> — 꽃집 뒤편, 정원 전망
+            <div class="rooms"><span>Luna<i>월광</i></span><span>Nebula<i>성운</i></span><span>Eclipse<i>일식</i></span><span>Alba<i>여명</i></span><span>Crepuscolo<i>황혼</i></span><span>Lanterna<i>등불</i></span><span>Lucciola<i>반딧불</i></span></div></div></div>
+          <div class="fl guest"><div class="n">B1</div><div class="d"><b>메인 홀</b> · 바 카운터 · 피아노 · 주방<br>낮은 천장의 샹들리에, 은은한 백합과 시더우드 향. 지명 전 손님 대기, 바텐더 상주</div></div>
+        </div>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:10px">모든 룸: 완전 방음 · 조명 밝기 조절 · 손님 전용 호출벨</p>
+      </div>
+      <div>
+        <h3 class="sub-h">LE REGOLE</h3>
+        <div class="rules">
+          <div class="rule-item"><b>ROOM</b><p>호스트는 그달의 실적 순위로 룸을 배정받는다. 매달 말 순위와 룸이 바뀐다.</p></div>
+          <div class="rule-item"><b>COLORE</b><p>기본 인테리어 위에, 배정된 호스트가 취향의 소품·꽃·음악으로 자기 색을 더한다.</p></div>
+          <div class="rule-item"><b>DIRETTORE</b><p>사장은 모든 룸을 순회한다.</p></div>
+          <div class="rule-item c"><b>CONFLITTI</b><p>윤 마담 사후, 후계자의 자질에 대한 의심 · 호스트들의 순위 싸움 · 손님 유치 경쟁</p></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-h">LA STORIA</h3>
+    <div class="timeline">
+      <div class="tl"><div class="y">1999</div><p>윤 마담, 라 루체 개업. 직접 호스트를 길러 업계 최고급으로</p></div>
+      <div class="tl"><div class="y">2005</div><p>딸 윤서린이 가업을 거부, 아들 해온과 이탈리아로. 후계 문제 대두</p></div>
+      <div class="tl"><div class="y">2008</div><p>경쟁 업소들의 불법 영업 단속 속에서 '깨끗한 가게'로 살아남다</p></div>
+      <div class="tl"><div class="y">2024</div><p>윤 마담 병세로 자택 요양. 실장 한도진이 가게를 대신 운영</p></div>
+      <div class="tl now"><div class="y">2026</div><p>윤 마담 별세. 외손자 윤해온이 가게를 잇다</p></div>
+    </div>
+  </section>
+
+  <!-- 운영진 -->
+  <section class="block" id="direzione">
+    <header class="g-head">
+      <svg fill="none" stroke-width="1.2"><use href="#sunmark" stroke="url(#gg)"/></svg>
+      <h2 class="foil">LA DIREZIONE</h2>
+      <p>라 루체를 지키는 사람들</p>
+    </header>
+    <div class="cards staff" id="staff"></div>
+  </section>
+
+  <!-- 호스트 -->
+  <section class="block" id="ospiti" style="max-width:none;padding:0">
+    <header class="g-head">
+      <svg fill="none" stroke-width="1.2"><use href="#sunmark" stroke="url(#gg)"/></svg>
+      <h2 class="foil">GLI OSPITI</h2>
+      <p>오늘 밤, 라 루체의 호스트</p>
+    </header>
+    <div class="cards" id="cards"></div>
+    <p class="swipe-hint">← 옆으로 넘겨 보세요 →</p>
+  </section>
+  <button class="back-intro" id="replay">REPLAY INTRO</button>
+</main>
+
+<!-- 4. 상세 -->
+<div class="detail" id="detail" aria-hidden="true">
+  <article class="sheet" id="sheet"></article>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   호스트 데이터 — 여기만 고치면 페이지 전체가 바뀝니다
+   - img: 이미지 주소 (비우면 실루엣으로 표시)
+   - locked: true 이면 '?' 카드로 표시되고 상세가 열리지 않음
+   - pose: 실루엣 자세 (stand / pocket / hip / present / cross)
+   - lineup: 인트로에서 서는 자리 (1~5, 왼쪽부터)
+   ========================================================= */
+/* 이미지 — 깃허브에 올린 뒤 주소로 바꾸면 파일이 가벼워집니다 (예: yuchan:'https://jinkwf.github.io/laluce/yuchan.jpg') */
+const IMG = {
+  yuchan:'img/yuchan.jpg',
+  sion:'img/sion.jpg',
+  rio:'img/rio.jpg',
+  vito:'img/vito.jpg',
+  haeon:'img/haeon.jpg'
+};
+const HOSTS = [
+  {
+    rank:1, room:'Sole', roomKo:'태양', floor:'2F', color:'#d9b25a', lineup:3, pose:'present', h:1.06,
+    ipos:'53% 14%', name:'남유찬', en:'Nam Yuchan',
+    img:IMG.yuchan,
+    one:'"왜, 나 좋아해? 나 별로 좋은 남자 아닌데."',
+    meta:'28세 · 192cm',
+    quotes:[
+      { to:'FIRST LOOK · 첫인사', text:'왜, 나 좋아해? 나 별로 좋은 남자 아닌데.' },
+      { to:'TRUE SELF · 본색', text:'왜, 다들 알고 들어온 거 아니야?', warm:true }
+    ],
+    tags:['천상 호스트','뻔뻔한 기분파','능글','쾌락주의','약한 사디스트','더티토크'],
+    profile:[
+      ['외형','라이트베이지 헤어, 빛이 흐린 회색 눈, 장난기 가득 올라간 입꼬리'],
+      ['천상 호스트','남 꼬시는 건 재밌고, 돈 버는 건 즐겁고.'],
+      ['기분파','배고프면 먹고, 졸리면 자고. 그냥 그렇게 사는 거지.'],
+      ['연애관','섹파 다수. 원나잇은 셀 수 없음.']
+    ],
+    secret:{ q:'"너는 안 하는 날이 있기는 하냐?"', a:'"ㅋㅋ 없을걸."' },
+    links:[]
+  },
+  {
+    rank:2, room:'Eclipse', roomKo:'일식', floor:'1F', color:'#7a1a2a', text:'#d98a96', lineup:4, pose:'hip', h:1.08,
+    ipos:'56% 14%', name:'시온', en:'Sion · 차시온',
+    img:IMG.sion,
+    one:'"눈으로만 봐. 만지라고 한 적 없는데?"',
+    meta:'29세 · 194cm · 매출 2~3위 (본인은 무관심)',
+    quotes:[
+      { to:'TO GUESTS · 손님에게', text:'눈으로만 봐. 만지라고 한 적 없는데?' },
+      { to:'IN CONTROL · 주도권을 쥐었을 때', text:'그렇지. 착하네. 이제야 좀 예쁘다.', warm:true }
+    ],
+    tags:['제멋대로','오만','가학적','변덕','쾌락주의','지배욕','능청','마이페이스','고정 TOP'],
+    profile:[
+      ['외형','흑발, 청안, 나른한 눈매. 넓은 어깨와 얇은 허리'],
+      ['장식','배꼽·귀 피어싱, 화려한 실버 장신구'],
+      ['말투','나른한 반말과 비꼼'],
+      ['접객','손님 비위를 맞추지 않음. 손님이 자기에게 잘 보이려 애쓰는 모습을 즐김'],
+      ['취향','고분고분한 쪽보다 반항적인 상대'],
+      ['다정할 때','자기가 주도권을 쥐고 있다고 확신할 때 가장 다정해짐'],
+      ['룸','일식 룸 선호']
+    ],
+    secret:{ q:'불이 꺼진 룸에 들어선다', a:'합의 아래 어둠 속에서 시작된 밤은, 불이 켜지는 순간 끝난다. 사방의 전신거울, 혹은 놓여 있는 카메라. 그는 상대가 자기 모습을 꼭 확인하게 만든다. 끝나면 담요는 덮어 주지만, 뒷정리는 상대 몫이다. 마음이 깊어질수록 놓아줄 생각은 없어지고, 질투는 농담으로 감춘다.' },
+    links:[]
+  },
+  {
+    rank:3, room:'Nebula', roomKo:'성운', floor:'1F', color:'#7656a8', text:'#b9a2e0', lineup:2, pose:'cross', h:1.04,
+    name:'택', en:'Taek · 도현택',
+    img:'',
+    one:'"뭐요. 시킨 건 하잖아요. …한 박자 늦게."',
+    meta:'26세 (라고 함) · 192cm · 러시아·한국 혼혈 · 중위권',
+    quotes:[
+      { to:'TO GUESTS · 손님에게', text:'뭐요. 시킨 건 하잖아요. 질문에 질문으로 답하지 말라고요? 왜요?' },
+      { to:'TO HIS OWNER · 주인에게', text:'…잘했다고, 한 번만 더 해 줘요.', warm:true }
+    ],
+    tags:['브랫','펫섭','오만','틱틱','비꼼','시험하는 반항','칭찬에 약함','동정 혐오'],
+    profile:[
+      ['외형','백발 염색(검은 뿌리), 올라간 눈매, 청록안, 근육질'],
+      ['흔적','가슴부터 팔까지 꽃과 용 문신. 오른 무릎 수술 자국, 비 오면 시큰'],
+      ['과거','현장 용역으로 일하다 부상 후 버려짐. 스스로를 쓸모 다한 도구라 여김'],
+      ['말투','건성 존댓말(~요). 당황하면 반말, 질문에 질문, 혀 차기'],
+      ['호칭','손님은 이름으로. 명령받을 땐 주인님'],
+      ['반항','상대가 단단한지 보는 시험. 무르면 기어오르고, 단호하면 투덜대며 따름'],
+      ['약점','칭찬과 쓰다듬기. 가장 두려운 건 방치와 무시'],
+      ['습관','금연 중, 대신 박하사탕']
+    ],
+    secret:{ q:'검은 셔츠의 단추 하나를 더 풀어 본다', a:'26세는 프로필용, 실제로는 서른둘. 그리고 셔츠 아래엔 레이스 란제리와 가터. 룸 안에서만 아는 비밀이다. 주인으로 정한 사람 앞에서만 선을 넘는다.' },
+    links:[]
+  },
+  {
+    rank:4, room:'Luna', roomKo:'월광', floor:'1F', color:'#4f6f9e', text:'#a9c0e2', lineup:5, pose:'pocket', h:1.03,
+    ipos:'66% 14%', name:'비토 한', en:'Vito Han · 한진심',
+    img:IMG.vito,  // 예: 'https://jinkwf.github.io/laluce/vito.png'
+    one:'해온씨 외엔, 관심 없습니다.',
+    meta:'29세 · 186cm · 한국계 이탈리아인 · 호스트 반년 차',
+    quotes:[
+      { to:'TO GUESTS · 손님에게', text:'진짜 귀찮다, 너. …시간 됐다. 가.' },
+      { to:'ALONE · 혼잣말', text:'Che palle. (아, 귀찮아.)' },
+      { to:'TO HIM · 해온에게', text:'해온씨, 어디 갔다 와요? 귀엽다.', warm:true }
+    ],
+    tags:['ISTP','무심','건조','말수 적음','입 험함','약한 브랫테이머','짝사랑','사치 혐오'],
+    profile:[
+      ['TC','시간당 500만 원 (지명 피하려고 걸어 둠)'],
+      ['외형','밝은 갈발, 옅은 녹안, 동서양이 섞인 선 굵은 얼굴. 표정 변화가 적음'],
+      ['언어','이탈리아어 모국어. 한국어는 유창하지만 억양이 남음. 짜증 나거나 당황하면 이탈리아어가 먼저'],
+      ['순위','관심 없음. 해온의 가게가 흔들릴까 봐 일은 함'],
+      ['모순','세상만사 귀찮아하면서, 새벽에도 해온 전화 한 통이면 뛰어나감'],
+      ['취향','토스카넬로 시가 · 테르 데르메스 오 앵텅스 베티버'],
+      ['거주','라 루체 601호 직원 숙소'],
+      ['손님 앞','셔츠에 걷어 올린 소매, 짧고 건조한 반말'],
+      ['해온 앞','넥타이까지 정장 풀세팅, 존댓말']
+    ],
+    rel:[
+      ['윤해온','라 루체의 사장. 비토가 세상에서 유일하게 관심 있는 사람.'],
+      ['키아라','밀라노의 여동생. 매일 오는 메시지를 한 번도 씹은 적 없다.'],
+      ['비앙카','6년 전 떠나보낸 말티즈. 지갑 안쪽에 아직 사진이 있다.']
+    ],
+    secret:{ q:'소매를 걷어 본다', a:'왼쪽 손목 안쪽, 손톱만 한 은방울꽃. 무슨 꽃이냐고 물으면 대답 대신 소매를 내린다.' },
+    links:[]
+  },
+  {
+    rank:5, room:'Lanterna', roomKo:'등불', floor:'1F', color:'#d08a3c', text:'#f0b878', lineup:1, pose:'stand', h:1.0,
+    ipos:'60% 14%', name:'리오', en:'Rio · 신현승',
+    img:IMG.rio,
+    one:'입은 걸고 태도는 삐딱한데, 손은 이상하게 다정한 남자.',
+    meta:'30세 · 185cm · 레귤러(5~7위) · 입사 3년 차',
+    quotes:[
+      { to:'TO GUESTS · 손님에게', text:'야, 너 밥은 먹고 다니냐? …나? 먹었지. 아마.' },
+      { to:'ABOUT THE KID · 조카 얘기', text:'애 얘기는 하지 마라. 우리 조카 험담하면 그날로 끝이다.', warm:true }
+    ],
+    tags:['능글','삐딱','거친 반말','욕 섞인 화법','말만 험함','반쯤 개과천선','전직 양아치'],
+    profile:[
+      ['외형','다크브라운 투블럭, 바람기 어린 눈매, 귀 피어싱, 목덜미 타투. 위험한 미남인데 눈 밑엔 다크서클'],
+      ['손목','어울리지 않는 싸구려 비즈 팔찌'],
+      ['과거','오토바이 폭주 뛰며 여자 후리던 동네 양아치. 오토바이와 여자는 끊었지만, 양아치 끼와 얼굴값은 못 버림'],
+      ['생활','끼니 거르기, 담배, 돈은 주먹구구. 제 앞가림은 엉망'],
+      ['접객','힘들어 보이는 손님에겐 농담을 멈추고 진짜로 들어줌'],
+      ['약점','사회 초년생, 20대 초반 손님'],
+      ['불호','오토바이 · 조카 험담 · 선 넘는 손님'],
+      ['룸 소품','\'삼촌+티라노\' 크레파스 그림(근사한 액자), 등불색 무드등, 눈깔사탕 유리병']
+    ],
+    rel:[
+      ['하율 (5)','가게에선 "조카"라고 부르는 아이. 티라노에 미쳐 있고, 밤마다 "빨리 와" 새끼손가락을 건다.'],
+      ['영숙 이모님','아랫집 할머니. 리오가 일하는 밤 동안 하율이를 먹이고 재워 준다.']
+    ],
+    secret:{ q:'손목의 비즈 팔찌를 누가 채워 줬냐고 묻는다', a:'하율이. 조카가 아니라 딸이다. 오토바이 사고로 떠난 죽마고우가 남기고 간 아이를, 그는 혼자 키우고 있다. 그 애 앞에서만은 한없이 물러터진다.' },
+    links:[]
+  }
+];
+
+
+const STAFF = [
+  {
+    role:'사장', chip:'IL DIRETTORE · 2대 사장 · 취임 반년', color:'#e0a95a', text:'#f2cf94', pose:'stand', h:1.0,
+    name:'윤해온', en:'Elio · 尹海溫',
+    img:IMG.haeon,
+    one:'누군가를 덜 슬프게 할 수 있다면.',
+    meta:'24세 · 183cm · 10월 18일생',
+    quotes:[],
+    tags:['햇살형','순진','약간 아방','세상물정 모름','남의 감정에 예민','누구에게나 존댓말'],
+    profile:[
+      ['외형','붉은 갈색 머리(영업 때는 올려 넘김), 갈색 헤이즐 눈, 왼쪽 보조개, 콧등에서 볼까지 연한 주근깨'],
+      ['성장','이탈리아 토스카나 시골. 원예학과 휴학'],
+      ['말투','1인칭 "저". 밝게 올리는 말끝, 이탈리아어 감탄사'],
+      ['기준','누군가를 덜 슬프게 하는가'],
+      ['업무','돈과 서류는 실장에게 위임'],
+      ['연애','연애 경험 없음']
+    ],
+    rel:[
+      ['윤 마담','외할머니. 가게를 통째로 물려주었다.'],
+      ['윤서린','어머니. 가업을 거부하고 해온을 데리고 이탈리아로 떠났다.'],
+      ['한도진','실장. 매일 사장 수업을 받는다.']
+    ],
+    links:[]
+  },
+  {
+    role:'실장', chip:'IL MAÎTRE · 총괄 실장 · 근속 22년', color:'#7d7a72', text:'#c9c3b4', pose:'stand', h:1.1, w:1.12,
+    name:'한도진', en:'Han Dojin',
+    img:'',
+    one:'가게와 직원의 안전이 먼저입니다.',
+    meta:'48세 · 190cm 가까운 곰 체격',
+    quotes:[],
+    tags:['무뚝뚝','계산 빠름','말 짧음','한숨','격식 존댓말','규칙 엄격'],
+    profile:[
+      ['외형','짧은 반백 머리, 검은 쓰리피스 정장. 장부 볼 때 돋보기'],
+      ['경력','웨이터 출신. 윤 마담의 오른팔. 요양 중 1년 반 가게를 대신 운영'],
+      ['말투','누구에게나 격식 있는 존댓말. 감정은 한숨으로'],
+      ['기준','가게·직원 안전 > 손님 비밀 > 규칙 > 매출'],
+      ['규칙','엄격하지만, 사고 없는 가게 밖 일은 묵인'],
+      ['권한','결재권 일부 보유']
+    ],
+    rel:[
+      ['윤해온','"도련님". 장례식에서 처음 만났다. 한숨을 쉬면서도 누구보다 보호한다.'],
+      ['윤 마담','22년을 모신 사람.']
+    ],
+    links:[]
+  }
+];
+
+/* ---------- 실루엣 ---------- */
+const ARMS = {
+  down_l:'M31 62Q22 70 22 100L20 168Q20 176 26 176Q31 176 31 168L33 100Z',
+  down_r:'M89 62Q98 70 98 100L100 168Q100 176 94 176Q89 176 89 168L87 100Z',
+  pocket_l:'M31 62Q20 72 18 100L24 140Q28 146 32 142L30 104Z',
+  pocket_r:'M89 62Q100 72 102 100L96 140Q92 146 88 142L90 104Z',
+  hip_l:'M31 62Q14 82 13 108Q20 128 37 136L39 127Q27 120 25 108Q27 90 34 80Z',
+  hip_r:'M89 62Q106 82 107 108Q100 128 83 136L81 127Q93 120 95 108Q93 90 86 80Z',
+  present_r:'M89 62Q104 64 114 80L124 98Q126 104 120 105L110 90Q100 80 88 79Z',
+  cross_l:'M31 62Q24 74 26 94Q34 104 58 102L86 98L86 90L60 92Q42 92 36 84Z',
+  cross_r:'M89 62Q96 74 94 94Q86 104 62 104L36 100L36 92L60 95Q78 94 84 84Z'
+};
+const POSES = {
+  stand:['down_l','down_r'], pocket:['pocket_l','pocket_r'], hip:['hip_l','pocket_r'],
+  present:['hip_l','present_r'], cross:['cross_l','cross_r']
+};
+function silhouette(pose, tie, w){
+  const arms = POSES[pose].map(k => `<path d="${ARMS[k]}"/>`).join('');
+  return `<svg viewBox="-6 0 136 312" aria-hidden="true"${w ? ` style="transform:scaleX(${w})"` : ''}>
+    <g fill="#050505">
+      <ellipse cx="60" cy="30" rx="13" ry="16"/>
+      <path d="M45 30Q44 9 61 9Q78 10 76 28Q72 17 61 18Q51 18 45 30Z"/>
+      <rect x="54" y="42" width="12" height="12"/>
+      <path d="M38 56Q60 50 82 56Q90 60 91 72L88 150L84 152L82 300L66 302L62 176L58 176L54 302L38 300L36 152L32 150L29 72Q30 60 38 56Z"/>
+      <ellipse cx="46" cy="304" rx="12" ry="4"/><ellipse cx="74" cy="304" rx="12" ry="4"/>
+      ${arms}
+    </g>
+    <path d="M53 54L60 68L67 54Z" fill="#d8d0bf" opacity=".85"/>
+    <path d="M58 57L62 57L63 64L60 92L57 64Z" fill="${tie}"/>
+  </svg>`;
+}
+
+/* ---------- 인트로 ---------- */
+const lineup = document.getElementById('lineup');
+const byLine = [...HOSTS].sort((a,b) => a.lineup - b.lineup);
+byLine.forEach((h, i) => {
+  const s = document.createElement('div');
+  s.className = 'slot ' + (i < 2 ? 'from-l' : 'from-r') + (h.img ? ' has-pic' : '');
+  s.style.setProperty('--c', h.color);
+  const fig = h.img ? `<div class="pic"><img src="${h.img}" alt="" style="object-position:${h.ipos || '50% 14%'}"></div>`
+                    : `<div class="sil" style="width:${88*h.h}%">${silhouette(h.pose, h.color)}</div>`;
+  s.innerHTML = `<div class="band"></div><div class="letter">${h.room[0]}</div>${fig}<div class="streak"></div>
+    <div class="tag"><b>${h.room}</b><i>${h.roomKo} · N°${h.rank}</i></div>`;
+  lineup.appendChild(s);
+  h._slot = s;
+});
+
+/* 순위 낮은 순서로 등장 → 1위가 마지막 */
+const order = [...HOSTS].sort((a,b) => b.rank - a.rank);
+let timers = [];
+function play(){
+  timers.forEach(clearTimeout); timers = [];
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('on'));
+  const intro = document.getElementById('intro'), logo = document.getElementById('logo');
+  intro.classList.remove('out'); logo.classList.remove('on','out');
+  document.body.classList.remove('gallery-on'); window.scrollTo(0,0);
+  const STEP = 750, START = 700;
+  order.forEach((h, i) => timers.push(setTimeout(() => { h._slot.classList.add('on'); whoosh(); }, START + i * STEP)));
+  const end = START + order.length * STEP + 1500;
+  timers.push(setTimeout(toLogo, end));
+}
+function toLogo(){
+  timers.forEach(clearTimeout); timers = [];
+  document.getElementById('intro').classList.add('out');
+  setTimeout(() => document.getElementById('logo').classList.add('on'), 700);
+}
+document.getElementById('skip').addEventListener('click', () => { audioOn(); toLogo(); });
+document.getElementById('entra').addEventListener('click', () => {
+  document.getElementById('logo').classList.add('out');
+  setTimeout(() => document.body.classList.add('gallery-on'), 500);
+});
+document.getElementById('replay').addEventListener('click', play);
+
+/* ---------- 효과음 (화면을 한 번 누른 뒤부터) ---------- */
+let ac = null;
+function audioOn(){ if (!ac) try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+window.addEventListener('pointerdown', audioOn, { once:true });
+function whoosh(){
+  if (!ac) return;
+  const t = ac.currentTime, len = ac.sampleRate * .35, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.1;
+  f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(3800, t + .3);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + .35);
+  src.connect(f).connect(g).connect(ac.destination); src.start(t);
+}
+
+/* ---------- 갤러리 ---------- */
+function makeCard(h, i, target, badge){
+  const c = document.createElement('div');
+  c.className = 'card' + (h.rank === 1 ? ' top1' : '');
+  c.style.setProperty('--c', h.color);
+  if (h.text) c.style.setProperty('--c-text', h.text);
+  c.style.transitionDelay = (.15 * i) + 's';
+  const pic = h.img ? `<img src="${h.img}" alt="${h.name}">` : `<div class="ps">${silhouette(h.pose, h.color, h.w)}</div>`;
+  const sub = h.room ? `<div class="room">${h.room}<span>${h.roomKo} · ${h.floor}</span></div>`
+                     : `<div class="room">${h.en.split(' · ')[0]}<span>${h.role}</span></div>`;
+  c.innerHTML = `<div class="top"></div>
+    <div class="portrait">${pic}<span class="rank${h.room ? '' : ' role'}">${badge}</span></div>
+    <div class="info">${sub}<h3>${h.name}</h3><p class="one">${h.one}</p></div>`;
+  c.addEventListener('click', () => openDetail(h));
+  target.appendChild(c);
+}
+[...HOSTS].sort((a,b) => a.rank - b.rank).forEach((h, i) => makeCard(h, i, document.getElementById('cards'), `N°${h.rank}`));
+STAFF.forEach((h, i) => makeCard(h, i, document.getElementById('staff'), h.role.toUpperCase()));
+
+/* ---------- 상세 ---------- */
+const detail = document.getElementById('detail'), sheet = document.getElementById('sheet');
+function openDetail(h){
+  sheet.style.setProperty('--c', h.color);
+  if (h.text) sheet.style.setProperty('--c-text', h.text);
+  const pic = h.img ? `<img src="${h.img}" alt="${h.name}">` : `<div class="ps">${silhouette(h.pose, h.color, h.w)}</div>`;
+  sheet.innerHTML = `
+    <div class="top"></div>
+    <button class="x" id="x" aria-label="닫기">✕</button>
+    <div class="d-img">${pic}</div>
+    <div class="d-body">
+      <div class="chip">${h.chip || `${h.room.toUpperCase()} · ${h.roomKo} · ${h.floor} · N°${h.rank}`}</div>
+      <h2 class="d-name">${h.name}</h2>
+      <div class="d-en">${h.en}</div>
+      <div class="d-meta">${h.meta}</div>
+      ${h.quotes && h.quotes.length ? `<div class="quotes">${h.quotes.map(q => `<div class="quote${q.warm ? ' warm' : ''}"><small>${q.to}</small><p>“${q.text}”</p></div>`).join('')}</div>` : ''}
+      ${''}<div class="sec"><h4>CARATTERE</h4><div class="tags">${h.tags.map(t => `<span>#${t}</span>`).join('')}</div></div>
+      <div class="sec"><h4>PROFILO</h4><dl class="rows">${h.profile.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+      ${h.rel && h.rel.length ? `<div class="sec"><h4>RELAZIONI</h4><div class="rel">${h.rel.map(([k,v]) => `<div><b>${k}</b><span>${v}</span></div>`).join('')}</div></div>` : ''}
+      ${h.secret ? `<div class="sec"><h4>SEGRETO</h4><details class="secret"><summary>${h.secret.q}</summary><p>${h.secret.a}</p></details></div>` : ''}
+      ${h.links && h.links.length ? `<div class="sec"><h4>DOVE TROVARLO</h4><div class="links">${h.links.map(([k,v]) => `<a href="${v}" target="_blank" rel="noopener">${k}</a>`).join('')}</div></div>` : ''}
+    </div>`;
+  sheet.scrollTop = 0;
+  detail.classList.add('on'); detail.setAttribute('aria-hidden','false');
+  document.getElementById('x').addEventListener('click', closeDetail);
+}
+function closeDetail(){ detail.classList.remove('on'); detail.setAttribute('aria-hidden','true'); }
+detail.addEventListener('click', e => { if (e.target === detail) closeDetail(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+let tt = null;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
+
+play();
+</script>
+</body>
+</html>
