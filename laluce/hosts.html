@@ -13,7 +13,7 @@
     --foil:linear-gradient(170deg,#8a6f3e 0%,#d9be86 35%,#f0deb2 48%,#b8995c 62%,#8a6f3e 100%);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  html,body{min-height:100%}
   body{background:var(--bg);color:var(--cream);font-family:'Noto Serif KR',serif;font-weight:300;overflow:hidden}
   body.gallery-on{overflow:auto}
   .en{font-family:'Cormorant Garamond',serif}
@@ -133,10 +133,16 @@
     .cards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(64vw,260px);overflow-x:auto;scroll-snap-type:x mandatory;
       padding:0 18vw 18px;gap:14px;scrollbar-width:none}
     .cards::-webkit-scrollbar{display:none}
+    .cards{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scroll-behavior:smooth}
     .card{scroll-snap-align:center}
-    .swipe-hint{display:block!important}
+    .swipe-hint{display:flex!important}
   }
-  .swipe-hint{display:none;text-align:center;font-size:10.5px;letter-spacing:.3em;color:var(--muted);margin-top:14px}
+  .swipe-hint{display:none;align-items:center;justify-content:center;gap:16px;margin-top:16px}
+  .swipe-hint button{width:34px;height:34px;border-radius:50%;background:rgba(6,9,8,.6);border:.5px solid rgba(201,169,106,.5);color:var(--gold-hi);font-size:15px;line-height:1;cursor:pointer}
+  .swipe-hint button:disabled{opacity:.3}
+  .dots{display:flex;gap:7px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(201,169,106,.3);transition:.3s}
+  .dots i.on{background:var(--gold-hi);transform:scale(1.25)}
 
   /* ================= 4. 상세 패널 ================= */
   .detail{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px;
@@ -368,7 +374,7 @@
       <p>오늘 밤, 라 루체의 호스트</p>
     </header>
     <div class="cards" id="cards"></div>
-    <p class="swipe-hint">← 옆으로 넘겨 보세요 →</p>
+    <div class="swipe-hint"><button id="prev" aria-label="이전">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="다음">›</button></div>
   </section>
   <button class="back-intro" id="replay">REPLAY INTRO</button>
 </main>
@@ -712,6 +718,31 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail();
 
 let tt = null;
 function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
+
+/* ---------- 모바일 호스트 넘기기 ---------- */
+(() => {
+  const box = document.getElementById('cards'), list = [...box.children], dots = document.getElementById('dots');
+  list.forEach(() => dots.appendChild(document.createElement('i')));
+  const cur = () => { const mid = box.scrollLeft + box.clientWidth / 2; let best = 0, d = 1e9;
+    list.forEach((c, i) => { const m = c.offsetLeft + c.offsetWidth / 2, x = Math.abs(m - mid); if (x < d) { d = x; best = i; } }); return best; };
+  const go = i => { i = Math.max(0, Math.min(list.length - 1, i)); const c = list[i];
+    box.scrollTo({ left: c.offsetLeft - (box.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); };
+  const sync = () => { const i = cur(); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    document.getElementById('prev').disabled = i === 0; document.getElementById('next').disabled = i === list.length - 1; };
+  document.getElementById('prev').addEventListener('click', () => go(cur() - 1));
+  document.getElementById('next').addEventListener('click', () => go(cur() + 1));
+  box.addEventListener('scroll', () => requestAnimationFrame(sync), { passive:true });
+  /* 손가락이 안 먹는 환경 대비: 직접 끌어서 넘기기 */
+  let sx = 0, sy = 0, sl = 0, drag = false, moved = false;
+  box.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && innerWidth > 900) return;
+    drag = true; moved = false; sx = e.clientX; sy = e.clientY; sl = box.scrollLeft; });
+  box.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - sx;
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - sy)) moved = true; });
+  window.addEventListener('pointerup', e => { if (!drag) return; drag = false;
+    const dx = e.clientX - sx; if (moved && Math.abs(box.scrollLeft - sl) < 10) go(cur() + (dx < 0 ? 1 : -1)); });
+  box.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  sync();
+})();
 
 play();
 </script>
