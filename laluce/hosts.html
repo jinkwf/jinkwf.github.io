@@ -893,6 +893,173 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   document.getElementById('replay').addEventListener('click', off);
 })();
 
+/* ---------- 미니 캐릭터: 화면 아래를 돌아다님 ---------- */
+(() => {
+  /* 외형 설정 — 색만 바꾸면 캐릭터가 바뀝니다 */
+  const LOOK = {
+    '남유찬': { hair:'#d9c2a0', hair2:'#b89f7c', style:'swept', eye:'#9aa3a6', mouth:'grin', jacket:'#1c1c22', shirt:'#f2efe8', tie:null, pants:'#1c1c22', extra:['pocket','earring'], s:1.04,
+               lines:['왜, 나 좋아해?','오늘 밤 비워 놨어?','ㅋㅋ 없을걸.'] },
+    '시온':   { hair:'#16151c', hair2:'#2a2836', style:'shaggy', eye:'#3b7bff', mouth:'smirk', jacket:'#121216', shirt:'skin', tie:null, pants:'#101014', extra:['choker','chain','earring'], s:1.1,
+               lines:['눈으로만 봐.','착하네.','재밌으면 놀아 줄게.'] },
+    '택':     { hair:'#ece6da', hair2:'#2a2320', style:'roots', eye:'#3fb39a', mouth:'flat', jacket:'#141414', shirt:'#141414', tie:null, pants:'#141414', extra:['tattoo','candy'], s:1.06,
+               lines:['뭐요.','…칭찬해 주든가요.','쯧.'] },
+    '비토 한': { hair:'#b98a5e', hair2:'#8f6643', style:'swept', eye:'#9fc7a4', mouth:'flat', jacket:'#f3f1ea', shirt:'#f3f1ea', tie:null, pants:'#1f1f24', extra:['rolled','lily'], s:1.02,
+               lines:['…귀찮아.','Che palle.','시간 됐다. 가.'] },
+    '리오':   { hair:'#3a2618', hair2:'#2a1a10', style:'wavy', eye:'#7a4f2e', mouth:'grin', jacket:'#1b1512', shirt:'#1b1512', tie:null, pants:'#1b1512', extra:['earring','beads'], s:1.0,
+               lines:['밥은 먹고 다니냐?','우리 조카가 그랬는데~','…빨리 들어가야 되는데.'] },
+    '윤해온': { hair:'#a5432a', hair2:'#7c2f1c', style:'curly', eye:'#9a7a3e', mouth:'smile', jacket:'#d8c3a2', shirt:'#fbf8f0', tie:'#1f5a3a', pants:'#cdb796', extra:['freckle','flower'], s:.96,
+               lines:['Buonasera!','오늘도 와 주셨네요!','다들 밥은 드셨어요?'] },
+    '한도진': { hair:'#9b9a96', hair2:'#6e6d69', style:'slick', eye:'#3a3a3a', mouth:'flat', jacket:'#111113', shirt:'#e8e5de', tie:'#111113', pants:'#111113', extra:['vest','big'], s:1.12,
+               lines:['…하아.','도련님, 결재요.','규칙은 규칙입니다.'] }
+  };
+  const SKIN = '#f6dccb', SKIN2 = '#e8c3ab';
+
+  function hairBack(L){
+    const c = L.hair;
+    if (L.style === 'shaggy') return `<path d="M12 24Q11 5 30 5Q49 5 48 24L48 38L44 33L42 40L38 34L30 36L22 34L18 40L16 33L12 38Z" fill="${c}"/>`;
+    if (L.style === 'slick') return `<ellipse cx="30" cy="20" rx="16.5" ry="14" fill="${c}"/>`;
+    if (L.style === 'wavy') return `<ellipse cx="30" cy="20" rx="17" ry="15" fill="${c}"/>`;
+    if (L.style === 'curly') return `<g fill="${c}"><ellipse cx="30" cy="20" rx="18" ry="16"/><circle cx="13" cy="26" r="4.5"/><circle cx="47" cy="26" r="4.5"/></g>`;
+    return `<path d="M12.5 27Q11 5 30 5Q49 5 47.5 27L45 30L44 24Q30 26 16 24L15 30Z" fill="${c}"/>`;
+  }
+  function hairSVG(L){
+    const c = L.hair, d = L.hair2;
+    switch (L.style) {
+      case 'swept':  return `<path d="M13 25Q12 7 30 6Q47 6 47.5 23Q44 14 35 14Q37 19 33 24Q29 17 21 19Q16 21 13 25Z" fill="${c}"/><path d="M33 14Q34 19 31 22M24 17Q20 19 16 22" stroke="${d}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+      case 'shaggy': return `<path d="M13 23Q13 7 30 6Q47 7 47 23L45 31L42 21L39 28L37 18L33 27L31 17L27 26L25 17L21 25L19 18L16 29Z" fill="${c}"/><path d="M30 8Q26 12 25 17M36 9Q38 13 37 18" stroke="${d}" stroke-width=".8" fill="none"/>`;
+      case 'roots':  return `<path d="M13 24Q12 7 30 6Q47 7 47 24L44 27L42 19L39 25L36 17L33 24L30 16L27 24L24 17L21 25L18 19L16 27Z" fill="${c}"/><path d="M25 7.5Q30 5.5 35 7.5Q32.5 9.5 30 9Q27.5 9.5 25 7.5Z" fill="${d}" opacity=".85"/><path d="M30 9V13" stroke="${d}" stroke-width=".8" opacity=".6"/>`;
+      case 'wavy':   return `<path d="M14 22Q12 6 30 5Q48 6 46 21Q43 13 38 15Q40 20 35 22Q34 16 28 17Q27 21 22 21Q21 16 14 22Z" fill="${c}"/><path d="M20 9Q24 12 22 16M31 7Q35 10 33 14M40 10Q43 13 41 16" stroke="${d}" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M14 24V30M46 24V30" stroke="${d}" stroke-width="2.4" opacity=".6"/>`;
+      case 'curly':  return `<g fill="${c}"><circle cx="16" cy="17" r="5"/><circle cx="22" cy="11" r="6"/><circle cx="30" cy="9" r="6"/><circle cx="38" cy="11" r="6"/><circle cx="44" cy="17" r="5"/><circle cx="20" cy="18" r="4"/><circle cx="27" cy="17" r="4"/><circle cx="34" cy="16" r="3.5"/></g><path d="M24 10q3 2 1 5M34 9q3 2 1 5" stroke="${d}" stroke-width=".9" fill="none"/>`;
+      case 'slick':  return `<path d="M14 23Q13 7 30 6Q47 7 46 23Q44 13 30 12Q16 13 14 23Z" fill="${c}"/><path d="M18 11Q30 6 42 11M20 14Q30 9 40 14" stroke="${d}" stroke-width=".9" fill="none"/>`;
+    }
+    return '';
+  }
+  function mouthSVG(m){
+    if (m === 'grin')  return `<path d="M25 33Q30 38 35 33Z" fill="#fff" stroke="#6b3a2e" stroke-width=".8"/>`;
+    if (m === 'smile') return `<path d="M26 33Q30 37 34 33" stroke="#7a3d2c" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+    if (m === 'smirk') return `<path d="M26 34Q31 35 34 32" stroke="#7a3d2c" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+    return `<path d="M27 34H33" stroke="#7a3d2c" stroke-width="1.2" stroke-linecap="round"/>`;
+  }
+  function chibi(L){
+    const ex = new Set(L.extra || []), big = ex.has('big');
+    const bw = big ? 30 : 24, bx = 30 - bw / 2;
+    const shirt = L.shirt === 'skin' ? SKIN : L.shirt;
+    const open = L.shirt === 'skin';
+    let body = `<rect x="${bx}" y="41" width="${bw}" height="20" rx="6" fill="${L.jacket}"/>`;
+    if (L.jacket !== L.shirt) body += open
+      ? `<path d="M26 41L30 60L34 41Z" fill="${SKIN}"/><path d="M29 46h2M28.5 50h3" stroke="${SKIN2}" stroke-width=".6"/>`
+      : `<path d="M26 41L30 50L34 41Z" fill="${shirt}"/>`;
+    if (ex.has('vest')) body += `<path d="M27 46L30 51L33 46V60H27Z" fill="#26262a"/>`;
+    if (L.tie) body += `<path d="M29.2 42.5H30.8L31.3 52L30 54L28.7 52Z" fill="${L.tie}"/>`;
+    if (ex.has('pocket')) body += `<path d="M35 49h4l-1 2.5h-2.5z" fill="#a82a2a"/>`;
+    if (ex.has('flower')) body += `<circle cx="36.5" cy="47" r="2.2" fill="#fff"/><circle cx="35" cy="46" r="1.5" fill="#fff"/><circle cx="36.5" cy="47" r=".7" fill="#e8dcb5"/>`;
+    if (ex.has('chain')) body += `<path d="M26 42Q30 50 34 42" stroke="#d9dde2" stroke-width=".8" fill="none"/><path d="M25 42Q30 54 35 42" stroke="#c8ccd2" stroke-width=".7" fill="none"/>`;
+    if (ex.has('tattoo')) body += `<path d="M27 42q3 4 6 0" stroke="#4a6b5d" stroke-width=".9" fill="none" opacity=".8"/>`;
+    const sleeve = ex.has('rolled') ? L.jacket : L.jacket;
+    const arm = (x, cls) => `<g class="${cls}"><rect x="${x}" y="42" width="6" height="15" rx="3" fill="${sleeve}"/>${ex.has('rolled') ? `<rect x="${x}" y="51" width="6" height="7" rx="3" fill="${SKIN}"/>` : `<circle cx="${x + 3}" cy="58" r="2.6" fill="${SKIN}"/>`}</g>`;
+    const ax1 = bx - 5, ax2 = bx + bw - 1;
+    let armL = arm(ax1, 'ar1'), armR = arm(ax2, 'ar2');
+    if (ex.has('beads')) armR = armR.replace('</g>', `<g fill="none" stroke-width="1.6" stroke-dasharray="1.4 1"><path d="M${ax2} 56.5h6" stroke="#e46b8f"/></g></g>`);
+    if (ex.has('lily')) armL = armL.replace('</g>', `<circle cx="${ax1 + 3}" cy="55" r="1" fill="#fff"/></g>`);
+    if (ex.has('candy')) armR = armR.replace('</g>', `<circle cx="${ax2 + 3}" cy="59.5" r="1.8" fill="#bff0e0" stroke="#7fc9b3" stroke-width=".5"/></g>`);
+    const legs = `<g class="lg1"><rect x="24.5" y="59" width="5" height="11" rx="2" fill="${L.pants}"/><ellipse cx="26.5" cy="71" rx="3.6" ry="1.9" fill="#0b0b0b"/></g>
+                  <g class="lg2"><rect x="30.5" y="59" width="5" height="11" rx="2" fill="${L.pants}"/><ellipse cx="33.5" cy="71" rx="3.6" ry="1.9" fill="#0b0b0b"/></g>`;
+    let face = `<ellipse cx="30" cy="25" rx="15.5" ry="15" fill="${SKIN}"/>
+      <ellipse cx="14.5" cy="27" rx="2" ry="3" fill="${SKIN2}"/><ellipse cx="45.5" cy="27" rx="2" ry="3" fill="${SKIN2}"/>
+      <g class="eyes"><ellipse cx="24" cy="27.5" rx="2.3" ry="2.9" fill="${L.eye}"/><ellipse cx="36" cy="27.5" rx="2.3" ry="2.9" fill="${L.eye}"/>
+      <circle cx="24.8" cy="26.5" r=".8" fill="#fff"/><circle cx="36.8" cy="26.5" r=".8" fill="#fff"/></g>
+      <ellipse cx="21" cy="31.5" rx="2.2" ry="1.1" fill="#f3a9a0" opacity=".45"/><ellipse cx="39" cy="31.5" rx="2.2" ry="1.1" fill="#f3a9a0" opacity=".45"/>
+      ${mouthSVG(L.mouth)}`;
+    if (ex.has('freckle')) face += `<g fill="#c98a6a" opacity=".7"><circle cx="20" cy="30" r=".5"/><circle cx="22" cy="31" r=".5"/><circle cx="38" cy="30" r=".5"/><circle cx="40" cy="31" r=".5"/></g>`;
+    if (ex.has('earring')) face += `<circle cx="45.5" cy="31" r="1.1" fill="none" stroke="#dfe3e8" stroke-width=".7"/>`;
+    if (ex.has('choker')) face += `<rect x="25" y="38.5" width="10" height="2.4" rx="1" fill="#0a0a0a"/><circle cx="30" cy="41" r=".9" fill="#dfe3e8"/>`;
+    return `<svg viewBox="0 0 60 76" aria-hidden="true">
+      <ellipse class="shadow" cx="30" cy="72" rx="14" ry="2.6" fill="#000" opacity=".45"/>
+      <g class="bob">${legs}${armL}${body}${armR}
+        <rect x="27" y="36" width="6" height="6" fill="${SKIN2}"/>
+        <g class="head">${hairBack(L)}${face}${hairSVG(L)}</g></g></svg>`;
+  }
+
+  window.__chibi = n => chibi(LOOK[n]);
+  const css = document.createElement('style');
+  css.textContent = `
+  .town{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:25;pointer-events:none;opacity:0;transition:opacity 1.5s}
+  body.gallery-on .town{opacity:1}
+  .mini{position:absolute;bottom:0;width:72px;height:91px;margin-left:-36px;pointer-events:auto;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
+  .mini svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px rgba(236,215,166,.12))}
+  .mini .fl{width:100%;height:100%;transition:transform .2s}
+  .mini.left .fl{transform:scaleX(-1)}
+  .mini .lg1,.mini .lg2,.mini .ar1,.mini .ar2{transform-box:fill-box;transform-origin:50% 0}
+  .mini.walk .lg1{animation:stepA .5s ease-in-out infinite}.mini.walk .lg2{animation:stepB .5s ease-in-out infinite}
+  .mini.walk .ar1{animation:stepB .5s ease-in-out infinite}.mini.walk .ar2{animation:stepA .5s ease-in-out infinite}
+  .mini.walk .bob{animation:bob .25s ease-in-out infinite alternate}
+  .mini .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+  .mini.hop .bob{animation:hop .45s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes stepA{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-22deg)}}
+  @keyframes stepB{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
+  @keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+  @keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  .mini .say{position:absolute;left:50%;bottom:100%;transform:translate(-50%,6px);white-space:nowrap;padding:6px 10px;font-size:11.5px;line-height:1.4;
+    background:rgba(11,16,13,.92);border:.5px solid rgba(201,169,106,.6);color:var(--cream);opacity:0;transition:.3s;pointer-events:none;text-align:center}
+  .mini .say small{display:block;font-family:'Cormorant Garamond',serif;font-size:10px;letter-spacing:.2em;color:var(--gold)}
+  .mini .say::after{content:"";position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:rgba(201,169,106,.6)}
+  .mini.talk .say{opacity:1;transform:translate(-50%,0)}
+  .mini.talk{z-index:50!important}
+  @media (max-width:700px){.town{height:100px}.mini{width:56px;height:71px;margin-left:-28px}.mini .say{font-size:10.5px}}
+  @media (prefers-reduced-motion:reduce){.mini *{animation:none!important}}`;
+  document.head.appendChild(css);
+
+  const town = document.createElement('div'); town.className = 'town'; town.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(town);
+  const people = [...HOSTS, ...STAFF].filter(h => LOOK[h.name]);
+  const W = () => innerWidth;
+  const minis = people.map((h, i) => {
+    const L = LOOK[h.name], el = document.createElement('div');
+    el.className = 'mini';
+    el.innerHTML = `<div class="say"><small>${h.en.split(' · ')[0]}</small><span></span></div><div class="fl">${chibi(L)}</div>`;
+    el.style.transform = `scale(${L.s})`;
+    town.appendChild(el);
+    const m = { h, L, el, x: 40 + Math.random() * (W() - 80), tx: 0, sp: 22 + Math.random() * 14, wait: Math.random() * 3,
+      lane: i % 3, dir: 1, talkT: 0 };
+    m.el.style.bottom = (6 + m.lane * 9) + 'px'; m.el.style.zIndex = 10 - m.lane;
+    el.addEventListener('click', e => { e.stopPropagation();
+      if (el.classList.contains('talk')) { openDetail(h); return; }
+      el.querySelector('.say span').textContent = L.lines[Math.random() * L.lines.length | 0];
+      el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop', 'talk');
+      m.wait = Math.max(m.wait, 2.8); clearTimeout(m.talkT); m.talkT = setTimeout(() => el.classList.remove('talk'), 2800);
+    });
+    return m;
+  });
+  const haeon = minis.find(m => m.h.name === '윤해온'), vito = minis.find(m => m.h.name === '비토 한');
+  function pick(m){
+    const w = W();
+    if (m === vito && haeon && Math.random() < .55) { /* 비토는 자꾸 해온 근처로 간다 */
+      m.tx = Math.min(w - 30, Math.max(30, haeon.x + (Math.random() < .5 ? -46 : 46)));
+    } else m.tx = 30 + Math.random() * (w - 60);
+  }
+  minis.forEach(pick);
+  let last = performance.now(), raf = 0;
+  function tick(now){
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    for (const m of minis) {
+      if (m.wait > 0) { m.wait -= dt; m.el.classList.remove('walk'); if (m.wait <= 0) pick(m); }
+      else {
+        const d = m.tx - m.x;
+        if (Math.abs(d) < 2) { m.wait = 1.5 + Math.random() * 4.5; m.el.classList.remove('walk'); }
+        else { m.dir = Math.sign(d); m.x += m.dir * m.sp * dt; m.el.classList.add('walk'); m.el.classList.toggle('left', m.dir < 0); }
+      }
+      m.el.style.left = m.x + 'px';
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  const run = () => { if (!raf && document.body.classList.contains('gallery-on') && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  new MutationObserver(() => document.body.classList.contains('gallery-on') ? run() : stop()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : run());
+  addEventListener('resize', () => minis.forEach(m => { m.x = Math.min(m.x, W() - 30); pick(m); }));
+})();
+
 play();
 </script>
 </body>
