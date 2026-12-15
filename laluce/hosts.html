@@ -898,19 +898,19 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   /* 외형 설정 — 색만 바꾸면 캐릭터가 바뀝니다 */
   const LOOK = {
     '남유찬': { hair:'#d9c2a0', hair2:'#b89f7c', style:'swept', eye:'#9aa3a6', mouth:'grin', jacket:'#1c1c22', shirt:'#f2efe8', tie:null, pants:'#1c1c22', extra:['pocket','earring'], s:1.04,
-               lines:['왜, 나 좋아해?','오늘 밤 비워 놨어?','ㅋㅋ 없을걸.','나 별로 좋은 남자 아닌데.','심심한데 나랑 놀래?','배고프다. 뭐 먹을래?'] },
+               grab:'어어, 어디 데려가?', lines:['왜, 나 좋아해?','오늘 밤 비워 놨어?','ㅋㅋ 없을걸.','나 별로 좋은 남자 아닌데.','심심한데 나랑 놀래?','배고프다. 뭐 먹을래?'] },
     '시온':   { hair:'#16151c', hair2:'#2a2836', style:'shaggy', eye:'#3b7bff', mouth:'smirk', jacket:'#121216', shirt:'skin', tie:null, pants:'#101014', extra:['choker','chain','earring'], s:1.1,
-               lines:['눈으로만 봐.','착하네.','재밌으면 놀아 줄게.','만지라고 한 적 없는데?','그 표정, 좀 더 해 봐.','…지루해.'] },
+               grab:'…내려놔.', lines:['눈으로만 봐.','착하네.','재밌으면 놀아 줄게.','만지라고 한 적 없는데?','그 표정, 좀 더 해 봐.','…지루해.'] },
     '택':     { hair:'#ece6da', hair2:'#2a2320', style:'roots', eye:'#3fb39a', mouth:'flat', jacket:'#141414', shirt:'#141414', tie:null, pants:'#141414', extra:['tattoo','candy'], s:1.06,
-               lines:['뭐요.','…칭찬해 주든가요.','쯧.','시킨 건 하잖아요.','왜 쳐다봐요? 왜요?','사탕 드실래요? …아니 그냥요.'] },
+               grab:'뭐, 뭐예요! 놔요!', lines:['뭐요.','…칭찬해 주든가요.','쯧.','시킨 건 하잖아요.','왜 쳐다봐요? 왜요?','사탕 드실래요? …아니 그냥요.'] },
     '비토 한': { hair:'#b98a5e', hair2:'#8f6643', style:'swept', eye:'#9fc7a4', mouth:'flat', jacket:'#f3f1ea', shirt:'#f3f1ea', tie:null, pants:'#1f1f24', extra:['rolled','lily'], s:1.02,
-               lines:['…귀찮아.','Che palle. (아, 귀찮아.)','시간 됐다. 가.','앉아.','순위? 관심 없어.','그 돈이면 적금을 들어.'] },
+               grab:'Lasciami! (놔!)', lines:['…귀찮아.','Che palle. (아, 귀찮아.)','시간 됐다. 가.','앉아.','순위? 관심 없어.','그 돈이면 적금을 들어.'] },
     '리오':   { hair:'#3a2618', hair2:'#2a1a10', style:'wavy', eye:'#7a4f2e', mouth:'grin', jacket:'#1b1512', shirt:'#1b1512', tie:null, pants:'#1b1512', extra:['earring','beads'], s:1.0,
-               lines:['밥은 먹고 다니냐?','우리 조카가 그랬는데~','…빨리 들어가야 되는데.','야, 물 좀 마셔.','오토바이 얘기는 하지 마라.','티라노 알아? 존나 멋있어.'] },
+               grab:'야야, 나 무거워!', lines:['밥은 먹고 다니냐?','우리 조카가 그랬는데~','…빨리 들어가야 되는데.','야, 물 좀 마셔.','오토바이 얘기는 하지 마라.','티라노 알아? 존나 멋있어.'] },
     '윤해온': { hair:'#a5432a', hair2:'#7c2f1c', style:'curly', eye:'#9a7a3e', mouth:'smile', jacket:'#d8c3a2', shirt:'#fbf8f0', tie:'#1f5a3a', pants:'#cdb796', extra:['freckle','flower'], s:.96,
-               lines:['Buonasera!','이래 봬도 사장이라구요!','다들 밥은 드셨어요?','고민 상자에 편지 넣어 주세요!','화분 물 누가 줬지…?','Che bello! 오늘 다들 멋있어요!'] },
+               grab:'으아아! 무서워요!', lines:['Buonasera!','이래 봬도 사장이라구요!','다들 밥은 드셨어요?','고민 상자에 편지 넣어 주세요!','화분 물 누가 줬지…?','Che bello! 오늘 다들 멋있어요!'] },
     '한도진': { hair:'#9b9a96', hair2:'#6e6d69', style:'slick', eye:'#3a3a3a', mouth:'flat', jacket:'#111113', shirt:'#e8e5de', tie:'#111113', pants:'#111113', extra:['vest','big'], s:1.12,
-               lines:['…하아.','도련님, 결재요.','규칙은 규칙입니다.','손님, 선 넘지 마십시오.','장부가 또 안 맞는군.','…수고했다.'] }
+               grab:'…내려 주십시오.', lines:['…하아.','도련님, 결재요.','규칙은 규칙입니다.','손님, 선 넘지 마십시오.','장부가 또 안 맞는군.','…수고했다.'] }
   };
   const SKIN = '#f6dccb', SKIN2 = '#e8c3ab';
 
@@ -1005,6 +1005,17 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   .mini .say small{display:block;font-family:'Cormorant Garamond',serif;font-size:10px;letter-spacing:.2em;color:var(--gold)}
   .mini .say::after{content:"";position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:rgba(201,169,106,.6)}
   .mini.talk .say{opacity:1;transform:translate(-50%,0)}
+  .mini{touch-action:none;user-select:none;-webkit-user-select:none}
+  .mini.held{cursor:grabbing;z-index:9998!important}
+  .mini.held .fl{animation:dangle .9s ease-in-out infinite;transform-origin:50% 8%}
+  .mini.held.left .fl{animation:dangleL .9s ease-in-out infinite}
+  .mini.held .lg1{transform:rotate(14deg)}.mini.held .lg2{transform:rotate(-10deg)}
+  .mini.held .ar1{transform:rotate(150deg)}.mini.held .ar2{transform:rotate(-150deg)}
+  .mini.held .shadow{opacity:.15}
+  .mini.drop .bob{animation:drop .4s cubic-bezier(.3,1.7,.5,1)}
+  @keyframes dangle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+  @keyframes dangleL{0%,100%{transform:scaleX(-1) rotate(-8deg)}50%{transform:scaleX(-1) rotate(8deg)}}
+  @keyframes drop{0%{transform:translateY(-8px) scaleY(1.05)}45%{transform:translateY(0) scale(1.08,.88)}100%{transform:none}}
   .mini.talk{z-index:9999!important}
   .mini.edgeL .say{left:0;transform:translate(0,6px)}.mini.edgeL.talk .say{transform:none}
   .mini.edgeR .say{left:auto;right:0;transform:translate(0,6px)}.mini.edgeR.talk .say{transform:none}
@@ -1034,11 +1045,21 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
     el.style.transform = `scale(${L.s})`;
     town.appendChild(el);
     const m = { h, L, el, x: rx(), y: ry(), tx: 0, ty: 0, sp: 26 + Math.random() * 18, wait: Math.random() * 3, talkT: 0 };
-    el.addEventListener('click', e => { e.stopPropagation();
+    /* 탭 = 말 걸기 / 끌기 = 들어서 옮기기 */
+    let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
+    el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); down = true; moved = false;
+      sx = e.clientX; sy = e.clientY; ox = m.x - e.clientX; oy = m.y - e.clientY; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if (!down) return;
+      if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 6) { moved = true; m.drag = true; el.classList.add('held'); el.classList.remove('walk'); say(m, L.grab, 1800); }
+      if (moved) { const nx = Math.max(20, Math.min(W() - 20, e.clientX + ox)), ny = Math.max(TOP + 30, Math.min(H() - 4, e.clientY + oy));
+        el.classList.toggle('left', nx < m.x - .5 ? true : nx > m.x + .5 ? false : el.classList.contains('left')); m.x = nx; m.y = ny; } });
+    const up = () => { if (!down) return; down = false;
+      if (moved) { m.drag = false; el.classList.remove('held'); el.classList.remove('drop'); void el.offsetWidth; el.classList.add('drop');
+        m.wait = 1.5; m.tx = m.x; m.ty = m.y; return; }
       if (el.classList.contains('talk')) { openDetail(h); return; }
       el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
-      say(m, pickLine(m), 3200);
-    });
+      say(m, pickLine(m), 3200); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     return m;
   });
   const by = n => minis.find(m => m.h.name === n);
@@ -1066,6 +1087,7 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   function tick(now){
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     for (const m of minis) {
+      if (m.drag) { m.el.style.left = m.x + 'px'; m.el.style.top = m.y + 'px'; continue; }
       if (m.wait > 0) { m.wait -= dt; m.el.classList.remove('walk'); if (m.wait <= 0) pick(m); }
       else {
         const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy);
