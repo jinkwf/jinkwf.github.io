@@ -3,6 +3,7 @@
  *
  * 설치 방법
  * 1. 구글 시트를 새로 만들고, 메뉴 [확장 프로그램] → [Apps Script] 를 연다.
+ *    (script.google.com 에서 따로 만들어도 됨: 첫 글이 들어올 때 '라 루체 방명록' 시트가 자동으로 생김)
  * 2. 이 파일 내용을 전부 붙여 넣고 저장한다.
  * 3. [배포] → [새 배포] → 유형 '웹 앱'
  *      - 실행 계정: 나
@@ -19,7 +20,15 @@ const HEAD = ['ts', 'type', 'name', 'host', 'stars', 'text', 'hidden'];
 const HOSTS = ['남유찬', '시온', '택', '비토 한', '리오'];
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  /* 시트에서 연 스크립트든, script.google.com 에서 따로 만든 스크립트든 동작하게 */
+  let ss = null;
+  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
+  if (!ss) {
+    const props = PropertiesService.getScriptProperties();
+    const id = props.getProperty('SHEET_ID');
+    if (id) ss = SpreadsheetApp.openById(id);
+    else { ss = SpreadsheetApp.create('라 루체 방명록'); props.setProperty('SHEET_ID', ss.getId()); }
+  }
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(HEAD); sh.setFrozenRows(1); }
   return sh;
@@ -28,6 +37,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 function clean_(v, n) { return String(v || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, n); }
 
 function doGet(e) {
+  try {
   const type = (e.parameter.type === 'review') ? 'review' : 'guest';
   const rows = sheet_().getDataRange().getValues().slice(1);
   const items = rows
@@ -35,13 +45,14 @@ function doGet(e) {
     .map(r => ({ ts: Number(r[0]), type: r[1], name: r[2], host: r[3] || undefined, stars: r[4] ? Number(r[4]) : undefined, text: r[5] }))
     .sort((a, b) => b.ts - a.ts)
     .slice(0, 500);
-  return out_({ ok: true, items });
+  return out_({ ok: true, items, sheet: sheet_().getParent().getUrl() });
+  } catch (err) { return out_({ ok: false, error: String(err) }); }
 }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(5000);
   try {
+    lock.waitLock(5000);
     const d = JSON.parse(e.postData.contents || '{}');
     if (d.website) return out_({ ok: false, error: 'bot' });
     const type = d.type === 'review' ? 'review' : 'guest';
@@ -61,5 +72,6 @@ function doPost(e) {
     const ts = Date.now();
     sheet_().appendRow([ts, type, name, host, stars, text, '']);
     return out_({ ok: true, item: { ts, type, name, host: host || undefined, stars: stars || undefined, text } });
-  } finally { lock.releaseLock(); }
+  } catch (err) { return out_({ ok: false, error: String(err) });
+  } finally { try { lock.releaseLock(); } catch (e) {} }
 }

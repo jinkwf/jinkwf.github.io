@@ -1249,7 +1249,8 @@ const BOOK_URL = 'https://script.google.com/macros/s/AKfycbyzteE1qoPZk68JI0CeWxg
     async add(it){
       if (!BOOK_URL) { const x = { ...it, ts: Date.now() }; local.add(x); return x; }
       const r = await fetch(BOOK_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(it) });
-      const j = await r.json(); if (!j.ok) throw new Error(j.error || 'fail'); return j.item;
+      const txt = await r.text(); let j; try { j = JSON.parse(txt); } catch(e) { throw new Error(/<html|<!DOCTYPE/i.test(txt) ? 'ACCESS' : 'PARSE'); }
+      if (!j.ok) throw new Error(j.error || 'fail'); return j.item;
     }
   };
   document.getElementById('bookNotice').textContent = BOOK_URL ? '' : '※ 미리보기 모드 — 지금은 이 기기에만 저장돼요';
@@ -1330,7 +1331,9 @@ const BOOK_URL = 'https://script.google.com/macros/s/AKfycbyzteE1qoPZk68JI0CeWxg
         f.reset(); f.querySelector('[data-cnt]').textContent = 0;
         if (type === 'review') { stars = 0; paint(0); sp.querySelector('span').textContent = '별점을 골라 주세요'; }
         toast(type === 'guest' ? 'Grazie! 방명록에 남겼어요' : 'Grazie! 후기를 남겼어요');
-      } catch(err) { toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요'); }
+      } catch(err) { console.warn('[방명록]', err);
+        const m = String(err && err.message || err);
+        toast(m === 'ACCESS' ? '저장소 접근 권한을 확인해 주세요 (모든 사용자)' : m === 'busy' ? '잠시 후 다시 남겨 주세요' : m.startsWith('Failed to fetch') || m.includes('NetworkError') ? '저장소에 연결하지 못했어요' : '저장하지 못했어요 (' + m.slice(0, 40) + ')'); }
       btn.disabled = false;
     });
   }
