@@ -400,7 +400,8 @@ const IMG = {
   rio:'img/rio.jpg',
   vito:'img/vito.jpg',
   haeon:'img/haeon.jpg',
-  taek:'img/taek.jpg'
+  taek:'img/taek.jpg',
+  dojin:'img/dojin.jpg'
 };
 const HOSTS = [
   {
@@ -558,8 +559,8 @@ const STAFF = [
   },
   {
     role:'실장', chip:'IL MAÎTRE · 총괄 실장 · 근속 22년', color:'#7d7a72', text:'#c9c3b4', pose:'stand', h:1.1, w:1.12,
-    name:'한도진', en:'Han Dojin',
-    img:'',
+    cpos:'22% 20%', name:'한도진', en:'Han Dojin',
+    img:IMG.dojin,
     one:'가게와 직원의 안전이 먼저입니다.',
     meta:'48세 · 190cm 가까운 곰 체격',
     quotes:[],
@@ -675,7 +676,7 @@ function makeCard(h, i, target, badge){
   c.style.setProperty('--c', h.color);
   if (h.text) c.style.setProperty('--c-text', h.text);
   c.style.transitionDelay = (.15 * i) + 's';
-  const pic = h.img ? `<img src="${h.img}" alt="${h.name}">` : `<div class="ps">${silhouette(h.pose, h.color, h.w)}</div>`;
+  const pic = h.img ? `<img src="${h.img}" alt="${h.name}"${h.cpos ? ` style="object-position:${h.cpos}"` : ''}>` : `<div class="ps">${silhouette(h.pose, h.color, h.w)}</div>`;
   const sub = h.room ? `<div class="room">${h.room}<span>${h.roomKo} · ${h.floor}</span></div>`
                      : `<div class="room">${h.en.split(' · ')[0]}<span>${h.role}</span></div>`;
   c.innerHTML = `<div class="top"></div>
@@ -692,7 +693,7 @@ const detail = document.getElementById('detail'), sheet = document.getElementByI
 function openDetail(h){
   sheet.style.setProperty('--c', h.color);
   if (h.text) sheet.style.setProperty('--c-text', h.text);
-  const pic = h.img ? `<img src="${h.img}" alt="${h.name}">` : `<div class="ps">${silhouette(h.pose, h.color, h.w)}</div>`;
+  const pic = h.img ? `<img src="${h.img}" alt="${h.name}"${h.cpos ? ` style="object-position:${h.cpos}"` : ''}>` : `<div class="ps">${silhouette(h.pose, h.color, h.w)}</div>`;
   sheet.innerHTML = `
     <div class="top"></div>
     <button class="x" id="x" aria-label="닫기">✕</button>
