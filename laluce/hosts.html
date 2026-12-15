@@ -272,6 +272,16 @@
   .gallery > :not(.glow){position:relative;z-index:1}
   .gallery > .nav{position:sticky;z-index:12}
   @media (prefers-reduced-motion:reduce){.rv,.card{transition:none!important;opacity:1!important;transform:none!important}}
+
+  .bgm{position:fixed;right:16px;bottom:16px;z-index:35;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 10px;cursor:pointer;
+    background:rgba(6,9,8,.75);border:.5px solid rgba(201,169,106,.45);color:var(--gold-hi);font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.25em;
+    opacity:0;pointer-events:none;transition:opacity 1s;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  body.gallery-on .bgm{opacity:1;pointer-events:auto}
+  .bgm .eq{display:flex;align-items:flex-end;gap:2px;height:12px}
+  .bgm .eq i{width:2px;background:var(--gold);height:30%;animation:eq 1s ease-in-out infinite}
+  .bgm .eq i:nth-child(2){animation-delay:-.3s}.bgm .eq i:nth-child(3){animation-delay:-.6s}
+  .bgm.off .eq i{animation:none;height:20%;opacity:.5}
+  @keyframes eq{0%,100%{height:25%}50%{height:100%}}
 </style>
 </head>
 <body>
@@ -398,6 +408,11 @@
   <article class="sheet" id="sheet"></article>
 </div>
 <div class="toast" id="toast"></div>
+<button class="bgm off" id="bgmBtn" aria-label="배경음악 켜기/끄기"><span class="eq"><i></i><i></i><i></i></span><span id="bgmTxt">MUSIC</span></button>
+<audio id="bgm" loop preload="auto">
+  <source src="bgm.mp3" type="audio/mpeg">
+  <source src="https://cdn1.suno.ai/056b0ce9-69a0-4222-95a7-01ffb0e397aa.mp3" type="audio/mpeg">
+</audio>
 
 <script>
 /* =========================================================
@@ -832,6 +847,22 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   document.addEventListener('visibilitychange', () => document.hidden ? stop() : run());
   new MutationObserver(() => document.body.classList.contains('gallery-on') ? (window.__reveal && __reveal(), reduce ? frame(performance.now()) || stop() : run()) : stop())
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+
+/* ---------- 배경음악: 입장하기와 동시에 재생 ---------- */
+(() => {
+  const a = document.getElementById('bgm'), btn = document.getElementById('bgmBtn'), VOL = .55;
+  let fadeT = 0;
+  const fade = (to, ms, done) => { clearInterval(fadeT); const from = a.volume, st = performance.now();
+    fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - st) / ms); a.volume = from + (to - from) * k;
+      if (k === 1) { clearInterval(fadeT); done && done(); } }, 30); };
+  const on = () => { a.volume = 0; const p = a.play(); if (p) p.then(() => { btn.classList.remove('off'); fade(VOL, 2500); }).catch(() => btn.classList.add('off')); };
+  const off = () => { btn.classList.add('off'); fade(0, 600, () => a.pause()); };
+  document.getElementById('entra').addEventListener('click', on);
+  btn.addEventListener('click', () => a.paused || btn.classList.contains('off') ? on() : off());
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !a.paused) { a.pause(); a.dataset.resume = 1; }
+    else if (!document.hidden && a.dataset.resume) { delete a.dataset.resume; a.play().catch(() => {}); } });
+  document.getElementById('replay').addEventListener('click', off);
 })();
 
 play();
