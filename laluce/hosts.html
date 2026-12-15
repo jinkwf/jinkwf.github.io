@@ -449,7 +449,7 @@ const HOSTS = [
   },
   {
     rank:3, room:'Nebula', roomKo:'성운', floor:'1F', color:'#7656a8', text:'#b9a2e0', lineup:2, pose:'cross', h:1.04,
-    ipos:'46% 14%', name:'택', en:'Taek · 도현택',
+    ipos:'46% 14%', iscale:.8, name:'택', en:'Taek · 도현택',
     img:IMG.taek,
     one:'"뭐요. 시킨 건 하잖아요. …한 박자 늦게."',
     meta:'26세 (라고 함) · 192cm · 러시아·한국 혼혈 · 중위권',
@@ -504,7 +504,7 @@ const HOSTS = [
   },
   {
     rank:5, room:'Lanterna', roomKo:'등불', floor:'1F', color:'#d08a3c', text:'#f0b878', lineup:1, pose:'stand', h:1.0,
-    ipos:'60% 14%', name:'리오', en:'Rio · 신현승',
+    ipos:'60% 14%', iscale:.8, name:'리오', en:'Rio · 신현승',
     img:IMG.rio,
     one:'입은 걸고 태도는 삐딱한데, 손은 이상하게 다정한 남자.',
     meta:'30세 · 185cm · 레귤러(5~7위) · 입사 3년 차',
@@ -620,7 +620,7 @@ byLine.forEach((h, i) => {
   const s = document.createElement('div');
   s.className = 'slot ' + (i < 2 ? 'from-l' : 'from-r') + (h.img ? ' has-pic' : '');
   s.style.setProperty('--c', h.color);
-  const fig = h.img ? `<div class="pic"><img src="${h.img}" alt="" style="object-position:${h.ipos || '50% 14%'}"></div>`
+  const fig = h.img ? `<div class="pic"><img src="${h.img}" alt="" style="object-position:${h.ipos || '50% 14%'}${h.iscale ? `;height:${h.iscale*100}%;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)` : ''}"></div>`
                     : `<div class="sil" style="width:${88*h.h}%">${silhouette(h.pose, h.color)}</div>`;
   s.innerHTML = `<div class="band"></div><div class="letter">${h.room[0]}</div>${fig}<div class="streak"></div>
     <div class="tag"><b>${h.room}</b><i>${h.roomKo} · N°${h.rank}</i></div>`;
