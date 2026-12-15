@@ -898,19 +898,19 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   /* 외형 설정 — 색만 바꾸면 캐릭터가 바뀝니다 */
   const LOOK = {
     '남유찬': { hair:'#d9c2a0', hair2:'#b89f7c', style:'swept', eye:'#9aa3a6', mouth:'grin', jacket:'#1c1c22', shirt:'#f2efe8', tie:null, pants:'#1c1c22', extra:['pocket','earring'], s:1.04,
-               lines:['왜, 나 좋아해?','오늘 밤 비워 놨어?','ㅋㅋ 없을걸.'] },
+               lines:['왜, 나 좋아해?','오늘 밤 비워 놨어?','ㅋㅋ 없을걸.','나 별로 좋은 남자 아닌데.','심심한데 나랑 놀래?','배고프다. 뭐 먹을래?'] },
     '시온':   { hair:'#16151c', hair2:'#2a2836', style:'shaggy', eye:'#3b7bff', mouth:'smirk', jacket:'#121216', shirt:'skin', tie:null, pants:'#101014', extra:['choker','chain','earring'], s:1.1,
-               lines:['눈으로만 봐.','착하네.','재밌으면 놀아 줄게.'] },
+               lines:['눈으로만 봐.','착하네.','재밌으면 놀아 줄게.','만지라고 한 적 없는데?','그 표정, 좀 더 해 봐.','…지루해.'] },
     '택':     { hair:'#ece6da', hair2:'#2a2320', style:'roots', eye:'#3fb39a', mouth:'flat', jacket:'#141414', shirt:'#141414', tie:null, pants:'#141414', extra:['tattoo','candy'], s:1.06,
-               lines:['뭐요.','…칭찬해 주든가요.','쯧.'] },
+               lines:['뭐요.','…칭찬해 주든가요.','쯧.','시킨 건 하잖아요.','왜 쳐다봐요? 왜요?','사탕 드실래요? …아니 그냥요.'] },
     '비토 한': { hair:'#b98a5e', hair2:'#8f6643', style:'swept', eye:'#9fc7a4', mouth:'flat', jacket:'#f3f1ea', shirt:'#f3f1ea', tie:null, pants:'#1f1f24', extra:['rolled','lily'], s:1.02,
-               lines:['…귀찮아.','Che palle.','시간 됐다. 가.'] },
+               lines:['…귀찮아.','Che palle. (아, 귀찮아.)','시간 됐다. 가.','앉아.','순위? 관심 없어.','그 돈이면 적금을 들어.'] },
     '리오':   { hair:'#3a2618', hair2:'#2a1a10', style:'wavy', eye:'#7a4f2e', mouth:'grin', jacket:'#1b1512', shirt:'#1b1512', tie:null, pants:'#1b1512', extra:['earring','beads'], s:1.0,
-               lines:['밥은 먹고 다니냐?','우리 조카가 그랬는데~','…빨리 들어가야 되는데.'] },
+               lines:['밥은 먹고 다니냐?','우리 조카가 그랬는데~','…빨리 들어가야 되는데.','야, 물 좀 마셔.','오토바이 얘기는 하지 마라.','티라노 알아? 존나 멋있어.'] },
     '윤해온': { hair:'#a5432a', hair2:'#7c2f1c', style:'curly', eye:'#9a7a3e', mouth:'smile', jacket:'#d8c3a2', shirt:'#fbf8f0', tie:'#1f5a3a', pants:'#cdb796', extra:['freckle','flower'], s:.96,
-               lines:['Buonasera!','이래 봬도 사장이라구요!','다들 밥은 드셨어요?'] },
+               lines:['Buonasera!','이래 봬도 사장이라구요!','다들 밥은 드셨어요?','고민 상자에 편지 넣어 주세요!','화분 물 누가 줬지…?','Che bello! 오늘 다들 멋있어요!'] },
     '한도진': { hair:'#9b9a96', hair2:'#6e6d69', style:'slick', eye:'#3a3a3a', mouth:'flat', jacket:'#111113', shirt:'#e8e5de', tie:'#111113', pants:'#111113', extra:['vest','big'], s:1.12,
-               lines:['…하아.','도련님, 결재요.','규칙은 규칙입니다.'] }
+               lines:['…하아.','도련님, 결재요.','규칙은 규칙입니다.','손님, 선 넘지 마십시오.','장부가 또 안 맞는군.','…수고했다.'] }
   };
   const SKIN = '#f6dccb', SKIN2 = '#e8c3ab';
 
@@ -983,9 +983,9 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   window.__chibi = n => chibi(LOOK[n]);
   const css = document.createElement('style');
   css.textContent = `
-  .town{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:25;pointer-events:none;opacity:0;transition:opacity 1.5s}
+  .town{position:fixed;inset:0;z-index:25;pointer-events:none;opacity:0;transition:opacity 1.5s}
   body.gallery-on .town{opacity:1}
-  .mini{position:absolute;bottom:0;width:72px;height:91px;margin-left:-36px;pointer-events:auto;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
+  .mini{position:absolute;top:0;width:72px;height:91px;margin-left:-36px;margin-top:-91px;pointer-events:auto;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
   .mini svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px rgba(236,215,166,.12))}
   .mini .fl{width:100%;height:100%;transition:transform .2s}
   .mini.left .fl{transform:scaleX(-1)}
@@ -1005,51 +1005,90 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   .mini .say small{display:block;font-family:'Cormorant Garamond',serif;font-size:10px;letter-spacing:.2em;color:var(--gold)}
   .mini .say::after{content:"";position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:rgba(201,169,106,.6)}
   .mini.talk .say{opacity:1;transform:translate(-50%,0)}
-  .mini.talk{z-index:50!important}
-  @media (max-width:700px){.town{height:100px}.mini{width:56px;height:71px;margin-left:-28px}.mini .say{font-size:10.5px}}
+  .mini.talk{z-index:9999!important}
+  .mini.edgeL .say{left:0;transform:translate(0,6px)}.mini.edgeL.talk .say{transform:none}
+  .mini.edgeR .say{left:auto;right:0;transform:translate(0,6px)}.mini.edgeR.talk .say{transform:none}
+  .mini.edgeL .say::after{left:24px}.mini.edgeR .say::after{left:auto;right:20px}
+  .mini .say{max-width:200px;white-space:normal;width:max-content}
+  @media (max-width:700px){.mini{width:52px;height:66px;margin-left:-26px;margin-top:-66px}.mini .say{font-size:10.5px}}
   @media (prefers-reduced-motion:reduce){.mini *{animation:none!important}}`;
   document.head.appendChild(css);
 
   const town = document.createElement('div'); town.className = 'town'; town.setAttribute('aria-hidden', 'true');
   document.body.appendChild(town);
   const people = [...HOSTS, ...STAFF].filter(h => LOOK[h.name]);
-  const W = () => innerWidth;
+  const W = () => innerWidth, H = () => innerHeight;
+  const TOP = 90; /* 메뉴 바 아래부터 */
+  const rx = () => 40 + Math.random() * (W() - 80), ry = () => TOP + 40 + Math.random() * (H() - TOP - 60);
+  function say(m, text, ms = 3000){
+    m.el.querySelector('.say span').textContent = text;
+    m.el.classList.toggle('edgeL', m.x < 110); m.el.classList.toggle('edgeR', m.x > W() - 110);
+    m.el.classList.add('talk'); clearTimeout(m.talkT); m.talkT = setTimeout(() => m.el.classList.remove('talk'), ms);
+    m.wait = Math.max(m.wait, ms / 1000);
+  }
+  const pickLine = m => m.L.lines[Math.random() * m.L.lines.length | 0];
   const minis = people.map((h, i) => {
     const L = LOOK[h.name], el = document.createElement('div');
     el.className = 'mini';
     el.innerHTML = `<div class="say"><small>${h.en.split(' · ')[0]}</small><span></span></div><div class="fl">${chibi(L)}</div>`;
     el.style.transform = `scale(${L.s})`;
     town.appendChild(el);
-    const m = { h, L, el, x: 40 + Math.random() * (W() - 80), tx: 0, sp: 22 + Math.random() * 14, wait: Math.random() * 3,
-      lane: i % 3, dir: 1, talkT: 0 };
-    m.el.style.bottom = (6 + m.lane * 9) + 'px'; m.el.style.zIndex = 10 - m.lane;
+    const m = { h, L, el, x: rx(), y: ry(), tx: 0, ty: 0, sp: 26 + Math.random() * 18, wait: Math.random() * 3, talkT: 0 };
     el.addEventListener('click', e => { e.stopPropagation();
       if (el.classList.contains('talk')) { openDetail(h); return; }
-      el.querySelector('.say span').textContent = L.lines[Math.random() * L.lines.length | 0];
-      el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop', 'talk');
-      m.wait = Math.max(m.wait, 2.8); clearTimeout(m.talkT); m.talkT = setTimeout(() => el.classList.remove('talk'), 2800);
+      el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
+      say(m, pickLine(m), 3200);
     });
     return m;
   });
-  const haeon = minis.find(m => m.h.name === '윤해온'), vito = minis.find(m => m.h.name === '비토 한');
+  const by = n => minis.find(m => m.h.name === n);
+  const haeon = by('윤해온'), vito = by('비토 한'), dojin = by('한도진'), yuchan = by('남유찬'), sion = by('시온'), taek = by('택'), rio = by('리오');
+  /* 서로 마주치면 나누는 대화 */
+  const TALKS = [
+    [vito, haeon, '해온씨, 어디 갔다 와요? 귀엽다.', '네? 저 화분 보고 왔어요!'],
+    [vito, haeon, 'Capo, ha mangiato? (사장님, 식사하셨어요?)', 'Sì! 비토 씨는요?'],
+    [haeon, dojin, '실장님! 이거 결재요!', '…도련님, 그건 영수증입니다.'],
+    [dojin, yuchan, '유찬아, 지각이다.', '에이, 1등인데 봐줘요.'],
+    [yuchan, sion, '오늘 몇 명 울렸어?', '세는 거 귀찮아.'],
+    [sion, taek, '택아, 이리 와.', '…왜요. 가잖아요.'],
+    [rio, taek, '사탕 하나만.', '금연 중인 사람 거 뺏지 마요.'],
+    [rio, haeon, '사장님, 오늘 좀 일찍 들어가도 돼요?', '네! 조카 보러 가세요!'],
+    [taek, vito, '선배는 순위 안 궁금해요?', '관심 없어.'],
+    [yuchan, vito, '야, 비토. 사장님 또 쳐다보냐?', 'Stai zitto. (닥쳐.)']
+  ].filter(t => t[0] && t[1]);
   function pick(m){
-    const w = W();
-    if (m === vito && haeon && Math.random() < .55) { /* 비토는 자꾸 해온 근처로 간다 */
-      m.tx = Math.min(w - 30, Math.max(30, haeon.x + (Math.random() < .5 ? -46 : 46)));
-    } else m.tx = 30 + Math.random() * (w - 60);
+    if (m === vito && haeon && Math.random() < .5) { /* 비토는 자꾸 해온 근처로 간다 */
+      m.tx = Math.min(W() - 30, Math.max(30, haeon.x + (Math.random() < .5 ? -50 : 50))); m.ty = haeon.y + (Math.random() * 20 - 10);
+    } else { m.tx = rx(); m.ty = ry(); }
   }
   minis.forEach(pick);
-  let last = performance.now(), raf = 0;
+  let last = performance.now(), raf = 0, chatT = 2.5, convoT = 6;
   function tick(now){
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     for (const m of minis) {
       if (m.wait > 0) { m.wait -= dt; m.el.classList.remove('walk'); if (m.wait <= 0) pick(m); }
       else {
-        const d = m.tx - m.x;
-        if (Math.abs(d) < 2) { m.wait = 1.5 + Math.random() * 4.5; m.el.classList.remove('walk'); }
-        else { m.dir = Math.sign(d); m.x += m.dir * m.sp * dt; m.el.classList.add('walk'); m.el.classList.toggle('left', m.dir < 0); }
+        const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy);
+        if (d < 2) { m.wait = 1.2 + Math.random() * 3.5; m.el.classList.remove('walk'); }
+        else { const k = m.sp * dt / d; m.x += dx * k; m.y += dy * k; m.el.classList.add('walk');
+          if (Math.abs(dx) > 1) m.el.classList.toggle('left', dx < 0); }
       }
-      m.el.style.left = m.x + 'px';
+      m.el.style.left = m.x + 'px'; m.el.style.top = m.y + 'px';
+      if (!m.el.classList.contains('talk')) m.el.style.zIndex = Math.round(m.y);
+    }
+    /* 혼잣말 */
+    chatT -= dt;
+    if (chatT <= 0) { chatT = 2.2 + Math.random() * 2.8;
+      const free = minis.filter(m => !m.el.classList.contains('talk')); if (free.length) { const m = free[Math.random() * free.length | 0]; say(m, pickLine(m)); } }
+    /* 가까이 있는 둘이면 대화 */
+    convoT -= dt;
+    if (convoT <= 0) { convoT = 5 + Math.random() * 5;
+      const near = TALKS.filter(([a, b]) => Math.hypot(a.x - b.x, a.y - b.y) < 220 && !a.el.classList.contains('talk') && !b.el.classList.contains('talk'));
+      const t = near.length ? near[Math.random() * near.length | 0] : TALKS[Math.random() * TALKS.length | 0];
+      const [a, b, la, lb] = t;
+      if (!near.length) { b.tx = Math.min(W() - 30, Math.max(30, a.x + (a.x < W() / 2 ? 60 : -60))); b.ty = a.y; b.wait = 0; a.wait = 4; }
+      else { a.wait = b.wait = 5; a.el.classList.toggle('left', b.x < a.x); b.el.classList.toggle('left', a.x < b.x);
+        say(a, la, 3000); setTimeout(() => say(b, lb, 3000), 1600); }
     }
     raf = requestAnimationFrame(tick);
   }
@@ -1057,7 +1096,7 @@ function toast(msg){ const t = document.getElementById('toast'); t.textContent =
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
   new MutationObserver(() => document.body.classList.contains('gallery-on') ? run() : stop()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', () => document.hidden ? stop() : run());
-  addEventListener('resize', () => minis.forEach(m => { m.x = Math.min(m.x, W() - 30); pick(m); }));
+  addEventListener('resize', () => minis.forEach(m => { m.x = Math.min(m.x, W() - 30); m.y = Math.min(m.y, H() - 20); pick(m); }));
 })();
 
 play();
