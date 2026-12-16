@@ -189,9 +189,9 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 
 <section class="sec"><h2>소개</h2><div id="blocksD"></div></section>
 <section class="sec media" data-mh="cm"><h2>이미지 · 영상</h2>
-<p class="winfo">이미지 · GIF · 영상을 여러 개 한 번에 올릴 수 있어요. 끌어다 놓아도 돼요. 5개 이상 받을 땐 압축파일(.zip)로 묶어서 받아요.</p>
+<p class="winfo">이미지 · GIF · 영상을 여러 개 한 번에 올릴 수 있어요. ZIP 파일을 올리면 안에 든 이미지·영상을 꺼내서 하나씩 넣어요. 끌어다 놓아도 돼요. 5개 이상 받을 땐 압축파일(.zip)로 묶어서 받아요.</p>
 <div class="mgrid" id="cmGrid"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="upbtn">파일 올리기 (여러 개)<input type="file" class="hide" data-madd="cm" multiple accept="image/*,video/*,.gif"></label><button data-mall="cm">전체 다운로드</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="upbtn">파일 올리기 (여러 개)<input type="file" class="hide" data-madd="cm" multiple accept="image/*,video/*,.gif,.zip,application/zip,application/x-zip-compressed"></label><button data-mall="cm">전체 다운로드</button></div>
 <p class="winfo" id="cmInfo" style="margin:8px 0 0"></p>
 </section>
 <section class="sec" id="wSec"><h2>세계관 공통</h2>
@@ -247,9 +247,9 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 </section>
 <section class="sec" id="wvSlot"><h2>공통 프롬프트 · 키워드북</h2></section>
 <section class="sec media" data-mh="wm"><h2>세계관 이미지 · 영상</h2>
-<p class="winfo">이미지 · GIF · 영상을 여러 개 한 번에 올릴 수 있어요. 끌어다 놓아도 돼요. 5개 이상 받을 땐 압축파일(.zip)로 묶어서 받아요.</p>
+<p class="winfo">이미지 · GIF · 영상을 여러 개 한 번에 올릴 수 있어요. ZIP 파일을 올리면 안에 든 이미지·영상을 꺼내서 하나씩 넣어요. 끌어다 놓아도 돼요. 5개 이상 받을 땐 압축파일(.zip)로 묶어서 받아요.</p>
 <div class="mgrid" id="wmGrid"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="upbtn">파일 올리기 (여러 개)<input type="file" class="hide" data-madd="wm" multiple accept="image/*,video/*,.gif"></label><button data-mall="wm">전체 다운로드</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="upbtn">파일 올리기 (여러 개)<input type="file" class="hide" data-madd="wm" multiple accept="image/*,video/*,.gif,.zip,application/zip,application/x-zip-compressed"></label><button data-mall="wm">전체 다운로드</button></div>
 <p class="winfo" id="wmInfo" style="margin:8px 0 0"></p>
 </section>
 
@@ -405,8 +405,24 @@ function renderMedia(pre){
   if(!u){b.textContent='불러오지 못함';return}
   b.innerHTML=/^video/.test(m.type)?`<video src="${u}" muted playsinline preload="metadata"></video>`:`<img src="${u}" alt="" loading="lazy">`});
 }
+const MEXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',svg:'image/svg+xml',avif:'image/avif',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4'};
+async function unzipMedia(f,info){
+ await loadZip();const z=await JSZip.loadAsync(f),out=[];let skip=0;
+ const ents=Object.values(z.files).filter(e=>!e.dir&&!/(^|\/)(__MACOSX|\.)/.test(e.name));
+ ents.sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));
+ for(const e of ents){const ext=(e.name.split('.').pop()||'').toLowerCase(),type=MEXT[ext];if(!type){skip++;continue}
+  info.textContent=`${f.name} 푸는 중… ${out.length+1}/${ents.length}`;
+  const b=await e.async('blob');out.push(new File([b],e.name.split('/').pop(),{type}))}
+ return {files:out,skip};
+}
 async function addMedia(pre,files){
- const h=mhost(pre);if(!h)return;h.media=h.media||[];let n=0,big=0;
+ const h=mhost(pre);if(!h)return;h.media=h.media||[];let n=0,big=0,zipSkip=0,zipBad=0;
+ const info=$('#'+pre+'Info'),flat=[];
+ for(const f of files){
+  if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){try{const r=await unzipMedia(f,info);flat.push(...r.files);zipSkip+=r.skip}catch(e){zipBad++}}
+  else flat.push(f);
+ }
+ files=flat;
  for(const f of files){
   if(!/^(image|video)\//.test(f.type)&&!/\.gif$/i.test(f.name))continue;
   const ext=(f.name.match(/\.[A-Za-z0-9]{1,5}$/)||[''])[0].toLowerCase();
@@ -415,7 +431,7 @@ async function addMedia(pre,files){
   if(f.size>95*1024*1024)big++;else meta.mpend[path]=1;n++;
  }
  lsSave();renderMedia(pre);mchange(pre);
- $('#'+pre+'Info').textContent+=` · ${n}개 추가했어요`+(big?` (95MB가 넘는 ${big}개는 GitHub에 못 올려 이 기기에만 저장돼요)`:'');
+ $('#'+pre+'Info').textContent+=` · ${n}개 추가했어요`+(big?` (95MB가 넘는 ${big}개는 GitHub에 못 올려 이 기기에만 저장돼요)`:'')+(zipSkip?` · ZIP 안의 이미지·영상이 아닌 파일 ${zipSkip}개는 건너뛰었어요`:'')+(zipBad?` · 열 수 없는 ZIP ${zipBad}개`:'');
 }
 function dropMedia(path){delete meta.mpend[path];meta.mgone[path]=1;idb('del',path);if(murl[path]){URL.revokeObjectURL(murl[path]);delete murl[path]}}
 function saveBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
