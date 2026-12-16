@@ -68,7 +68,8 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 <select id="fPlat"><option value="">모든 플랫폼</option></select>
 <select id="fSort"><option value="u">최근 수정순</option><option value="n">이름순</option></select>
 </div>
-<div class="grid" id="grid"></div>
+<div class="vt" role="group" aria-label="보기 방식"><button data-view="rows" aria-pressed="true">☰ 목록형</button><button data-view="cards" aria-pressed="false">▦ 카드형</button></div>
+<div class="grid rows" id="grid"></div>
 <p class="empty hide" id="empty">아직 보관한 캐릭터가 없어요. ‘+ 새 캐릭터’로 첫 프롬프트를 넣어보세요.</p>
 <div id="bulkRow" style="display:flex;gap:8px;flex-wrap:wrap;margin:-20px 0 24px"><label for="bulk" class="upbtn">파일로 새 캐릭터 만들기 (.txt · .md · .json)</label><input id="bulk" type="file" accept=".txt,.md,.json,text/plain" multiple class="hide"></div>
 <details id="gh" style="margin:0 0 16px;font-size:14px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">GitHub 동기화 설정</summary>
@@ -152,6 +153,24 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .cover img,.cover video{display:block;width:100%;max-height:420px;object-fit:cover}
 .card{overflow:hidden}
 .card .cimg{margin:-16px -16px 12px;aspect-ratio:16/9;background:var(--soft) center/cover no-repeat}
+.grid:not(.rows) .cimg.none{display:none}
+.vt{display:flex;justify-content:flex-end;gap:6px;margin:-6px 0 10px}
+.vt button{min-height:36px;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.vt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid.rows{grid-template-columns:minmax(0,1fr);gap:6px}
+.grid.rows .card{display:flex;align-items:center;column-gap:14px;padding:8px 12px}
+.grid.rows .cimg{margin:0;width:56px;height:56px;aspect-ratio:auto;border-radius:8px;flex:none}
+.grid.rows .cimg.none{background:var(--soft)}
+.grid.rows h3{font-size:19px;margin:0;flex:0 0 200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid.rows .w{flex:0 0 150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid.rows .chips{margin:0;flex:1 1 0;flex-wrap:nowrap;overflow:hidden}
+.grid.rows .chip{white-space:nowrap}
+.grid.rows .meta{margin:0;flex:0 0 280px;font-size:12.5px;line-height:1.45}
+@media(max-width:760px){
+.grid.rows .card{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:12px;row-gap:2px}
+.grid.rows .cimg{grid-row:1/span 4;align-self:start}
+.grid.rows h3,.grid.rows .w,.grid.rows .chips,.grid.rows .meta{grid-column:2}
+.grid.rows .chips{flex-wrap:wrap;margin-top:2px}}
 .mi.isc{outline:3px solid var(--acc)}
 .mi .tag.cv{left:auto;right:4px;background:var(--acc)}
 .pvbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -305,7 +324,7 @@ function renderList(){
  if(tab==='m'){
   const q=$('#q').value.trim().toLowerCase();
   const ms=cmdItems().filter(m=>!q||[m.name,m.tags,m.rule,m.code,m.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  $('#grid').innerHTML=ms.map(m=>{const n=arr.filter(x=>(x.cmds||[]).some(c=>c.from===m.id)).length;return `<button class="card" data-mid="${esc(m.id)}"><h3>${esc(m.name||'이름 없음')}</h3><div class="w">${esc(m.tags||'분류 없음')}</div><div class="meta">규칙 ${len(m.rule).toLocaleString()}자 · 코드 ${len(m.code).toLocaleString()}자${m.code?' ('+(isJSX(m.code)?'JSX':'HTML')+')':''} · 캐릭터 ${n}명 · ${new Date(m.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
+  $('#grid').innerHTML=ms.map(m=>{const n=arr.filter(x=>(x.cmds||[]).some(c=>c.from===m.id)).length;return `<button class="card" data-mid="${esc(m.id)}"><div class="cimg none"></div><h3>${esc(m.name||'이름 없음')}</h3><div class="w">${esc(m.tags||'분류 없음')}</div><div class="meta">규칙 ${len(m.rule).toLocaleString()}자 · 코드 ${len(m.code).toLocaleString()}자${m.code?' ('+(isJSX(m.code)?'JSX':'HTML')+')':''} · 캐릭터 ${n}명 · ${new Date(m.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
   $('#empty').textContent='아직 저장한 명령어가 없어요. ‘+ 새 명령어’로 만들거나, 캐릭터 화면에서 만든 명령어를 저장해 보세요.';
   $('#empty').classList.toggle('hide',cmdItems().length>0);return;
  }
@@ -327,6 +346,9 @@ function renderList(){
 }
 ['#q','#fWorld','#fStatus','#fPlat','#fSort'].forEach(s=>$(s).addEventListener('input',renderList));
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(c.dataset.wid)openWorld(c.dataset.wid);else if(c.dataset.mid)openCmd(c.dataset.mid);else openEdit(c.dataset.id)});
+{let v='rows';try{v=localStorage.getItem('jink-vault-view')||'rows'}catch(e){}
+ const setView=v=>{$('#grid').classList.toggle('rows',v==='rows');document.querySelectorAll('.vt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));try{localStorage.setItem('jink-vault-view',v)}catch(e){}};
+ setView(v);document.querySelector('.vt').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)})}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
 $('#newBtn').addEventListener('click',()=>{if(tab==='m'){const m={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'cmd',name:'',rule:'',code:'',memo:'',tags:'',updated:Date.now()};items[m.id]=m;openCmd(m.id);$('#mv_name').focus();return}if(tab==='w'){const w={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'world',name:'',common:'',memo:'',kb:[{k:'',t:''}],updated:Date.now()};items[w.id]=w;openWorld(w.id);$('#wv_name').focus();return}const x=blank();items[x.id]=x;openEdit(x.id);save(true)});
 
@@ -383,7 +405,7 @@ const mkind=t=>/gif/.test(t)?'GIF':/^video/.test(t)?'영상':'이미지';
 const fsize=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
 function makeThumb(blob){return new Promise(ok=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{try{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))}catch(e){ok(null)}URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
 const coverOf=h=>{const L=(h&&h.media)||[];return L.find(m=>m.path===h.cover)||L.find(m=>/^image/.test(m.type))||null};
-const coverDiv=x=>{const c=coverOf(x);return c&&c.thumb&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.thumb)?`<div class="cimg" style="background-image:url(${c.thumb})"></div>`:''};
+const coverDiv=x=>{const c=coverOf(x);return c&&c.thumb&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.thumb)?`<div class="cimg" style="background-image:url(${c.thumb})"></div>`:'<div class="cimg none"></div>'};
 async function renderCover(pre){const h=mhost(pre),el=$('#'+pre+'Cover');if(!el)return;const c=coverOf(h);if(!c){el.classList.add('hide');el.innerHTML='';return}
  el.classList.remove('hide');if(c.thumb)el.innerHTML=`<img src="${c.thumb}" alt="">`;const u=await mediaURL(c);if(u&&coverOf(mhost(pre))===c)el.innerHTML=`<img src="${u}" alt="${esc(c.name)}">`}
 let LB=null;
