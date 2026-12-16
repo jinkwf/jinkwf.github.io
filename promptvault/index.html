@@ -179,6 +179,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .pvbar select{width:auto;min-height:38px;padding:6px 10px;font-size:14px}
 .pv{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--soft)}
 .pvinfo{font-size:13px;color:var(--mute);margin-bottom:6px}
+.pv .pvh{margin:0 auto;max-width:100%;min-height:120px;max-height:560px;overflow:auto;resize:vertical;background:#fff;border-radius:8px}
 .pv iframe{display:block;margin:0 auto;width:390px;max-width:100%;height:560px;border:0;border-radius:8px;background:#fff;resize:vertical}
 .wchar{display:block;width:100%;text-align:left;margin-bottom:6px;background:var(--soft);font-weight:400}
 .winfo{margin:0 0 10px;font-size:14px;color:var(--mute)}
@@ -539,7 +540,17 @@ $('#chAdd').addEventListener('click',()=>{if(cur.chapters.length>=CHMAX)return;c
 $('#chCopyAll').addEventListener('click',e=>copy(cur.chapters.filter(c=>c.x).map((c,i)=>`[${c.t||'챕터 '+(i+1)}]\n${c.x}`).join('\n\n'),e.target));
 /* 코드 미리보기 (공통) */
 function codeDoc(code,t){t=t||(isJSX(code)?'jsx':'html');return t==='jsx'?jsxDoc(code):code}
-function showPv(frame,box,code,t,w){box.classList.remove('hide');frame.style.width=w==='100%'?'100%':'390px';frame.srcdoc=code.trim()?codeDoc(code,t):'<p style="font:14px sans-serif;color:#888;padding:12px">코드를 넣으면 여기에 보여요.</p>'}
+/* HTML은 iframe 없이 Shadow DOM에 바로 그림 (브라우저·앱마다 iframe srcdoc이 막히는 경우 대비), JSX만 iframe */
+function cleanHTML(code){const d=new DOMParser().parseFromString('<body>'+code+'</body>','text/html');d.querySelectorAll('script,iframe,object,embed').forEach(n=>n.remove());d.querySelectorAll('*').forEach(el=>{[...el.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))el.removeAttribute(a.name)})});return [...d.head.querySelectorAll('style,link[rel=stylesheet]')].map(n=>n.outerHTML).join('')+d.body.innerHTML}
+function drawInto(frame,code,t,w){
+ t=t||(isJSX(code)?'jsx':'html');const wd=w==='100%'?'100%':'390px';
+ let host=frame.nextElementSibling;if(!host||!host.classList.contains('pvh')){host=document.createElement('div');host.className='pvh';frame.after(host);host.attachShadow({mode:'open'})}
+ if(!code.trim()){frame.style.display='none';host.style.display='block';host.style.width=wd;host.shadowRoot.innerHTML='<p style="font:14px sans-serif;color:#888;padding:12px;margin:0">코드를 넣으면 여기에 보여요.</p>';return}
+ if(t==='jsx'){host.style.display='none';frame.style.display='block';frame.style.width=wd;frame.srcdoc=jsxDoc(code);return}
+ frame.style.display='none';frame.srcdoc='';host.style.display='block';host.style.width=wd;
+ host.shadowRoot.innerHTML='<style>:host{all:initial;display:block;font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#222}</style><div style="padding:8px">'+cleanHTML(code)+'</div>';
+}
+function showPv(frame,box,code,t,w){box.classList.remove('hide');drawInto(frame,code,t,w)}
 /* 명령어 탭 (보관함) */
 function openCmd(id){
  M=JSON.parse(JSON.stringify(items[id]));
@@ -656,8 +667,7 @@ function preview(k,open){
  box.classList.toggle('hide',!open);if(!open){$('#pf_'+k).srcdoc='';return}
  const code=cur[k]||'',t=document.querySelector(`[data-pvt="${k}"]`).value||(isJSX(code)?'jsx':'html');
  $('#pvi_'+k).textContent=code.trim()?(t==='jsx'?'JSX로 그린 화면이에요 (React 18). 플랫폼 변수는 글자 그대로 보여요.':'HTML로 그린 화면이에요. 플랫폼 변수는 글자 그대로 보여요.'):'코드를 넣으면 여기에 보여요.';
- const f=$('#pf_'+k);f.style.width=document.querySelector(`[data-pvw="${k}"]`).value==='100%'?'100%':'390px';
- f.srcdoc=t==='jsx'?jsxDoc(code):code;
+ drawInto($('#pf_'+k),code,t,document.querySelector(`[data-pvw="${k}"]`).value);
 }
 $('#form').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b){e.stopPropagation();preview(b.dataset.pv)}},true);
 $('#form').addEventListener('change',e=>{const k=e.target.dataset.pvt||e.target.dataset.pvw;if(k&&!$('#pv_'+k).classList.contains('hide'))preview(k,true)});
