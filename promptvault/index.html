@@ -161,15 +161,16 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .grid.rows .card{display:flex;align-items:center;column-gap:14px;padding:8px 12px}
 .grid.rows .cimg{margin:0;width:56px;height:56px;aspect-ratio:auto;border-radius:8px;flex:none}
 .grid.rows .cimg.none{background:var(--soft)}
-.grid.rows h3{font-size:19px;margin:0;flex:0 0 200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.grid.rows .w{flex:0 0 150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.grid.rows .chips{margin:0;flex:1 1 0;flex-wrap:nowrap;overflow:hidden}
+.grid.rows .nm2{flex:0 0 300px;min-width:0}
+.grid.rows h3{font-size:19px;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid.rows .w{font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid.rows .chips{margin:0;flex:1 1 0;gap:4px}
 .grid.rows .chip{white-space:nowrap}
-.grid.rows .meta{margin:0;flex:0 0 280px;font-size:12.5px;line-height:1.45}
+.grid.rows .meta{margin:0;flex:0 0 250px;font-size:12.5px;line-height:1.45;color:var(--mute)}
 @media(max-width:760px){
 .grid.rows .card{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:12px;row-gap:2px}
-.grid.rows .cimg{grid-row:1/span 4;align-self:start}
-.grid.rows h3,.grid.rows .w,.grid.rows .chips,.grid.rows .meta{grid-column:2}
+.grid.rows .cimg{grid-row:1/span 3;align-self:start}
+.grid.rows .nm2,.grid.rows .chips,.grid.rows .meta{grid-column:2}
 .grid.rows .chips{flex-wrap:wrap;margin-top:2px}}
 .mi.isc{outline:3px solid var(--acc)}
 .mi .tag.cv{left:auto;right:4px;background:var(--acc)}
@@ -324,14 +325,14 @@ function renderList(){
  if(tab==='m'){
   const q=$('#q').value.trim().toLowerCase();
   const ms=cmdItems().filter(m=>!q||[m.name,m.tags,m.rule,m.code,m.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  $('#grid').innerHTML=ms.map(m=>{const n=arr.filter(x=>(x.cmds||[]).some(c=>c.from===m.id)).length;return `<button class="card" data-mid="${esc(m.id)}"><div class="cimg none"></div><h3>${esc(m.name||'이름 없음')}</h3><div class="w">${esc(m.tags||'분류 없음')}</div><div class="meta">규칙 ${len(m.rule).toLocaleString()}자 · 코드 ${len(m.code).toLocaleString()}자${m.code?' ('+(isJSX(m.code)?'JSX':'HTML')+')':''} · 캐릭터 ${n}명 · ${new Date(m.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
+  $('#grid').innerHTML=ms.map(m=>{const n=arr.filter(x=>(x.cmds||[]).some(c=>c.from===m.id)).length;return `<button class="card" data-mid="${esc(m.id)}"><div class="cimg none"></div><div class="nm2"><h3>${esc(m.name||'이름 없음')}</h3><div class="w">${esc(m.tags||'분류 없음')}</div></div><div class="meta">규칙 ${len(m.rule).toLocaleString()}자 · 코드 ${len(m.code).toLocaleString()}자${m.code?' ('+(isJSX(m.code)?'JSX':'HTML')+')':''} · 캐릭터 ${n}명 · ${new Date(m.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
   $('#empty').textContent='아직 저장한 명령어가 없어요. ‘+ 새 명령어’로 만들거나, 캐릭터 화면에서 만든 명령어를 저장해 보세요.';
   $('#empty').classList.toggle('hide',cmdItems().length>0);return;
  }
  if(tab==='w'){
   const q=$('#q').value.trim().toLowerCase();
   const ws=worldItems().filter(w=>!q||[w.name,w.common,w.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  $('#grid').innerHTML=ws.map(w=>{const n=arr.filter(x=>(x.world||'').trim()===(w.name||'').trim()).length;return `<button class="card" data-wid="${esc(w.id)}">${coverDiv(w)}<h3>${esc(w.name||'이름 없음')}</h3><div class="w">캐릭터 ${n}명</div><div class="meta">공통 프롬프트 ${len(w.common).toLocaleString()}자 · 키워드북 ${(w.kb||[]).filter(k=>k.t).length}개 · ${new Date(w.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
+  $('#grid').innerHTML=ws.map(w=>{const n=arr.filter(x=>(x.world||'').trim()===(w.name||'').trim()).length;return `<button class="card" data-wid="${esc(w.id)}">${coverDiv(w)}<div class="nm2"><h3>${esc(w.name||'이름 없음')}</h3><div class="w">캐릭터 ${n}명</div></div><div class="meta">공통 프롬프트 ${len(w.common).toLocaleString()}자 · 키워드북 ${(w.kb||[]).filter(k=>k.t).length}개 · ${new Date(w.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
   $('#empty').textContent='아직 저장한 세계관이 없어요. ‘+ 새 세계관’으로 만들어 두면 캐릭터에서 불러올 수 있어요.';
   $('#empty').classList.toggle('hide',worldItems().length>0);return;
  }
@@ -339,7 +340,7 @@ function renderList(){
  const q=$('#q').value.trim().toLowerCase(), fs=$('#fStatus').value, fp=$('#fPlat').value;
  let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,(x.cmds||[]).map(c=>c.name+' '+c.rule).join(' '),x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
  list.sort($('#fSort').value==='n'?(a,b)=>(a.name||'').localeCompare(b.name||'','ko'):(a,b)=>(b.updated||0)-(a.updated||0));
- $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}">${coverDiv(x)}<h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div>
+ $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}">${coverDiv(x)}<div class="nm2"><h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div></div>
  <div class="chips"><span class="chip st st-${esc(x.status)}">${esc(x.status)}</span>${(x.platforms||[]).map(p=>`<span class="chip pc">${esc(p)}${(x.ptags&&x.ptags[p]&&x.ptags[p].length)?' · 태그 '+x.ptags[p].length:''}</span>`).join('')}</div>
  <div class="meta">${x.tags?esc(x.tags)+' · ':''}키워드북 ${(x.kb||[]).filter(k=>k.t).length}개 · 챕터 ${(x.chapters||[]).filter(c=>c.x).length||(x.intro?1:0)}개${(x.cmds||[]).length?` · 명령어 ${x.cmds.length}개`:''}${(x.media||[]).length?` · 미디어 ${x.media.length}개`:''} · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
  $('#empty').classList.toggle('hide',arr.length>0);
@@ -792,6 +793,18 @@ async function pushPending(){
   pushT=setTimeout(pushPending,15000);
  }finally{busy=false}
 }
+/* 불러오기 끝난 뒤, 열려 있는 세계관 화면·캐릭터의 세계관 칸을 최신으로 */
+function refreshOpenWorld(){
+ if(!W||wTimer)return;
+ const a=document.activeElement;if(a&&$('#wBody').contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
+ const fresh=items[W.id];
+ if(!$('#worldView').classList.contains('hide')){
+  if(!fresh||JSON.stringify(fresh)===JSON.stringify(W))return;
+  W=JSON.parse(JSON.stringify(fresh));if(!W.kb||!W.kb.length)W.kb=[{k:'',t:''}];
+  $('#wv_name').value=W.name||'';$('#wv_memo').value=W.memo||'';$('#wv_about').value=W.about||'';aboutCnt();$('#w_common').value=W.common||'';wcnt();renderWKB();renderMedia('wm');return;
+ }
+ if(cur){const real=findWorld(cur.world);if((real&&real.id!==W.id)||(fresh&&JSON.stringify(fresh)!==JSON.stringify(W)))loadWorld()}
+}
 async function pull(){
  if(!cfg())return;sync.textContent='GitHub에서 불러오는 중…';
  try{
@@ -806,12 +819,12 @@ async function pull(){
    const loc=items[id];
    if(meta.pend[id]&&loc&&(loc.updated||0)>(x.updated||0)){meta.sha[id]=sha;continue}
    if(cur&&cur.id===id&&timer)continue;
-   if(W&&W.id===id)continue;
+   if(W&&W.id===id&&wTimer)continue;
    if(M&&M.id===id)continue;
    items[id]=Object.assign(norm(x),{id});meta.sha[id]=sha;delete meta.pend[id];
   }
   for(const id of Object.keys(items)){if(!remoteIds.has(id)&&!meta.pend[id]){if(meta.sha[id]){delete items[id];delete meta.sha[id]}else meta.pend[id]=1}}
-  lsSave();if(!cur&&!W&&!M)renderList();
+  lsSave();if(!cur&&!W&&!M)renderList();refreshOpenWorld();
   sync.textContent='GitHub에 동기화됨 ✓';pushPending();
  }catch(e){sync.textContent=e.status===401?'토큰이 만료됐거나 틀렸어요 — 다시 넣어 주세요':e.status===403?'토큰에 Contents 권한이 없어요 (Read and write 필요)':e.status?'GitHub 연결 오류 ('+e.status+')':'오프라인 — 이 기기에 저장 중'}
 }
