@@ -475,8 +475,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#view,.nav button,.pick
  <button id="prev" type="button" aria-label="이전 장">‹</button>
  <span id="where"></span>
  <button id="next" type="button" aria-label="다음 장">›</button>
- <button id="snd" type="button" aria-pressed="false" aria-label="소리 켜기">♪</button>
+ <button id="snd" type="button" aria-pressed="true" aria-label="소리 끄기">♪</button>
 </div>
+<audio id="bgm" src="audio/a-hundred-winters.mp3" loop preload="auto" playsinline></audio>
 <script>
 {
 let H=720,PW=550;
@@ -497,14 +498,12 @@ const SDPR=Math.min(window.devicePixelRatio||1,1.5);function sizeSnow(){sc.width
 function star4(x,y,r){sx.beginPath();sx.moveTo(x,y-r*2.4);sx.lineTo(x+r*.6,y-r*.6);sx.lineTo(x+r*2.4,y);sx.lineTo(x+r*.6,y+r*.6);sx.lineTo(x,y+r*2.4);sx.lineTo(x-r*.6,y+r*.6);sx.lineTo(x-r*2.4,y);sx.lineTo(x-r*.6,y-r*.6);sx.closePath();sx.fill()}
 function snow(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle=XMAS?'rgba(255,215,110,.9)':'rgba(255,248,235,.75)';if(XMAS){sx.shadowColor='rgba(255,210,90,.8)';sx.shadowBlur=8*SDPR}for(const f of flakes){f.y+=f.v*devicePixelRatio;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>sc.height){f.y=-4;f.x=Math.random()*sc.width}if(XMAS)star4(f.x,f.y,f.r);else{sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}}if(!reduce)requestAnimationFrame(snow)}
 
-/* ---------- sound (synthesised, off until the reader turns it on) ---------- */
-let AC=null,master=null,sndOn=false,timer=0,nextT=0,mstep=0;
-const MEL=[[76,1],[79,1],[81,1],[79,1],[76,1],[74,1],[72,1],[74,1],[76,1],[74,3],[76,1],[79,1],[81,1],[84,1],[83,1],[81,1],[79,1],[76,1],[74,1],[72,3]];
-const BASS=[48,43,45,43,48,41,43,48],BEAT=.46;
+/* ---------- sound: background music starts on entry ---------- */
+let AC=null,master=null,sndOn=true;
 const hz=m=>440*2**((m-69)/12);
 function audio(){
- if(AC)return;AC=new (window.AudioContext||window.webkitAudioContext)();
- master=AC.createGain();master.gain.value=0;
+ if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(err){AC=null;return}
+ master=AC.createGain();master.gain.value=.5;
  const dl=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.33;fb.gain.value=.32;wet.gain.value=.35;
  master.connect(AC.destination);master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination);
 }
@@ -512,17 +511,20 @@ function tine(t,m,v,d){
  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(master);
  [[1,1],[4,.18],[6.3,.05]].forEach(([r,a])=>{const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.value=hz(m)*r;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+d+.05)});
 }
-let beatInBar=0,bar=0;
-function schedule(){
- while(nextT<AC.currentTime+.6){
-  const [m,b]=MEL[mstep%MEL.length];
-  tine(nextT,m,.22,1.6);
-  if(beatInBar===0){tine(nextT,BASS[bar%BASS.length],.13,2.2);}
-  nextT+=b*BEAT;beatInBar+=b;if(beatInBar>=3){beatInBar=0;bar++}mstep++;
- }
-}
+const bgm=document.getElementById('bgm'),BGM_VOL=.55;let fadeT=0;
+try{bgm.volume=0}catch(err){}
+function fadeTo(v,ms){clearInterval(fadeT);const s0=bgm.volume,st=performance.now();
+ fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-st)/ms);try{bgm.volume=s0+(v-s0)*k}catch(err){}if(k>=1){clearInterval(fadeT);if(v===0)bgm.pause()}},40)}
+const UNLOCK=['pointerdown','touchstart','keydown'];
+function unlockOff(){UNLOCK.forEach(ev=>removeEventListener(ev,unlock,true))}
+function playBgm(){if(!sndOn)return;let p;try{p=bgm.play()}catch(err){return}
+ if(p&&p.then)p.then(()=>{fadeTo(BGM_VOL,1800);unlockOff()}).catch(()=>{});else{fadeTo(BGM_VOL,1800);unlockOff()}}
+function unlock(){audio();try{AC&&AC.resume()}catch(err){}playBgm()}
+UNLOCK.forEach(ev=>addEventListener(ev,unlock,true));
+playBgm();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(sndOn&&bgm.currentTime>0)bgm.play().catch(()=>{})});
 function flipSound(){
- if(!sndOn)return;const t=AC.currentTime,len=.45,buf=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=buf.getChannelData(0);
+ if(!sndOn||!AC)return;const t=AC.currentTime,len=.45,buf=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**1.5;
  const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=buf;bp.type='bandpass';bp.Q.value=.8;
  bp.frequency.setValueAtTime(700,t);bp.frequency.exponentialRampToValueAtTime(2600,t+.3);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+len);
@@ -530,11 +532,9 @@ function flipSound(){
 }
 const sndBtn=document.getElementById('snd');
 sndBtn.onclick=e=>{
- e.stopPropagation();
- try{audio();AC.resume()}catch(err){return}
+ e.stopPropagation();audio();
  sndOn=!sndOn;sndBtn.setAttribute('aria-pressed',sndOn);sndBtn.setAttribute('aria-label',sndOn?'소리 끄기':'소리 켜기');
- const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(sndOn?.5:0,t+.6);
- if(sndOn){nextT=t+.1;mstep=0;beatInBar=0;bar=0;clearInterval(timer);timer=setInterval(schedule,90)}else setTimeout(()=>{if(!sndOn)clearInterval(timer)},700);
+ if(sndOn)playBgm();else fadeTo(0,600);
 };
 
 /* ---------- book ---------- */
@@ -767,7 +767,7 @@ const secret=document.getElementById('secret'),scLine=document.getElementById('s
 document.querySelector('.star').addEventListener('click',e=>{e.stopPropagation();const line=LINES[Math.floor(Math.random()*LINES.length)];
  secret.hidden=false;scLine.textContent='';clearInterval(typer);let i=0;
  if(reduce){scLine.textContent=line}else typer=setInterval(()=>{scLine.textContent=line.slice(0,++i);if(i>=line.length)clearInterval(typer)},65);
- if(sndOn){[88,84,81].forEach((m,i)=>tine(AC.currentTime+i*.18,m,.15,1.8))}});
+ if(sndOn&&AC){[88,84,81].forEach((m,i)=>tine(AC.currentTime+i*.18,m,.15,1.8))}});
 function closeSecret(){secret.hidden=true;clearInterval(typer)}
 secret.addEventListener('click',closeSecret);addEventListener('keydown',e=>{if(e.key==='Escape')closeSecret()});
 
