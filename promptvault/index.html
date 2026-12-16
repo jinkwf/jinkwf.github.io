@@ -60,6 +60,7 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 .upsm{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:var(--soft);font-size:14px;font-weight:600;cursor:pointer;margin:0;color:var(--ink)}
 </style>
 <main class="wrap" id="listView">
+<div id="connBanner" class="hide" style="margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px">이 브라우저는 아직 GitHub에 연결되지 않았어요. 토큰은 브라우저마다 따로 저장돼서, 크롬·엣지·폰에서 처음 열 때 한 번씩 넣어 줘야 저장된 캐릭터를 불러와요.</span><button id="connGo" style="background:var(--acc);color:#fff">연결하기</button></div>
 <div class="tabs" id="tabs"><button data-tab="c" aria-pressed="true">캐릭터</button><button data-tab="w" aria-pressed="false">세계관</button><button data-tab="m" aria-pressed="false">명령어</button></div>
 <div class="bar"><input id="q" type="search" placeholder="이름·세계관·태그·본문 검색"><button id="newBtn">+ 새 캐릭터</button></div>
 <div class="filters" id="filters">
@@ -87,6 +88,7 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 <div class="fld"><label for="gTok">토큰</label><input id="gTok" type="password" autocomplete="off" placeholder="github_pat_…"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="gSave" style="background:var(--acc);color:#fff">연결 확인 · 저장</button><button id="gSync">지금 동기화</button><button id="gOff">이 기기에서 연결 해제</button></div>
 <p id="gMsg" style="margin-bottom:0;color:var(--mute)"></p>
+<p id="repoSize" class="winfo" style="margin:10px 0 0"></p>
 </div></details>
 <details style="margin:0 0 40px;color:var(--mute);font-size:14px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">백업 · 불러오기 (JSON)</summary>
 <p>전체 데이터를 JSON으로 복사해 두거나, 복사해 둔 JSON을 붙여넣어 불러올 수 있어요. 같은 ID는 덮어씁니다.</p>
@@ -295,7 +297,19 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const len=s=>(s||'').length, lenNS=s=>(s||'').replace(/\s/g,'').length;
 let items={}, cur=null, W=null, wTimer=null, wLoadT=null, timer=null, pushT=null, meta={pend:{},gone:{},sha:{},mpend:{},mgone:{}}, LS='jink-prompt-vault', LC='jink-prompt-vault-gh';
 
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,meta}))}catch(e){}}
+/* 저장: 전체 데이터는 IndexedDB(용량 넉넉), localStorage에는 작은 동기화 정보만 (5MB 한도 넘어 저장이 조용히 실패하던 문제 해결) */
+let _lsT=null,_lsBusy=false,_lsAgain=false;
+function lsSave(){try{localStorage.setItem(LS+'-meta',JSON.stringify(meta))}catch(e){}clearTimeout(_lsT);_lsT=setTimeout(lsWrite,300)}
+async function lsWrite(){if(_lsBusy){_lsAgain=true;return}_lsBusy=true;try{const ok=await idb('put','state:items',JSON.stringify(items));if(ok===null)lsFail()}catch(e){lsFail()}_lsBusy=false;if(_lsAgain){_lsAgain=false;lsWrite()}}
+function lsFail(){const el=document.getElementById('sync');if(el)el.textContent='⚠ 이 기기 저장 공간에 쓰지 못했어요 — 백업 JSON을 복사해 두세요'}
+async function loadState(){
+ try{const m=JSON.parse(localStorage.getItem(LS+'-meta')||'null');if(m)meta=Object.assign({pend:{},gone:{},sha:{},mpend:{},mgone:{}},m)}catch(e){}
+ const raw=await idb('get','state:items');
+ if(raw){try{return JSON.parse(raw)}catch(e){}}
+ const old=lsLoad();
+ if(Object.keys(old).length){items=old;await idb('put','state:items',JSON.stringify(old));try{localStorage.removeItem(LS)}catch(e){}}
+ return old;
+}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');if(o.items){meta=Object.assign({pend:{},gone:{},sha:{},mpend:{},mgone:{}},o.meta);return o.items}return o}catch(e){return {}}}
 function cfg(){try{const c=JSON.parse(localStorage.getItem(LC)||'null');return c&&c.tok?c:null}catch(e){return null}}
 function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],cmds:[],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',ui:'',memo:'',updated:Date.now()}}
@@ -405,15 +419,32 @@ const mhost=pre=>pre==='cm'?cur:W;
 const mchange=pre=>pre==='cm'?dirty():wDirty();
 const mkind=t=>/gif/.test(t)?'GIF':/^video/.test(t)?'영상':'이미지';
 const fsize=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
-function makeThumb(blob){return new Promise(ok=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{try{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))}catch(e){ok(null)}URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
+function makeThumb(blob){return new Promise(ok=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{try{const k=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))}catch(e){ok(null)}URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
 const coverOf=h=>{const L=(h&&h.media)||[];return L.find(m=>m.path===h.cover)||L.find(m=>/^image/.test(m.type))||null};
-const coverDiv=x=>{const c=coverOf(x);return c&&c.thumb&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.thumb)?`<div class="cimg" style="background-image:url(${c.thumb})"></div>`:'<div class="cimg none"></div>'};
+const okThumb=t=>typeof t==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t);
+const coverDiv=x=>{const t=x.coverThumb;return okThumb(t)?`<div class="cimg" style="background-image:url(${t})"></div>`:'<div class="cimg none"></div>'};
+/* 썸네일: JSON에 넣지 않고 media/…/<파일>.t.jpg 로 따로 저장 (대표 이미지 썸네일 하나만 coverThumb로 JSON에) */
+const tpath=m=>m.path+'.t.jpg';
+const b64blob=u=>fetch(u).then(r=>r.blob());
+const blobURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(b)});
+async function saveThumb(m,dataURL){const b=await b64blob(dataURL);await idb('put',tpath(m),b);meta.mpend[tpath(m)]=1}
+async function thumbURL(m){if(murl[tpath(m)])return murl[tpath(m)];let b=await idb('get',tpath(m));
+ if(!b&&cfg()){const c=cfg();try{const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${tpath(m)}`,{cache:'no-store',headers:{Authorization:'Bearer '+c.tok,Accept:'application/vnd.github.raw+json'}});if(r.ok){b=new Blob([await r.blob()],{type:'image/jpeg'});await idb('put',tpath(m),b)}}catch(e){}}
+ return b?(murl[tpath(m)]=URL.createObjectURL(b)):null}
+async function setCoverThumb(h){const c=coverOf(h);let t=null;if(c){const b=await idb('get',tpath(c));if(b)t=await blobURL(b)}
+ if(t&&t.startsWith('data:image/jpeg'))h.coverThumb=t;else if(!c)delete h.coverThumb;}
+async function migrateThumbs(){let n=0;
+ for(const x of Object.values(items)){const L=x.media||[];if(!L.some(m=>m.thumb))continue;
+  const c=coverOf(x);if(c&&okThumb(c.thumb))x.coverThumb=c.thumb;
+  for(const m of L)if(m.thumb){if(okThumb(m.thumb))await saveThumb(m,m.thumb);delete m.thumb}
+  meta.pend[x.id]=1;n++}
+ if(n){lsSave();const el=document.getElementById('sync');if(el)el.textContent=`썸네일 정리 중 (${n}개 항목, 한 번만 해요)…`}}
 async function renderCover(pre){const h=mhost(pre),el=$('#'+pre+'Cover');if(!el)return;const c=coverOf(h);if(!c){el.classList.add('hide');el.innerHTML='';return}
- el.classList.remove('hide');if(c.thumb)el.innerHTML=`<img src="${c.thumb}" alt="">`;const u=await mediaURL(c);if(u&&coverOf(mhost(pre))===c)el.innerHTML=`<img src="${u}" alt="${esc(c.name)}">`}
+ el.classList.remove('hide');if(okThumb(h.coverThumb))el.innerHTML=`<img src="${h.coverThumb}" alt="">`;const u=await mediaURL(c);if(u&&coverOf(mhost(pre))===c)el.innerHTML=`<img src="${u}" alt="${esc(c.name)}">`}
 let LB=null;
 async function openLB(pre,i){const h=mhost(pre),L=(h&&h.media)||[];if(!L.length)return;i=(i+L.length)%L.length;const m=L[i];LB={pre,i};
  $('#lbName').textContent=`${i+1}/${L.length} · ${m.name}`;$('#lbPrev').disabled=$('#lbNext').disabled=L.length<2;
- $('#lbin').innerHTML=m.thumb?`<img src="${m.thumb}" alt="">`:'<p style="color:#fff">불러오는 중…</p>';$('#lbox').classList.remove('hide');
+ {const tu=murl[tpath(m)];$('#lbin').innerHTML=tu?`<img src="${tu}" alt="">`:'<p style="color:#fff">불러오는 중…</p>';}$('#lbox').classList.remove('hide');
  const u=await mediaURL(m);if(!LB||LB.i!==i||LB.pre!==pre)return;
  $('#lbin').innerHTML=!u?'<p style="color:#fff">이 파일을 불러오지 못했어요. GitHub 연결을 확인해 주세요.</p>':/^video/.test(m.type)?`<video src="${u}" controls autoplay playsinline></video>`:`<img src="${u}" alt="${esc(m.name)}">`}
 function renderMedia(pre){
@@ -423,11 +454,13 @@ function renderMedia(pre){
  const tot=list.reduce((a,m)=>a+(m.size||0),0);
  $('#'+pre+'Info').textContent=list.length?`${list.length}개 · ${fsize(tot)}${cfg()?'':' · GitHub 연결 전에는 이 기기 브라우저에만 저장돼요'}`:'';
  renderCover(pre);
- list.forEach(async(m,i)=>{const b0=g.querySelector(`[data-mview="${pre}"][data-i="${i}"]`);if(b0&&m.thumb)b0.innerHTML=`<img src="${m.thumb}" alt="">`;
-  const u=await mediaURL(m),b=g.querySelector(`[data-mview="${pre}"][data-i="${i}"]`);if(!b)return;
-  if(u&&!m.thumb&&/^image/.test(m.type)){const bl=await mediaBlob(m);const t=bl&&await makeThumb(bl);if(t){m.thumb=t;mchange(pre)}}
-  if(!u){b.textContent='불러오지 못함';return}
-  b.innerHTML=/^video/.test(m.type)?`<video src="${u}" muted playsinline preload="metadata"></video>`:`<img src="${u}" alt="" loading="lazy">`});
+ list.forEach(async(m,i)=>{const q=()=>g.querySelector(`[data-mview="${pre}"][data-i="${i}"]`);
+  if(/^image/.test(m.type)){const tu=await thumbURL(m);if(tu){const b=q();if(b)b.innerHTML=`<img src="${tu}" alt="">`;return}
+   const bl=await mediaBlob(m),b=q();if(!b)return;if(!bl){b.textContent='불러오지 못함';return}
+   const t=await makeThumb(bl);if(t){await saveThumb(m,t);lsSave();const tu2=await thumbURL(m);b.innerHTML=`<img src="${tu2}" alt="">`;if(coverOf(h)===m&&!okThumb(h.coverThumb)){h.coverThumb=t;mchange(pre)}}
+   else b.innerHTML=`<img src="${await mediaURL(m)}" alt="">`;return}
+  const u=await mediaURL(m),b=q();if(!b)return;if(!u){b.textContent='불러오지 못함';return}
+  b.innerHTML=`<video src="${u}" muted playsinline preload="metadata"></video>`});
 }
 const MEXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',svg:'image/svg+xml',avif:'image/avif',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4'};
 async function unzipMedia(f,info){
@@ -451,13 +484,13 @@ async function addMedia(pre,files){
   if(!/^(image|video)\//.test(f.type)&&!/\.gif$/i.test(f.name))continue;
   const ext=(f.name.match(/\.[A-Za-z0-9]{1,5}$/)||[''])[0].toLowerCase();
   const path=`media/${h.id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}${ext}`;
-  await idb('put',path,f);const mt={path,name:f.name,type:f.type||'image/gif',size:f.size,added:Date.now()};if(/^image/.test(mt.type)){const t=await makeThumb(f);if(t)mt.thumb=t}h.media.push(mt);
+  await idb('put',path,f);const mt={path,name:f.name,type:f.type||'image/gif',size:f.size,added:Date.now()};if(/^image/.test(mt.type)){const t=await makeThumb(f);if(t){await saveThumb(mt,t);if(!h.media.some(x=>/^image/.test(x.type))&&!h.cover)h.coverThumb=t}}h.media.push(mt);
   if(f.size>95*1024*1024)big++;else meta.mpend[path]=1;n++;
  }
  lsSave();renderMedia(pre);mchange(pre);
  $('#'+pre+'Info').textContent+=` · ${n}개 추가했어요`+(big?` (95MB가 넘는 ${big}개는 GitHub에 못 올려 이 기기에만 저장돼요)`:'')+(zipSkip?` · ZIP 안의 이미지·영상이 아닌 파일 ${zipSkip}개는 건너뛰었어요`:'')+(zipBad?` · 열 수 없는 ZIP ${zipBad}개`:'');
 }
-function dropMedia(path){delete meta.mpend[path];meta.mgone[path]=1;idb('del',path);if(murl[path]){URL.revokeObjectURL(murl[path]);delete murl[path]}}
+function dropMedia(path){delete meta.mpend[path];meta.mgone[path]=1;idb('del',path);{const tp=path+'.t.jpg';delete meta.mpend[tp];meta.mgone[tp]=1;idb('del',tp);if(murl[tp]){URL.revokeObjectURL(murl[tp]);delete murl[tp]}}if(murl[path]){URL.revokeObjectURL(murl[path]);delete murl[path]}}
 function saveBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function loadZip(){return window.JSZip?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 async function downloadAll(pre,btn){
@@ -480,10 +513,10 @@ document.addEventListener('click',async e=>{
  if(b.dataset.cover){const c=coverOf(h);if(c)openLB(pre,h.media.indexOf(c));return}
  const i=+b.dataset.i,m=h.media[i];if(!m)return;
  if(b.dataset.mview)openLB(pre,i);
- else if(b.dataset.mcov){h.cover=m.path;renderMedia(pre);mchange(pre)}
+ else if(b.dataset.mcov){h.cover=m.path;await setCoverThumb(h);renderMedia(pre);mchange(pre)}
  else if(b.dataset.mdown){const bl=await mediaBlob(m);if(bl)saveBlob(bl,m.name)}
  else if(b.dataset.mdel){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말?';setTimeout(()=>{b.dataset.sure='';b.textContent='삭제'},2500);return}
-  h.media.splice(i,1);if(h.cover===m.path)delete h.cover;dropMedia(m.path);lsSave();renderMedia(pre);mchange(pre)}
+  h.media.splice(i,1);if(h.cover===m.path)delete h.cover;dropMedia(m.path);await setCoverThumb(h);lsSave();renderMedia(pre);mchange(pre)}
 },true);
 $('#lbClose').addEventListener('click',()=>{$('#lbox').classList.add('hide');$('#lbin').innerHTML='';LB=null});
 $('#lbPrev').addEventListener('click',()=>LB&&openLB(LB.pre,LB.i-1));
@@ -834,7 +867,7 @@ async function pull(){
    items[id]=Object.assign(norm(x),{id});meta.sha[id]=sha;delete meta.pend[id];
   }
   for(const id of Object.keys(items)){if(!remoteIds.has(id)&&!meta.pend[id]){if(meta.sha[id]){delete items[id];delete meta.sha[id]}else meta.pend[id]=1}}
-  lsSave();if(!cur&&!W&&!M)renderList();refreshOpenWorld();
+  lsSave();if(!cur&&!W&&!M)renderList();refreshOpenWorld();renderRepoSize();
   sync.textContent='GitHub에 동기화됨 ✓';pushPending();
  }catch(e){sync.textContent=e.status===401?'토큰이 만료됐거나 틀렸어요 — 다시 넣어 주세요':e.status===403?'토큰에 Contents 권한이 없어요 (Read and write 필요)':e.status?'GitHub 연결 오류 ('+e.status+')':'오프라인 — 이 기기에 저장 중'}
 }
@@ -853,16 +886,25 @@ $('#gSave').addEventListener('click',async()=>{
   if(t.status===403||t.status===401){$('#gMsg').textContent='토큰에 Contents 권한이 없어요. 토큰 설정에서 Repository permissions → Contents를 ‘Read and write’로 바꿔 주세요. (토큰 값은 그대로라 다시 넣을 필요 없어요)';return}
   if(j.permissions&&!j.permissions.push){$('#gMsg').textContent='토큰에 쓰기 권한이 없어요. Contents — Read and write로 다시 발급해 주세요.';return}
   try{localStorage.setItem(LC,JSON.stringify(c))}catch(e){$('#gMsg').textContent='이 브라우저에 설정을 저장할 수 없어요.';return}
-  $('#gMsg').textContent='연결됐어요. 지금 내용을 동기화합니다.';
+  $('#gMsg').textContent='연결됐어요. 지금 내용을 동기화합니다.';renderConn();
   for(const id in items)if(!meta.sha[id])meta.pend[id]=1;lsSave();pull();
  }catch(e){$('#gMsg').textContent='네트워크 오류로 확인하지 못했어요.'}
 });
 $('#gSync').addEventListener('click',()=>{if(!cfg()){$('#gMsg').textContent='먼저 연결해 주세요.';return}pull()});
-$('#gOff').addEventListener('click',()=>{try{localStorage.removeItem(LC)}catch(e){}$('#gTok').value='';$('#gMsg').textContent='이 기기에서 토큰을 지웠어요. 보관함 내용은 이 기기에 남아 있어요.';sync.textContent='이 기기에만 저장 중'});
+$('#gOff').addEventListener('click',()=>{try{localStorage.removeItem(LC)}catch(e){}renderConn();$('#gTok').value='';$('#gMsg').textContent='이 기기에서 토큰을 지웠어요. 보관함 내용은 이 기기에 남아 있어요.';sync.textContent='이 기기에만 저장 중'});
 addEventListener('visibilitychange',()=>{if(document.hidden){flush();pushPending()}else if(!cur&&!W&&!M)pull()});
 
-items=lsLoad();renderList();
-if(cfg())pull();else{sync.textContent='이 기기에만 저장 중 · 아래 ‘GitHub 동기화 설정’에서 연결';}
+function renderRepoSize(){const all=Object.values(items).flatMap(x=>x.media||[]);const t=all.reduce((a,m)=>a+(m.size||0),0);const el=$('#repoSize');if(!el)return;
+ const gb=t/1073741824;el.innerHTML='';el.textContent=`저장소 미디어 약 ${gb>=1?gb.toFixed(2)+'GB':fsize(t)} (${all.length}개).`+(gb>=1?' ⚠ GitHub 권장 크기(1GB)를 넘었어요. 5GB 가까이 가면 GitHub에서 제한할 수 있어요. 큰 PNG는 올리기 전에 줄여 주세요.':gb>=.7?' GitHub 권장 크기(1GB)에 가까워지고 있어요.':'');el.style.color=gb>=1?'var(--acc)':''}
+function renderConn(){$('#connBanner').classList.toggle('hide',!!cfg())}
+$('#connGo').addEventListener('click',()=>{const d=$('#gh');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#gTok').focus(),300)});
+(async()=>{
+ items=await loadState();
+ await migrateThumbs();
+ renderList();renderRepoSize();renderConn();
+ if(cfg())pull();else{sync.textContent='이 기기에만 저장 중 · 아래 ‘GitHub 동기화 설정’에서 연결';}
+})();
+addEventListener('pagehide',()=>{clearTimeout(_lsT);lsWrite()});
 }
 </script>
 </body></html>
