@@ -239,6 +239,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#view,.nav button,.pick
 .m .page p,.m .sold p{font-size:16.5px}.m dl,.m dl.info{font-size:15.5px}.m h3{font-size:17px}.m .qt{font-size:16.5px}.m .chips span{font-size:14px}
 .m .face:not(.cur){visibility:hidden}.m .face.cur{animation:fadein .35s}
 .page::after{display:none}.face.pf::after{content:"";position:absolute;inset:18px;border:1px solid rgba(122,31,51,.22);pointer-events:none;z-index:4}.m .face.pf::after{inset:9px}
+.game{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin-top:22px;padding:10px 22px;border:1px solid #b8893a;border-radius:4px;background:#5a1424;color:#f3e9d2;text-decoration:none;font-size:15px;letter-spacing:1px;box-shadow:0 3px 0 rgba(0,0,0,.35);touch-action:manipulation}.game small{font-size:11px;color:#d9ad55;letter-spacing:.5px}.game:hover,.game:focus-visible{background:#7a1d2c;outline:2px solid #d9ad55;outline-offset:3px}
+.toc .tocgame{width:100%;display:flex;align-items:baseline;gap:10px;padding:8px 0;min-height:44px;color:#7a1d2c;text-decoration:none;font:16px 'Gowun Batang',serif;touch-action:manipulation}.toc .tocgame .tl{flex:none;width:62px;font-size:13px;font-weight:700;color:#a87a2c}.toc .tocgame .dots{flex:1;border-bottom:1px dotted #c9a35c;transform:translateY(-5px)}.toc .tocgame:focus-visible{outline:2px solid #d9ad55}
+.covgame{position:absolute;z-index:2;top:16px;right:16px;padding:7px 14px;border:1px solid #d9ad55;border-radius:3px;background:rgba(90,20,36,.82);color:#f3e9d2;text-decoration:none;font-size:13px;letter-spacing:.5px;box-shadow:0 2px 8px rgba(0,0,0,.5);touch-action:manipulation}.covgame:hover,.covgame:focus-visible{background:#7a1d2c;outline:2px solid #d9ad55;outline-offset:2px}
+.covtrail{position:absolute;z-index:2;top:16px;left:16px;padding:7px 14px;border:1px solid #d9ad55;border-radius:3px;background:rgba(90,20,36,.82);color:#f3e9d2;font:13px 'Gowun Batang',serif;letter-spacing:.5px;box-shadow:0 2px 8px rgba(0,0,0,.5);touch-action:manipulation}.covtrail:hover,.covtrail:focus-visible{background:#7a1d2c;outline:2px solid #d9ad55;outline-offset:2px}
+#tv{position:fixed;inset:0;z-index:2100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:rgba(8,2,5,.94);animation:fadein .4s}
+#tv[hidden]{display:none}
+#tv video{display:block;width:min(100%,calc((100dvh - 110px)*16/9),1280px);aspect-ratio:16/9;background:#000;border:1px solid rgba(217,173,85,.55);box-shadow:0 0 60px rgba(122,31,51,.6)}
+#tv p{margin:0;font:600 14px 'Cinzel','Gowun Batang',serif;color:#d9ad55;letter-spacing:.14em}
+#tvX{min-height:44px;padding:0 20px;border:1px solid #d9ad55;border-radius:22px;background:rgba(92,20,36,.8);color:#f2d48a;font:15px 'Gowun Batang',serif}
+#tvX:focus-visible{outline:2px solid #f2d48a;outline-offset:3px}
+.toc button,.toc .tocgame{padding:3px 0;min-height:36px}.toc+.pn{bottom:20px}
 </style>
 </head>
 <body>
@@ -249,6 +260,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#view,.nav button,.pick
 <div id="base"></div>
 <div class="leaf"><div class="face front" data-p="0"><div class="cover imgc"><div class="blur"></div>
  <img src="img/cover.jpg" alt="THE LAST CHRISTMAS 표지: 펼쳐진 책 위의 황금 모래시계와 호두까기 병정 인형">
+ <button class="covtrail" type="button" data-tv>▶ 트레일러</button>
+ <a class="covgame" href="https://claude.ai/artifact/Li6vDMP5Q2NfoU9KEQZC7E" target="_blank" rel="noopener">❅ 게임 바로 하기</a>
  <p class="tap">눌러서 책을 펼치기</p>
 </div></div>
 <div class="face back" data-p="1"><div class="page"><div class="fronti">
@@ -270,7 +283,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#view,.nav button,.pick
  <span class="pn"></span></div></div>
 <div class="face back" data-p="3"><div class="page">
  <p class="chap">Contents</p><h2>차례</h2>
- <ol class="toc"><li><button type="button" data-go="prologue"><span class="tl">프롤로그</span><span class="tt">여섯 병정</span><span class="dots"></span><span class="tn">1</span></button></li><li><button type="button" data-go="ch1"><span class="tl">제1장</span><span class="tt">축복에서 태어난 마녀</span><span class="dots"></span><span class="tn">3</span></button></li><li><button type="button" data-go="curse"><span class="tl">제2장</span><span class="tt">베네딕타의 저주</span><span class="dots"></span><span class="tn">5</span></button></li><li><button type="button" data-go="taboo"><span class="tl">제3장</span><span class="tt">단 하나의 금기</span><span class="dots"></span><span class="tn">7</span></button></li><li><button type="button" data-go="days"><span class="tl">제4장</span><span class="tt">남은 시간</span><span class="dots"></span><span class="tn">9</span></button></li><li><button type="button" data-go="noeliaImg"><span class="tl">등장인물</span><span class="tt">노엘리아 · 베네딕타</span><span class="dots"></span><span class="tn">10</span></button></li><li><button type="button" data-go="rosen"><span class="tl">장소</span><span class="tt">로젠하임 저택</span><span class="dots"></span><span class="tn">14</span></button></li><li><button type="button" data-go="role"><span class="tl">제5장</span><span class="tt">노엘리아의 역할</span><span class="dots"></span><span class="tn">15</span></button></li><li><button type="button" data-go="solTitle"><span class="tl">제6장</span><span class="tt">여섯 병정</span><span class="dots"></span><span class="tn">16</span></button></li><li><button type="button" data-go="solGrid"><span class="tl">명부</span><span class="tt">병정 명부</span><span class="dots"></span><span class="tn">17</span></button></li><li><button type="button" data-go="epi"><span class="tl">에필로그</span><span class="tt">깨어난 여섯 병정</span><span class="dots"></span><span class="tn">30</span></button></li></ol>
+ <ol class="toc"><li><button type="button" data-go="prologue"><span class="tl">프롤로그</span><span class="tt">여섯 병정</span><span class="dots"></span><span class="tn">1</span></button></li><li><button type="button" data-go="ch1"><span class="tl">제1장</span><span class="tt">축복에서 태어난 마녀</span><span class="dots"></span><span class="tn">3</span></button></li><li><button type="button" data-go="curse"><span class="tl">제2장</span><span class="tt">베네딕타의 저주</span><span class="dots"></span><span class="tn">5</span></button></li><li><button type="button" data-go="taboo"><span class="tl">제3장</span><span class="tt">단 하나의 금기</span><span class="dots"></span><span class="tn">7</span></button></li><li><button type="button" data-go="days"><span class="tl">제4장</span><span class="tt">남은 시간</span><span class="dots"></span><span class="tn">9</span></button></li><li><button type="button" data-go="noeliaImg"><span class="tl">등장인물</span><span class="tt">노엘리아 · 베네딕타</span><span class="dots"></span><span class="tn">10</span></button></li><li><button type="button" data-go="rosen"><span class="tl">장소</span><span class="tt">로젠하임 저택</span><span class="dots"></span><span class="tn">14</span></button></li><li><button type="button" data-go="role"><span class="tl">제5장</span><span class="tt">노엘리아의 역할</span><span class="dots"></span><span class="tn">15</span></button></li><li><button type="button" data-go="solTitle"><span class="tl">제6장</span><span class="tt">여섯 병정</span><span class="dots"></span><span class="tn">16</span></button></li><li><button type="button" data-go="solGrid"><span class="tl">명부</span><span class="tt">병정 명부</span><span class="dots"></span><span class="tn">17</span></button></li><li><button type="button" data-go="epi"><span class="tl">에필로그</span><span class="tt">깨어난 여섯 병정</span><span class="dots"></span><span class="tn">30</span></button></li><li><button type="button" data-tv><span class="tl">영상</span><span class="tt">트레일러 영상</span><span class="dots"></span><span class="tn">▸</span></button></li><li><a class="tocgame" href="https://claude.ai/artifact/Li6vDMP5Q2NfoU9KEQZC7E" target="_blank" rel="noopener"><span class="tl">게임</span><span class="tt">저택 안으로 들어가기 ❅</span><span class="dots"></span><span class="tn">↗</span></a></li></ol>
  <span class="pn"></span></div></div></div>
 
 <div class="leaf"><div class="face front" data-p="4"><div class="page">
@@ -458,6 +471,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#view,.nav button,.pick
  <h2 style="margin-top:24px">이야기의 끝은<br>아직 쓰이지 않았다.</h2>
  <p>그들은 각자의 저주를 풀 수 있을까.</p>
  <p class="tbc">To be continued</p>
+ <a class="game" href="https://claude.ai/artifact/Li6vDMP5Q2NfoU9KEQZC7E" target="_blank" rel="noopener">❅ 저택 안으로 들어가기<small>THE LAST CHRISTMAS · 픽셀 게임</small></a>
 </div><span class="pn"></span></div></div>
 <div class="face back" data-p="33"><div class="cover backc"><div class="frame">
  <button class="star" type="button" aria-label="숨은 장면 열기"><svg viewBox="0 0 100 100" width="60" aria-hidden="true"><path d="M50 10l9 31 31 9-31 9-9 31-9-31-31-9 31-9z" fill="#d9ad55"/></svg></button>
@@ -477,6 +491,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#view,.nav button,.pick
  <button id="next" type="button" aria-label="다음 장">›</button>
  <button id="snd" type="button" aria-pressed="true" aria-label="소리 끄기">♪</button>
 </div>
+<div id="tv" hidden role="dialog" aria-modal="true" aria-label="트레일러"><p>THE LAST CHRISTMAS · TRAILER</p><video id="tvV" src="video/trailer.mp4" poster="video/trailer-poster.jpg" controls playsinline preload="none"></video><button id="tvX" type="button">닫기 ✕</button></div>
 <audio id="bgm" src="audio/a-hundred-winters.mp3" loop preload="auto" playsinline></audio>
 <script>
 {
@@ -517,12 +532,13 @@ function fadeTo(v,ms){clearInterval(fadeT);const s0=bgm.volume,st=performance.no
  fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-st)/ms);try{bgm.volume=s0+(v-s0)*k}catch(err){}if(k>=1){clearInterval(fadeT);if(v===0)bgm.pause()}},40)}
 const UNLOCK=['pointerdown','touchstart','keydown'];
 function unlockOff(){UNLOCK.forEach(ev=>removeEventListener(ev,unlock,true))}
-function playBgm(){if(!sndOn)return;let p;try{p=bgm.play()}catch(err){return}
+let tvOn=false;
+function playBgm(){if(!sndOn||tvOn)return;let p;try{p=bgm.play()}catch(err){return}
  if(p&&p.then)p.then(()=>{fadeTo(BGM_VOL,1800);unlockOff()}).catch(()=>{});else{fadeTo(BGM_VOL,1800);unlockOff()}}
-function unlock(){audio();try{AC&&AC.resume()}catch(err){}playBgm()}
+function unlock(e){audio();try{AC&&AC.resume()}catch(err){}if(e&&e.target&&e.target.closest&&e.target.closest('[data-tv],#tv'))return;playBgm()}
 UNLOCK.forEach(ev=>addEventListener(ev,unlock,true));
 playBgm();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(sndOn&&bgm.currentTime>0)bgm.play().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(sndOn&&!tvOn&&bgm.currentTime>0)bgm.play().catch(()=>{})});
 function flipSound(){
  if(!sndOn||!AC)return;const t=AC.currentTime,len=.45,buf=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**1.5;
@@ -593,7 +609,7 @@ function go(dir){
 function goPage(p){const odd=p%2===1;k=odd?(p+1)/2:p/2;side=odd?'L':'R';after()}
 document.getElementById('prev').onclick=()=>go(-1);
 document.getElementById('next').onclick=()=>go(1);
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+addEventListener('keydown',e=>{if(tvOn)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 let tx0=null,swiped=false;
 let ty0=0;view.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;swiped=false},{passive:true});
 view.addEventListener('touchend',e=>{if(tx0==null)return;const d=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;if(Math.abs(d)>40&&Math.abs(d)>Math.abs(dy)*1.4){swiped=true;go(d<0?1:-1)}tx0=null});
@@ -769,7 +785,15 @@ document.querySelector('.star').addEventListener('click',e=>{e.stopPropagation()
  if(reduce){scLine.textContent=line}else typer=setInterval(()=>{scLine.textContent=line.slice(0,++i);if(i>=line.length)clearInterval(typer)},65);
  if(sndOn&&AC){[88,84,81].forEach((m,i)=>tine(AC.currentTime+i*.18,m,.15,1.8))}});
 function closeSecret(){secret.hidden=true;clearInterval(typer)}
-secret.addEventListener('click',closeSecret);addEventListener('keydown',e=>{if(e.key==='Escape')closeSecret()});
+secret.addEventListener('click',closeSecret);
+const tv=document.getElementById('tv'),tvV=document.getElementById('tvV');
+function openTv(e){e.stopPropagation();e.preventDefault();tvOn=true;fadeTo(0,500);tv.hidden=false;try{tvV.currentTime=0}catch(err){}tvV.play().catch(()=>{});document.getElementById('tvX').focus()}
+function closeTv(){if(tv.hidden)return;tvV.pause();tv.hidden=true;tvOn=false;playBgm()}
+document.querySelectorAll('[data-tv]').forEach(b=>b.addEventListener('click',openTv));
+tv.addEventListener('click',e=>{e.stopPropagation();if(e.target===tv)closeTv()});
+document.getElementById('tvX').addEventListener('click',closeTv);
+tvV.addEventListener('ended',closeTv);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeTv()});addEventListener('keydown',e=>{if(e.key==='Escape')closeSecret()});
 
 /* ---------- init ---------- */
 leaves.forEach(l=>l.style.transition='none');setLeaves(false);
