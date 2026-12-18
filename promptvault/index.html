@@ -32,7 +32,7 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 #sync{font-size:13px;color:#f3c3d2}
 </style>
 <header><div class="wrap">
-<div><h1>프롬프트 보관함</h1><p>Jin_K 캐릭터 프롬프트 아카이브 · <span id="sync">불러오는 중…</span> <span style="opacity:.6;font-size:12px">· v12.17b</span></p></div>
+<div><h1>프롬프트 보관함</h1><p>Jin_K 캐릭터 프롬프트 아카이브 · <span id="sync">불러오는 중…</span> <span style="opacity:.6;font-size:12px">· v12.18</span></p></div>
 <div class="stats" id="stats"></div>
 </div></header>
 
@@ -142,7 +142,16 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .cc .from{font-size:12px;color:var(--acc)}
 .ch .h input{font-weight:600}
 .ch .mv{min-height:36px;width:36px;padding:0;background:transparent;color:var(--mute)}
-.pt{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.pt{border:1px solid var(--line);border-radius:12px;padding:0;margin-top:10px;background:var(--card)}
+.pt>summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;cursor:pointer;min-height:44px;list-style:none}
+.pt>summary::-webkit-details-marker{display:none}
+.pt>summary::before{content:'▸';color:var(--acc);transition:transform .15s}
+.pt[open]>summary::before{transform:rotate(90deg)}
+.pt>summary b{font-family:"Do Hyeon";font-weight:400;font-size:20px;color:var(--acc)}
+.pt .pbody{padding:0 12px 12px;border-top:1px solid var(--line);padding-top:10px}
+.pt label.sm{font-size:13px;color:var(--mute)}
+.kbtog{display:flex!important;align-items:center;gap:8px;margin:6px 0 8px!important;color:var(--ink)!important;min-height:40px}.kbtog input{width:auto}
+.pbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .pt .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .pt .ph b{font-family:"Do Hyeon";font-weight:400;font-size:20px;color:var(--acc);flex:1}
 .pt .ph button{min-height:34px;font-size:13px;padding:0 10px}
@@ -218,13 +227,13 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 
 <section class="sec"><h2>업로드 플랫폼 · 링크</h2>
 <div class="plats" id="plats"></div>
-<p class="winfo" style="margin:8px 0 0">플랫폼을 누르면 아래에 그 플랫폼용 태그 칸이 생겨요.</p>
+<p class="winfo" style="margin:8px 0 0">플랫폼을 누르면 아래에 그 플랫폼 칸이 생겨요. 펼치면 태그 · 소개글 · 프롬프트 · 키워드북을 플랫폼마다 따로 적을 수 있어요.</p>
 <div id="ptags"></div>
 <div class="fld" style="margin-top:12px"><label for="e_links">링크 (한 줄에 하나)</label><textarea id="e_links" data-k="links" rows="3" placeholder="위프 https://www.whif.io/…"></textarea></div>
 <div class="links" id="linkOut"></div>
 </section>
 
-<section class="sec"><h2>소개</h2><div id="blocksD"></div></section>
+<section class="sec"><h2>기본 소개글 <small style="font-size:14px;color:var(--mute)">원본</small></h2><p class="winfo">플랫폼마다 다르게 쓰려면 위 업로드 플랫폼 칸을 펼쳐서 적어요. 여기는 공통으로 쓰는 원본이에요.</p><div id="blocksD"></div></section>
 <section class="sec media" data-mh="cm"><h2>이미지 · 영상</h2>
 <p class="winfo">이미지 · GIF · 영상을 여러 개 한 번에 올릴 수 있어요. ZIP 파일을 올리면 안에 든 이미지·영상을 꺼내서 하나씩 넣어요. 끌어다 놓아도 돼요. 5개 이상 받을 땐 압축파일(.zip)로 묶어서 받아요.</p>
 <div class="mgrid" id="cmGrid"></div>
@@ -239,8 +248,8 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <div id="wkbList"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="wkbAdd" class="hide">+ 항목 추가</button><button id="wkbCopy">전체 복사</button></div>
 </div></section>
-<section class="sec"><h2>프롬프트</h2><div id="blocksA"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyAll">세계관 공통 + 압축본 함께 복사</button><button data-bundle="wf" style="background:var(--wine);color:#fff">위프 묶음 복사</button><button data-bundle="tg" style="background:var(--wine);color:#fff">팅글 묶음 복사</button></div><div id="bundleMsg" class="winfo" style="margin-top:8px"></div></section>
-<section class="sec"><h2>키워드북 <span class="cnt" id="kbN" style="font-family:inherit;font-size:14px"></span></h2><p class="winfo">캐릭터 키워드북은 15칸이에요. 항목마다 키워드 5개, 본문 300자 기준이에요.</p><div id="kbList"></div>
+<section class="sec"><h2>기본 프롬프트 <small style="font-size:14px;color:var(--mute)">원본</small></h2><div id="blocksA"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyAll">세계관 공통 + 압축본 함께 복사</button><button data-bundle="wf" style="background:var(--wine);color:#fff">위프 묶음 복사</button><button data-bundle="tg" style="background:var(--wine);color:#fff">팅글 묶음 복사</button></div><div id="bundleMsg" class="winfo" style="margin-top:8px"></div></section>
+<section class="sec"><h2>기본 키워드북 <small style="font-size:14px;color:var(--mute)">원본</small> <span class="cnt" id="kbN" style="font-family:inherit;font-size:14px"></span></h2><p class="winfo">캐릭터 키워드북은 15칸이에요. 항목마다 키워드 5개, 본문 300자 기준이에요.</p><div id="kbList"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="kbAdd" class="hide">+ 항목 추가</button><button id="kbCopy">전체 복사</button></div></section>
 <section class="sec"><h2>도입부 · 챕터 <span class="cnt" id="chCount" style="font-family:inherit;font-size:14px"></span></h2>
 <p class="winfo">챕터(도입부)는 10개까지 저장할 수 있어요. 화살표로 순서를 바꿀 수 있어요.</p>
@@ -327,7 +336,7 @@ async function loadState(){
 }
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');if(o.items){meta=Object.assign({pend:{},gone:{},sha:{},mpend:{},mgone:{}},o.meta);return o.items}return o}catch(e){return {}}}
 function cfg(){try{const c=JSON.parse(localStorage.getItem(LC)||'null');return c&&c.tok?c:null}catch(e){return null}}
-function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],cmds:[],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',ui:'',memo:'',updated:Date.now()}}
+function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],pdata:{},cmds:[],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',ui:'',memo:'',updated:Date.now()}}
 
 function wid(n){let h=5381;for(const c of n.trim())h=((h<<5)+h+c.codePointAt(0))>>>0;return 'w'+h.toString(36)}
 function norm(x){return x.type==='cmd'?Object.assign({name:'',rule:'',code:'',memo:'',tags:''},x):x.type==='world'?Object.assign({kb:[{k:'',t:''}],common:'',about:'',memo:'',media:[]},x):Object.assign(blank(),x)}
@@ -374,7 +383,7 @@ function renderList(){
  }
  $('#empty').textContent='아직 보관한 캐릭터가 없어요. ‘+ 새 캐릭터’로 첫 프롬프트를 넣어보세요.';
  const q=$('#q').value.trim().toLowerCase(), fs=$('#fStatus').value, fp=$('#fPlat').value;
- let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,(x.cmds||[]).map(c=>c.name+' '+c.rule).join(' '),x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
+ let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),Object.values(x.pdata||{}).map(d=>[d.about,d.prompt,(d.kb||[]).map(b=>b.k+' '+b.t).join(' ')].join(' ')).join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,(x.cmds||[]).map(c=>c.name+' '+c.rule).join(' '),x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
  list.sort($('#fSort').value==='n'?(a,b)=>(a.name||'').localeCompare(b.name||'','ko'):(a,b)=>(b.updated||0)-(a.updated||0));
  $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}">${coverDiv(x)}<div class="nm2"><h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div></div>
  <div class="chips"><span class="chip st st-${esc(x.status)}">${esc(x.status)}</span>${(x.platforms||[]).map(p=>`<span class="chip pc">${esc(p)}${(x.ptags&&x.ptags[p]&&x.ptags[p].length)?' · 태그 '+x.ptags[p].length:''}</span>`).join('')}</div>
@@ -554,20 +563,62 @@ document.querySelectorAll('.media').forEach(sec=>{
 function aboutCnt(){const v=$('#wv_about').value;$('#wvAboutCnt').textContent=`${len(v).toLocaleString()}자 · 공백제외 ${lenNS(v).toLocaleString()}`}
 /* 플랫폼별 태그 */
 const splitTags=v=>v.split(/[,，#\n]/).map(t=>t.trim()).filter(Boolean);
+/* 업로드 플랫폼별: 태그 + 소개글 + 프롬프트 + (선택) 키워드북 */
+const PLIM={'위프':{prompt:3000,about:0,kb:300}};
+const ptOpen=new Set();
+function pd(p){cur.pdata=cur.pdata||{};if(!cur.pdata[p]){const wf=p==='위프';cur.pdata[p]={about:'',prompt:'',kbOn:wf,kb:[]}}const d=cur.pdata[p];if(d.kbOn)padKB(d.kb=d.kb||[],KBMAX);return d}
+function ptSum(p){const d=(cur.pdata||{})[p];const tg=(cur.ptags||{})[p]||[];if(!d)return `태그 ${tg.length}개 · 아직 비어 있음`;return [`태그 ${tg.length}`,d.about?`소개 ${len(d.about).toLocaleString()}자`:'',d.prompt?`프롬프트 ${len(d.prompt).toLocaleString()}자`:'',d.kbOn?`키워드북 ${(d.kb||[]).filter(b=>b.t).length}/15`:''].filter(Boolean).join(' · ')}
+function pfCnt(p,f){const d=pd(p),el=document.querySelector(`.pt[data-pt="${CSS.escape(p)}"] [data-pfc="${f}"]`);if(!el)return;const lim=(PLIM[p]||{})[f]||0;el.textContent=`${len(d[f]).toLocaleString()}자 · 공백제외 ${lenNS(d[f]).toLocaleString()}`+(lim?` / ${lim.toLocaleString()}`:'');el.classList.toggle('over',!!lim&&len(d[f])>lim)}
+function pkbCnt(p,i){const b=pd(p).kb[i],el=document.querySelector(`.pt[data-pt="${CSS.escape(p)}"] [data-pkc="${i}"]`);if(!el||!b)return;const kw=kwN(b.k);el.textContent=`${len(b.t)}자 / 300 · 키워드 ${kw}/5`;el.classList.toggle('over',len(b.t)>300||kw>5)}
 function renderPTags(){
  if(!cur)return;cur.ptags=cur.ptags||{};
- $('#ptags').innerHTML=(cur.platforms||[]).map(p=>{const tg=cur.ptags[p]||[];return `<div class="pt" data-pt="${esc(p)}"><div class="ph"><b>${esc(p)}</b><span class="cnt">태그 ${tg.length}개</span><button data-ptfill>기본 태그 가져오기</button><button data-ptcopy>#태그 복사</button></div>
- <div class="tg">${tg.map((t,i)=>`<span>#${esc(t)}<button data-ptdel="${i}" aria-label="${esc(t)} 태그 빼기">✕</button></span>`).join('')}</div>
- <input data-ptin placeholder="태그 입력 후 Enter · 쉼표로 여러 개" enterkeyhint="done"></div>`}).join('');
+ $('#ptags').innerHTML=(cur.platforms||[]).map(p=>{const tg=cur.ptags[p]||[];const has=cur.pdata&&cur.pdata[p];const d=has?pd(p):null;const ep=esc(p);
+  return `<details class="pt" data-pt="${ep}"${ptOpen.has(p)?' open':''}><summary><b>${ep}</b><span class="cnt" data-psum>${esc(ptSum(p))}</span></summary>
+  <div class="pbody">
+  <div class="ph"><label class="sm" style="flex:1;margin:0">태그</label><button data-ptfill>기본 태그 가져오기</button><button data-ptcopy>#태그 복사</button></div>
+  <div class="tg">${tg.map((t,i)=>`<span>#${esc(t)}<button data-ptdel="${i}" aria-label="${esc(t)} 태그 빼기">✕</button></span>`).join('')}</div>
+  <input data-ptin placeholder="태그 입력 후 Enter · 쉼표로 여러 개" enterkeyhint="done">
+  ${d?`
+  <div class="fld" style="margin-top:12px"><div class="tb"><label class="sm" style="margin:0">${ep} 소개글</label><span><span class="cnt" data-pfc="about"></span> <button data-pcopy="about">복사</button></span></div><textarea data-pf="about" rows="5">${esc(d.about)}</textarea></div>
+  <div class="fld"><div class="tb"><label class="sm" style="margin:0">${ep} 프롬프트</label><span><span class="cnt" data-pfc="prompt"></span> <button data-pcopy="prompt">복사</button></span></div><textarea data-pf="prompt" rows="10">${esc(d.prompt)}</textarea></div>
+  <label class="kbtog"><input type="checkbox" data-pkbon ${d.kbOn?'checked':''}> 키워드북 사용 (15칸)</label>
+  ${d.kbOn?`<div class="pkb">${d.kb.map((b,i)=>`<div class="kb" data-pki="${i}"><div class="h"><b>${i+1}</b><input data-pkb="k" placeholder="키워드 (쉼표로, 최대 5개)" value="${esc(b.k)}"></div><div class="tb"><span class="cnt" data-pkc="${i}"></span><button data-pkcopy="${i}">복사</button></div><textarea data-pkb="t" rows="3">${esc(b.t)}</textarea></div>`).join('')}</div><button data-pkball>키워드북 전체 복사</button>`:''}
+  <div class="pbar"><button data-pbundle style="background:var(--wine);color:#fff">${ep} 묶음 복사</button><button data-pfillall>기본 원본에서 빈 칸 채우기</button></div><div class="winfo" data-pmsg></div>`
+  :`<div class="pbar" style="margin-top:12px"><button data-pstart style="background:var(--acc);color:#fff">${ep}용 소개글·프롬프트 만들기</button><span class="winfo" style="margin:0">기본 원본 내용으로 미리 채워져요</span></div>`}
+  </div></details>`}).join('');
+ (cur.platforms||[]).forEach(p=>{if(cur.pdata&&cur.pdata[p]){pfCnt(p,'about');pfCnt(p,'prompt');const d=pd(p);if(d.kbOn)d.kb.forEach((_,i)=>pkbCnt(p,i))}});
 }
+function pFill(p,onlyEmpty){const d=pd(p);const pr=p==='위프'?(cur.comp||cur.full):(cur.full||cur.comp);
+ if(!onlyEmpty||!d.about)d.about=d.about||cur.about||'';
+ if(!d.prompt)d.prompt=pr||'';
+ if(d.kbOn&&!d.kb.some(b=>b.t||b.k)&&(cur.kb||[]).some(b=>b.t||b.k))d.kb=JSON.parse(JSON.stringify(cur.kb)).slice(0,KBMAX);
+ padKB(d.kb,KBMAX)}
+function pBundle(p){const d=pd(p),w=findWorld(cur.world),parts=[],warn=[];
+ if(w&&w.common)parts.push(`■ 세계관 공통 (${len(w.common).toLocaleString()}자)\n${w.common}`);
+ if(d.prompt)parts.push(`■ 프롬프트 (${len(d.prompt).toLocaleString()}자)\n${d.prompt}`);else warn.push('프롬프트 없음');
+ const lim=(PLIM[p]||{}).prompt;if(lim&&len(d.prompt)>lim)warn.push(`프롬프트 ${len(d.prompt)}/${lim}자`);
+ if(d.kbOn){const wk=kbText(w&&w.kb,'세계관 키워드북');if(wk)parts.push(wk);const ck=kbText(d.kb,'키워드북');if(ck)parts.push(ck);const f=d.kb.filter(b=>b.t).length;if(f<15)warn.push(`키워드북 ${f}/15`);const o=d.kb.filter(b=>len(b.t)>300||kwN(b.k)>5).length;if(o)warn.push(`키워드북 기준 초과 ${o}칸`)}
+ return {text:parts.join('\n\n────────\n\n'),warn}}
 function addTags(p,v){const tg=cur.ptags[p]=cur.ptags[p]||[];let n=0;for(const t of splitTags(v))if(!tg.includes(t)){tg.push(t);n++}if(n){renderPTags();dirty();const inp=document.querySelector(`.pt[data-pt="${CSS.escape(p)}"] input`);if(inp)inp.focus()}}
 $('#ptags').addEventListener('keydown',e=>{const t=e.target;if(!t.hasAttribute('data-ptin'))return;if(e.key==='Enter'||e.key===','){if(e.isComposing)return;e.preventDefault();addTags(t.closest('.pt').dataset.pt,t.value);t.value=''}});
 $('#ptags').addEventListener('focusout',e=>{const t=e.target;if(t.hasAttribute&&t.hasAttribute('data-ptin')&&t.value.trim()){addTags(t.closest('.pt').dataset.pt,t.value);t.value=''}});
-$('#ptags').addEventListener('input',e=>{e.stopPropagation()},true);
+$('#ptags').addEventListener('input',e=>{e.stopPropagation();const t=e.target,box=t.closest('.pt');if(!box||!cur)return;const p=box.dataset.pt;
+ if(t.dataset.pf){pd(p)[t.dataset.pf]=t.value;pfCnt(p,t.dataset.pf)}
+ else if(t.dataset.pkb){const i=+t.closest('.kb').dataset.pki;pd(p).kb[i][t.dataset.pkb]=t.value;pkbCnt(p,i)}
+ else return;
+ const sm=box.querySelector('[data-psum]');if(sm)sm.textContent=ptSum(p);dirty()},true);
+$('#ptags').addEventListener('change',e=>{const t=e.target;if(!t.hasAttribute('data-pkbon'))return;e.stopPropagation();const p=t.closest('.pt').dataset.pt;const d=pd(p);d.kbOn=t.checked;if(d.kbOn)padKB(d.kb=d.kb||[],KBMAX);renderPTags();dirty()},true);
+$('#ptags').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('pt'))return;if(d.open)ptOpen.add(d.dataset.pt);else ptOpen.delete(d.dataset.pt)},true);
 $('#ptags').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const p=b.closest('.pt').dataset.pt;
  if(b.dataset.ptdel!==undefined){cur.ptags[p].splice(+b.dataset.ptdel,1);renderPTags();dirty()}
  else if(b.hasAttribute('data-ptfill'))addTags(p,cur.tags||'');
  else if(b.hasAttribute('data-ptcopy'))copy((cur.ptags[p]||[]).map(t=>'#'+t.replace(/\s+/g,'')).join(' '),b);
+ else if(b.hasAttribute('data-pstart')){pd(p);pFill(p,false);ptOpen.add(p);renderPTags();dirty()}
+ else if(b.hasAttribute('data-pfillall')){pFill(p,true);renderPTags();dirty()}
+ else if(b.dataset.pcopy)copy(pd(p)[b.dataset.pcopy],b);
+ else if(b.dataset.pkcopy!==undefined)copy(pd(p).kb[+b.dataset.pkcopy].t,b);
+ else if(b.hasAttribute('data-pkball'))copy(kbText(pd(p).kb,'키워드북'),b);
+ else if(b.hasAttribute('data-pbundle')){const r=pBundle(p);copy(r.text,b);const m=b.closest('.pt').querySelector('[data-pmsg]');if(m)m.textContent=`${p} 묶음 ${len(r.text).toLocaleString()}자 복사`+(r.warn.length?` · 확인: ${r.warn.join(', ')}`:' · 문제 없음')}
 },true);
 /* 챕터(도입부) 최대 10개 */
 const CHMAX=10;
@@ -702,6 +753,7 @@ function issues(x){
  kb.forEach((b,i)=>{if(len(b.t)>300)out.push(`키워드북 ${i+1}번 ${len(b.t)}자`);if(kwN(b.k)>5)out.push(`키워드북 ${i+1}번 키워드 ${kwN(b.k)}개`);if(b.t&&!b.k)out.push(`키워드북 ${i+1}번 키워드 없음`)});
  if(!(x.chapters||[]).some(c=>c.x)&&!x.intro)out.push('도입부 없음');
  if(!(x.platforms||[]).length)out.push('플랫폼 미선택');
+ for(const [pn,d] of Object.entries(x.pdata||{})){if(!(x.platforms||[]).includes(pn))continue;const lim=(PLIM[pn]||{}).prompt;if(lim&&len(d.prompt)>lim)out.push(`${pn} 프롬프트 ${len(d.prompt).toLocaleString()}/${lim.toLocaleString()}자`);if(!d.prompt)out.push(`${pn} 프롬프트 없음`);if(d.kbOn){const f=(d.kb||[]).filter(b=>b.t).length;if(f<15)out.push(`${pn} 키워드북 ${f}/15`);(d.kb||[]).forEach((b,i)=>{if(len(b.t)>300)out.push(`${pn} 키워드북 ${i+1}번 ${len(b.t)}자`);if(kwN(b.k)>5)out.push(`${pn} 키워드북 ${i+1}번 키워드 ${kwN(b.k)}개`)})}}
  if(x.status==='업로드됨'&&!(x.links||'').trim())out.push('업로드됨인데 링크 없음');
  return out;
 }
