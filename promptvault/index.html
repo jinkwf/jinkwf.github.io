@@ -19,6 +19,16 @@ input,select,textarea{font-size:16px;background:var(--card);border:1px solid var
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cfbar{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cfbar button,.cfbar select{width:auto}
+.cfh{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px dashed transparent;border-radius:12px;background:var(--soft);margin-top:6px;cursor:pointer;user-select:none}
+.cfh b{flex:1;font-size:16px}.cfh small{color:var(--mute);font-weight:400;margin-left:6px}
+.cfh button{width:auto;padding:4px 10px;font-size:13px;background:transparent;border:1px solid var(--line)}
+.cfh.over,.card.dover{border-color:var(--acc);border-style:dashed;background:rgba(214,51,108,.08)}
+.card[data-mid][draggable=true]{cursor:grab}.card.dragging{opacity:.4}
+.card.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.card .ck{display:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);margin-right:6px;text-align:center;line-height:18px;font-size:14px;color:#fff;vertical-align:middle}
+.cfmove .card .ck{display:inline-block}.cfmove .card.sel .ck{background:var(--acc);border-color:var(--acc)}
 </style></head><body>
 
 <style>
@@ -32,7 +42,7 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 #sync{font-size:13px;color:#f3c3d2}
 </style>
 <header><div class="wrap">
-<div><h1>프롬프트 보관함</h1><p>Jin_K 캐릭터 프롬프트 아카이브 · <span id="sync">불러오는 중…</span> <span style="opacity:.6;font-size:12px">· v12.18z</span></p></div>
+<div><h1>프롬프트 보관함</h1><p>Jin_K 캐릭터 프롬프트 아카이브 · <span id="sync">불러오는 중…</span> <span style="opacity:.6;font-size:12px">· v12.19</span></p></div>
 <div class="stats" id="stats"></div>
 </div></header>
 
@@ -281,6 +291,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <section class="sec"><h2>명령어</h2>
 <div class="row"><div class="fld"><label for="mv_name">명령어 (예: !상태창)</label><input id="mv_name" data-m="name" placeholder="!상태창"></div>
 <div class="fld"><label for="mv_tags">분류 · 태그</label><input id="mv_tags" data-m="tags" placeholder="상태창, 휴대폰, 커뮤니티"></div></div>
+<div class="fld"><label for="mv_folder">폴더</label><input id="mv_folder" data-m="folder" list="cfDl" placeholder="비우면 ‘폴더 없음’ · 새 이름을 쓰면 새 폴더"><datalist id="cfDl"></datalist></div>
 <div class="fld"><div class="tb"><label for="mv_rule" style="margin:0">명령어 규칙 (지시문)</label><span><span class="cnt" id="mvRuleCnt"></span> <button data-mcopy="rule">복사</button></span></div><textarea id="mv_rule" data-m="rule" rows="8" placeholder="유저가 !상태창 입력 시 아래 형식을 그대로 출력하고 …"></textarea></div>
 <div class="fld"><div class="tb"><label for="mv_code" style="margin:0">HTML / JSX 코드</label><span><span class="cnt" id="mvCodeCnt"></span> <button data-mcopy="code">복사</button></span></div><textarea id="mv_code" data-m="code" class="code" spellcheck="false" rows="12"></textarea>
 <div class="pvbar"><button id="mvPv">미리보기</button><select id="mvPvt" aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option><option value="z-intro">젤로 소개글</option><option value="z-widget">젤로 위젯</option><option value="z-cmd">젤로 명령어 화면</option></select><select id="mvPvw" aria-label="미리보기 폭"><option value="390">모바일 폭</option><option value="100%">넓게</option></select></div>
@@ -323,7 +334,7 @@ const STAT=['구상','제작중','완료','업로드됨','보류'];
 const PLAT=['위프','팅글','포스타입','젤로','누아룸','매들랭','INK Chat','로판AI','케이브덕','둠칫','티팟'];
 const BLOCKS={
  blocksA:[['full','프롬프트 본문 (미압축)',0,0],['comp','압축본',3000,0]],
- blocksB:[['ui','상태창 코드 (HTML/JSX)',0,1],['introHtml','소개 페이지 (HTML/JSX)',0,1]],
+ blocksB:[['uiRule','상태창 규칙 (지시문)',0,0],['ui','상태창 코드 (HTML/JSX)',0,1],['introHtml','소개 페이지 (HTML/JSX)',0,1]],
  blocksC:[['memo','메모 · 수정 기록',0,0]],
  blocksD:[['about','소개글',0,0]]};
 const $=s=>document.querySelector(s);
@@ -346,7 +357,7 @@ async function loadState(){
 }
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');if(o.items){meta=Object.assign({pend:{},gone:{},sha:{},mpend:{},mgone:{}},o.meta);return o.items}return o}catch(e){return {}}}
 function cfg(){try{const c=JSON.parse(localStorage.getItem(LC)||'null');return c&&c.tok?c:null}catch(e){return null}}
-function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],pdata:{},cmds:[],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',ui:'',memo:'',updated:Date.now()}}
+function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],pdata:{},cmds:[],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',uiRule:'',ui:'',memo:'',updated:Date.now()}}
 
 function wid(n){let h=5381;for(const c of n.trim())h=((h<<5)+h+c.codePointAt(0))>>>0;return 'w'+h.toString(36)}
 function norm(x){return x.type==='cmd'?Object.assign({name:'',rule:'',code:'',memo:'',tags:''},x):x.type==='world'?Object.assign({kb:[{k:'',t:''}],common:'',about:'',memo:'',media:[]},x):Object.assign(blank(),x)}
@@ -372,7 +383,7 @@ function renderList(){
  $('#stats').innerHTML=`<div><b>${arr.length}</b><span>캐릭터</span></div><div><b>${worlds.length}</b><span>세계관</span></div><div><b>${up}</b><span>업로드됨</span></div>`;
  $('#worldPick').innerHTML='<option value="">저장된 세계관 불러오기…</option>'+worldItems().map(w=>w.name).sort().map(w=>`<option>${esc(w)}</option>`).join('');
  $('#filters').classList.toggle('hide',tab!=='c');$('#newBtn').classList.toggle('hide',tab==='t'||tab==='q');$('#newBtn').textContent=tab==='w'?'+ 새 세계관':tab==='m'?'+ 새 명령어':'+ 새 캐릭터';$('#bulkRow').classList.toggle('hide',tab!=='c');
- $('#ccPick').innerHTML='<option value="">저장된 명령어 불러오기…</option>'+cmdItems().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko')).map(m=>`<option value="${esc(m.id)}">${esc(m.name||'(이름 없음)')}${m.tags?' · '+esc(m.tags):''}</option>`).join('');
+ $('#ccPick').innerHTML='<option value="">저장된 명령어 불러오기…</option>'+cfAll().concat(['']).map(f=>{const ms=cmdItems().filter(m=>(m.folder||'').trim()===f).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko'));return ms.length?`<optgroup label="${esc(f?'📁 '+f:'폴더 없음')}">`+ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name||'(이름 없음)')}${m.tags?' · '+esc(m.tags):''}</option>`).join('')+'</optgroup>':''}).join('');
  $('#tBtn').textContent=`🗑 휴지통${trashItems().length?' ('+trashItems().length+')':''}`;$('#tBtn').setAttribute('aria-pressed',tab==='t');$('#qBtn').setAttribute('aria-pressed',tab==='q');
  $('#sub').classList.toggle('hide',tab!=='t'&&tab!=='q');
  if(tab==='t')return renderTrash();
@@ -380,7 +391,7 @@ function renderList(){
  if(tab==='m'){
   const q=$('#q').value.trim().toLowerCase();
   const ms=cmdItems().filter(m=>!q||[m.name,m.tags,m.rule,m.code,m.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  $('#grid').innerHTML=ms.map(m=>{const n=arr.filter(x=>(x.cmds||[]).some(c=>c.from===m.id)).length;return `<button class="card" data-mid="${esc(m.id)}"><div class="cimg none"></div><div class="nm2"><h3>${esc(m.name||'이름 없음')}</h3><div class="w">${esc(m.tags||'분류 없음')}</div></div><div class="meta">규칙 ${len(m.rule).toLocaleString()}자 · 코드 ${len(m.code).toLocaleString()}자${m.code?' ('+(isJSX(m.code)?'JSX':'HTML')+')':''} · 캐릭터 ${n}명 · ${new Date(m.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
+  $('#grid').innerHTML=cfRender(ms,q,arr);
   $('#empty').textContent='아직 저장한 명령어가 없어요. ‘+ 새 명령어’로 만들거나, 캐릭터 화면에서 만든 명령어를 저장해 보세요.';
   $('#empty').classList.toggle('hide',cmdItems().length>0);return;
  }
@@ -393,7 +404,7 @@ function renderList(){
  }
  $('#empty').textContent='아직 보관한 캐릭터가 없어요. ‘+ 새 캐릭터’로 첫 프롬프트를 넣어보세요.';
  const q=$('#q').value.trim().toLowerCase(), fs=$('#fStatus').value, fp=$('#fPlat').value;
- let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),Object.values(x.pdata||{}).map(d=>[d.about,d.prompt,(d.kb||[]).map(b=>b.k+' '+b.t).join(' ')].join(' ')).join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,(x.cmds||[]).map(c=>c.name+' '+c.rule).join(' '),x.comp,x.common,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
+ let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),Object.values(x.pdata||{}).map(d=>[d.about,d.prompt,(d.kb||[]).map(b=>b.k+' '+b.t).join(' ')].join(' ')).join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,(x.cmds||[]).map(c=>c.name+' '+c.rule).join(' '),x.comp,x.common,x.uiRule,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
  list.sort($('#fSort').value==='n'?(a,b)=>(a.name||'').localeCompare(b.name||'','ko'):(a,b)=>(b.updated||0)-(a.updated||0));
  $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}">${coverDiv(x)}<div class="nm2"><h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div></div>
  <div class="chips"><span class="chip st st-${esc(x.status)}">${esc(x.status)}</span>${(x.platforms||[]).map(p=>`<span class="chip pc">${esc(p)}${(x.ptags&&x.ptags[p]&&x.ptags[p].length)?' · 태그 '+x.ptags[p].length:''}</span>`).join('')}</div>
@@ -401,17 +412,17 @@ function renderList(){
  $('#empty').classList.toggle('hide',arr.length>0);
 }
 ['#q','#fWorld','#fStatus','#fPlat','#fSort'].forEach(s=>$(s).addEventListener('input',renderList));
-$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(c.dataset.wid)openWorld(c.dataset.wid);else if(c.dataset.mid)openCmd(c.dataset.mid);else openEdit(c.dataset.id)});
+$('#grid').addEventListener('click',e=>{if(tab==='m'&&cfClick(e))return;const c=e.target.closest('.card');if(!c)return;if(c.dataset.wid)openWorld(c.dataset.wid);else if(c.dataset.mid)openCmd(c.dataset.mid);else openEdit(c.dataset.id)});
 {let v='rows';try{v=localStorage.getItem('jink-vault-view')||'rows'}catch(e){}
  const setView=v=>{$('#grid').classList.toggle('rows',v==='rows');document.querySelectorAll('.vt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));try{localStorage.setItem('jink-vault-view',v)}catch(e){}};
  setView(v);document.querySelector('.vt').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)})}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
-$('#newBtn').addEventListener('click',()=>{if(tab==='m'){const m={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'cmd',name:'',rule:'',code:'',memo:'',tags:'',updated:Date.now()};items[m.id]=m;openCmd(m.id);$('#mv_name').focus();return}if(tab==='w'){const w={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'world',name:'',common:'',memo:'',kb:[{k:'',t:''}],updated:Date.now()};items[w.id]=w;openWorld(w.id);$('#wv_name').focus();return}const x=blank();items[x.id]=x;openEdit(x.id);save(true)});
+$('#newBtn').addEventListener('click',()=>{if(tab==='m'){const m={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'cmd',name:'',rule:'',code:'',memo:'',tags:'',folder:cfNewIn||'',updated:Date.now()};items[m.id]=m;openCmd(m.id);$('#mv_name').focus();return}if(tab==='w'){const w={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'world',name:'',common:'',memo:'',kb:[{k:'',t:''}],updated:Date.now()};items[w.id]=w;openWorld(w.id);$('#wv_name').focus();return}const x=blank();items[x.id]=x;openEdit(x.id);save(true)});
 
 /* editor */
 function blockHTML([k,t,lim,code]){return `<div class="fld"><div class="tb"><label for="e_${k}" style="margin:0">${t}</label><span><span class="cnt" id="c_${k}"></span> <label class="upsm">파일<input type="file" class="hide" data-file="${k}" accept=".txt,.md,.html,.jsx,.js,.css,text/*"></label> <button data-copy="${k}">복사</button></span></div><textarea id="e_${k}" data-k="${k}" rows="${k==='full'?14:k==='comp'||k==='ui'?10:6}"${code?' class="code" spellcheck="false"':''}></textarea>${code?`<div class="pvbar"><button data-pv="${k}">미리보기</button><select data-pvt="${k}" aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option><option value="z-intro">젤로 소개글</option><option value="z-widget">젤로 위젯</option><option value="z-cmd">젤로 명령어 화면</option></select><select data-pvw="${k}" aria-label="미리보기 폭"><option value="390">모바일 폭</option><option value="100%">넓게</option></select></div><div class="pv hide" id="pv_${k}"><div class="pvinfo" id="pvi_${k}"></div><iframe sandbox="allow-scripts allow-popups" title="미리보기" id="pf_${k}"></iframe></div>`:''}</div>`}
 for(const id in BLOCKS)$('#'+id).innerHTML=BLOCKS[id].map(blockHTML).join('');
-const LIM={common:1000};for(const id in BLOCKS)BLOCKS[id].forEach(b=>LIM[b[0]]=b[2]);
+const LIM={common:0};for(const id in BLOCKS)BLOCKS[id].forEach(b=>LIM[b[0]]=b[2]);
 $('#plats').innerHTML=PLAT.map(p=>`<label><input type="checkbox" value="${p}">${p}</label>`).join('');
 function cnt(k){const v=cur[k],el=$('#c_'+k);if(!el)return;el.textContent=`${len(v).toLocaleString()}자 · 공백제외 ${lenNS(v).toLocaleString()}`+(LIM[k]?` / ${LIM[k].toLocaleString()}`:'');el.classList.toggle('over',!!LIM[k]&&len(v)>LIM[k])}
 function renderLinks(){$('#linkOut').innerHTML=(cur.links||'').split('\n').map(l=>{const m=l.match(/https:\/\/\S+/);return m?`<div><a href="${esc(m[0])}" target="_blank" rel="noopener">${esc(l.trim())}</a></div>`:''}).join('')}
@@ -824,9 +835,71 @@ function drawInto(frame,code,t,w){
 }
 function showPv(frame,box,code,t,w){box.classList.remove('hide');drawInto(frame,code,t,w)}
 /* 명령어 탭 (보관함) */
+
+/* ===== 명령어 폴더: 드래그해서 옮기기 · 여러 개 골라 옮기기 · 폴더 접기 ===== */
+let cfMove=false,cfSel=new Set(),cfNewIn='';const CFK='jink-vault-cfolders',CFC='jink-vault-cfclosed';
+function cfLoad(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
+function cfStore(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function cfAll(){const set=new Set(cfLoad(CFK));cmdItems().forEach(m=>{if((m.folder||'').trim())set.add(m.folder.trim())});return [...set].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ko'))}
+function cfCard(m,arr){const n=arr.filter(x=>(x.cmds||[]).some(c=>c.from===m.id)).length;return `<button class="card${cfSel.has(m.id)?' sel':''}" data-mid="${esc(m.id)}" draggable="true"><div class="cimg none"></div><div class="nm2"><h3><span class="ck">${cfSel.has(m.id)?'✓':''}</span>${esc(m.name||'이름 없음')}</h3><div class="w">${esc(m.tags||'분류 없음')}</div></div><div class="meta">규칙 ${len(m.rule).toLocaleString()}자 · 코드 ${len(m.code).toLocaleString()}자${m.code?' ('+(isJSX(m.code)?'JSX':'HTML')+')':''} · 캐릭터 ${n}명 · ${new Date(m.updated||0).toLocaleDateString('ko-KR')}</div></button>`}
+function cfRender(ms,q,arr){
+ const closed=new Set(cfLoad(CFC)),fs=cfAll();$('#grid').classList.toggle('cfmove',cfMove);
+ let h=`<div class="cfbar"><button data-cf="new">+ 새 폴더</button><button data-cf="move" aria-pressed="${cfMove}">${cfMove?'고르기 끝내기':'☑ 여러 개 골라 옮기기'}</button>`;
+ if(cfMove)h+=`<span>${cfSel.size}개 골랐어요 →</span><select id="cfTo" aria-label="옮길 폴더"><option value="">폴더 없음</option>${fs.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('')}<option value="__new__">+ 새 폴더 만들어 옮기기</option></select><button data-cf="go" style="background:var(--acc);color:#fff"${cfSel.size?'':' disabled'}>옮기기</button>`;
+ else h+=`<span class="winfo" style="margin:0">명령어를 끌어서 폴더 제목에 놓으면 옮겨져요 (휴대폰은 길게 눌러 끌기)</span>`;
+ h+='</div>';
+ for(const f of fs.concat([''])){
+  const list=ms.filter(m=>(m.folder||'').trim()===f);
+  if(!f&&!list.length&&fs.length)continue;
+  if(q&&!list.length)continue;
+  const shut=!q&&closed.has(f||'(none)');
+  h+=`<div class="cfh" data-fold="${esc(f)}" role="button" aria-expanded="${!shut}"><span>${shut?'▸':'▾'}</span><b>${f?'📁 '+esc(f):'폴더 없음'}<small>${list.length}개</small></b>${f?`<button data-cf="ren">이름 바꾸기</button><button data-cf="del">폴더 삭제</button>`:''}</div>`;
+  if(!shut)h+=list.map(m=>cfCard(m,arr)).join('');
+ }
+ return h;
+}
+function cfPush(){lsSave();if(cfg()){clearTimeout(pushT);pushT=setTimeout(pushPending,8000)}}
+function cfMoveTo(ids,f){f=(f||'').trim();let n=0;for(const id of ids){const m=items[id];if(!m||(m.folder||'')===f)continue;m.folder=f;m.updated=Date.now();meta.pend[id]=1;delete meta.gone[id];n++}
+ if(f){const l=cfLoad(CFK);if(!l.includes(f)){l.push(f);cfStore(CFK,l)}}
+ if(n){cfPush();st(`${n}개를 ${f?'‘'+f+'’':'폴더 없음'}(으)로 옮겼어요`)}renderList()}
+function cfAsk(t,v){const r=prompt(t,v||'');return r==null?null:r.trim()}
+function cfClick(e){
+ const b=e.target.closest('[data-cf]'),h=e.target.closest('.cfh');
+ if(b){e.preventDefault();if(b.tagName==='SELECT')return true;const a=b.dataset.cf,f=h?h.dataset.fold:'';
+  if(a==='new'){const n=cfAsk('새 폴더 이름');if(n){const l=cfLoad(CFK);if(!l.includes(n)){l.push(n);cfStore(CFK,l)}cfStore(CFC,cfLoad(CFC).filter(x=>x!==n));renderList()}}
+  else if(a==='move'){cfMove=!cfMove;cfSel.clear();renderList()}
+  else if(a==='go'){let to=$('#cfTo').value;if(to==='__new__'){to=cfAsk('새 폴더 이름');if(!to)return true}const ids=[...cfSel];cfSel.clear();cfMove=false;cfMoveTo(ids,to)}
+  else if(a==='ren'){const n=cfAsk('폴더 새 이름',f);if(n&&n!==f){const ids=cmdItems().filter(m=>(m.folder||'').trim()===f).map(m=>m.id);cfStore(CFK,cfLoad(CFK).filter(x=>x!==f));cfMoveTo(ids,n);const l=cfLoad(CFK);if(!l.includes(n)){l.push(n);cfStore(CFK,l)}renderList()}}
+  else if(a==='del'){const ids=cmdItems().filter(m=>(m.folder||'').trim()===f).map(m=>m.id);if(!confirm(`‘${f}’ 폴더를 지울까요?`+(ids.length?`\n안의 명령어 ${ids.length}개는 지우지 않고 ‘폴더 없음’으로 옮겨요.`:'')))return true;cfStore(CFK,cfLoad(CFK).filter(x=>x!==f));cfMoveTo(ids,'')}
+  return true}
+ if(e.target.closest('.cfbar'))return true;
+ if(h){const k=h.dataset.fold||'(none)',c=new Set(cfLoad(CFC));c.has(k)?c.delete(k):c.add(k);cfStore(CFC,[...c]);cfNewIn=h.dataset.fold||'';renderList();return true}
+ const c=e.target.closest('.card[data-mid]');
+ if(c&&cfMove){const id=c.dataset.mid;cfSel.has(id)?cfSel.delete(id):cfSel.add(id);renderList();return true}
+ return false}
+{const g=$('#grid');let dragId=null;
+ const tgt=e=>e.target.closest('.cfh')||e.target.closest('.card[data-mid]');
+ g.addEventListener('dragstart',e=>{if(tab!=='m')return;const c=e.target.closest('.card[data-mid]');if(!c)return;dragId=c.dataset.mid;
+  const ids=cfSel.has(dragId)?[...cfSel]:[dragId];e.dataTransfer.setData('text/plain',ids.join(','));e.dataTransfer.effectAllowed='move';c.classList.add('dragging')});
+ g.addEventListener('dragend',()=>{dragId=null;g.querySelectorAll('.dragging,.over,.dover').forEach(x=>x.classList.remove('dragging','over','dover'))});
+ g.addEventListener('dragover',e=>{if(tab!=='m'||!dragId)return;const t=tgt(e);if(!t)return;e.preventDefault();e.dataTransfer.dropEffect='move';g.querySelectorAll('.over,.dover').forEach(x=>x!==t&&x.classList.remove('over','dover'));t.classList.add(t.classList.contains('cfh')?'over':'dover')});
+ g.addEventListener('drop',e=>{if(tab!=='m')return;const t=tgt(e);if(!t)return;e.preventDefault();const ids=(e.dataTransfer.getData('text/plain')||dragId||'').split(',').filter(Boolean);
+  const isH=t.classList.contains('cfh'),f=isH?t.dataset.fold:((items[t.dataset.mid]||{}).folder||'');if(isH)cfStore(CFC,cfLoad(CFC).filter(x=>x!==(f||'(none)')));cfSel.clear();cfMoveTo(ids,f)});
+ /* 휴대폰: 카드를 길게 눌러 끌기 */
+ let lp=null,ghost=null,tid=null,sx=0,sy=0,justDropped=0;
+ g.addEventListener('touchstart',e=>{if(tab!=='m'||cfMove)return;const c=e.target.closest('.card[data-mid]');if(!c)return;const t0=e.touches[0];sx=t0.clientX;sy=t0.clientY;
+  lp=setTimeout(()=>{lp=null;tid=c.dataset.mid;c.classList.add('dragging');ghost=document.createElement('div');ghost.textContent='📄 '+((items[tid]||{}).name||'명령어');ghost.style.cssText='position:fixed;z-index:99;pointer-events:none;padding:8px 12px;border-radius:10px;background:var(--acc);color:#fff;font-size:14px;left:'+sx+'px;top:'+sy+'px;transform:translate(-50%,-120%)';document.body.appendChild(ghost);navigator.vibrate&&navigator.vibrate(20)},450)},{passive:true});
+ g.addEventListener('touchmove',e=>{const t0=e.touches[0];if(!tid){if(lp&&(Math.abs(t0.clientX-sx)>8||Math.abs(t0.clientY-sy)>8)){clearTimeout(lp);lp=null}return}e.preventDefault();ghost.style.left=t0.clientX+'px';ghost.style.top=t0.clientY+'px';
+  const el=document.elementFromPoint(t0.clientX,t0.clientY),h=el&&el.closest('.cfh');g.querySelectorAll('.over').forEach(x=>x!==h&&x.classList.remove('over'));if(h)h.classList.add('over');
+  if(t0.clientY<60)scrollBy(0,-12);else if(t0.clientY>innerHeight-60)scrollBy(0,12)},{passive:false});
+ const end=e=>{clearTimeout(lp);lp=null;if(!tid)return;e.preventDefault();const t0=e.changedTouches[0],el=document.elementFromPoint(t0.clientX,t0.clientY),h=el&&el.closest('.cfh');ghost&&ghost.remove();ghost=null;const id=tid;tid=null;justDropped=Date.now();g.querySelectorAll('.dragging,.over').forEach(x=>x.classList.remove('dragging','over'));
+  if(h)cfMoveTo([id],h.dataset.fold)};
+ g.addEventListener('touchend',end);g.addEventListener('touchcancel',end);
+ g.addEventListener('click',e=>{if(tab==='m'&&Date.now()-justDropped<600){e.stopImmediatePropagation();e.preventDefault()}},true);
+ g.addEventListener('contextmenu',e=>{if(tab==='m'&&e.target.closest('.card[data-mid]')&&('ontouchstart' in window))e.preventDefault()})}
 function openCmd(id){
  M=JSON.parse(JSON.stringify(items[id]));
- document.querySelectorAll('#mForm [data-m]').forEach(el=>el.value=M[el.dataset.m]||'');mCnt();renderMvChars();
+ document.querySelectorAll('#mForm [data-m]').forEach(el=>el.value=M[el.dataset.m]||'');$('#cfDl').innerHTML=cfAll().map(f=>`<option value="${esc(f)}">`).join('');mCnt();renderMvChars();
  $('#mvPvBox').classList.add('hide');$('#mvPf').srcdoc='';$('#mDelAsk').classList.add('hide');st('');
  $('#listView').classList.add('hide');$('#cmdView').classList.remove('hide');scrollTo(0,0);
 }
@@ -904,14 +977,13 @@ const kwN=k=>(k||'').split(',').map(s=>s.trim()).filter(Boolean).length;
 function issues(x){
  const out=[];
  if(x.type==='world'){
-  if(len(x.common)>1000)out.push(`공통 ${len(x.common).toLocaleString()}/1,000자`);
   if(!x.common)out.push('공통 프롬프트 비어 있음');
-  (x.kb||[]).forEach((b,i)=>{if(len(b.t)>300)out.push(`세계관 키워드북 ${i+1}번 ${len(b.t)}자`);if(kwN(b.k)>5)out.push(`세계관 키워드북 ${i+1}번 키워드 ${kwN(b.k)}개`);if(b.t&&!b.k)out.push(`세계관 키워드북 ${i+1}번 키워드 없음`)});
+  (x.kb||[]).forEach((b,i)=>{if(kwN(b.k)>5)out.push(`세계관 키워드북 ${i+1}번 키워드 ${kwN(b.k)}개`);if(b.t&&!b.k)out.push(`세계관 키워드북 ${i+1}번 키워드 없음`)});
   return out;
  }
  const w=findWorld(x.world);
  if(!x.world)out.push('세계관 미지정');else if(!w)out.push('세계관 페이지 없음');
- else if(len(w.common)>1000)out.push(`세계관 공통 ${len(w.common).toLocaleString()}/1,000자`);
+
  if(!x.about)out.push('소개글 없음');
  if(!x.full&&!x.comp)out.push('프롬프트 비어 있음');
  if(len(x.comp)>3000)out.push(`압축본 ${len(x.comp).toLocaleString()}/3,000자`);
@@ -929,7 +1001,7 @@ let qOnly=true;
 function renderCheck(){
  const all=[...chars(),...worldItems()].map(x=>({x,is:issues(x)})).filter(r=>!qOnly||r.is.length).sort((a,b)=>b.is.length-a.is.length);
  const bad=[...chars(),...worldItems()].filter(x=>issues(x).length).length;
- $('#sub').innerHTML=`<p class="winfo" style="margin:0 0 6px">위프 기준(세계관 공통 1,000자 · 압축본 3,000자 · 키워드북 15칸·300자·키워드 5개)으로 점검해요. 문제 있는 항목 ${bad}개.</p><label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" id="qOnly" style="width:auto" ${qOnly?'checked':''}> 문제 있는 것만 보기</label>`;
+ $('#sub').innerHTML=`<p class="winfo" style="margin:0 0 6px">위프 기준(압축본 3,000자 · 키워드북 15칸·300자·키워드 5개)으로 점검해요. 문제 있는 항목 ${bad}개.</p><label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" id="qOnly" style="width:auto" ${qOnly?'checked':''}> 문제 있는 것만 보기</label>`;
  $('#qOnly').onchange=e=>{qOnly=e.target.checked;renderCheck()};
  $('#grid').innerHTML=all.map(({x,is})=>`<div class="tr" data-qid="${esc(x.id)}" data-qk="${x.type==='world'?'w':'c'}" style="cursor:pointer"><div class="t1"><b>${esc(x.name||'이름 없음')}</b><small>${kindName(x)}${x.world?' · '+esc(x.world):''}</small><div class="qi">${is.length?is.map(t=>`<span>${esc(t)}</span>`).join(''):'<span class="ok">문제 없음</span>'}</div></div></div>`).join('');
  $('#empty').textContent='문제 있는 항목이 없어요 👍';$('#empty').classList.toggle('hide',all.length>0);
@@ -942,7 +1014,6 @@ function bundle(kind){
  const wc=(w&&w.common)||'';
  if(wc)parts.push(`■ 세계관 공통 (${len(wc).toLocaleString()}자)\n${wc}`);else warn.push('세계관 공통 없음');
  if(kind==='wf'){
-  if(len(wc)>1000)warn.push(`세계관 공통 ${len(wc)}/1,000자`);
   if(cur.comp)parts.push(`■ 압축본 (${len(cur.comp).toLocaleString()}자)\n${cur.comp}`);else warn.push('압축본 없음');
   if(len(cur.comp)>3000)warn.push(`압축본 ${len(cur.comp)}/3,000자`);
   const wk=kbText(w&&w.kb,'세계관 키워드북');if(wk)parts.push(wk);
@@ -1005,14 +1076,14 @@ function loadWorld(){
  $('#wInfo').innerHTML=ex?`<b>「${esc(name)}」 불러옴</b> · 여기서 고치면 이 세계관 캐릭터 ${n+1}명 모두에 함께 적용돼요.`:`새 세계관 「${esc(name)}」 · 입력하면 앞으로 이 세계관을 쓰는 캐릭터에 함께 적용돼요.`;
  $('#w_common').value=W.common;wcnt();renderWKB();$('#wBody').classList.remove('hide');
 }
-function wcnt(){const el=$('#wc_common');el.textContent=`${len(W.common).toLocaleString()}자 · 공백제외 ${lenNS(W.common).toLocaleString()} / 1,000`;el.classList.toggle('over',len(W.common)>1000)}
+function wcnt(){const el=$('#wc_common');el.textContent=`${len(W.common).toLocaleString()}자 · 공백제외 ${lenNS(W.common).toLocaleString()}`;el.classList.remove('over')}
 function renderWKB(){
  padKB(W.kb,WKBMAX);$('#wkbN').textContent=`${W.kb.filter(b=>b.t||b.k).length}/${WKBMAX}`+(W.kb.length>WKBMAX?` · ${W.kb.length-WKBMAX}개 초과`:'');
  $('#wkbList').innerHTML=W.kb.map((b,i)=>`<div class="kb" data-wi="${i}"><div class="h"><b>${i+1}</b><input data-wkb="k" placeholder="키워드 (쉼표로, 최대 5개)" value="${esc(b.k)}"><button class="del" data-wkdel="${i}" aria-label="항목 삭제">✕</button></div>
  <div class="tb"><span class="cnt" data-wkc="${i}"></span><button data-wkcopy="${i}">복사</button></div><textarea data-wkb="t" rows="4">${esc(b.t)}</textarea></div>`).join('');
  W.kb.forEach((_,i)=>wkbCnt(i));
 }
-function wkbCnt(i){{const n=$('#wkbN');if(n&&W)n.textContent=`${W.kb.filter(b=>b.t||b.k).length}/${WKBMAX}`}const b=W.kb[i],el=document.querySelector(`[data-wkc="${i}"]`);if(!el)return;const kw=b.k.split(',').map(s=>s.trim()).filter(Boolean).length;el.textContent=`${len(b.t)}자 · 공백제외 ${lenNS(b.t)} / 300 · 키워드 ${kw}/5`;el.classList.toggle('over',len(b.t)>300||kw>5)}
+function wkbCnt(i){{const n=$('#wkbN');if(n&&W)n.textContent=`${W.kb.filter(b=>b.t||b.k).length}/${WKBMAX}`}const b=W.kb[i],el=document.querySelector(`[data-wkc="${i}"]`);if(!el)return;const kw=b.k.split(',').map(s=>s.trim()).filter(Boolean).length;el.textContent=`${len(b.t)}자 · 공백제외 ${lenNS(b.t)} · 키워드 ${kw}/5`;el.classList.toggle('over',kw>5)}
 function st(t){$('#saveState').textContent=t;$('#wvState').textContent=t;$('#mvState').textContent=t}
 function wDirty(){W.updated=Date.now();st('저장 대기…');clearTimeout(wTimer);wTimer=setTimeout(saveWorld,800)}
 function saveWorld(){
