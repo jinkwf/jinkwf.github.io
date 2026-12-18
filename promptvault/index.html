@@ -32,7 +32,7 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 #sync{font-size:13px;color:#f3c3d2}
 </style>
 <header><div class="wrap">
-<div><h1>프롬프트 보관함</h1><p>Jin_K 캐릭터 프롬프트 아카이브 · <span id="sync">불러오는 중…</span> <span style="opacity:.6;font-size:12px">· v12.18</span></p></div>
+<div><h1>프롬프트 보관함</h1><p>Jin_K 캐릭터 프롬프트 아카이브 · <span id="sync">불러오는 중…</span> <span style="opacity:.6;font-size:12px">· v12.18z</span></p></div>
 <div class="stats" id="stats"></div>
 </div></header>
 
@@ -204,6 +204,16 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .pvbar select{width:auto;min-height:38px;padding:6px 10px;font-size:14px}
 .pv{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--soft)}
 .pvinfo{font-size:13px;color:var(--mute);margin-bottom:6px}
+.zrep{margin:0 auto 8px;max-width:640px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13.5px}
+.zrep .zhead{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.zrep .zhead b{flex:1}
+.zrep select,.zrep input{min-height:34px;font-size:14px;padding:4px 8px;width:auto}
+.zrep .zw{margin:8px 0 0;padding-left:18px;color:#b0123f}.zrep .zw li{margin:2px 0}
+.zrep .zok{margin:6px 0 0;color:#16723c}
+.zrep .zs{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.zrep .zs small{color:var(--mute)}
+.zrep .zs label{display:grid;grid-template-columns:minmax(80px,30%) minmax(0,1fr);gap:6px;align-items:center;margin:0;color:var(--ink)}
+.zrep .zs label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.zrep .zs input{width:100%}
 .pv .pvh{margin:0 auto;max-width:100%;min-height:120px;max-height:560px;overflow:auto;resize:vertical;background:#fff;border-radius:8px}
 .pv iframe{display:block;margin:0 auto;width:390px;max-width:100%;height:560px;border:0;border-radius:8px;background:#fff;resize:vertical}
 .wchar{display:block;width:100%;text-align:left;margin-bottom:6px;background:var(--soft);font-weight:400}
@@ -273,7 +283,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <div class="fld"><label for="mv_tags">분류 · 태그</label><input id="mv_tags" data-m="tags" placeholder="상태창, 휴대폰, 커뮤니티"></div></div>
 <div class="fld"><div class="tb"><label for="mv_rule" style="margin:0">명령어 규칙 (지시문)</label><span><span class="cnt" id="mvRuleCnt"></span> <button data-mcopy="rule">복사</button></span></div><textarea id="mv_rule" data-m="rule" rows="8" placeholder="유저가 !상태창 입력 시 아래 형식을 그대로 출력하고 …"></textarea></div>
 <div class="fld"><div class="tb"><label for="mv_code" style="margin:0">HTML / JSX 코드</label><span><span class="cnt" id="mvCodeCnt"></span> <button data-mcopy="code">복사</button></span></div><textarea id="mv_code" data-m="code" class="code" spellcheck="false" rows="12"></textarea>
-<div class="pvbar"><button id="mvPv">미리보기</button><select id="mvPvt" aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option></select><select id="mvPvw" aria-label="미리보기 폭"><option value="390">모바일 폭</option><option value="100%">넓게</option></select></div>
+<div class="pvbar"><button id="mvPv">미리보기</button><select id="mvPvt" aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option><option value="z-intro">젤로 소개글</option><option value="z-widget">젤로 위젯</option><option value="z-cmd">젤로 명령어 화면</option></select><select id="mvPvw" aria-label="미리보기 폭"><option value="390">모바일 폭</option><option value="100%">넓게</option></select></div>
 <div class="pv hide" id="mvPvBox"><iframe sandbox="allow-scripts allow-popups" title="미리보기" id="mvPf"></iframe></div></div>
 <div class="fld"><label for="mv_memo">메모 (어떤 플랫폼용인지 등)</label><textarea id="mv_memo" data-m="memo" rows="3"></textarea></div>
 </section>
@@ -399,7 +409,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#newBtn').addEventListener('click',()=>{if(tab==='m'){const m={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'cmd',name:'',rule:'',code:'',memo:'',tags:'',updated:Date.now()};items[m.id]=m;openCmd(m.id);$('#mv_name').focus();return}if(tab==='w'){const w={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'world',name:'',common:'',memo:'',kb:[{k:'',t:''}],updated:Date.now()};items[w.id]=w;openWorld(w.id);$('#wv_name').focus();return}const x=blank();items[x.id]=x;openEdit(x.id);save(true)});
 
 /* editor */
-function blockHTML([k,t,lim,code]){return `<div class="fld"><div class="tb"><label for="e_${k}" style="margin:0">${t}</label><span><span class="cnt" id="c_${k}"></span> <label class="upsm">파일<input type="file" class="hide" data-file="${k}" accept=".txt,.md,.html,.jsx,.js,.css,text/*"></label> <button data-copy="${k}">복사</button></span></div><textarea id="e_${k}" data-k="${k}" rows="${k==='full'?14:k==='comp'||k==='ui'?10:6}"${code?' class="code" spellcheck="false"':''}></textarea>${code?`<div class="pvbar"><button data-pv="${k}">미리보기</button><select data-pvt="${k}" aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option></select><select data-pvw="${k}" aria-label="미리보기 폭"><option value="390">모바일 폭</option><option value="100%">넓게</option></select></div><div class="pv hide" id="pv_${k}"><div class="pvinfo" id="pvi_${k}"></div><iframe sandbox="allow-scripts allow-popups" title="미리보기" id="pf_${k}"></iframe></div>`:''}</div>`}
+function blockHTML([k,t,lim,code]){return `<div class="fld"><div class="tb"><label for="e_${k}" style="margin:0">${t}</label><span><span class="cnt" id="c_${k}"></span> <label class="upsm">파일<input type="file" class="hide" data-file="${k}" accept=".txt,.md,.html,.jsx,.js,.css,text/*"></label> <button data-copy="${k}">복사</button></span></div><textarea id="e_${k}" data-k="${k}" rows="${k==='full'?14:k==='comp'||k==='ui'?10:6}"${code?' class="code" spellcheck="false"':''}></textarea>${code?`<div class="pvbar"><button data-pv="${k}">미리보기</button><select data-pvt="${k}" aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option><option value="z-intro">젤로 소개글</option><option value="z-widget">젤로 위젯</option><option value="z-cmd">젤로 명령어 화면</option></select><select data-pvw="${k}" aria-label="미리보기 폭"><option value="390">모바일 폭</option><option value="100%">넓게</option></select></div><div class="pv hide" id="pv_${k}"><div class="pvinfo" id="pvi_${k}"></div><iframe sandbox="allow-scripts allow-popups" title="미리보기" id="pf_${k}"></iframe></div>`:''}</div>`}
 for(const id in BLOCKS)$('#'+id).innerHTML=BLOCKS[id].map(blockHTML).join('');
 const LIM={common:1000};for(const id in BLOCKS)BLOCKS[id].forEach(b=>LIM[b[0]]=b[2]);
 $('#plats').innerHTML=PLAT.map(p=>`<label><input type="checkbox" value="${p}">${p}</label>`).join('');
@@ -647,9 +657,166 @@ $('#chCopyAll').addEventListener('click',e=>copy(cur.chapters.filter(c=>c.x).map
 function codeDoc(code,t){t=t||(isJSX(code)?'jsx':'html');return t==='jsx'?jsxDoc(code):code}
 /* HTML은 iframe 없이 Shadow DOM에 바로 그림 (브라우저·앱마다 iframe srcdoc이 막히는 경우 대비), JSX만 iframe */
 function cleanHTML(code){const d=new DOMParser().parseFromString('<body>'+code+'</body>','text/html');d.querySelectorAll('script,iframe,object,embed').forEach(n=>n.remove());d.querySelectorAll('*').forEach(el=>{[...el.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))el.removeAttribute(a.name)})});return [...d.head.querySelectorAll('style,link[rel=stylesheet]')].map(n=>n.outerHTML).join('')+d.body.innerHTML}
+/* ===== 젤로 기준 미리보기 (소개글 HTML · 위젯 HTML · 명령어 화면 HTML) — zellochat.kr/guide 기준 ===== */
+const ZMODES={'z-intro':'젤로 소개글','z-widget':'젤로 위젯','z-cmd':'젤로 명령어 화면'};
+const Z_OK=new Set('p br b strong i em u s small sub sup span h1 h2 h3 h4 div blockquote hr ul ol li table thead tbody tr th td details summary a img'.split(' '));
+const Z_KILL=new Set('script style iframe svg video audio canvas button input textarea select form object embed noscript template link meta title head'.split(' '));
+const Z_DIV=new Set('section article header footer figure figcaption nav main aside address'.split(' '));
+const Z_PROPS=new Set(('color font-size font-weight font-style line-height letter-spacing text-align text-decoration white-space word-break '+
+ 'background background-color background-size background-position background-repeat padding padding-top padding-right padding-bottom padding-left '+
+ 'margin margin-top margin-right margin-bottom margin-left width height max-width min-width max-height min-height aspect-ratio '+
+ 'border border-top border-right border-bottom border-left border-color border-style border-width border-radius box-shadow opacity '+
+ 'display flex flex-wrap flex-direction flex-grow flex-shrink flex-basis gap row-gap column-gap justify-content align-items align-self grid-template-columns '+
+ 'position top right bottom left z-index transform object-fit object-position overflow overflow-x overflow-y').split(' '));
+const Z_FONTS=[['Gowun Batang',"'Gowun Batang',serif",/gowun ?batang|고운 ?바탕|batang|바탕|명조|myeong|serif|nanum ?myeongjo/i],
+ ['Nanum Pen Script',"'Nanum Pen Script',cursive",/nanum ?pen|나눔손글씨|손글씨|pen script|cursive|hand/i],
+ ['Nanum Gothic Coding',"'Nanum Gothic Coding',monospace",/coding|코딩|monospace|mono|courier|consol/i],
+ ['Song Myung',"'Song Myung',serif",/song ?myung|송명/i],
+ ['Gowun Dodum',"'Gowun Dodum',sans-serif",/gowun ?dodum|고운 ?돋움|돋움|dodum/i]];
+let zFontLoaded=false;
+function zLoadFonts(){if(zFontLoaded)return;zFontLoaded=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Gowun+Batang&family=Nanum+Pen+Script&family=Nanum+Gothic+Coding&family=Gowun+Dodum&family=Song+Myung&display=swap';document.head.appendChild(l)}
+const zNum=(v,min,max,unit)=>v.replace(new RegExp('(-?\\d*\\.?\\d+)'+(unit||'px'),'g'),(m,n)=>{let x=+n;const c=Math.min(max,Math.max(min,x));return (c===x?n:String(c))+(unit||'px')});
+function zTopSplit(v){let d=0,parts=[''];for(const ch of v){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&!d){parts.push('');continue}parts[parts.length-1]+=ch}return parts}
+function zStyle(css,mode,R){
+ const out=[];
+ for(const decl of css.split(';')){
+  const i=decl.indexOf(':');if(i<0)continue;
+  const p=decl.slice(0,i).trim().toLowerCase();let v=decl.slice(i+1).replace(/!important/gi,'').trim();if(!p||!v)continue;
+  if(p==='font-family'){
+   if(mode==='z-cmd'){const f=Z_FONTS.find(f=>f[2].test(v));if(f){out.push('font-family:'+f[1]);if(!new RegExp(f[0],'i').test(v))R.changed.push(`글꼴 "${v.slice(0,30)}" → ${f[0]}`)}else R.dropped.push(`글꼴 ${v.slice(0,30)}`)}
+   else R.dropped.push('글꼴(font-family) — 소개글은 글꼴 변경 불가');continue}
+  if(!Z_PROPS.has(p)){R.dropped.push(p);continue}
+  if(/calc\(|var\(|expression\(/i.test(v)){R.dropped.push(`${p}: calc()·var() 값`);continue}
+  if(/url\(/i.test(v)){R.dropped.push(`${p}: 배경 그림 url()`);continue}
+  if(p==='position'&&!/^(relative|absolute)$/i.test(v)){R.dropped.push(`position:${v}`);continue}
+  if(/^background(-image)?$/.test(p)&&(v.match(/gradient\(/g)||[]).length>3){R.dropped.push('그라데이션 4겹 이상');continue}
+  if(p==='box-shadow'&&zTopSplit(v).length>3){R.dropped.push('그림자 4개 이상');continue}
+  const o=v;
+  if(p==='font-size')v=zNum(v,10,96);
+  else if(p==='line-height'&&/^\d*\.?\d+$/.test(v))v=String(Math.min(3,Math.max(.8,+v)));
+  else if(/^padding/.test(p))v=zNum(v,0,64);
+  else if(/^margin/.test(p))v=zNum(v,-24,64);
+  else if(/height$/.test(p))v=zNum(v,-1e9,1200);
+  else if(/^border/.test(p)&&p!=='border-radius'&&p!=='border-color'&&p!=='border-style')v=zNum(v,0,8);
+  else if(p==='opacity'&&/^\d*\.?\d+$/.test(v))v=String(Math.min(1,Math.max(.2,+v)));
+  else if(/gap$/.test(p))v=zNum(v,0,48);
+  else if(p==='z-index'&&/^-?\d+$/.test(v))v=String(Math.min(10,Math.max(0,+v)));
+  else if(p==='transform'){v=v.replace(/rotate\((-?\d*\.?\d+)deg\)/g,(m,n)=>`rotate(${Math.min(15,Math.max(-15,+n))}deg)`).replace(/scale\((\d*\.?\d+)\)/g,(m,n)=>`scale(${Math.min(1.2,Math.max(.8,+n))})`)}
+  if(v!==o)R.changed.push(`${p}: ${o} → ${v}`);
+  out.push(p+':'+v);
+ }
+ return out.join(';');
+}
+function zSanitize(code,mode){
+ const R={removedTags:{},dropped:[],changed:[],imgs:0,links:0};
+ const d=new DOMParser().parseFromString(code,'text/html');const root=d.body;
+ const walk=el=>{for(const n of [...el.childNodes]){if(n.nodeType===8){n.remove();continue}if(n.nodeType!==1)continue;
+  let t=n.tagName.toLowerCase();
+  if(Z_KILL.has(t)){R.removedTags[t]=(R.removedTags[t]||0)+1;n.remove();continue}
+  let rep=null;
+  if(t==='h5'||t==='h6')rep='h4';else if(Z_DIV.has(t))rep='div';else if(t==='center')rep='div';else if(t==='font')rep='span';else if(t==='a'&&mode==='z-cmd')rep='span';
+  if(rep){const x=d.createElement(rep);for(const a of n.attributes)x.setAttribute(a.name,a.value);if(t==='center')x.setAttribute('style','text-align:center;'+(n.getAttribute('style')||''));while(n.firstChild)x.appendChild(n.firstChild);n.replaceWith(x);if(t==='a')R.links++;walk(x);clean(x,rep);continue}
+  if(!Z_OK.has(t)){R.removedTags[t+' (태그만, 글은 남음)']=(R.removedTags[t+' (태그만, 글은 남음)']||0)+1;walk(n);n.replaceWith(...n.childNodes);continue}
+  walk(n);clean(n,t)}};
+ const clean=(n,t)=>{for(const a of [...n.attributes]){const k=a.name.toLowerCase();let keep=false;
+   if(k==='style'){const s=zStyle(a.value,mode,R);if(s){n.setAttribute('style',s);keep=true}}
+   else if(k==='href'&&t==='a'){keep=/^https?:\/\//i.test(a.value)}
+   else if(k==='src'&&t==='img'){keep=/^https:\/\//i.test(a.value)}
+   else if(k==='alt'&&t==='img'){keep=true;if(a.value.length>200)n.setAttribute('alt',a.value.slice(0,200))}
+   else if(k==='title'&&t!=='img'){keep=true}
+   else if((k==='colspan'||k==='rowspan')&&/^(td|th)$/.test(t)){keep=+a.value<=20}
+   else if(k==='open'&&t==='details'){keep=true}
+   if(!keep)n.removeAttribute(a.name)}
+  if(t==='img'&&!n.getAttribute('src')){n.remove();R.imgs++}
+  if(t==='a'&&n.getAttribute('href')){n.setAttribute('target','_blank');n.setAttribute('rel','noopener noreferrer nofollow')}};
+ for(const n of [...d.head.children]){const t=n.tagName.toLowerCase();if(Z_KILL.has(t)&&t!=='title'&&t!=='meta')R.removedTags[t]=(R.removedTags[t]||0)+1}
+ walk(root);
+ return {html:root.innerHTML,R};
+}
+const zSlotRe=/\{\{\s*([^{}]+?)\s*\}\}/g;
+function zSlots(code){const m=new Map();for(const x of code.matchAll(zSlotRe)){const raw=x[1];if(/^(user|char)$/i.test(raw))continue;const i=raw.indexOf(':');const name=(i<0?raw:raw.slice(0,i)).trim(),desc=i<0?'':raw.slice(i+1).trim();if(!m.has(name))m.set(name,{name,desc,count:0});m.get(name).count++}return [...m.values()]}
+let zSample={},zTheme='dark',zUser='해파리';
+function zRep(frame){let r=frame.previousElementSibling;if(!r||!r.classList.contains('zrep')){r=document.createElement('div');r.className='zrep';frame.before(r)}return r}
+function zReport(rep,mode,code,R,slots,extra){
+ const lim={'z-intro':50000,'z-widget':20000,'z-cmd':10000}[mode],n=len(code);
+ const warn=[],ok=[];
+ if(n>lim)warn.push(`글자 수 ${n.toLocaleString()} / ${lim.toLocaleString()}자 — 넘었어요`);else ok.push(`글자 수 ${n.toLocaleString()} / ${lim.toLocaleString()}자`);
+ (extra||[]).forEach(x=>x[0]==='w'?warn.push(x[1]):ok.push(x[1]));
+ if(R){const t=Object.entries(R.removedTags);if(t.length)warn.push('빠지는 태그: '+t.map(([k,v])=>`${k}×${v}`).join(', '));
+  const dr=[...new Set(R.dropped)];if(dr.length)warn.push('빠지는 꾸밈: '+dr.slice(0,12).join(', ')+(dr.length>12?` 외 ${dr.length-12}개`:''));
+  if(R.changed.length)warn.push('범위에 맞게 바뀌는 값: '+[...new Set(R.changed)].slice(0,8).join(', '));
+  if(R.imgs)warn.push(`https가 아닌 그림 ${R.imgs}개 빠짐`)}
+ const ins=slots.length?`<div class="zs"><b>${mode==='z-widget'?'변수':'바뀔 자리'} ${slots.length}${mode==='z-cmd'?'/60':''}곳</b> <small>예시 값을 넣으면 채운 모습으로 보여요${mode==='z-cmd'?' · 비운 자리만 든 상자는 숨겨져요(예시를 하나라도 넣었을 때)':''}</small>${slots.slice(0,60).map(s=>`<label><span>${esc(s.name)}</span><input data-zs="${esc(s.name)}" value="${esc(zSample[s.name]||'')}" placeholder="${esc(s.desc||'예시 값')}"></label>`).join('')}</div>`:'';
+ rep.innerHTML=`<div class="zhead"><b>${ZMODES[mode]} 기준</b><select data-ztheme aria-label="방 모드"><option value="dark"${zTheme==='dark'?' selected':''}>다크 방</option><option value="light"${zTheme==='light'?' selected':''}>라이트 방</option></select><input data-zuser value="${esc(zUser)}" aria-label="유저 이름 예시" title="{{user}} 자리에 넣을 이름" style="width:90px"></div>`+
+  (warn.length?`<ul class="zw">${warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'')+(ok.length?`<p class="zok">${ok.map(esc).join(' · ')}</p>`:'')+ins;
+}
+function zNames(s,mode){const cn=(cur&&cur.name)||'캐릭터';return s.replace(/\{\{\s*user\s*\}\}/gi,zUser).replace(/\{\{\s*char\s*\}\}/gi,cn)}
+function zDraw(frame,host,code,mode,wd){
+ const rep=zRep(frame);rep.style.display='block';frame._z={code,mode,wd};
+ const dark=zTheme==='dark',bg=dark?'#16161b':'#ffffff',fg=dark?'#ececf1':'#222';
+ if(mode==='z-widget'){
+  const slots=zSlots(code),extra=[];
+  for(const m of code.matchAll(/s\.fields\[['"]([^'"]+)['"]\]/g))if(!slots.some(s=>s.name===m[1]))slots.push({name:m[1],desc:'스크립트에서 읽는 변수',count:1});
+  slots.forEach(s=>{if(s.name.length>16)extra.push(['w',`변수 이름 16자 초과: ${s.name}`]);if(s.desc)extra.push(['w',`{{${s.name}: …}} 처럼 쌍점을 쓰면 글자 그대로 보일 수 있어요`])});
+  if(/<[^>]+\s[\w-]+\s*=\s*["'][^"']*\{\{/.test(code))extra.push(['w','태그 속성 안의 {{ }}(예: style="width:{{호감도}}%")에는 값이 안 들어가요 — 스크립트로 그리기']);
+  const ext=[...code.matchAll(/(?:src|href)\s*=\s*["'](https?:\/\/[^"']+)/gi)].map(m=>m[1]).concat([...code.matchAll(/url\(\s*["']?(https?:\/\/[^)"']+)/gi)].map(m=>m[1])).concat([...code.matchAll(/@import\s+(?:url\()?["']?(https?:\/\/[^)"';\s]+)/gi)].map(m=>m[1]));
+  const bad=ext.filter(u=>!/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//i.test(u));
+  if(bad.length)extra.push(['w',`바깥 주소 ${bad.length}개는 위젯에서 안 불러와요 (그림은 data: 주소로): ${bad.slice(0,3).join(', ')}`]);
+  if(/localStorage|sessionStorage/.test(code))extra.push(['w','localStorage를 쓰면 스크립트가 그 줄에서 멈춰요']);
+  if(/\balert\s*\(|\bconfirm\s*\(/.test(code))extra.push(['w','alert · confirm은 위젯에서 안 돼요']);
+  if(/<(iframe|video|audio)\b/i.test(code))extra.push(['w','iframe · video · audio는 위젯에서 빠져요']);
+  extra.push(['o','높이는 내용만큼, 1,200px 넘으면 위젯 안에서 스크롤 · 바탕은 투명']);
+  zReport(rep,mode,code,null,slots,extra);
+  let body=zNames(code,mode).replace(/(<[^>]*>)|\{\{\s*([^{}]+?)\s*\}\}/g,(m,tag,name)=>tag?tag:esc(zSample[name.split(':')[0].trim()]||'-'));
+  const fields={};slots.forEach(s=>fields[s.name]=zSample[s.name]||'');
+  const csp=`<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;script-src 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;font-src data: https://fonts.gstatic.com https://cdn.jsdelivr.net">`;
+  const boot=`<script>(function(){var subs=[];var S={fields:${JSON.stringify(fields).replace(/</g,'\\u003c')},prev:null,character:${JSON.stringify((cur&&cur.name)||'캐릭터')},user:${JSON.stringify(zUser)}};window.zello={on:function(f){subs.push(f);try{f(S)}catch(e){console.error(e)}}};try{Object.defineProperty(window,'localStorage',{get:function(){throw new Error('localStorage 불가')}})}catch(e){}window.alert=window.confirm=function(){throw new Error('alert·confirm 불가')};function h(){parent.postMessage({zh:Math.min(1200,document.documentElement.scrollHeight)},'*')}addEventListener('load',h);new ResizeObserver(h).observe(document.documentElement)})();<\/script>`;
+  host.style.display='none';frame.style.display='block';frame.style.width=wd;frame.style.height='160px';frame.style.background=bg;
+  frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8">${csp}<style>html,body{margin:0;background:transparent;color:${fg};font:14px/1.5 -apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}body{padding:8px;overflow:auto;max-height:1184px}</style>${boot}</head><body>${body}</body></html>`;
+  return;
+ }
+ const {html,R}=zSanitize(zNames(code,mode),mode);
+ const slots=mode==='z-cmd'?zSlots(code):[];const extra=[];
+ if(mode==='z-intro'){const txt=new DOMParser().parseFromString(html,'text/html').body.textContent.replace(/\s/g,'');extra.push([txt.length<100?'w':'o',`보이는 글 ${txt.length.toLocaleString()}자 (캐릭터 최소 100자 · 유니버스 150자)`]);extra.push(['o','작품 상세에서는 7줄 뒤 "더보기"로 접혀요 · {{user}}는 보는 사람 이름']);if(/\{\{[^}|]+\|[^}]+\}\}/.test(code))extra.push(['o','{{누나|형}} 꼴은 캐릭터 소개에서만 하나를 골라요'])}
+ if(mode==='z-cmd'){zLoadFonts();
+  if(!slots.length)extra.push(['w','{{ }} 자리가 하나도 없어요 — 젤로가 글 칸만 뽑아 다시 그려서 그림·접기·상자 모양이 빠져요']);
+  if(slots.length>60)extra.push(['w',`바뀔 자리 ${slots.length}곳 — 60곳까지예요`]);
+  slots.forEach(s=>{if(s.name.length>20)extra.push(['w',`자리 이름 20자 넘음: ${s.name.slice(0,24)}…`]);if(s.desc.length>200)extra.push(['w',`${s.name} 설명 ${s.desc.length}/200자`])});
+  const num={};slots.forEach(s=>{const m=s.name.match(/^(.*?)(\d+)$/);if(m)num[m[1]]=(num[m[1]]||0)+1});const nb=Object.entries(num).filter(([k,v])=>v>=2).map(([k])=>k);if(nb.length)extra.push(['o',`번호 자리: ${nb.join(', ')} — AI가 더 쓰면 상자가 10개까지 더 붙어요`]);
+  const br=code.replace(zSlotRe,'').match(/\[[^\]\n]{1,20}\]/g);if(br)extra.push(['w',`[대괄호] ${br.length}곳은 바뀌지 않고 글자 그대로 보여요 → {{ }}로: ${[...new Set(br)].slice(0,4).join(' ')}`]);
+  if(R.links)extra.push(['o',`링크 ${R.links}개는 눌리지 않는 글로 바뀌어요`]);
+ }
+ zReport(rep,mode,code,R,slots,extra);
+ let out=html;
+ if(mode==='z-cmd'){
+  const anyFill=slots.some(s=>zSample[s.name]);
+  const d=new DOMParser().parseFromString('<body>'+out+'</body>','text/html');
+  if(anyFill){const blocks=new Set();const tw=d.createTreeWalker(d.body,4);let t;const hits=[];while(t=tw.nextNode())if(zSlotRe.test(t.nodeValue)){zSlotRe.lastIndex=0;hits.push(t)}zSlotRe.lastIndex=0;
+   hits.forEach(t=>{const b=t.parentElement.closest('div,p,li,tr,td,th,h1,h2,h3,h4,blockquote,details,summary')||t.parentElement;blocks.add(b)});
+   const names=el=>[...el.textContent.matchAll(zSlotRe)].map(m=>m[1].split(':')[0].trim());
+   const stat=el=>el.textContent.replace(zSlotRe,'').replace(/\s/g,'');
+   const empty=el=>{const n=names(el);return n.length&&!n.some(x=>zSample[x])};
+   blocks.forEach(b=>{if(!empty(b))return;let box=b;while(box.parentElement&&box.parentElement!==d.body&&empty(box.parentElement)&&!stat(box.parentElement))box=box.parentElement;box.style.display='none'})}
+  const tw2=d.createTreeWalker(d.body,4);let t2;while(t2=tw2.nextNode()){t2.nodeValue=t2.nodeValue.replace(zSlotRe,(m,raw)=>{const n=raw.split(':')[0].trim();return zSample[n]||m})}
+  out=d.body.innerHTML;
+  const hasBg=/^\s*<(div|section|table)[^>]*style="[^"]*background/i.test(out);
+  out=`<div style="background:${hasBg?'transparent':(dark?'#2a2a31':'#f0f0f3')};padding:${hasBg?0:12}px;border-radius:12px">${out}</div>`;
+ }
+ frame.style.display='none';frame.srcdoc='';host.style.display='block';host.style.width=wd;host.style.background=bg;
+ host.shadowRoot.innerHTML=`<style>:host{all:initial;display:block;background:${bg};color:${fg};font:15px/1.6 -apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;border-radius:8px}a{color:${dark?'#9db8ff':'#2a5bd7'}}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid ${dark?'#3a3a44':'#ddd'};padding:4px 6px}</style><div style="padding:12px">${out}</div>`;
+}
+addEventListener('message',e=>{if(!e.data||typeof e.data.zh!=='number')return;document.querySelectorAll('iframe').forEach(f=>{if(f.contentWindow===e.source)f.style.height=Math.max(60,e.data.zh+4)+'px'})});
+function zRedrawAll(){document.querySelectorAll('.zrep').forEach(r=>{const f=r.nextElementSibling;if(f&&f._z&&r.offsetParent){const host=f.nextElementSibling;zDraw(f,host,f._z.code,f._z.mode,f._z.wd)}})}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.zs!==undefined){e.stopPropagation();zSample[t.dataset.zs]=t.value;clearTimeout(zRT);zRT=setTimeout(()=>{const f=t.closest('.zrep').nextElementSibling;const host=f.nextElementSibling;const a=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.zs:null;zDraw(f,host,f._z.code,f._z.mode,f._z.wd);if(a!=null){const i=t.closest('.pv,.pvh,div')&&f.previousElementSibling.querySelector(`[data-zs="${CSS.escape(a)}"]`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}},500)}
+ else if(t.dataset&&t.dataset.zuser!==undefined){e.stopPropagation();zUser=t.value||'해파리';clearTimeout(zRT);zRT=setTimeout(zRedrawAll,600)}},true);
+let zRT=null;
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ztheme!==undefined){e.stopPropagation();zTheme=t.value;zRedrawAll()}},true);
+
 function drawInto(frame,code,t,w){
  t=t||(isJSX(code)?'jsx':'html');const wd=w==='100%'?'100%':'390px';
  let host=frame.nextElementSibling;if(!host||!host.classList.contains('pvh')){host=document.createElement('div');host.className='pvh';frame.after(host);host.attachShadow({mode:'open'})}
+ {const r=frame.previousElementSibling;if(r&&r.classList.contains('zrep')&&!/^z-/.test(t))r.style.display='none';host.style.background=''}
+ if(/^z-/.test(t)&&code.trim()){zDraw(frame,host,code,t,wd);return}
  if(!code.trim()){frame.style.display='none';host.style.display='block';host.style.width=wd;host.shadowRoot.innerHTML='<p style="font:14px sans-serif;color:#888;padding:12px;margin:0">코드를 넣으면 여기에 보여요.</p>';return}
  if(t==='jsx'){host.style.display='none';frame.style.display='block';frame.style.width=wd;frame.srcdoc=jsxDoc(code);return}
  frame.style.display='none';frame.srcdoc='';host.style.display='block';host.style.width=wd;
@@ -679,24 +846,25 @@ $('#mDel').addEventListener('click',()=>$('#mDelAsk').classList.remove('hide'));
 $('#mDelNo').addEventListener('click',()=>$('#mDelAsk').classList.add('hide'));
 $('#mDelYes').addEventListener('click',()=>{const id=M.id;clearTimeout(mTimer);mTimer=null;toTrash(M);M=null;$('#cmdView').classList.add('hide');$('#listView').classList.remove('hide');renderList();if(cfg())pushPending()});
 /* 캐릭터 명령어 */
+function ccMode(v){return v||((cur&&(cur.platforms||[]).includes('젤로'))?'z-cmd':'')}
 function renderCC(){
  const L=cur.cmds;
  $('#ccList').innerHTML=L.length?L.map((c,i)=>{const lib=c.from&&items[c.from];return `<div class="kb cc" data-ci="${i}"><div class="h"><b>${i+1}</b><input data-cc="name" placeholder="!명령어" value="${esc(c.name)}"><button class="mv" data-ccmv="-1" aria-label="위로" ${i?'':'disabled'}>↑</button><button class="mv" data-ccmv="1" aria-label="아래로" ${i<L.length-1?'':'disabled'}>↓</button><button class="del" data-ccdel aria-label="명령어 빼기">✕</button></div>
  ${lib?`<div class="from">명령어 탭의 「${esc(lib.name)}」에서 불러옴${(lib.updated||0)>(c.at||0)?' · 명령어 탭 쪽이 더 최근에 고쳐졌어요':''}</div>`:''}
  <div class="tb"><label class="sm">명령어 규칙 (지시문)</label><span><span class="cnt" data-ccr="${i}"></span> <button data-cccopy="rule">복사</button></span></div><textarea data-cc="rule" rows="5">${esc(c.rule)}</textarea>
  <div class="tb"><label class="sm">HTML / JSX 코드</label><span><span class="cnt" data-ccc="${i}"></span> <button data-cccopy="code">복사</button></span></div><textarea data-cc="code" class="code" spellcheck="false" rows="7">${esc(c.code)}</textarea>
- <div class="pvbar"><button data-ccpv>미리보기</button><select data-ccpvt aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option></select>${lib&&(lib.updated||0)>(c.at||0)?'<button data-ccpull style="background:var(--soft);color:var(--ink)">명령어 탭 내용으로 새로고침</button>':''}<button data-ccsave style="background:var(--soft);color:var(--ink)">${lib?'명령어 탭에 덮어쓰기':'명령어 탭에 저장'}</button></div>
+ <div class="pvbar"><button data-ccpv>미리보기</button><select data-ccpvt aria-label="코드 종류"><option value="">자동 판별</option><option value="html">HTML</option><option value="jsx">JSX</option><option value="z-intro">젤로 소개글</option><option value="z-widget">젤로 위젯</option><option value="z-cmd">젤로 명령어 화면</option></select>${lib&&(lib.updated||0)>(c.at||0)?'<button data-ccpull style="background:var(--soft);color:var(--ink)">명령어 탭 내용으로 새로고침</button>':''}<button data-ccsave style="background:var(--soft);color:var(--ink)">${lib?'명령어 탭에 덮어쓰기':'명령어 탭에 저장'}</button></div>
  <div class="pv hide"><iframe sandbox="allow-scripts allow-popups" title="미리보기"></iframe></div></div>`}).join(''):'<p class="winfo">아직 명령어가 없어요.</p>';
  L.forEach((_,i)=>ccCnt(i));$('#ccCount').textContent=L.length?`${L.length}개`:'';
 }
 function ccCnt(i){const c=cur.cmds[i],a=document.querySelector(`[data-ccr="${i}"]`),b=document.querySelector(`[data-ccc="${i}"]`);if(a)a.textContent=`${len(c.rule).toLocaleString()}자`;if(b)b.textContent=`${len(c.code).toLocaleString()}자${c.code?' · '+(isJSX(c.code)?'JSX':'HTML'):''}`}
 const ccl=$('#ccList');
 ccl.addEventListener('input',e=>{const t=e.target;if(!t.dataset.cc)return;e.stopPropagation();const box=t.closest('.cc'),i=+box.dataset.ci;cur.cmds[i][t.dataset.cc]=t.value;ccCnt(i);dirty();
- if(t.dataset.cc==='code'){const pv=box.querySelector('.pv');if(!pv.classList.contains('hide')){clearTimeout(pvT);pvT=setTimeout(()=>showPv(pv.querySelector('iframe'),pv,cur.cmds[i].code,box.querySelector('[data-ccpvt]').value,'390'),900)}}},true);
-ccl.addEventListener('change',e=>{const t=e.target;if(!t.hasAttribute('data-ccpvt'))return;e.stopPropagation();const box=t.closest('.cc'),pv=box.querySelector('.pv');if(!pv.classList.contains('hide'))showPv(pv.querySelector('iframe'),pv,cur.cmds[+box.dataset.ci].code,t.value,'390')},true);
+ if(t.dataset.cc==='code'){const pv=box.querySelector('.pv');if(!pv.classList.contains('hide')){clearTimeout(pvT);pvT=setTimeout(()=>showPv(pv.querySelector('iframe'),pv,cur.cmds[i].code,ccMode(box.querySelector('[data-ccpvt]').value),'390'),900)}}},true);
+ccl.addEventListener('change',e=>{const t=e.target;if(!t.hasAttribute('data-ccpvt'))return;e.stopPropagation();const box=t.closest('.cc'),pv=box.querySelector('.pv');if(!pv.classList.contains('hide'))showPv(pv.querySelector('iframe'),pv,cur.cmds[+box.dataset.ci].code,ccMode(t.value),'390')},true);
 ccl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const box=b.closest('.cc'),i=+box.dataset.ci,L=cur.cmds,c=L[i];
  if(b.dataset.cccopy)return copy(c[b.dataset.cccopy],b);
- if(b.hasAttribute('data-ccpv')){const pv=box.querySelector('.pv');if(!pv.classList.contains('hide')){pv.classList.add('hide');pv.querySelector('iframe').srcdoc='';return}return showPv(pv.querySelector('iframe'),pv,c.code,box.querySelector('[data-ccpvt]').value,'390')}
+ if(b.hasAttribute('data-ccpv')){const pv=box.querySelector('.pv');if(!pv.classList.contains('hide')){pv.classList.add('hide');pv.querySelector('iframe').srcdoc='';return}return showPv(pv.querySelector('iframe'),pv,c.code,ccMode(box.querySelector('[data-ccpvt]').value),'390')}
  if(b.hasAttribute('data-ccsave')){
   let m=c.from&&items[c.from];
   if(m){m=Object.assign(JSON.parse(JSON.stringify(m)),{name:c.name,rule:c.rule,code:c.code,updated:Date.now()})}
@@ -881,8 +1049,8 @@ function preview(k,open){
  const box=$('#pv_'+k);if(!box||!cur)return;
  if(open===undefined)open=box.classList.contains('hide');
  box.classList.toggle('hide',!open);if(!open){$('#pf_'+k).srcdoc='';return}
- const code=cur[k]||'',t=document.querySelector(`[data-pvt="${k}"]`).value||(isJSX(code)?'jsx':'html');
- $('#pvi_'+k).textContent=code.trim()?(t==='jsx'?'JSX로 그린 화면이에요 (React 18). 플랫폼 변수는 글자 그대로 보여요.':'HTML로 그린 화면이에요. 플랫폼 변수는 글자 그대로 보여요.'):'코드를 넣으면 여기에 보여요.';
+ const code=cur[k]||'',t=document.querySelector(`[data-pvt="${k}"]`).value||((cur.platforms||[]).includes('젤로')?(k==='ui'?'z-widget':'z-intro'):(isJSX(code)?'jsx':'html'));
+ $('#pvi_'+k).textContent=code.trim()?(/^z-/.test(t)?`${ZMODES[t]} 기준으로 그린 화면이에요. 젤로에서 빠지거나 바뀌는 것을 위에 정리했어요.`:t==='jsx'?'JSX로 그린 화면이에요 (React 18). 플랫폼 변수는 글자 그대로 보여요.':'HTML로 그린 화면이에요. 플랫폼 변수는 글자 그대로 보여요.'):'코드를 넣으면 여기에 보여요.';
  drawInto($('#pf_'+k),code,t,document.querySelector(`[data-pvw="${k}"]`).value);
 }
 $('#form').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b){e.stopPropagation();preview(b.dataset.pv)}},true);
