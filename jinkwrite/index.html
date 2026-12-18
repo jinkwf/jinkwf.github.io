@@ -213,6 +213,30 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 .pl a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
 .pl a:hover{color:var(--accent);border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- 공지 ---------- */
+.nbar{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 16px;border:1px solid #f0c9c9;border-radius:10px;background:#fff6f6;color:var(--ink);font:500 14.5px var(--f);cursor:pointer;width:100%;text-align:left}
+.nbar:hover{border-color:var(--new)}
+.nbar .lb{flex:none;padding:1px 8px;border-radius:999px;background:var(--new);color:#fff;font:700 11.5px/1.7 var(--f)}
+.nbar .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.nbar .dt{flex:none;color:var(--muted);font-size:13px}
+.nlist{margin-top:4px}
+.nlist li+li{border-top:1px dashed var(--line)}
+.nlist button{display:block;width:100%;padding:9px 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.nlist b{display:block;font:600 14px/1.45 var(--f)}
+.nlist button:hover b{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.nlist small{color:var(--muted);font-size:12.5px}
+.nlist .pin{display:inline-block;margin-right:5px;padding:0 5px;border-radius:3px;background:var(--new);color:#fff;font:700 10px/1.7 var(--f);vertical-align:1px}
+#ndlg{width:min(640px,calc(100vw - 32px))}
+.npop{position:relative;padding:34px 30px 26px}
+.npop .nd{font-size:13px;color:var(--muted)}
+.npop h2{font:800 23px/1.35 var(--f);margin:6px 0 16px;letter-spacing:-.01em}
+.npop .nb{white-space:pre-line;color:var(--sub);font-size:15px;line-height:1.85}
+.npop .nact{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.npop .nall{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.npop .nall h5{font:600 12.5px var(--f);color:var(--muted);margin-bottom:4px}
+.pnote{display:block;width:100%;padding:12px 14px;border:1px solid #f0c9c9;border-radius:8px;background:#fff6f6;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.pnote b{display:block;font:700 13.5px var(--f);color:var(--new)}
+.pnote span{display:block;margin-top:2px;font-size:13.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* ---------- 사이트별 보기 · 찜 · SAFE/UNSAFE ---------- */
 .sites{padding:4px 0 18px}
 .sites-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
@@ -313,6 +337,7 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 </header>
 
 <div class="wrap">
+  <button class="nbar" id="nbar" type="button" hidden></button>
   <section class="feature" id="feature" aria-label="대표작" hidden></section>
   <section class="page-head">
     <h1>Jin_K 작품 아카이브</h1>
@@ -339,6 +364,7 @@ span.pbtn{color:var(--muted);background:var(--soft)}
         <p>안녕하세요. Jin_K입니다.<br>문의사항과 건의사항, 이식요청 사항은 언제나 대환영입니다!</p>
         <p><span class="lab">주 플랫폼</span><span class="pl"><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a> · <a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a> · <a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a></span></p>
         <p><span class="lab">부 플랫폼</span><span class="pl s">로판AI · Caveduck · Doomchk · 티팟 · 누아룸 · 젤로</span></p>
+        <div id="nwrap" hidden><span class="lab">최근 공지</span><ul class="nlist" id="nlist"></ul></div>
         <p><span class="lab">제작 사이트</span><a href="https://jinkwf.github.io/jinksseeworld/" target="_blank" rel="noopener">NSFW 에셋 랜덤 프롬프트 생성기.v4.0.2</a><span class="adult">19+</span><br>(사용 희망하시는 분들은 연락주세요.)</p>
       </section>
 
@@ -394,11 +420,12 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 <footer>
   <div class="wrap">
     <span>© Jin_K</span>
-    <span><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a><a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a><a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a><a class="js-mail" href="#" target="_blank" rel="noopener">이메일</a><a href="https://open.kakao.com/o/sFqjQmBi" target="_blank" rel="noopener">오픈채팅</a></span>
+    <span><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a><a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a><a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a><a class="js-mail" href="#" target="_blank" rel="noopener">이메일</a><a href="https://open.kakao.com/o/sFqjQmBi" target="_blank" rel="noopener">오픈채팅</a><a href="notice.html">공지 관리</a></span>
   </div>
 </footer>
 
 <dialog id="dlg" aria-label="작품 상세"><div class="pop" id="pop"></div></dialog>
+<dialog id="ndlg" aria-label="공지"><div class="npop" id="npop"></div></dialog>
 
 <script>
 /* ============================================================
@@ -1095,6 +1122,7 @@ function openPop(list,i){
   top.append(cr,tt);
   if(desc)top.append($("p","ds",desc));
   info.append(top);
+  NOTICES.filter(n=>n.char===name).slice(0,1).forEach(n=>{const b=$("button","pnote");b.type="button";b.append($("b",null,"📢 공지 · "+fmt(n.date)),$("span",null,n.title));b.onclick=()=>openNotice(n);info.append(b)});
 
   const vers=VER_LINKS[name];
   if(vers||(o.tags&&o.tags.length)){
@@ -1217,6 +1245,31 @@ document.getElementById("lucky").onclick=()=>{
   box.addEventListener("focusin",()=>clearInterval(timer));box.addEventListener("focusout",play);
   play();
 })();
+
+
+/* ---------- 공지 (jinkwrite/notices.json · 공지 관리 페이지에서 작성) ---------- */
+let NOTICES=[];
+const ndlg=document.getElementById("ndlg"),npop=document.getElementById("npop");
+ndlg.addEventListener("click",e=>{if(e.target===ndlg)ndlg.close()});
+function openNotice(n){
+  const x=$("button","close","✕");x.type="button";x.setAttribute("aria-label","닫기");x.onclick=()=>ndlg.close();
+  const d=$("p","nd",n.date.replace(/-/g,". ")+(n.plat?" · "+n.plat:""));
+  const box=[x,d,$("h2",null,n.title),$("div","nb",n.body)];
+  const ac=$("div","nact");
+  if(n.char){const e=ALL.find(z=>z.it[0]===n.char);if(e){const b=$("button","btn line",n.char+" 보기");b.type="button";b.onclick=()=>{ndlg.close();openPop([e],0)};ac.append(b)}}
+  if(ac.children.length)box.push(ac);
+  const others=NOTICES.filter(z=>z!==n).slice(0,5);
+  if(others.length){const al=$("div","nall");al.append($("h5",null,"다른 공지"));const ul=$("ul","nlist");others.forEach(o=>ul.append(nItem(o)));al.append(ul);box.push(al)}
+  npop.replaceChildren(...box);if(dlg.open)dlg.close();if(!ndlg.open)ndlg.showModal();ndlg.scrollTop=0;
+}
+function nItem(n){const li=$("li"),b=$("button");b.type="button";const t=$("b");if(n.pin)t.append($("span","pin","고정"));t.append(document.createTextNode(n.title));b.append(t,$("small",null,n.date.replace(/-/g,". ")));b.onclick=()=>openNotice(n);li.append(b);return li}
+fetch("notices.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(list=>{
+  NOTICES=(Array.isArray(list)?list:[]).filter(n=>n&&n.title&&n.date).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.date.localeCompare(a.date));
+  if(!NOTICES.length)return;
+  const top=NOTICES.find(n=>n.pin)||(Date.now()-Date.parse(NOTICES[0].date)<14*864e5?NOTICES[0]:null);
+  if(top){const nb=document.getElementById("nbar");nb.append($("span","lb","공지"),$("span","tt",top.title),$("span","dt",fmt(top.date)));nb.onclick=()=>openNotice(top);nb.hidden=false}
+  const ul=document.getElementById("nlist");NOTICES.slice(0,5).forEach(n=>ul.append(nItem(n)));document.getElementById("nwrap").hidden=false;
+}).catch(()=>{});
 
 /* ---------- 이메일: 주소를 화면에 쓰지 않고 Gmail 메일 쓰기 창으로 바로 연결 ---------- */
 (()=>{

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jin_K · 공지 관리</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{--f:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;--ink:#1d2327;--sub:#3c434a;--muted:#646970;--line:#e3e5e8;--soft:#f6f7f9;--accent:#2a4d8f;--new:#d63638}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 15px/1.7 var(--f);color:var(--ink);background:var(--soft);word-break:keep-all}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+header h1{font:800 24px var(--f);letter-spacing:-.02em}
+header a{margin-left:auto;color:var(--accent);font-size:14px;text-decoration:none}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h2{font:700 15px var(--f);margin-bottom:12px}
+.list{display:flex;flex-direction:column;gap:6px}
+.list button{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.list button.on{border-color:var(--accent);background:#eef2fa}
+.list b{display:block;font:600 14px/1.4 var(--f)}
+.list small{color:var(--muted);font-size:12.5px}
+.pin{display:inline-block;margin-right:6px;padding:0 6px;border-radius:3px;background:var(--new);color:#fff;font:700 10.5px/1.7 var(--f);vertical-align:1px}
+label{display:block;font:600 13px var(--f);color:var(--sub);margin:14px 0 6px}
+input[type=text],input[type=date],input[type=password],textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:400 14.5px/1.6 var(--f);color:var(--ink);background:#fff}
+textarea{min-height:280px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btn{padding:9px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 14px var(--f);cursor:pointer}
+.btn.line{background:#fff;color:var(--accent)}
+.btn.del{background:#fff;border-color:var(--new);color:var(--new)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{margin-top:12px;font-size:13.5px;color:var(--muted);white-space:pre-line}
+.msg.err{color:var(--new)}
+.prev{margin-top:16px;padding:16px 18px;border:1px dashed var(--line);border-radius:10px;background:#fffdf7}
+.prev h3{font:700 17px var(--f);margin-bottom:4px}
+.prev small{color:var(--muted)}
+.prev p{margin-top:10px;white-space:pre-line;color:var(--sub)}
+.tok{display:flex;gap:8px;align-items:center}
+.tok input{flex:1}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>📢 공지 관리</h1><a href="./">← 작품 아카이브로</a></header>
+
+  <div class="card" id="setup" style="margin-bottom:20px">
+    <h2>GitHub 연결</h2>
+    <div class="tok"><input type="password" id="tok" placeholder="GitHub 토큰 (jinkwf.github.io 저장소 Contents 쓰기 권한)" autocomplete="off"><button class="btn" id="saveTok" type="button">연결</button><button class="btn line" id="clearTok" type="button">연결 해제</button></div>
+    <p class="hint">토큰은 이 브라우저에만 저장돼요. 공지는 <code>jinkwrite/notices.json</code> 파일에 저장되고, 게시 후 1~2분 뒤 작품 아카이브에 반영돼요.</p>
+    <p class="msg" id="tokMsg"></p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>공지 목록</h2>
+      <div class="list" id="list"></div>
+      <div class="btns"><button class="btn line" id="newBtn" type="button">＋ 새 공지</button></div>
+    </div>
+    <div class="card">
+      <h2 id="edTitle">공지 작성</h2>
+      <label for="title">제목</label>
+      <input type="text" id="title" placeholder="예) 📢 연다비 관련 안내">
+      <div class="row">
+        <div><label for="date">날짜</label><input type="date" id="date"></div>
+        <div><label for="char">관련 작품 (선택)</label><input type="text" id="char" placeholder="카드 이름 그대로, 예) 연다비"></div>
+        <div><label for="plat">관련 플랫폼 (선택)</label><input type="text" id="plat" placeholder="예) WHIF"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="pin"> 상단에 고정 (작품 아카이브 맨 위 알림줄에 표시)</label>
+      <label for="body">내용</label>
+      <textarea id="body" placeholder="줄바꿈은 그대로 표시돼요."></textarea>
+      <div class="btns">
+        <button class="btn" id="pubBtn" type="button">게시하기</button>
+        <button class="btn del" id="delBtn" type="button">삭제</button>
+        <button class="btn line" id="copyBtn" type="button">본문 복사</button>
+      </div>
+      <p class="msg" id="msg"></p>
+      <div class="prev"><small>미리보기</small><h3 id="pvT"></h3><small id="pvD"></small><p id="pvB"></p></div>
+    </div>
+  </div>
+</div>
+<script>
+const OWNER="jinkwf",REPO="jinkwf.github.io",PATH="jinkwrite/notices.json",TK="jink_notice_tok";
+const $=s=>document.querySelector(s);
+let notices=[],sha=null,cur=null;
+const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const tok=()=>{try{return localStorage.getItem(TK)||""}catch(e){return ""}};
+const b64e=s=>{const b=new TextEncoder().encode(s);let r="";for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(r)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+async function api(method,body){
+  const h={Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  if(tok())h.Authorization="Bearer "+tok();
+  if(body)h["Content-Type"]="application/json";
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`+(method==="GET"?"?ref=main&t="+Date.now():""),{method,headers:h,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  if(method==="GET"&&r.status===404)return null;
+  if(!r.ok){const t=await r.text();throw new Error("GitHub "+r.status+" "+t.slice(0,160))}
+  return r.json();
+}
+async function load(){
+  try{
+    const f=await api("GET");
+    if(f){sha=f.sha;notices=JSON.parse(b64d(f.content))}else{sha=null;notices=[]}
+  }catch(e){
+    try{const r=await fetch("notices.json?t="+Date.now(),{cache:"no-store"});notices=r.ok?await r.json():[]}catch(_){notices=[]}
+    $("#tokMsg").textContent="GitHub에서 불러오지 못해 사이트에 올라간 공지를 표시했어요. 게시하려면 토큰을 연결하세요.";
+  }
+  notices.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  renderList();edit(notices[0]||null);
+}
+function renderList(){
+  const l=$("#list");l.replaceChildren();
+  if(!notices.length){l.textContent="아직 공지가 없어요.";return}
+  notices.forEach(n=>{
+    const b=document.createElement("button");b.type="button";if(cur&&cur.id===n.id)b.classList.add("on");
+    const t=document.createElement("b");if(n.pin){const p=document.createElement("span");p.className="pin";p.textContent="고정";t.append(p)}
+    t.append(document.createTextNode(n.title||"(제목 없음)"));
+    const s=document.createElement("small");s.textContent=(n.date||"")+(n.char?" · "+n.char:"");
+    b.append(t,s);b.onclick=()=>edit(n);l.append(b);
+  });
+}
+function edit(n){
+  cur=n;$("#edTitle").textContent=n?"공지 수정":"새 공지 작성";
+  $("#title").value=n?n.title||"":"";$("#date").value=n?n.date||today():today();
+  $("#char").value=n?n.char||"":"";$("#plat").value=n?n.plat||"":"";
+  $("#pin").checked=n?!!n.pin:false;$("#body").value=n?n.body||"":"";
+  $("#delBtn").disabled=!n;$("#msg").textContent="";renderList();preview();
+}
+function preview(){$("#pvT").textContent=$("#title").value;$("#pvD").textContent=$("#date").value+($("#char").value?" · "+$("#char").value:"");$("#pvB").textContent=$("#body").value}
+["#title","#date","#char","#body"].forEach(s=>$(s).addEventListener("input",preview));
+async function save(list,msg){
+  if(!tok()){$("#msg").className="msg err";$("#msg").textContent="먼저 위에서 GitHub 토큰을 연결해 주세요.";return false}
+  $("#pubBtn").disabled=$("#delBtn").disabled=true;$("#msg").className="msg";$("#msg").textContent="저장하는 중…";
+  try{
+    try{const f=await api("GET");sha=f?f.sha:null}catch(e){}
+    const r=await api("PUT",{message:msg,content:b64e(JSON.stringify(list,null,1)),sha:sha||undefined,branch:"main"});
+    sha=r.content.sha;notices=list;$("#msg").textContent="게시했어요. 1~2분 뒤 작품 아카이브에 반영돼요.";return true;
+  }catch(e){$("#msg").className="msg err";$("#msg").textContent="저장 실패: "+e.message;return false}
+  finally{$("#pubBtn").disabled=false;$("#delBtn").disabled=!cur}
+}
+$("#pubBtn").onclick=async()=>{
+  const t=$("#title").value.trim(),bd=$("#body").value.trim();
+  if(!t||!bd){$("#msg").className="msg err";$("#msg").textContent="제목과 내용을 입력해 주세요.";return}
+  const n={id:cur?cur.id:"n"+Date.now().toString(36),date:$("#date").value||today(),title:t,body:bd,pin:$("#pin").checked};
+  const ch=$("#char").value.trim(),pl=$("#plat").value.trim();if(ch)n.char=ch;if(pl)n.plat=pl;
+  const list=notices.filter(x=>x.id!==n.id);list.push(n);list.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  if(await save(list,(cur?"공지 수정: ":"공지 게시: ")+t)){cur=n;renderList()}
+};
+$("#delBtn").onclick=async()=>{
+  if(!cur||!confirm("‘"+cur.title+"’ 공지를 삭제할까요?"))return;
+  const t=cur.title;if(await save(notices.filter(x=>x.id!==cur.id),"공지 삭제: "+t)){edit(notices[0]||null)}
+};
+$("#newBtn").onclick=()=>edit(null);
+$("#copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("#title").value+"\n\n"+$("#body").value);$("#msg").className="msg";$("#msg").textContent="제목과 본문을 복사했어요. 플랫폼 공지에 붙여 넣으세요."}catch(e){}};
+$("#saveTok").onclick=()=>{const v=$("#tok").value.trim();if(!v)return;try{localStorage.setItem(TK,v)}catch(e){}$("#tok").value="";$("#tokMsg").textContent="연결했어요.";load()};
+$("#clearTok").onclick=()=>{try{localStorage.removeItem(TK)}catch(e){}$("#tokMsg").textContent="연결을 해제했어요."};
+if(tok())$("#tokMsg").textContent="연결되어 있어요.";
+load();
+</script>
+</body>
+</html>
