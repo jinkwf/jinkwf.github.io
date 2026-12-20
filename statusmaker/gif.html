@@ -60,6 +60,17 @@ button.on{background:#eef1ff;border-color:var(--ac);color:var(--ac);font-weight:
 .texts .fx input[type=number]{width:46px!important;padding:3px 4px!important}
 .texts select[data-k=weight]{width:auto!important}
 .texts select[data-k=preset]{margin-top:5px;background:#f7f8ff}
+.fxi{border:1px solid var(--line);border-radius:7px;padding:3px 6px;margin:4px 0;background:#fafbff}
+.fxi.open{border-color:var(--ac)}
+.fxh{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.fxh>span:first-child{white-space:nowrap}
+.fxh button{padding:0 6px}
+.fxd{display:flex;flex-wrap:wrap;gap:4px 10px;margin:5px 0 2px;font-size:12px;color:var(--sub)}
+.fxd label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.fxd input[type=number]{width:46px!important;padding:2px 4px!important}
+.fxd input[type=range]{width:70px}
+.fxd select{width:auto!important;padding:2px 4px!important}
+#mineBox{border:1px dashed var(--line);border-radius:8px;padding:8px;margin-bottom:8px}
 .res img{max-width:100%;border-radius:8px;border:1px solid var(--line);background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/12px 12px}
 .bar{height:8px;background:#eef0f3;border-radius:4px;overflow:hidden;margin:6px 0}
 .bar i{display:block;height:100%;background:var(--ac);width:0}
@@ -200,6 +211,13 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
       <div class="row"><label style="min-width:0"><input type="checkbox" id="localPal" checked> 프레임마다 색 계산 (더 선명, 용량 ↑)</label></div>
       <div class="hint">GIF는 한 장에 256색까지만 쓸 수 있어서 그라데이션·피부·하늘이 계단처럼 깨지기 쉬워요. 그럴 땐 디더링을 <b>약하게</b>, 프레임마다 색 계산을 켜 두세요.<br>용량을 줄이려면: 크기 ↓, 프레임 수 ↓, 색 수 ↓, 디더링 없음.</div>
     </div>
+    <div class="card">
+      <h2>🖼 프레임 틀</h2>
+      <div class="row"><label>틀 모양</label><select id="frK" style="flex:1"></select></div>
+      <div class="row"><label>색</label><input type="color" id="frC" value="#ffffff"><input type="color" id="frC2" value="#d4af37" title="두 번째 색 (장식·구멍 등)">
+        <label style="min-width:0">두께</label><input type="range" id="frT" min="1" max="10" value="4" style="flex:1"></div>
+      <div class="hint">틀은 모든 프레임에 똑같이 씌워지고, 글자는 틀 위에 그려져요.</div>
+    </div>
   </div>
 
   <!-- 가운데: 작업판 + 타임라인 -->
@@ -250,7 +268,8 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
   <!-- 오른쪽: 글자 + 결과 -->
   <div class="right">
     <div class="card">
-      <h2>글자 넣기 <button class="sm" id="tAdd">+ 글자 추가</button></h2>
+      <h2>글자 넣기 <span style="display:flex;gap:4px"><button class="sm" id="mineBtn" title="내 폰트 올리기 · 내 프리셋 관리">📁 내 폰트·프리셋</button><button class="sm" id="tAdd">+ 글자 추가</button></span></h2>
+      <div id="mineBox" hidden></div>
       <div class="texts" id="texts"><div class="hint">아직 글자가 없어요. 추가한 뒤 "T 글자 위치" 모드에서 작업판을 눌러 옮길 수 있어요.</div></div>
     </div>
     <div class="card res">
@@ -403,58 +422,140 @@ $('#vExtract').onclick = async () => {
 };
 
 /* ================= 그리기 (한 프레임 → 캔버스) ================= */
-function fontStack(t) { const f = FONT_BY[t.font]; return `"${f ? f.f : 'Pretendard'}",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`; }
-function tWeight(t) { return t.weight || (t.bold ? 800 : 500); }
 /* 움직이는 글자 효과: 글자가 보이는 프레임 구간(from~to) 안에서 몇 번째 프레임인지로 계산 */
 const TEXT_FX = [
-  { k: '', n: '없음' },
-  { k: 'type', n: '⌨ 타이핑', d: '한 글자씩 나타나요' },
-  { k: 'fadein', n: '🌅 페이드 인', d: '서서히 나타나요' },
-  { k: 'fadeio', n: '🌗 페이드 인·아웃', d: '나타났다 사라져요' },
-  { k: 'pop', n: '💥 팡 등장', d: '작게 시작해서 톡 튀어나와요' },
-  { k: 'zoom', n: '🔍 줌 아웃 등장', d: '크게 시작해서 제자리로 줄어들어요' },
-  { k: 'slideL', n: '➡ 왼쪽에서 들어오기' },
-  { k: 'slideU', n: '⬆ 아래에서 올라오기' },
-  { k: 'blink', n: '💡 깜빡임' },
-  { k: 'shake', n: '🫨 흔들림', d: '덜덜 떨려요 (공포·충격)' },
-  { k: 'bounce', n: '🏀 통통', d: '통통 튀어요' },
-  { k: 'float', n: '🎈 둥실', d: '위아래로 천천히 떠다녀요' },
-  { k: 'wave', n: '🌊 물결', d: '글자마다 차례로 출렁여요' },
-  { k: 'jump', n: '🐸 한 글자씩 점프' },
-  { k: 'pulse', n: '💓 두근두근', d: '커졌다 작아져요' },
-  { k: 'glow', n: '✨ 빛 깜빡', d: '그림자·빛이 밝아졌다 어두워져요' },
-  { k: 'rainbow', n: '🌈 무지개', d: '글자색이 무지개로 흘러가요' },
-  { k: 'glitch', n: '📺 글리치', d: '지지직 색이 어긋나요' },
+  { k: 'type', n: '⌨ 타이핑', d: '한 글자씩 나타나요', c: 'in' },
+  { k: 'fadein', n: '🌅 페이드 인', d: '서서히 나타나요', c: 'in' },
+  { k: 'pop', n: '💥 팡 등장', d: '작게 시작해서 톡 튀어나와요', c: 'in' },
+  { k: 'zoom', n: '🔍 줌 아웃 등장', d: '크게 시작해서 제자리로 줄어들어요', c: 'in' },
+  { k: 'slide', n: '➡ 밀려 들어오기', d: '방향을 고를 수 있어요', c: 'in', dirs: 1 },
+  { k: 'fadeout', n: '🌫 페이드 아웃', d: '구간 끝에서 서서히 사라져요', c: 'out' },
+  { k: 'slideout', n: '↗ 밀려 나가기', d: '구간 끝에서 화면 밖으로 나가요', c: 'out', dirs: 1 },
+  { k: 'fadeio', n: '🌗 페이드 인·아웃', d: '나타났다 사라져요', c: 'io' },
+  { k: 'blink', n: '💡 깜빡임', c: 'loop' },
+  { k: 'shake', n: '🫨 흔들림', d: '덜덜 떨려요 (공포·충격)', c: 'loop', axis: 1 },
+  { k: 'bounce', n: '🏀 통통', d: '통통 튀어요', c: 'loop' },
+  { k: 'float', n: '🎈 둥실', d: '위아래로 천천히 떠다녀요', c: 'loop' },
+  { k: 'sway', n: '🍃 좌우 살랑', d: '옆으로 천천히 흔들려요', c: 'loop' },
+  { k: 'wave', n: '🌊 물결', d: '글자마다 차례로 출렁여요', c: 'loop' },
+  { k: 'jump', n: '🐸 한 글자씩 점프', c: 'loop' },
+  { k: 'pulse', n: '💓 두근두근', d: '커졌다 작아져요', c: 'loop' },
+  { k: 'glow', n: '✨ 빛 깜빡', d: '그림자·빛이 밝아졌다 어두워져요', c: 'loop' },
+  { k: 'rainbow', n: '🌈 무지개', d: '글자색이 무지개로 흘러가요', c: 'loop' },
+  { k: 'glitch', n: '📺 글리치', d: '지지직 색이 어긋나요', c: 'loop' },
 ];
+const FX_BY = Object.fromEntries(TEXT_FX.map(x => [x.k, x]));
+const FX_CAT = { in: '등장', out: '퇴장', io: '등장·퇴장', loop: '반복' };
+const EASES = { out: ['부드럽게', x => 1 - Math.pow(1 - x, 3)], lin: ['일정하게', x => x], back: ['살짝 넘쳤다 돌아오기', x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2)], bounce: ['튕기며 멈추기', x => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; }] };
+const DIRS = { L: '왼쪽에서', R: '오른쪽에서', U: '위에서', D: '아래에서' };
+const AXES = { '': '사방', h: '좌우만', v: '위아래만' };
 const rnd = a => { const x = Math.sin(a * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
-const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-function fxState(t, i, total) {
-  const n = Math.max(1, t.to - t.from + 1), k = i + 1 - t.from, pw = (t.fxPow ?? 5) / 5, spd = t.fxSpd ?? 5;
-  const per = Math.max(2, Math.round(30 / spd));          // 한 번 도는 데 걸리는 프레임 수
-  const inN = Math.max(1, Math.round(n * Math.min(.9, Math.max(.15, 1 - spd * .09))));  // 등장에 쓰는 프레임 수
-  const ph = k / per * Math.PI * 2, pin = ease((k + 1) / inN);
-  const o = { alpha: 1, dx: 0, dy: 0, scale: 1, shown: total, glow: 1, charDy: null, charHue: null, glitch: 0 };
-  switch (t.fx) {
-    case 'type': o.shown = Math.ceil(total * Math.min(1, (k + 1) / inN)); break;
-    case 'fadein': o.alpha = Math.min(1, (k + 1) / inN); break;
-    case 'fadeio': { const e = Math.max(1, Math.round(inN / 2)); o.alpha = Math.min(1, (k + 1) / e, (n - k) / e); break; }
-    case 'pop': { const x = Math.min(1, (k + 1) / inN); o.scale = x < 1 ? .2 + .8 * x + Math.sin(x * Math.PI) * .35 * pw : 1; o.alpha = Math.min(1, x * 2); break; }
-    case 'zoom': o.scale = 1 + (1 - pin) * 1.5 * pw; o.alpha = Math.min(1, (k + 1) / inN * 1.5); break;
-    case 'slideL': o.dx = -(1 - pin) * 1.2; o.alpha = Math.min(1, pin * 1.5); break;
-    case 'slideU': o.dy = (1 - pin) * .9 * pw; o.alpha = pin; break;
-    case 'blink': o.alpha = Math.floor(k / Math.max(1, Math.round(per / 2))) % 2 ? .08 : 1; break;
-    case 'shake': o.dx = (rnd(k * 2 + 1) - .5) * .14 * pw; o.dy = (rnd(k * 2 + 2) - .5) * .14 * pw; break;
-    case 'bounce': o.dy = -Math.abs(Math.sin(ph / 2)) * .35 * pw; break;
-    case 'float': o.dy = Math.sin(ph) * .12 * pw; break;
-    case 'wave': o.charDy = c => Math.sin(ph - c * .7) * .18 * pw; break;
-    case 'jump': { const cur = Math.floor(k * spd / 5) % Math.max(1, total + 2); o.charDy = c => c === cur ? -.3 * pw : 0; break; }
-    case 'pulse': o.scale = 1 + Math.sin(ph) * .12 * pw; break;
-    case 'glow': o.glow = 1 + (Math.sin(ph) * .5 + .5) * 2 * pw; break;
-    case 'rainbow': o.charHue = c => (c * 28 + k * 12 * spd / 5) % 360; break;
-    case 'glitch': o.glitch = rnd(k * 3 + 7) < .55 ? (rnd(k * 5 + 3) * .5 + .5) * .22 * pw : 0; if (o.glitch) o.dx = (rnd(k * 7) - .5) * .06 * pw; break;
+const clamp01 = x => Math.min(1, Math.max(0, x));
+function newFx(k) { return { k, a: 1, b: 0, spd: 5, pow: 5, dir: k === 'slideout' ? 'R' : 'L', axis: '', reps: 0, ease: 'out' }; }
+// 예전 저장본(효과 하나: t.fx)도 효과 목록으로 바꿔서 읽어요
+function fxList(t) {
+  if (!t.fxs) {
+    t.fxs = [];
+    if (t.fx) { const k = t.fx.startsWith('slide') ? 'slide' : t.fx, f = newFx(k); f.spd = t.fxSpd ?? 5; f.pow = t.fxPow ?? 5; if (t.fx === 'slideU') f.dir = 'D'; if (FX_BY[k]) t.fxs.push(f); }
+    delete t.fx; delete t.fxSpd; delete t.fxPow;
   }
+  return t.fxs;
+}
+// 효과 하나를 계산해서 o에 겹쳐 넣어요 (투명도·크기는 곱하고, 위치는 더해요)
+function applyFx(o, e, t, i, total) {
+  const def = FX_BY[e.k]; if (!def) return;
+  const n = Math.max(1, t.to - t.from + 1), k = i + 1 - t.from;
+  const s0 = Math.min(n - 1, Math.max(0, (e.a || 1) - 1)), s1 = Math.max(s0, Math.min(n - 1, e.b ? e.b - 1 : n - 1)), len = s1 - s0 + 1, kk = k - s0;
+  const pw = (e.pow ?? 5) / 5, spd = e.spd ?? 5, ez = (EASES[e.ease] || EASES.out)[1];
+  const inN = Math.max(1, Math.round(len * Math.min(.9, Math.max(.15, 1 - spd * .09))));
+  const xin = ez(clamp01((kk + 1) / inN)), xout = ez(clamp01((kk - (len - inN) + 1) / inN));
+  const dv = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }[e.dir] || [-1, 0];
+  if (def.c === 'loop' && (kk < 0 || kk >= len)) return;
+  const per = e.reps > 0 ? len / e.reps : Math.max(2, Math.round(30 / spd)), ph = kk / per * Math.PI * 2;
+  switch (e.k) {
+    case 'type': o.shown = Math.min(o.shown, Math.ceil(total * clamp01((kk + 1) / inN))); break;
+    case 'fadein': o.alpha *= xin; break;
+    case 'fadeout': o.alpha *= 1 - xout; break;
+    case 'fadeio': { const h = Math.max(1, Math.round(inN / 2)); o.alpha *= clamp01(Math.min((kk + 1) / h, (len - kk) / h)); break; }
+    case 'pop': { const x = clamp01((kk + 1) / inN); o.scale *= x < 1 ? .2 + .8 * ez(x) + Math.sin(x * Math.PI) * .35 * pw : 1; o.alpha *= clamp01(x * 2); break; }
+    case 'zoom': o.scale *= 1 + (1 - xin) * 1.5 * pw; o.alpha *= clamp01((kk + 1) / inN * 1.5); break;
+    case 'slide': o.dx += dv[0] * (1 - xin) * 1.2 * pw; o.dy += dv[1] * (1 - xin) * .9 * pw; o.alpha *= clamp01(xin * 1.5); break;
+    case 'slideout': o.dx += dv[0] * xout * 1.2 * pw; o.dy += dv[1] * xout * .9 * pw; o.alpha *= 1 - clamp01(xout * 1.2 - .2); break;
+    case 'blink': o.alpha *= Math.floor(kk / Math.max(1, Math.round(per / 2))) % 2 ? .08 : 1; break;
+    case 'shake': if (e.axis !== 'v') o.dx += (rnd(k * 2 + 1) - .5) * .14 * pw; if (e.axis !== 'h') o.dy += (rnd(k * 2 + 2) - .5) * .14 * pw; break;
+    case 'bounce': o.dy += -Math.abs(Math.sin(ph / 2)) * .35 * pw; break;
+    case 'float': o.dy += Math.sin(ph) * .12 * pw; break;
+    case 'sway': o.dx += Math.sin(ph) * .12 * pw; break;
+    case 'wave': { const f0 = o.charDy; o.charDy = c => (f0 ? f0(c) : 0) + Math.sin(ph - c * .7) * .18 * pw; break; }
+    case 'jump': { const cur = Math.floor(kk * spd / 5) % Math.max(1, total + 2), f0 = o.charDy; o.charDy = c => (f0 ? f0(c) : 0) + (c === cur ? -.3 * pw : 0); break; }
+    case 'pulse': o.scale *= 1 + Math.sin(ph) * .12 * pw; break;
+    case 'glow': o.glow = Math.max(o.glow, 1 + (Math.sin(ph) * .5 + .5) * 2 * pw); break;
+    case 'rainbow': o.charHue = c => (c * 28 + kk * 12 * spd / 5) % 360; break;
+    case 'glitch': { const g = rnd(k * 3 + 7) < .55 ? (rnd(k * 5 + 3) * .5 + .5) * .22 * pw : 0; o.glitch = Math.max(o.glitch, g); if (g) o.dx += (rnd(k * 7) - .5) * .06 * pw; break; }
+  }
+}
+function fxState(t, i, total) {
+  const o = { alpha: 1, dx: 0, dy: 0, scale: 1, shown: total, glow: 1, charDy: null, charHue: null, glitch: 0 };
+  for (const e of fxList(t)) applyFx(o, e, t, i, total);
   return o;
 }
+/* 이미지 프레임 틀 (자른 영역 x,y,w,h 위에, 프레임 번호 i로 반짝임) */
+const IMG_FRAMES = [
+  ['', '없음'], ['line', '▭ 단색 테두리'], ['double', '▣ 이중선'], ['round', '▢ 둥근 모서리'], ['polaroid', '📷 폴라로이드'],
+  ['film', '🎞 필름'], ['letterbox', '🎬 영화 위아래 띠'], ['comic', '💬 만화 컷'], ['ornate', '👑 고풍 코너 장식'], ['lace', '🎀 레이스 물결'],
+  ['dots', '⚪ 구슬 테두리'], ['hearts', '♥ 하트 테두리'], ['stars', '★ 별 테두리'], ['sparkle', '✨ 반짝이 코너'], ['vignette', '🌑 가장자리 어둡게'],
+];
+const frame = { k: '', c: '#ffffff', c2: '#d4af37', t: 4 };
+try { Object.assign(frame, JSON.parse(localStorage.getItem('jink-gif-frame') || '{}')); } catch (e) {}
+function rrect(g, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function star4(g, x, y, r) { const q = r * .18; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x + q, y - q, x + r, y); g.quadraticCurveTo(x + q, y + q, x, y + r); g.quadraticCurveTo(x - q, y + q, x - r, y); g.quadraticCurveTo(x - q, y - q, x, y - r); g.fill(); }
+function symAlong(g, x, y, w, h, step, fn) {
+  const nx = Math.max(2, Math.round(w / step)), ny = Math.max(2, Math.round(h / step)), sx = w / nx, sy = h / ny; let k = 0;
+  for (let a = 0; a <= nx; a++) { fn(x + a * sx, y, k++); fn(x + a * sx, y + h, k++); }
+  for (let b = 1; b < ny; b++) { fn(x, y + b * sy, k++); fn(x + w, y + b * sy, k++); }
+}
+function drawImgFrame(g, x, y, w, h, i) {
+  const k = frame.k; if (!k) return;
+  const m = Math.min(w, h), th = m * frame.t * .008, c = frame.c, c2 = frame.c2;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  const outer = () => { g.beginPath(); g.rect(x, y, w, h); };
+  switch (k) {
+    case 'line': g.fillStyle = c; outer(); g.rect(x + th, y + h - th, w - th * 2, -(h - th * 2)); g.fill('evenodd'); break;
+    case 'double': g.fillStyle = c; outer(); g.rect(x + th, y + h - th, w - th * 2, -(h - th * 2)); g.fill('evenodd');
+      g.strokeStyle = c2; g.lineWidth = Math.max(1, th * .35); g.strokeRect(x + th * 1.7, y + th * 1.7, w - th * 3.4, h - th * 3.4); break;
+    case 'round': g.fillStyle = c; outer(); rrect(g, x + th * .5, y + th * .5, w - th, h - th, m * .08 + th * 2); g.fill('evenodd'); break;
+    case 'polaroid': { const s = th * 1.6, b = th * 5; g.fillStyle = c; outer(); g.rect(x + s, y + h - b, w - s * 2, -(h - s - b)); g.fill('evenodd');
+      g.strokeStyle = '#0002'; g.lineWidth = Math.max(1, th * .15); g.strokeRect(x + s, y + s, w - s * 2, h - s - b); break; }
+    case 'film': { const bh = th * 3; g.fillStyle = '#111'; g.fillRect(x, y, w, bh); g.fillRect(x, y + h - bh, w, bh); g.fillStyle = c;
+      const hw = bh * .55, hh = bh * .45, step = hw * 1.9; for (let a = x + step * .4; a < x + w; a += step) { g.beginPath(); rrect(g, a, y + (bh - hh) / 2, hw, hh, hh * .25); rrect(g, a, y + h - bh + (bh - hh) / 2, hw, hh, hh * .25); g.fill(); } break; }
+    case 'letterbox': { const bh = h * (.05 + frame.t * .012); g.fillStyle = c === '#ffffff' ? '#000' : c; g.fillRect(x, y, w, bh); g.fillRect(x, y + h - bh, w, bh); break; }
+    case 'comic': g.fillStyle = '#fff'; outer(); g.rect(x + th * 1.4, y + h - th * 1.4, w - th * 2.8, -(h - th * 2.8)); g.fill('evenodd');
+      g.strokeStyle = c === '#ffffff' ? '#111' : c; g.lineWidth = th * .8; g.strokeRect(x + th * 1.8, y + th * 1.8, w - th * 3.6, h - th * 3.6); break;
+    case 'ornate': { const p = th * 1.2, L = m * .16; g.strokeStyle = c2; g.lineWidth = Math.max(1, th * .3); g.strokeRect(x + p, y + p, w - p * 2, h - p * 2);
+      g.lineWidth = Math.max(1, th * .18); g.strokeRect(x + p * 1.8, y + p * 1.8, w - p * 3.6, h - p * 3.6); g.fillStyle = c2; g.lineWidth = Math.max(1.5, th * .45);
+      for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {
+        g.save(); g.translate(cx + sx * p * 1.8, cy + sy * p * 1.8); g.scale(sx, sy);
+        g.beginPath(); g.moveTo(0, L); g.quadraticCurveTo(0, 0, L, 0); g.moveTo(L * .2, L * .75); g.quadraticCurveTo(L * .2, L * .2, L * .75, L * .2); g.stroke();
+        g.beginPath(); g.moveTo(L * .32, L * .1); g.lineTo(L * .42, L * .32); g.lineTo(L * .32, L * .54); g.lineTo(L * .22, L * .32); g.closePath(); g.fill();
+        g.beginPath(); g.arc(L, 0, th * .45, 0, 7); g.arc(0, L, th * .45, 0, 7); g.fill(); g.restore();
+      } break; }
+    case 'lace': { const r = th * 1.3, bd = r * .9; g.fillStyle = c; g.beginPath(); g.rect(x, y, w, h); g.rect(x + bd, y + h - bd, w - bd * 2, -(h - bd * 2)); g.fill('evenodd');
+      symAlong(g, x + bd, y + bd, w - bd * 2, h - bd * 2, r * 1.9, (px, py) => { g.beginPath(); g.arc(px, py, r * .95, 0, 7); g.fill(); });
+      g.fillStyle = c2; symAlong(g, x + bd * .5, y + bd * .5, w - bd, h - bd, r * 1.9, (px, py) => { g.beginPath(); g.arc(px, py, r * .2, 0, 7); g.fill(); }); break; }
+    case 'dots': g.fillStyle = c; symAlong(g, x + th * 1.2, y + th * 1.2, w - th * 2.4, h - th * 2.4, th * 2.6, (px, py, n) => { g.fillStyle = n % 2 ? c2 : c; g.beginPath(); g.arc(px, py, th * .9, 0, 7); g.fill(); }); break;
+    case 'hearts': case 'stars': { const ch = k === 'hearts' ? '♥' : '★', fs = th * 2.4; g.font = `${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      symAlong(g, x + fs * .6, y + fs * .6, w - fs * 1.2, h - fs * 1.2, fs * 1.25, (px, py, n) => { g.fillStyle = n % 2 ? c2 : c; g.fillText(ch, px, py); }); break; }
+    case 'sparkle': { g.textAlign = 'center'; g.textBaseline = 'middle';
+      const pts = [[.07, .1, 1], [.16, .05, .55], [.05, .22, .45], [.93, .1, .8], [.85, .06, .5], [.95, .25, .4], [.07, .9, .8], [.15, .95, .45], [.93, .9, 1], [.84, .94, .5], [.95, .78, .4]];
+      pts.forEach(([px, py, sz], n) => { const tw = .45 + .55 * Math.abs(Math.sin(i * .9 + n * 1.7)), fs = th * 5 * sz * (.75 + .25 * tw); g.globalAlpha = tw; g.fillStyle = n % 2 ? c2 : c; g.shadowColor = c; g.shadowBlur = fs * .4; star4(g, x + px * w, y + py * h, fs * .5); });
+      g.globalAlpha = 1; g.shadowBlur = 0; break; }
+    case 'vignette': { const gr = g.createRadialGradient(x + w / 2, y + h / 2, m * (.55 - frame.t * .03), x + w / 2, y + h / 2, Math.hypot(w, h) / 2); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, c === '#ffffff' ? 'rgba(0,0,0,.85)' : c); g.fillStyle = gr; g.fillRect(x, y, w, h); break; }
+  }
+  g.restore();
+}
+const TEXT_ORN = [['', '없음'], ['sparkle', '✦ 반짝 ✦'], ['star', '★ 별 ★'], ['heart', '♥ 하트 ♥'], ['flower', '❀ 꽃 ❀'], ['music', '♪ 음표 ♪'], ['scatter', '✨ 주변 반짝이'],
+  ['b1', '「 낫표 」'], ['b2', '『 겹낫표 』'], ['b3', '【 굵은 괄호 】'], ['b4', '〈 꺾쇠 〉'], ['b5', '《 겹꺾쇠 》'], ['dash', '— 가로줄 —'], ['wing', '⟡ 날개 장식 ⟡']];
+const ORN_PAIR = { sparkle: ['✦', '✦'], star: ['★', '★'], heart: ['♥', '♥'], flower: ['❀', '❀'], music: ['♪', '♫'], b1: ['「', '」'], b2: ['『', '』'], b3: ['【', '】'], b4: ['〈', '〉'], b5: ['《', '》'], wing: ['⊱', '⊰'] };
 function fontStack(t) { const f = FONT_BY[t.font]; return `"${f ? f.f : 'Pretendard'}",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`; }
 function tWeight(t) { return t.weight || (t.bold ? 800 : 500); }
 function drawTexts(g, i, ox, oy, sx, sy, cw, ch) {
@@ -479,14 +580,57 @@ function drawTexts(g, i, ox, oy, sx, sy, cw, ch) {
     const setSh = on => { g.shadowColor = on ? t.shColor : 'transparent'; g.shadowBlur = on ? Math.max(t.shBlur || 0, f.glow > 1 ? 6 : 0) * f.glow * sx : 0; g.shadowOffsetX = 0; g.shadowOffsetY = on ? (t.shY || 0) * sx : 0; };
     const glyphs = []; let ci = 0;
     lines.forEach((l, li) => { let x = -l.w / 2; l.cs.forEach((c, j) => { if (ci < f.shown) glyphs.push({ c, x, y: top + li * lh + (f.charDy ? f.charDy(ci) * fs : 0), ci }); x += l.ws[j] + sp; ci++; }); });
+    const layers = [];
+    if (t.stroke2W > 0) layers.push([t.stroke2, (Math.max(0, t.strokeW || 0) + t.stroke2W) * sx * 2]);
+    if (t.strokeW > 0) layers.push([t.stroke, t.strokeW * sx * 2]);
     const paint = (fillOverride, dx) => glyphs.forEach(q => {
       const fl = fillOverride || (f.charHue ? `hsl(${f.charHue(q.ci)},95%,62%)` : fill);
-      if (sh && !fillOverride) { setSh(true); if (t.strokeW > 0) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(q.c, q.x + dx, q.y); } else { g.fillStyle = fl; g.fillText(q.c, q.x + dx, q.y); } setSh(false); }
-      else if (t.strokeW > 0 && !fillOverride) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(q.c, q.x + dx, q.y); }
+      if (!fillOverride) {
+        if (sh) { setSh(true); if (layers.length) { g.strokeStyle = layers[0][0]; g.lineWidth = layers[0][1]; g.strokeText(q.c, q.x + dx, q.y); } else { g.fillStyle = fl; g.fillText(q.c, q.x + dx, q.y); } setSh(false); }
+        for (const [c, w] of layers) { g.strokeStyle = c; g.lineWidth = w; g.strokeText(q.c, q.x + dx, q.y); }
+      }
       g.fillStyle = fl; g.fillText(q.c, q.x + dx, q.y);
     });
-    if (f.glitch) { const d = f.glitch * fs; g.globalAlpha = f.alpha * .85; paint('#ff2a6d', -d); paint('#05d9e8', d); g.globalAlpha = f.alpha; }
+    // 꾸미기: 배경 상자 · 형광펜 (글자 뒤)
+    const bw = Math.max(...lines.map(l => l.w)), bh = lines.length * lh, bx = -bw / 2, by = top - lh / 2;
+    if (t.box) {
+      const pd = (t.boxPad ?? 10) * sx, x0 = bx - pd * 1.4, y0 = by - pd, w0 = bw + pd * 2.8, h0 = bh + pd * 2, a0 = g.globalAlpha;
+      g.globalAlpha = a0 * (t.boxAlpha ?? 60) / 100; g.fillStyle = t.boxColor || '#000';
+      g.beginPath();
+      if (t.box === 'rect') g.rect(x0, y0, w0, h0);
+      else if (t.box === 'round') rrect(g, x0, y0, w0, h0, Math.min(h0 / 2, fs * .35));
+      else if (t.box === 'pill') rrect(g, x0, y0, w0, h0, h0 / 2);
+      else if (t.box === 'speech') { rrect(g, x0, y0, w0, h0, Math.min(h0 / 2, fs * .5)); g.moveTo(x0 + w0 * .22, y0 + h0 - 1); g.lineTo(x0 + w0 * .16, y0 + h0 + fs * .55); g.lineTo(x0 + w0 * .36, y0 + h0 - 1); }
+      else if (t.box === 'ribbon') { const n = h0 * .35; g.moveTo(x0 - n, y0); g.lineTo(x0 + w0 + n, y0); g.lineTo(x0 + w0, y0 + h0 / 2); g.lineTo(x0 + w0 + n, y0 + h0); g.lineTo(x0 - n, y0 + h0); g.lineTo(x0, y0 + h0 / 2); g.closePath(); }
+      else if (t.box === 'slant') { const n = h0 * .3; g.moveTo(x0 + n, y0); g.lineTo(x0 + w0 + n, y0); g.lineTo(x0 + w0 - n, y0 + h0); g.lineTo(x0 - n, y0 + h0); g.closePath(); }
+      g.fill(); g.globalAlpha = a0;
+      if (t.box === 'speech' || t.box === 'round' || t.box === 'pill') { if (t.boxLine) { g.strokeStyle = t.boxLine; g.lineWidth = Math.max(1, fs * .06); g.stroke(); } }
+    }
+    if (t.line === 'hl') { const a0 = g.globalAlpha; g.globalAlpha = a0 * .6; g.fillStyle = t.lineColor || '#ffe14d'; lines.forEach((l, li) => g.fillRect(-l.w / 2 - fs * .08, top + li * lh + fs * .02, l.w + fs * .16, fs * .42)); g.globalAlpha = a0; }
     paint(null, 0);
+    // 꾸미기: 밑줄·취소선 · 양옆 장식 (글자 앞)
+    if (t.line === 'under' || t.line === 'strike' || t.line === 'wavy') {
+      g.strokeStyle = t.lineColor || '#ffe14d'; g.lineWidth = Math.max(1, fs * .07); g.lineCap = 'round';
+      lines.forEach((l, li) => { const y = top + li * lh + (t.line === 'strike' ? fs * .02 : fs * .58), x0 = -l.w / 2, x1 = l.w / 2; g.beginPath();
+        if (t.line === 'wavy') { const st = fs * .25; g.moveTo(x0, y); for (let x = x0; x < x1; x += st) g.quadraticCurveTo(x + st / 2, y + ((x - x0) / st % 2 < 1 ? -1 : 1) * fs * .09, x + st, y); } else { g.moveTo(x0, y); g.lineTo(x1, y); }
+        g.stroke(); });
+    }
+    if (t.orn) {
+      g.fillStyle = t.ornColor || '#ffe680'; g.textAlign = 'center'; g.shadowColor = 'transparent';
+      const tw = n => .55 + .45 * Math.abs(Math.sin(i * .9 + n * 1.9)), a0 = g.globalAlpha, my = top + (lines.length - 1) * lh / 2;
+      if (t.orn === 'scatter') {
+        [[-.55, -.5, 1], [.58, -.45, .7], [.5, .55, .9], [-.6, .45, .6], [0, -.75, .5]].forEach(([px, py, sz], n) => { const k = tw(n), z = fs * .6 * sz * (.7 + .3 * k); g.globalAlpha = a0 * k; g.shadowColor = t.ornColor; g.shadowBlur = z * .5; star4(g, px * (bw + fs), my + py * (bh + fs * .6), z * .5); });
+        g.shadowBlur = 0; g.globalAlpha = a0;
+      } else if (t.orn === 'dash') {
+        g.strokeStyle = t.ornColor; g.lineWidth = Math.max(1, fs * .06); g.beginPath(); g.moveTo(-bw / 2 - fs * 1.5, my); g.lineTo(-bw / 2 - fs * .35, my); g.moveTo(bw / 2 + fs * .35, my); g.lineTo(bw / 2 + fs * 1.5, my); g.stroke();
+      } else {
+        const pr = ORN_PAIR[t.orn] || ['✦', '✦'], br = /^b/.test(t.orn), z = fs * (br ? 1 : .7), gap = br ? fs * .55 : fs * .65, twk = /sparkle|star/.test(t.orn);
+        g.font = br ? `${tWeight(t)} ${z}px ${fontStack(t)}` : `${z}px sans-serif`;
+        [[-1, pr[0]], [1, pr[1]]].forEach(([d, c], n) => { if (twk) g.globalAlpha = a0 * tw(n); const x = d * (bw / 2 + gap);
+          if (t.strokeW > 0 && br) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(c, x, my); } g.fillText(c, x, my); });
+        g.globalAlpha = a0;
+      }
+    }
     g.restore();
   }
 }
@@ -524,6 +668,7 @@ function renderFrame(i, W, H) {
   scaleTo(g, f.src, r, W, H, pixel);
   if (f.paint) scaleTo(g, f.paint, r, W, H, pixel);
   sharpenCanvas(g, W, H, (+$('#sharpen').value || 0) / 100);
+  drawImgFrame(g, 0, 0, W, H, i);
   drawTexts(g, i, 0, 0, W / r.w, H / r.h, W, H);   // 글자는 최종 크기에서 바로 그려서 늘 선명
   return c;
 }
@@ -552,6 +697,7 @@ function drawStage() {
     cg.globalAlpha = .35; const p = frames[cur - 1]; cg.drawImage(p.src, 0, 0); if (p.paint) cg.drawImage(p.paint, 0, 0); cg.globalAlpha = 1;
   }
   if (f.paint) cg.drawImage(f.paint, 0, 0);
+  drawImgFrame(cg, crop.x, crop.y, crop.w, crop.h, cur);
   drawTexts(cg, cur, crop.x, crop.y, 1, 1, crop.w, crop.h);
   // 자른 영역 밖 어둡게
   const r = crop;
@@ -806,7 +952,7 @@ FONTS.forEach(x => { if (x.fam) x.f = x.fam; });
 const FONT_BY = Object.fromEntries(FONTS.map(x => [x.k, x]));
 const fontLinks = {};
 function loadFont(k) {
-  const f = FONT_BY[k]; if (!f || fontLinks[k]) return;
+  const f = FONT_BY[k]; if (!f || fontLinks[k] || f.user) return;
   const l = document.createElement('link'); l.rel = 'stylesheet';
   l.href = f.css || `https://fonts.googleapis.com/css2?family=${f.f.replace(/ /g, '+')}${f.w.length > 1 ? ':wght@' + f.w.join(';') : ''}&display=swap`;
   document.head.appendChild(l);
@@ -819,6 +965,48 @@ async function fontsReady() {
     try { await document.fonts.load(`${t.italic ? 'italic ' : ''}${tWeight(t)} 40px "${FONT_BY[t.font]?.f}"`, t.text); } catch (e) {}
   });
   await Promise.all(jobs);
+}
+/* 내 폰트: 파일을 올리면 이 브라우저(IndexedDB)에만 저장돼요 */
+const udb = () => new Promise((res, rej) => { const r = indexedDB.open('jink-gif', 1); r.onupgradeneeded = () => r.result.createObjectStore('fonts', { keyPath: 'name' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function udbDo(mode, fn) { const db = await udb(); return new Promise((res, rej) => { const tx = db.transaction('fonts', mode), st = tx.objectStore('fonts'), r = fn(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); }
+async function registerUserFont(name, buf) {
+  const k = 'u:' + name, fam = 'JinkUser ' + name.replace(/["\\]/g, '');
+  const ff = new FontFace(fam, buf); await ff.load(); document.fonts.add(ff);
+  if (!FONT_BY[k]) { const f = { k, f: fam, n: name, g: '📁 내 폰트', w: [400, 700], user: true }; FONTS.push(f); FONT_BY[k] = f; }
+  fontLinks[k] = Promise.resolve();
+}
+async function addUserFonts(files) {
+  let ok = 0;
+  for (const file of files) {
+    const name = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').slice(0, 40);
+    try { const buf = await file.arrayBuffer(); await registerUserFont(name, buf.slice(0)); await udbDo('readwrite', st => st.put({ name, data: buf, size: file.size })); ok++; }
+    catch (e) { console.error(e); toast(`${file.name}: 폰트 파일을 읽지 못했어요.`); }
+  }
+  if (ok) { toast(`내 폰트 ${ok}개를 추가했어요. 폰트 목록 맨 아래 "📁 내 폰트"에 있어요.`); renderTexts(); renderMine(); drawStage(); }
+}
+async function delUserFont(name) {
+  await udbDo('readwrite', st => st.delete(name));
+  const k = 'u:' + name, ix = FONTS.findIndex(f => f.k === k); if (ix >= 0) FONTS.splice(ix, 1); delete FONT_BY[k];
+  texts.forEach(t => { if (t.font === k) t.font = 'pretendard'; });
+  renderTexts(); renderMine(); drawStage();
+}
+(async () => { try { const all = await udbDo('readonly', st => st.getAll()); for (const f of all || []) { try { await registerUserFont(f.name, f.data.slice(0)); } catch (e) {} } if (all && all.length) { renderTexts(); renderMine(); drawStage(); } } catch (e) {} })();
+
+/* 내 프리셋: 폰트·색·테두리·그림자·효과 묶음을 이름 붙여 저장 (localStorage) */
+const STYLE_KEYS = ['font', 'weight', 'spacing', 'italic', 'color', 'grad', 'color2', 'stroke', 'strokeW', 'shColor', 'shBlur', 'shY', 'stroke2', 'stroke2W', 'box', 'boxColor', 'boxAlpha', 'boxPad', 'boxLine', 'line', 'lineColor', 'orn', 'ornColor', 'fxs'];
+let myPresets = []; try { myPresets = JSON.parse(localStorage.getItem('jink-gif-mypresets') || '[]'); } catch (e) {}
+function saveMine() { try { localStorage.setItem('jink-gif-mypresets', JSON.stringify(myPresets)); } catch (e) { toast('브라우저 저장 공간이 부족해요.'); } }
+function styleOf(t) { fxList(t); return JSON.parse(JSON.stringify(Object.fromEntries(STYLE_KEYS.filter(k => t[k] != null).map(k => [k, t[k]])))); }
+function renderMine() {
+  const box = $('#mineBox'); if (!box || box.hidden) return;
+  const uf = FONTS.filter(f => f.user);
+  box.innerHTML = `<b style="font-size:13px">📁 내 폰트</b> <span class="hint">이 브라우저에만 저장돼요</span>
+    <div class="row"><label class="drop" style="flex:1;padding:8px;margin:0">.ttf · .otf · .woff 파일 올리기<input type="file" id="ufFile" accept=".ttf,.otf,.woff,.woff2" multiple hidden></label></div>
+    ${uf.length ? uf.map(f => `<div class="row" style="margin:2px 0"><span style="flex:1;font-family:'${f.f}';font-size:15px">${f.n.replace(/</g, '&lt;')} 가나다 ABC</span><button class="sm" data-act="ufdel" data-n="${encodeURIComponent(f.n)}">삭제</button></div>`).join('') : '<div class="hint">아직 없어요. 눈누 등에서 받은 폰트 파일을 올려 보세요. (상업 이용 가능 여부는 각 폰트 라이선스를 확인하세요)</div>'}
+    <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
+    <b style="font-size:13px">⭐ 내 프리셋</b> <span class="hint">글자 칸의 프리셋 목록에서 "지금 스타일 저장"으로 만들어요</span>
+    ${myPresets.length ? myPresets.map((p, k) => `<div class="row" style="margin:2px 0"><span style="flex:1">${p.n.replace(/</g, '&lt;')} <span class="hint">${FONT_BY[p.p.font]?.n || p.p.font || ''}${p.p.fxs && p.p.fxs.length ? ' · 효과 ' + p.p.fxs.length + '개' : ''}</span></span><button class="sm" data-act="mpren" data-p="${k}">이름</button><button class="sm" data-act="mpdel" data-p="${k}">삭제</button></div>`).join('') : '<div class="hint">아직 없어요.</div>'}
+    <div class="row"><button class="sm" data-act="mpexp" ${myPresets.length ? '' : 'disabled'}>JSON 내보내기</button><label class="sm" style="min-width:0;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer;color:var(--text)">JSON 가져오기<input type="file" id="mpFile" accept=".json,application/json" hidden></label></div>`;
 }
 let fontRedrawT = 0;
 function refreshFonts() { clearTimeout(fontRedrawT); fontRedrawT = setTimeout(() => fontsReady().then(() => drawStage()), 50); }
@@ -840,7 +1028,7 @@ const TEXT_PRESETS = [
   { n: '📺 예능 자막', d: '두꺼운 고딕 + 노랑 + 굵은 테두리', p: { font: 'blackhan', weight: 400, spacing: 0, italic: false, color: '#ffe14d', grad: false, color2: '#ffe14d', stroke: '#000000', strokeW: 6, shColor: '#000000', shBlur: 0, shY: 4 } },
   { n: '✍ 감성', d: '펜 손글씨 + 은은한 그림자', p: { font: 'pen', weight: 400, spacing: 1, italic: false, color: '#ffffff', grad: false, color2: '#ffffff', stroke: '#000000', strokeW: 0, shColor: '#000000', shBlur: 8, shY: 1 } },
 ];
-const TEXT_DEF = { font: 'pretendard', weight: 800, spacing: 0, italic: false, grad: false, color2: '#ffd36b', shColor: '#000000', shBlur: 0, shY: 0, fx: '', fxSpd: 5, fxPow: 5 };
+const TEXT_DEF = { font: 'pretendard', weight: 800, spacing: 0, italic: false, grad: false, color2: '#ffd36b', shColor: '#000000', shBlur: 0, shY: 0, stroke2: '#ffffff', stroke2W: 0, box: '', boxColor: '#000000', boxAlpha: 60, boxPad: 10, boxLine: '', line: '', lineColor: '#ffe14d', orn: '', ornColor: '#ffe680' };
 function fontOptions(cur) {
   const groups = [...new Set(FONTS.map(f => f.g))];
   return groups.map(g => `<optgroup label="${g}">${FONTS.filter(f => f.g === g).map(f => `<option value="${f.k}" ${f.k === cur ? 'selected' : ''}>${f.n}</option>`).join('')}</optgroup>`).join('');
@@ -850,13 +1038,46 @@ function weightOptions(t) {
   const list = ws.includes(w) ? ws : [...ws, w].sort((a, b) => a - b);
   return list.map(x => `<option value="${x}" ${x === w ? 'selected' : ''}>${x}${ws.includes(x) ? '' : ' (흉내)'}</option>`).join('');
 }
+const openFx = new Set(), openDeco = new Set();
+const BOXES = [['', '없음'], ['rect', '네모'], ['round', '둥근 네모'], ['pill', '알약'], ['speech', '말풍선'], ['ribbon', '리본'], ['slant', '기울어진 띠']];
+const LINES = [['', '없음'], ['under', '밑줄'], ['wavy', '물결 밑줄'], ['hl', '형광펜'], ['strike', '취소선']];
+const opts = (list, cur) => list.map(([k, n]) => `<option value="${k}" ${k === (cur || '') ? 'selected' : ''}>${n}</option>`).join('');
+function decoBlock(t, i) {
+  const on = [t.stroke2W > 0 && '바깥 테두리', t.box && BOXES.find(b => b[0] === t.box)?.[1], t.line && LINES.find(b => b[0] === t.line)?.[1], t.orn && '장식'].filter(Boolean), open = openDeco.has(i);
+  return `<div class="fxi ${open ? 'open' : ''}"><div class="fxh"><span>🎀 꾸미기</span><span class="hint">${on.length ? on.join(' · ') : '배경·밑줄·장식·이중 테두리'}</span><span class="spacer"></span><button class="sm" data-act="decoopen">${open ? '접기' : '펼치기'}</button></div>
+    ${open ? `<div class="fxd">
+      <label title="테두리 바깥에 한 겹 더">바깥 테두리 <input type="color" data-k="stroke2" value="${t.stroke2}"><input type="number" data-k="stroke2W" value="${t.stroke2W}" min="0" max="20" step="0.5"></label>
+      <label>배경 <select data-k="box">${opts(BOXES, t.box)}</select></label>
+      ${t.box ? `<label><input type="color" data-k="boxColor" value="${t.boxColor}" title="배경색"> 진하기 <input type="range" data-k="boxAlpha" min="5" max="100" value="${t.boxAlpha}"></label><label>여백 <input type="number" data-k="boxPad" value="${t.boxPad}" min="0" max="60"></label>` : ''}
+      <label>줄 <select data-k="line">${opts(LINES, t.line)}</select></label>${t.line ? `<input type="color" data-k="lineColor" value="${t.lineColor}" title="줄 색">` : ''}
+      <label>장식 <select data-k="orn">${opts(TEXT_ORN, t.orn)}</select></label>${t.orn ? `<input type="color" data-k="ornColor" value="${t.ornColor}" title="장식 색">` : ''}
+    </div>` : ''}</div>`;
+}
+function fxBlock(t, i) {
+  const n = Math.max(1, t.to - t.from + 1), list = fxList(t);
+  const add = `<select data-k="addfx" style="flex:1;min-width:120px" title="여러 개를 겹쳐 쓸 수 있어요. ▶ 재생으로 미리 보세요"><option value="">＋ 효과 추가${list.length ? ' (겹치기)' : ''}…</option>${Object.entries(FX_CAT).map(([c, cn]) => `<optgroup label="${cn}">${TEXT_FX.filter(x => x.c === c).map(x => `<option value="${x.k}" title="${x.d || ''}">${x.n}${x.d ? ' · ' + x.d : ''}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  const items = list.map((e, j) => {
+    const d = FX_BY[e.k] || { n: e.k, c: 'loop' }, open = openFx.has(i + ':' + j), rng = `${e.a || 1}~${e.b || n}`;
+    const det = !open ? '' : `<div class="fxd">
+      <label title="이 글자가 보이는 구간 안에서 몇 번째 프레임부터 몇 번째까지 (끝 0 = 끝까지)">구간 <input type="number" data-fk="a" value="${e.a || 1}" min="1" max="${n}">~<input type="number" data-fk="b" value="${e.b || 0}" min="0" max="${n}"></label>
+      <label title="빠를수록 짧게 끝나거나 빨리 돌아요">속도 <input type="range" data-fk="spd" min="1" max="10" value="${e.spd ?? 5}"></label>
+      <label title="움직임 크기">세기 <input type="range" data-fk="pow" min="1" max="10" value="${e.pow ?? 5}"></label>
+      ${d.c !== 'loop' ? `<label>움직임 <select data-fk="ease">${Object.entries(EASES).map(([k, v]) => `<option value="${k}" ${k === (e.ease || 'out') ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>` : ''}
+      ${d.dirs ? `<label>방향 <select data-fk="dir">${Object.entries(DIRS).map(([k, v]) => `<option value="${k}" ${k === e.dir ? 'selected' : ''}>${e.k === 'slideout' ? v.replace('에서', '으로').replace('쪽으로', '쪽으로') : v}</option>`).join('')}</select></label>` : ''}
+      ${d.axis ? `<label>방향 <select data-fk="axis">${Object.entries(AXES).map(([k, v]) => `<option value="${k}" ${k === (e.axis || '') ? 'selected' : ''}>${v}</option>`).join('')}</select></label>` : ''}
+      ${d.c === 'loop' ? `<label title="구간 동안 몇 번 돌지. 0이면 속도대로">반복 <input type="number" data-fk="reps" value="${e.reps || 0}" min="0" max="50"></label>` : ''}
+    </div>`;
+    return `<div class="fxi ${open ? 'open' : ''}" data-j="${j}"><div class="fxh"><span>${d.n}</span><span class="hint">${FX_CAT[d.c]} · ${rng}</span><span class="spacer"></span><button class="sm" data-act="fxopen" title="세부 설정">⚙</button><button class="sm" data-act="fxdel" title="빼기">✕</button></div>${det}</div>`;
+  }).join('');
+  return `<div class="fxbox"><div class="row"><label style="min-width:0">효과</label>${add}</div>${items}${list.length && n < 4 ? '<div class="hint" style="color:var(--bad)">글자 프레임 구간이 짧아서 효과가 잘 안 보일 수 있어요.</div>' : ''}</div>`;
+}
 function renderTexts() {
   const box = $('#texts');
   if (!texts.length) { box.innerHTML = '<div class="hint">아직 글자가 없어요. 추가한 뒤 "T 글자 위치" 모드에서 작업판을 눌러 옮길 수 있어요.</div>'; return; }
   texts.forEach(t => { for (const k in TEXT_DEF) if (t[k] == null) t[k] = k === 'weight' ? tWeight(t) : TEXT_DEF[k]; loadFont(t.font); });
   box.innerHTML = texts.map((t, i) => `<div class="t ${i === actText ? 'act' : ''}" data-i="${i}">
     <textarea rows="2" data-k="text" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:4px 7px">${t.text.replace(/</g, '&lt;')}</textarea>
-    <select data-k="preset" title="폰트·굵기·자간·색·테두리·그림자를 한 번에 바꿔요"><option value="">🎨 장르 프리셋 고르기…</option>${TEXT_PRESETS.map((p, k) => `<option value="${k}">${p.n} · ${p.d}</option>`).join('')}</select>
+    <select data-k="preset" title="폰트·굵기·자간·색·테두리·그림자를 한 번에 바꿔요"><option value="">🎨 프리셋 고르기…</option><optgroup label="장르 프리셋">${TEXT_PRESETS.map((p, k) => `<option value="${k}">${p.n} · ${p.d}</option>`).join('')}</optgroup>${myPresets.length ? `<optgroup label="⭐ 내 프리셋">${myPresets.map((p, k) => `<option value="u${k}">${p.n.replace(/</g, '&lt;')}</option>`).join('')}</optgroup>` : ''}<option value="save">💾 지금 스타일을 내 프리셋으로 저장…</option></select>
     <div class="row"><label style="min-width:0">폰트</label><select data-k="font" style="flex:1;min-width:120px">${fontOptions(t.font)}</select>
       <select data-k="weight" title="굵기">${weightOptions(t)}</select></div>
     <div class="row"><label style="min-width:0">크기</label><input type="number" data-k="size" value="${t.size}" style="width:60px">
@@ -870,37 +1091,92 @@ function renderTexts() {
     <div class="fx"><label>그림자</label><input type="color" data-k="shColor" value="${t.shColor}" title="그림자/빛 색">
       <label>번짐 <input type="number" data-k="shBlur" value="${t.shBlur}" min="0" max="60"></label>
       <label title="아래로 내리기">↓ <input type="number" data-k="shY" value="${t.shY}" min="0" max="30"></label></div>
-    <div class="row"><label style="min-width:0">효과</label><select data-k="fx" style="flex:1;min-width:120px" title="움직이는 효과: ▶ 재생으로 미리 볼 수 있어요">${TEXT_FX.map(x => `<option value="${x.k}" ${x.k === (t.fx || '') ? 'selected' : ''} title="${x.d || ''}">${x.n}</option>`).join('')}</select></div>
-    ${t.fx ? `<div class="fx"><label title="빠를수록 짧게 돌아요">속도 <input type="range" data-k="fxSpd" min="1" max="10" value="${t.fxSpd}" style="width:70px"></label><label title="움직임 크기">세기 <input type="range" data-k="fxPow" min="1" max="10" value="${t.fxPow}" style="width:70px"></label>${(t.to - t.from + 1) < 4 ? '<span style="color:var(--bad)">프레임 구간이 짧아요</span>' : ''}</div>` : ''}
+    ${decoBlock(t, i)}
+    ${fxBlock(t, i)}
     <div class="row"><label style="min-width:0">프레임</label><input type="number" data-k="from" value="${t.from}" min="1" style="width:56px">~<input type="number" data-k="to" value="${t.to}" min="1" style="width:56px">
       <span class="spacer"></span>
       <button class="sm" data-act="pos" title="위·가운데·아래">위치</button><button class="sm" data-act="del">삭제</button></div></div>`).join('');
 }
 $('#tAdd').onclick = () => {
   pushUndo();
-  const last = texts[texts.length - 1], style = last ? Object.fromEntries(Object.keys(TEXT_DEF).concat(['color', 'stroke', 'strokeW']).map(k => [k, last[k]])) : {};
+  const last = texts[texts.length - 1], style = last ? styleOf(last) : { fxs: [] };
   texts.push({ text: '텍스트', size: Math.max(16, Math.round((crop ? crop.h : 400) / 10)), color: '#ffffff', stroke: '#000000', strokeW: 3, ...TEXT_DEF, ...style, x: .5, y: .85, from: 1, to: Math.max(1, frames.length || 1) });
   actText = texts.length - 1; renderTexts(); setMode('text'); renderTimeline(); refreshFonts();
 };
 $('#texts').addEventListener('focusin', e => { const el = e.target.closest('.t'); if (el && +el.dataset.i !== actText) { actText = +el.dataset.i; document.querySelectorAll('#texts .t').forEach((x, k) => x.classList.toggle('act', k === actText)); drawStage(); } });
 let textEditT = 0;
 $('#texts').addEventListener('input', e => {
-  const el = e.target.closest('.t'), k = e.target.dataset.k; if (!el || !k) return;
+  const el = e.target.closest('.t'); if (!el) return;
+  const fk = e.target.dataset.fk;
+  if (fk) {
+    const t = texts[+el.dataset.i], fx = fxList(t)[+e.target.closest('.fxi').dataset.j]; if (!fx) return;
+    if (!textEditT) pushUndo(); clearTimeout(textEditT); textEditT = setTimeout(() => { textEditT = 0; }, 600);
+    fx[fk] = e.target.tagName === 'SELECT' ? e.target.value : +e.target.value;
+    const h = e.target.closest('.fxi').querySelector('.fxh .hint'), n = Math.max(1, t.to - t.from + 1); if (h) h.textContent = `${FX_CAT[FX_BY[fx.k]?.c || 'loop']} · ${fx.a || 1}~${fx.b || n}`;
+    drawStage(); return;
+  }
+  const k = e.target.dataset.k; if (!k) return;
   const t = texts[+el.dataset.i];
-  if (k === 'preset') { if (e.target.value === '') return; pushUndo(); const p = TEXT_PRESETS[+e.target.value]; Object.assign(t, p.p); toast(`${p.n} 프리셋을 적용했어요. 아래에서 더 바꿀 수 있어요.`); renderTexts(); refreshFonts(); drawStage(); return; }
+  if (k === 'preset') {
+    const v = e.target.value; if (v === '') return;
+    if (v === 'save') {
+      const name = (prompt('내 프리셋 이름을 정해 주세요 (폰트·색·테두리·그림자·효과가 저장돼요)', `내 프리셋 ${myPresets.length + 1}`) || '').trim();
+      if (name) { const ix = myPresets.findIndex(p => p.n === name), item = { n: name.slice(0, 40), p: styleOf(t) }; if (ix >= 0) myPresets[ix] = item; else myPresets.push(item); saveMine(); toast(`"${name}" 프리셋을 저장했어요.`); }
+      renderTexts(); renderMine(); return;
+    }
+    pushUndo();
+    if (v[0] === 'u') { const p = myPresets[+v.slice(1)]; if (p) { Object.assign(t, JSON.parse(JSON.stringify(p.p))); if (!FONT_BY[t.font]) toast(`"${p.n}"의 폰트가 이 브라우저에 없어서 기본 폰트로 보여요. 📁 내 폰트에 다시 올려 주세요.`); else toast(`"${p.n}" 프리셋을 적용했어요.`); } }
+    else { const p = TEXT_PRESETS[+v]; Object.assign(t, p.p); toast(`${p.n} 프리셋을 적용했어요. 아래에서 더 바꿀 수 있어요.`); }
+    renderTexts(); refreshFonts(); drawStage(); return;
+  }
+  if (k === 'addfx') { const v = e.target.value; if (!v) return; pushUndo(); fxList(t).push(newFx(v)); openFx.add(el.dataset.i + ':' + (t.fxs.length - 1)); renderTexts(); drawStage(); return; }
   if (!textEditT) pushUndo(); clearTimeout(textEditT); textEditT = setTimeout(() => { textEditT = 0; renderTimeline(); }, 600);
   t[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'number' || e.target.type === 'range' || k === 'weight') ? +e.target.value : e.target.value;
   if (k === 'font') { const ws = FONT_BY[t.font].w; if (!ws.includes(t.weight)) t.weight = ws.reduce((a, b) => Math.abs(b - t.weight) < Math.abs(a - t.weight) ? b : a); }
-  if (k === 'font' || k === 'grad' || k === 'fx') { const a = document.activeElement === e.target; renderTexts(); if (a) $(`#texts .t[data-i="${el.dataset.i}"] [data-k="${k}"]`)?.focus(); }
+  if (k === 'font' || k === 'grad' || k === 'box' || k === 'line' || k === 'orn' || k === 'stroke2W') { const a = document.activeElement === e.target; renderTexts(); if (a) $(`#texts .t[data-i="${el.dataset.i}"] [data-k="${k}"]`)?.focus(); }
   if (k === 'font' || k === 'weight' || k === 'italic' || k === 'text') refreshFonts();
   drawStage();
 });
 $('#texts').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const i = +b.closest('.t').dataset.i;
+  if (b.dataset.act === 'decoopen') { openDeco.has(i) ? openDeco.delete(i) : openDeco.add(i); renderTexts(); return; }
+  if (b.dataset.act === 'fxopen') { const key = i + ':' + b.closest('.fxi').dataset.j; openFx.has(key) ? openFx.delete(key) : openFx.add(key); renderTexts(); return; }
   pushUndo();
-  if (b.dataset.act === 'del') { texts.splice(i, 1); actText = Math.min(actText, texts.length - 1); }
+  if (b.dataset.act === 'fxdel') { fxList(texts[i]).splice(+b.closest('.fxi').dataset.j, 1); openFx.clear(); }
+  if (b.dataset.act === 'del') { texts.splice(i, 1); actText = Math.min(actText, texts.length - 1); openFx.clear(); openDeco.clear(); }
   if (b.dataset.act === 'pos') { const t = texts[i]; t.x = .5; t.y = t.y > .7 ? .15 : t.y < .3 ? .5 : .85; }
   renderTexts(); renderTimeline(); drawStage();
+});
+
+$('#frK').innerHTML = IMG_FRAMES.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+$('#frK').value = frame.k; $('#frC').value = frame.c; $('#frC2').value = frame.c2; $('#frT').value = frame.t;
+['#frK', '#frC', '#frC2', '#frT'].forEach(id => $(id).addEventListener('input', () => {
+  frame.k = $('#frK').value; frame.c = $('#frC').value; frame.c2 = $('#frC2').value; frame.t = +$('#frT').value;
+  try { localStorage.setItem('jink-gif-frame', JSON.stringify(frame)); } catch (e) {}
+  drawStage(); clearTimeout(drawImgFrame._t); drawImgFrame._t = setTimeout(renderTimeline, 400);
+}));
+$('#mineBtn').onclick = () => { const b = $('#mineBox'); b.hidden = !b.hidden; renderMine(); };
+$('#mineBox').addEventListener('change', async e => {
+  if (e.target.id === 'ufFile') { await addUserFonts([...e.target.files]); e.target.value = ''; }
+  if (e.target.id === 'mpFile') {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()), list = Array.isArray(j) ? j : j.presets; if (!Array.isArray(list)) throw new Error('형식');
+      let c = 0; for (const p of list) { if (!p || typeof p.n !== 'string' || !p.p || typeof p.p !== 'object') continue; const item = { n: p.n.slice(0, 40), p: Object.fromEntries(STYLE_KEYS.filter(k => p.p[k] != null).map(k => [k, p.p[k]])) }; const ix = myPresets.findIndex(x => x.n === item.n); if (ix >= 0) myPresets[ix] = item; else myPresets.push(item); c++; }
+      saveMine(); renderMine(); renderTexts(); toast(`프리셋 ${c}개를 가져왔어요.`);
+    } catch (err) { toast('프리셋 JSON 파일이 아니에요.'); }
+  }
+});
+$('#mineBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
+  if (a === 'ufdel') { const n = decodeURIComponent(b.dataset.n); if (confirm(`"${n}" 폰트를 이 브라우저에서 지울까요?`)) delUserFont(n); }
+  if (a === 'mpdel') { const p = myPresets[+b.dataset.p]; if (p && confirm(`"${p.n}" 프리셋을 지울까요?`)) { myPresets.splice(+b.dataset.p, 1); saveMine(); renderMine(); renderTexts(); } }
+  if (a === 'mpren') { const p = myPresets[+b.dataset.p], n = p && (prompt('새 이름', p.n) || '').trim(); if (n) { p.n = n.slice(0, 40); saveMine(); renderMine(); renderTexts(); } }
+  if (a === 'mpexp') {
+    const blob = new Blob([JSON.stringify({ app: 'jink-gif', version: 1, presets: myPresets }, null, 2)], { type: 'application/json' });
+    const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'gif-글자프리셋.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+    if (myPresets.some(p => FONT_BY[p.p.font]?.user)) toast('내 폰트 파일은 JSON에 안 들어가요. 다른 기기에선 폰트도 다시 올려 주세요.');
+  }
 });
 
 /* ================= 크기 ================= */
@@ -1120,7 +1396,7 @@ const GUIDE = [
   { t: '1. 불러오기', b: `<ul><li><b>사진 여러 장</b>: 파일을 끌어다 놓거나 골라요. 이름 순서대로 프레임이 돼요.</li><li><b>영상</b>: 시작·끝 시간과 초당 프레임 수를 정하고 <b>프레임 뽑기</b>를 눌러요.</li><li><b>추가 방식</b>에서 새로 시작할지, 지금 프레임 뒤에 이어 붙일지 고를 수 있어요.</li></ul>
     <div class="tip">💡 영상은 2~4초, 초당 10~15장이면 부드럽고 용량도 적당해요.</div>` },
   { t: '2. 타임라인에서 프레임 편집', b: `<ul><li>프레임을 끌어서 순서를 바꾸고, 프레임마다 보여 줄 시간(ms)을 정해요.</li><li>Shift/Ctrl로 여러 개 골라 한꺼번에 지우거나 복제할 수 있어요.</li><li><kbd>Space</kbd> 재생 · <kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Delete</kbd> 지우기 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</li></ul>` },
-  { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요. 한글 폰트 30여 종과 <b>장르 프리셋</b>(로판·무협·판타지·공포 등)을 한 번에 고를 수 있어요. <b>효과</b>(타이핑·페이드·흔들림·물결·무지개 등)를 고르면 글자가 보이는 프레임 구간 동안 움직여요.</li></ul>
+  { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요. 한글 폰트 30여 종과 <b>장르 프리셋</b>(로판·무협·판타지·공포 등)을 한 번에 고를 수 있어요. <b>효과</b>(타이핑·페이드·흔들림·물결·무지개 등)는 여러 개를 겹쳐 쓸 수 있고, ⚙로 구간·속도·방향·반복을 바꿔요. <b>🎀 꾸미기</b>로 배경 상자·말풍선·밑줄·형광펜·양옆 장식을 달고, 왼쪽 <b>🖼 프레임 틀</b>로 사진 전체에 테두리를 씌워요. <b>📁 내 폰트·프리셋</b>에서 폰트 파일을 올리거나 내 스타일을 저장·내보낼 수 있어요.</li></ul>
     <div class="tip">💡 글자는 마지막 크기에서 따로 그려서, 업스케일해도 흐려지지 않아요.</div>` },
   { t: '4. 크기와 업스케일', b: `<ul><li><b>프리셋</b>으로 가로 크기를 고르거나 직접 입력해요.</li><li><b>×2 ×3 ×4</b>: 자른 영역을 그 배수만큼 키워요 (최대 2000px).</li><li><b>확대 방식</b>: 사진·영상은 <b>부드럽게</b>, 도트·픽셀 이모티콘은 <b>픽셀 그대로</b>(뭉개지지 않고 칸이 또렷하게 커져요).</li><li><b>선명하게</b>: 키운 뒤 흐릿하면 20~40 정도로 올려요. 너무 높이면 테두리에 하얀 띠가 생겨요.</li></ul>
     <div class="tip">💡 작은 원본을 크게 키우면 정보가 없는 부분을 채우는 것이라 어느 정도는 흐려져요. 가능하면 원본을 크게 불러오는 게 가장 좋아요.</div>` },
