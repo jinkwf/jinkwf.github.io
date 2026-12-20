@@ -274,8 +274,12 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
     </div>
     <div class="card res">
       <h2>결과</h2>
+      <div class="row"><label style="min-width:0">형식</label>
+        <select id="fmt" style="width:auto"><option value="gif">GIF</option><option value="webp">WebP (움직이는)</option></select>
+        <span id="webpOpt" class="row" style="margin:0;flex:1;display:none"><label style="min-width:0">화질</label><input type="range" id="webpQ" min="40" max="100" value="90" style="flex:1"><span class="hint" id="webpQV">90</span></span></div>
+      <div class="hint" id="fmtHint" style="margin-bottom:6px"></div>
       <div id="prog" hidden><div class="bar"><i id="progBar"></i></div><div class="hint" id="progTxt"></div></div>
-      <div id="result"><div class="hint">"GIF 만들기"를 누르면 여기에 결과가 나와요.</div></div>
+      <div id="result"><div class="hint">"만들기"를 누르면 여기에 결과가 나와요.</div></div>
     </div>
   </div>
 </div>
@@ -1307,6 +1311,48 @@ function lzw(out, minSize, px) {
   if (bits > 0) { blk[bl++] = cur & 255; if (bl === 255) flush(); }
   flush(); out.b(0);
 }
+/* ================= 움직이는 WebP ================= */
+// 프레임마다 브라우저 WebP 인코더(toBlob)로 굽고, 그 조각(VP8/VP8L/ALPH)을 애니메이션 WebP 상자에 담아요
+const webpOK = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 1; return c.toDataURL('image/webp').startsWith('data:image/webp'); } catch (e) { return false; } })();
+const toBlobP = (c, type, q) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('WebP로 바꾸지 못했어요')), type, q));
+function webpChunks(buf) {
+  const v = new DataView(buf), out = [], tag = o => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WEBP') throw new Error('이 브라우저는 WebP를 만들 수 없어요');
+  for (let o = 12; o + 8 <= buf.byteLength;) { const id = tag(o), n = v.getUint32(o + 4, true); if (id === 'VP8 ' || id === 'VP8L' || id === 'ALPH') out.push({ id, data: new Uint8Array(buf, o + 8, n) }); o += 8 + n + (n & 1); }
+  if (!out.some(c => c.id !== 'ALPH')) throw new Error('WebP 조각을 찾지 못했어요');
+  return out;
+}
+function riffChunk(id, parts) {
+  const n = parts.reduce((a, p) => a + p.length, 0), u = new Uint8Array(8 + n + (n & 1)), dv = new DataView(u.buffer);
+  for (let i = 0; i < 4; i++) u[i] = id.charCodeAt(i); dv.setUint32(4, n, true);
+  let o = 8; for (const p of parts) { u.set(p, o); o += p.length; } return u;
+}
+const u24 = x => new Uint8Array([x & 255, (x >> 8) & 255, (x >> 16) & 255]);
+async function encodeWebp(onProg) {
+  if (!webpOK) throw new Error('이 브라우저는 WebP 만들기를 지원하지 않아요 (크롬·엣지·파이어폭스에서 돼요)');
+  const [W, H] = outSize(), q = +$('#webpQ').value / 100, lp = +$('#loop').value, loops = lp === 0 ? 0 : lp < 0 ? 1 : lp + 1;
+  const anmf = [];
+  for (let i = 0; i < frames.length; i++) {
+    const c = renderFrame(i, W, H), buf = await (await toBlobP(c, 'image/webp', q)).arrayBuffer();
+    const head = new Uint8Array(16); head.set(u24(0), 0); head.set(u24(0), 3); head.set(u24(W - 1), 6); head.set(u24(H - 1), 9); head.set(u24(Math.min(0xffffff, Math.max(10, frames[i].delay))), 12); head[15] = 0b10; // 섞지 않고 덮어쓰기
+    anmf.push(riffChunk('ANMF', [head, ...webpChunks(buf).map(ch => riffChunk(ch.id, [ch.data]))]));
+    onProg((i + 1) / frames.length * .97, `WebP 굽는 중 ${i + 1}/${frames.length}`); if (i % 3 === 0) await tick();
+  }
+  const vp8x = new Uint8Array(10); vp8x[0] = 0x02 | 0x10; vp8x.set(u24(W - 1), 4); vp8x.set(u24(H - 1), 7);
+  const anim = new Uint8Array(6); anim[4] = loops & 255; anim[5] = loops >> 8;
+  const body = [riffChunk('VP8X', [vp8x]), riffChunk('ANIM', [anim]), ...anmf], n = 4 + body.reduce((a, b) => a + b.length, 0);
+  const head = new Uint8Array(12), dv = new DataView(head.buffer); head.set([82, 73, 70, 70], 0); dv.setUint32(4, n, true); head.set([87, 69, 66, 80], 8);
+  onProg(1, '마무리'); return new Blob([head, ...body], { type: 'image/webp' });
+}
+function syncFmt() {
+  const w = $('#fmt').value === 'webp';
+  $('#webpOpt').style.display = w ? 'flex' : 'none'; $('#make').textContent = w ? 'WebP 만들기' : 'GIF 만들기';
+  $('#fmtHint').textContent = w ? (webpOK ? 'WebP는 색 제한이 없어서 GIF보다 훨씬 선명하고 보통 용량도 작아요. 다만 올릴 곳이 WebP를 받는지 확인하세요. (색 수·디더링 설정은 GIF에만 쓰여요)' : '⚠ 이 브라우저는 WebP 만들기를 지원하지 않아요. 크롬·엣지·파이어폭스에서 열어 주세요.') : '어디든 올릴 수 있는 가장 흔한 형식이에요. 256색까지만 쓸 수 있어요.';
+  try { localStorage.setItem('jink-gif-fmt', JSON.stringify({ f: $('#fmt').value, q: $('#webpQ').value })); } catch (e) {}
+}
+try { const o = JSON.parse(localStorage.getItem('jink-gif-fmt') || 'null'); if (o) { $('#fmt').value = o.f || 'gif'; $('#webpQ').value = o.q || 90; $('#webpQV').textContent = $('#webpQ').value; } } catch (e) {}
+$('#fmt').onchange = syncFmt; $('#webpQ').oninput = () => { $('#webpQV').textContent = $('#webpQ').value; syncFmt(); };
+setTimeout(syncFmt);
 async function encodeGif(onProg) {
   const [W, H] = outSize(), ncol = +$('#colors').value, dither = +$('#dither').value, local = $('#localPal').checked, loop = +$('#loop').value;
   const datas = [];
@@ -1340,15 +1386,16 @@ $('#make').onclick = async () => {
   const t0 = performance.now();
   try {
     $('#progTxt').textContent = '폰트 불러오는 중'; await fontsReady();
-    const blob = await encodeGif((p, m) => { $('#progBar').style.width = (p * 100).toFixed(1) + '%'; $('#progTxt').textContent = m; });
+    const fmt = $('#fmt').value;
+    const blob = await (fmt === 'webp' ? encodeWebp : encodeGif)((p, m) => { $('#progBar').style.width = (p * 100).toFixed(1) + '%'; $('#progTxt').textContent = m; });
     if (lastResult) URL.revokeObjectURL(lastResult);
-    const url = lastResult = URL.createObjectURL(blob), [W, H] = outSize();
+    const url = lastResult = URL.createObjectURL(blob), [W, H] = outSize(), ext = fmt === 'webp' ? 'webp' : 'gif';
     const total = frames.reduce((a, f) => a + f.delay, 0);
-    $('#result').innerHTML = `<img src="${url}" alt="결과 GIF">
+    $('#result').innerHTML = `<img src="${url}" alt="결과 ${ext.toUpperCase()}">
       <div class="row"><span class="big">${fmtBytes(blob.size)}</span><span class="hint">${W}×${H} · ${frames.length}프레임 · ${(total / 1000).toFixed(2)}초 · ${((performance.now() - t0) / 1000).toFixed(1)}초 걸림</span></div>
       ${blob.size > 10 * 1048576 ? '<div class="hint" style="color:var(--bad)">10MB가 넘어요. 올릴 곳의 용량 제한을 확인하세요.</div>' : ''}
-      <div class="row"><input id="fname" value="my.gif" style="flex:1"><button class="pri" id="dl">내려받기</button></div>`;
-    $('#dl').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = ($('#fname').value || 'my').replace(/\.gif$/i, '') + '.gif'; document.body.appendChild(a); a.click(); a.remove(); };
+      <div class="row"><input id="fname" value="my.${ext}" style="flex:1"><button class="pri" id="dl">내려받기</button></div>`;
+    $('#dl').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = ($('#fname').value || 'my').replace(/\.(gif|webp)$/i, '') + '.' + ext; document.body.appendChild(a); a.click(); a.remove(); };
   } catch (e) { console.error(e); toast('만드는 중 문제가 생겼어요: ' + e.message); }
   btn.disabled = false; $('#prog').hidden = true;
 };
@@ -1402,7 +1449,7 @@ const GUIDE = [
     <div class="tip">💡 작은 원본을 크게 키우면 정보가 없는 부분을 채우는 것이라 어느 정도는 흐려져요. 가능하면 원본을 크게 불러오는 게 가장 좋아요.</div>` },
   { t: '5. 화질 팁: 왜 GIF가 깨질까?', b: `<p>GIF는 한 장에 <b>256색</b>까지만 쓸 수 있어요. 그래서 그라데이션, 하늘, 피부처럼 색이 조금씩 변하는 곳이 계단처럼 끊겨 보여요.</p>
     <ul><li><b>화질 프리셋 → 선명하게</b>(추천): 256색, 프레임마다 색 계산, 디더링 약하게.</li><li><b>디더링</b>은 점을 섞어 중간색처럼 보이게 해요. 계단이 보이면 약하게/보통, 자글자글하면 없음.</li><li><b>프레임마다 색 계산</b>을 켜면 장면이 바뀌어도 색이 잘 맞아요 (용량은 조금 ↑).</li><li><b>용량 줄이기</b> 프리셋은 128색·디더링 없음이라 가볍지만 덜 매끄러워요.</li></ul>` },
-  { t: '6. 만들기 · 내려받기', b: `<ul><li>오른쪽 위 <b>GIF 만들기</b>를 누르면 오른쪽에 결과와 용량이 나와요.</li><li>파일 이름을 정하고 <b>내려받기</b>를 눌러요.</li><li>올릴 곳의 용량 제한(예: 10MB)을 넘으면 크기·프레임 수·색 수를 줄여 다시 만들어요.</li></ul>
+  { t: '6. 만들기 · 내려받기', b: `<ul><li>오른쪽 <b>결과</b>에서 형식(GIF / 움직이는 WebP)을 고르고, 오른쪽 위 <b>만들기</b>를 누르면 결과와 용량이 나와요. WebP는 색 제한이 없어 더 선명해요.</li><li>파일 이름을 정하고 <b>내려받기</b>를 눌러요.</li><li>올릴 곳의 용량 제한(예: 10MB)을 넘으면 크기·프레임 수·색 수를 줄여 다시 만들어요.</li></ul>
     <div class="tip">✅ 다 읽었어요! 이제 사진이나 영상을 불러와 시작해 보세요.</div>` },
 ];
 let gi = 0;
