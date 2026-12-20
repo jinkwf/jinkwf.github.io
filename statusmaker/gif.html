@@ -405,26 +405,88 @@ $('#vExtract').onclick = async () => {
 /* ================= 그리기 (한 프레임 → 캔버스) ================= */
 function fontStack(t) { const f = FONT_BY[t.font]; return `"${f ? f.f : 'Pretendard'}",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`; }
 function tWeight(t) { return t.weight || (t.bold ? 800 : 500); }
+/* 움직이는 글자 효과: 글자가 보이는 프레임 구간(from~to) 안에서 몇 번째 프레임인지로 계산 */
+const TEXT_FX = [
+  { k: '', n: '없음' },
+  { k: 'type', n: '⌨ 타이핑', d: '한 글자씩 나타나요' },
+  { k: 'fadein', n: '🌅 페이드 인', d: '서서히 나타나요' },
+  { k: 'fadeio', n: '🌗 페이드 인·아웃', d: '나타났다 사라져요' },
+  { k: 'pop', n: '💥 팡 등장', d: '작게 시작해서 톡 튀어나와요' },
+  { k: 'zoom', n: '🔍 줌 아웃 등장', d: '크게 시작해서 제자리로 줄어들어요' },
+  { k: 'slideL', n: '➡ 왼쪽에서 들어오기' },
+  { k: 'slideU', n: '⬆ 아래에서 올라오기' },
+  { k: 'blink', n: '💡 깜빡임' },
+  { k: 'shake', n: '🫨 흔들림', d: '덜덜 떨려요 (공포·충격)' },
+  { k: 'bounce', n: '🏀 통통', d: '통통 튀어요' },
+  { k: 'float', n: '🎈 둥실', d: '위아래로 천천히 떠다녀요' },
+  { k: 'wave', n: '🌊 물결', d: '글자마다 차례로 출렁여요' },
+  { k: 'jump', n: '🐸 한 글자씩 점프' },
+  { k: 'pulse', n: '💓 두근두근', d: '커졌다 작아져요' },
+  { k: 'glow', n: '✨ 빛 깜빡', d: '그림자·빛이 밝아졌다 어두워져요' },
+  { k: 'rainbow', n: '🌈 무지개', d: '글자색이 무지개로 흘러가요' },
+  { k: 'glitch', n: '📺 글리치', d: '지지직 색이 어긋나요' },
+];
+const rnd = a => { const x = Math.sin(a * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+function fxState(t, i, total) {
+  const n = Math.max(1, t.to - t.from + 1), k = i + 1 - t.from, pw = (t.fxPow ?? 5) / 5, spd = t.fxSpd ?? 5;
+  const per = Math.max(2, Math.round(30 / spd));          // 한 번 도는 데 걸리는 프레임 수
+  const inN = Math.max(1, Math.round(n * Math.min(.9, Math.max(.15, 1 - spd * .09))));  // 등장에 쓰는 프레임 수
+  const ph = k / per * Math.PI * 2, pin = ease((k + 1) / inN);
+  const o = { alpha: 1, dx: 0, dy: 0, scale: 1, shown: total, glow: 1, charDy: null, charHue: null, glitch: 0 };
+  switch (t.fx) {
+    case 'type': o.shown = Math.ceil(total * Math.min(1, (k + 1) / inN)); break;
+    case 'fadein': o.alpha = Math.min(1, (k + 1) / inN); break;
+    case 'fadeio': { const e = Math.max(1, Math.round(inN / 2)); o.alpha = Math.min(1, (k + 1) / e, (n - k) / e); break; }
+    case 'pop': { const x = Math.min(1, (k + 1) / inN); o.scale = x < 1 ? .2 + .8 * x + Math.sin(x * Math.PI) * .35 * pw : 1; o.alpha = Math.min(1, x * 2); break; }
+    case 'zoom': o.scale = 1 + (1 - pin) * 1.5 * pw; o.alpha = Math.min(1, (k + 1) / inN * 1.5); break;
+    case 'slideL': o.dx = -(1 - pin) * 1.2; o.alpha = Math.min(1, pin * 1.5); break;
+    case 'slideU': o.dy = (1 - pin) * .9 * pw; o.alpha = pin; break;
+    case 'blink': o.alpha = Math.floor(k / Math.max(1, Math.round(per / 2))) % 2 ? .08 : 1; break;
+    case 'shake': o.dx = (rnd(k * 2 + 1) - .5) * .14 * pw; o.dy = (rnd(k * 2 + 2) - .5) * .14 * pw; break;
+    case 'bounce': o.dy = -Math.abs(Math.sin(ph / 2)) * .35 * pw; break;
+    case 'float': o.dy = Math.sin(ph) * .12 * pw; break;
+    case 'wave': o.charDy = c => Math.sin(ph - c * .7) * .18 * pw; break;
+    case 'jump': { const cur = Math.floor(k * spd / 5) % Math.max(1, total + 2); o.charDy = c => c === cur ? -.3 * pw : 0; break; }
+    case 'pulse': o.scale = 1 + Math.sin(ph) * .12 * pw; break;
+    case 'glow': o.glow = 1 + (Math.sin(ph) * .5 + .5) * 2 * pw; break;
+    case 'rainbow': o.charHue = c => (c * 28 + k * 12 * spd / 5) % 360; break;
+    case 'glitch': o.glitch = rnd(k * 3 + 7) < .55 ? (rnd(k * 5 + 3) * .5 + .5) * .22 * pw : 0; if (o.glitch) o.dx = (rnd(k * 7) - .5) * .06 * pw; break;
+  }
+  return o;
+}
+function fontStack(t) { const f = FONT_BY[t.font]; return `"${f ? f.f : 'Pretendard'}",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`; }
+function tWeight(t) { return t.weight || (t.bold ? 800 : 500); }
 function drawTexts(g, i, ox, oy, sx, sy, cw, ch) {
   for (const t of texts) {
     if (!t.text || i + 1 < t.from || i + 1 > t.to) continue;
     const fs = t.size * sx, sp = (t.spacing || 0) * sx;
     g.save();
     g.font = `${t.italic ? 'italic ' : ''}${tWeight(t)} ${fs}px ${fontStack(t)}`;
-    if ('letterSpacing' in g) g.letterSpacing = sp + 'px';
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    const lines = t.text.split('\n'), lh = fs * (t.lineH || 1.2);
-    const cx = ox + t.x * cw + sp / 2, cy = oy + t.y * ch - (lines.length - 1) * lh / 2;
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    // 한 글자씩 자리를 잡아 두면 타이핑·물결처럼 글자마다 움직여도 줄 위치가 흔들리지 않아요
+    const lines = t.text.split('\n').map(ln => { const cs = [...ln], ws = cs.map(c => g.measureText(c).width); return { cs, ws, w: ws.reduce((a, b) => a + b, 0) + sp * Math.max(0, cs.length - 1) }; });
+    const total = lines.reduce((a, l) => a + l.cs.length, 0), lh = fs * (t.lineH || 1.2);
+    const f = fxState(t, i, total);
+    if (f.alpha <= 0.01) { g.restore(); continue; }
+    g.globalAlpha = f.alpha;
+    g.translate(ox + t.x * cw + f.dx * fs * 3, oy + t.y * ch + f.dy * fs * 3); g.scale(f.scale, f.scale);
+    const top = -(lines.length - 1) * lh / 2;
     let fill = t.color;
-    if (t.grad) { const gr = g.createLinearGradient(0, cy - fs * .55, 0, cy + (lines.length - 1) * lh + fs * .55); gr.addColorStop(0, t.color); gr.addColorStop(1, t.color2 || t.color); fill = gr; }
-    const sh = t.shBlur > 0 || t.shY > 0;
-    const setSh = on => { g.shadowColor = on ? t.shColor : 'transparent'; g.shadowBlur = on ? (t.shBlur || 0) * sx : 0; g.shadowOffsetX = 0; g.shadowOffsetY = on ? (t.shY || 0) * sx : 0; };
-    lines.forEach((ln, k) => {
-      const y = cy + k * lh;
-      if (sh) { setSh(true); if (t.strokeW > 0) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(ln, cx, y); } else { g.fillStyle = fill; g.fillText(ln, cx, y); } setSh(false); }
-      if (t.strokeW > 0 && !sh) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(ln, cx, y); }
-      g.fillStyle = fill; g.fillText(ln, cx, y);
+    if (t.grad) { const gr = g.createLinearGradient(0, top - fs * .55, 0, -top + fs * .55); gr.addColorStop(0, t.color); gr.addColorStop(1, t.color2 || t.color); fill = gr; }
+    const sh = t.shBlur > 0 || t.shY > 0 || f.glow > 1;
+    const setSh = on => { g.shadowColor = on ? t.shColor : 'transparent'; g.shadowBlur = on ? Math.max(t.shBlur || 0, f.glow > 1 ? 6 : 0) * f.glow * sx : 0; g.shadowOffsetX = 0; g.shadowOffsetY = on ? (t.shY || 0) * sx : 0; };
+    const glyphs = []; let ci = 0;
+    lines.forEach((l, li) => { let x = -l.w / 2; l.cs.forEach((c, j) => { if (ci < f.shown) glyphs.push({ c, x, y: top + li * lh + (f.charDy ? f.charDy(ci) * fs : 0), ci }); x += l.ws[j] + sp; ci++; }); });
+    const paint = (fillOverride, dx) => glyphs.forEach(q => {
+      const fl = fillOverride || (f.charHue ? `hsl(${f.charHue(q.ci)},95%,62%)` : fill);
+      if (sh && !fillOverride) { setSh(true); if (t.strokeW > 0) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(q.c, q.x + dx, q.y); } else { g.fillStyle = fl; g.fillText(q.c, q.x + dx, q.y); } setSh(false); }
+      else if (t.strokeW > 0 && !fillOverride) { g.strokeStyle = t.stroke; g.lineWidth = t.strokeW * sx * 2; g.strokeText(q.c, q.x + dx, q.y); }
+      g.fillStyle = fl; g.fillText(q.c, q.x + dx, q.y);
     });
+    if (f.glitch) { const d = f.glitch * fs; g.globalAlpha = f.alpha * .85; paint('#ff2a6d', -d); paint('#05d9e8', d); g.globalAlpha = f.alpha; }
+    paint(null, 0);
     g.restore();
   }
 }
@@ -778,7 +840,7 @@ const TEXT_PRESETS = [
   { n: '📺 예능 자막', d: '두꺼운 고딕 + 노랑 + 굵은 테두리', p: { font: 'blackhan', weight: 400, spacing: 0, italic: false, color: '#ffe14d', grad: false, color2: '#ffe14d', stroke: '#000000', strokeW: 6, shColor: '#000000', shBlur: 0, shY: 4 } },
   { n: '✍ 감성', d: '펜 손글씨 + 은은한 그림자', p: { font: 'pen', weight: 400, spacing: 1, italic: false, color: '#ffffff', grad: false, color2: '#ffffff', stroke: '#000000', strokeW: 0, shColor: '#000000', shBlur: 8, shY: 1 } },
 ];
-const TEXT_DEF = { font: 'pretendard', weight: 800, spacing: 0, italic: false, grad: false, color2: '#ffd36b', shColor: '#000000', shBlur: 0, shY: 0 };
+const TEXT_DEF = { font: 'pretendard', weight: 800, spacing: 0, italic: false, grad: false, color2: '#ffd36b', shColor: '#000000', shBlur: 0, shY: 0, fx: '', fxSpd: 5, fxPow: 5 };
 function fontOptions(cur) {
   const groups = [...new Set(FONTS.map(f => f.g))];
   return groups.map(g => `<optgroup label="${g}">${FONTS.filter(f => f.g === g).map(f => `<option value="${f.k}" ${f.k === cur ? 'selected' : ''}>${f.n}</option>`).join('')}</optgroup>`).join('');
@@ -808,6 +870,8 @@ function renderTexts() {
     <div class="fx"><label>그림자</label><input type="color" data-k="shColor" value="${t.shColor}" title="그림자/빛 색">
       <label>번짐 <input type="number" data-k="shBlur" value="${t.shBlur}" min="0" max="60"></label>
       <label title="아래로 내리기">↓ <input type="number" data-k="shY" value="${t.shY}" min="0" max="30"></label></div>
+    <div class="row"><label style="min-width:0">효과</label><select data-k="fx" style="flex:1;min-width:120px" title="움직이는 효과: ▶ 재생으로 미리 볼 수 있어요">${TEXT_FX.map(x => `<option value="${x.k}" ${x.k === (t.fx || '') ? 'selected' : ''} title="${x.d || ''}">${x.n}</option>`).join('')}</select></div>
+    ${t.fx ? `<div class="fx"><label title="빠를수록 짧게 돌아요">속도 <input type="range" data-k="fxSpd" min="1" max="10" value="${t.fxSpd}" style="width:70px"></label><label title="움직임 크기">세기 <input type="range" data-k="fxPow" min="1" max="10" value="${t.fxPow}" style="width:70px"></label>${(t.to - t.from + 1) < 4 ? '<span style="color:var(--bad)">프레임 구간이 짧아요</span>' : ''}</div>` : ''}
     <div class="row"><label style="min-width:0">프레임</label><input type="number" data-k="from" value="${t.from}" min="1" style="width:56px">~<input type="number" data-k="to" value="${t.to}" min="1" style="width:56px">
       <span class="spacer"></span>
       <button class="sm" data-act="pos" title="위·가운데·아래">위치</button><button class="sm" data-act="del">삭제</button></div></div>`).join('');
@@ -825,9 +889,9 @@ $('#texts').addEventListener('input', e => {
   const t = texts[+el.dataset.i];
   if (k === 'preset') { if (e.target.value === '') return; pushUndo(); const p = TEXT_PRESETS[+e.target.value]; Object.assign(t, p.p); toast(`${p.n} 프리셋을 적용했어요. 아래에서 더 바꿀 수 있어요.`); renderTexts(); refreshFonts(); drawStage(); return; }
   if (!textEditT) pushUndo(); clearTimeout(textEditT); textEditT = setTimeout(() => { textEditT = 0; renderTimeline(); }, 600);
-  t[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'number' || k === 'weight') ? +e.target.value : e.target.value;
+  t[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'number' || e.target.type === 'range' || k === 'weight') ? +e.target.value : e.target.value;
   if (k === 'font') { const ws = FONT_BY[t.font].w; if (!ws.includes(t.weight)) t.weight = ws.reduce((a, b) => Math.abs(b - t.weight) < Math.abs(a - t.weight) ? b : a); }
-  if (k === 'font' || k === 'grad') { const a = document.activeElement === e.target; renderTexts(); if (a) $(`#texts .t[data-i="${el.dataset.i}"] [data-k="${k}"]`)?.focus(); }
+  if (k === 'font' || k === 'grad' || k === 'fx') { const a = document.activeElement === e.target; renderTexts(); if (a) $(`#texts .t[data-i="${el.dataset.i}"] [data-k="${k}"]`)?.focus(); }
   if (k === 'font' || k === 'weight' || k === 'italic' || k === 'text') refreshFonts();
   drawStage();
 });
@@ -1056,7 +1120,7 @@ const GUIDE = [
   { t: '1. 불러오기', b: `<ul><li><b>사진 여러 장</b>: 파일을 끌어다 놓거나 골라요. 이름 순서대로 프레임이 돼요.</li><li><b>영상</b>: 시작·끝 시간과 초당 프레임 수를 정하고 <b>프레임 뽑기</b>를 눌러요.</li><li><b>추가 방식</b>에서 새로 시작할지, 지금 프레임 뒤에 이어 붙일지 고를 수 있어요.</li></ul>
     <div class="tip">💡 영상은 2~4초, 초당 10~15장이면 부드럽고 용량도 적당해요.</div>` },
   { t: '2. 타임라인에서 프레임 편집', b: `<ul><li>프레임을 끌어서 순서를 바꾸고, 프레임마다 보여 줄 시간(ms)을 정해요.</li><li>Shift/Ctrl로 여러 개 골라 한꺼번에 지우거나 복제할 수 있어요.</li><li><kbd>Space</kbd> 재생 · <kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Delete</kbd> 지우기 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</li></ul>` },
-  { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요. 한글 폰트 30여 종과 <b>장르 프리셋</b>(로판·무협·판타지·공포 등)을 한 번에 고를 수 있어요.</li></ul>
+  { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요. 한글 폰트 30여 종과 <b>장르 프리셋</b>(로판·무협·판타지·공포 등)을 한 번에 고를 수 있어요. <b>효과</b>(타이핑·페이드·흔들림·물결·무지개 등)를 고르면 글자가 보이는 프레임 구간 동안 움직여요.</li></ul>
     <div class="tip">💡 글자는 마지막 크기에서 따로 그려서, 업스케일해도 흐려지지 않아요.</div>` },
   { t: '4. 크기와 업스케일', b: `<ul><li><b>프리셋</b>으로 가로 크기를 고르거나 직접 입력해요.</li><li><b>×2 ×3 ×4</b>: 자른 영역을 그 배수만큼 키워요 (최대 2000px).</li><li><b>확대 방식</b>: 사진·영상은 <b>부드럽게</b>, 도트·픽셀 이모티콘은 <b>픽셀 그대로</b>(뭉개지지 않고 칸이 또렷하게 커져요).</li><li><b>선명하게</b>: 키운 뒤 흐릿하면 20~40 정도로 올려요. 너무 높이면 테두리에 하얀 띠가 생겨요.</li></ul>
     <div class="tip">💡 작은 원본을 크게 키우면 정보가 없는 부분을 채우는 것이라 어느 정도는 흐려져요. 가능하면 원본을 크게 불러오는 게 가장 좋아요.</div>` },
