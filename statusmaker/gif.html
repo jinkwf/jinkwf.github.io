@@ -229,7 +229,7 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
           <button data-mode="crop" title="C">✂ 자르기</button>
           <button data-mode="brush" title="B">✎ 그리기</button>
           <button data-mode="eraser" title="E">⌫ 지우개</button>
-          <button data-mode="text" title="T">T 글자 위치</button>
+          <button data-mode="text" title="T: 글자나 겹친 이미지를 끌어서 옮겨요">✥ 글자·이미지 위치</button>
         </div>
         <span id="modeOpts" class="tools" style="align-items:center"></span>
         <span class="spacer"></span>
@@ -270,7 +270,12 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
     <div class="card">
       <h2>글자 넣기 <span style="display:flex;gap:4px"><button class="sm" id="mineBtn" title="내 폰트 올리기 · 내 프리셋 관리">📁 내 폰트·프리셋</button><button class="sm" id="tAdd">+ 글자 추가</button></span></h2>
       <div id="mineBox" hidden></div>
-      <div class="texts" id="texts"><div class="hint">아직 글자가 없어요. 추가한 뒤 "T 글자 위치" 모드에서 작업판을 눌러 옮길 수 있어요.</div></div>
+      <div class="texts" id="texts"><div class="hint">아직 글자가 없어요. 추가한 뒤 "✥ 글자·이미지 위치" 모드에서 작업판을 눌러 옮길 수 있어요.</div></div>
+    </div>
+    <div class="card" id="stkCard">
+      <h2>🧩 이미지 겹치기 <button class="sm" id="sAdd">+ 이미지 추가</button></h2>
+      <input type="file" id="sFile" accept="image/*" multiple hidden>
+      <div class="texts" id="stks"></div>
     </div>
     <div class="card res">
       <h2>결과</h2>
@@ -310,6 +315,7 @@ let crop = null;                // {x,y,w,h} 베이스 좌표
 let cropAspect = 0;             // 0 = 자유
 let texts = [];                 // {text,size,color,stroke,strokeW,x,y(0~1, 자른 영역 기준),from,to(1부터)}
 let actText = -1;
+let stickers = [], actStk = -1;   // 겹친 이미지 {name, imgs:[canvas], delays:[ms], x,y(가운데, 0~1), w(자른 너비 대비), rot, alpha, flip, shadow, from, to, fxs}
 let cur = 0, sel = new Set();
 let mode = 'view', brush = { color: '#ff3366', size: 8 }, eraserSize = 20;
 let playing = false, playTimer = 0;
@@ -322,9 +328,9 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 const fmtBytes = n => n > 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB';
 
 /* ================= 되돌리기 (복사-후-수정 방식) ================= */
-function snap() { return { frames: frames.map(f => ({ ...f })), crop: crop && { ...crop }, texts: JSON.parse(JSON.stringify(texts)), cur, baseW, baseH }; }
+function snap() { return { frames: frames.map(f => ({ ...f })), crop: crop && { ...crop }, texts: JSON.parse(JSON.stringify(texts)), stickers: stickers.map(k => ({ ...k, fxs: JSON.parse(JSON.stringify(k.fxs || [])) })), cur, baseW, baseH }; }
 function pushUndo() { undoStack.push(snap()); if (undoStack.length > 40) undoStack.shift(); redoStack = []; updUndo(); }
-function restore(s) { frames = s.frames; crop = s.crop; texts = s.texts; baseW = s.baseW; baseH = s.baseH; cur = Math.min(s.cur, frames.length - 1); sel = new Set(frames.length ? [Math.max(0, cur)] : []); renderAll(); }
+function restore(s) { frames = s.frames; crop = s.crop; texts = s.texts; stickers = s.stickers || []; actStk = Math.min(actStk, stickers.length - 1); baseW = s.baseW; baseH = s.baseH; cur = Math.min(s.cur, frames.length - 1); sel = new Set(frames.length ? [Math.max(0, cur)] : []); renderAll(); }
 function undo() { if (!undoStack.length) return; redoStack.push(snap()); restore(undoStack.pop()); updUndo(); }
 function redo() { if (!redoStack.length) return; undoStack.push(snap()); restore(redoStack.pop()); updUndo(); }
 function updUndo() { $('#undo').disabled = !undoStack.length; $('#redo').disabled = !redoStack.length; }
@@ -512,6 +518,30 @@ const IMG_FRAMES = [
 const frame = { k: '', c: '#ffffff', c2: '#d4af37', t: 4 };
 try { Object.assign(frame, JSON.parse(localStorage.getItem('jink-gif-frame') || '{}')); } catch (e) {}
 function rrect(g, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+/* 겹친 이미지(스티커): 글자와 같은 효과 엔진을 써요. 움직이는 GIF는 실제 시간에 맞춰 돌아가요 */
+function stkBox(k, cw, ch) { const im = k.imgs[0], w = k.w * cw, h = w * im.height / im.width; return { w, h }; }
+function stkFrameAt(k, i) {
+  if (k.imgs.length < 2) return k.imgs[0];
+  let t = 0; for (let j = Math.max(0, k.from - 1); j < i && j < frames.length; j++) t += frames[j].delay;
+  const tot = k.delays.reduce((a, b) => a + b, 0) || 1; t %= tot;
+  for (let j = 0; j < k.imgs.length; j++) { if (t < k.delays[j]) return k.imgs[j]; t -= k.delays[j]; }
+  return k.imgs[0];
+}
+function drawStickers(g, i, ox, oy, sx, cw, ch) {
+  for (const k of stickers) {
+    if (i + 1 < k.from || i + 1 > k.to) continue;
+    const f = fxState(k, i, 1); if (f.shown < 1 || f.alpha <= .01) continue;
+    const { w, h } = stkBox(k, cw, ch), u = Math.min(w, h), im = stkFrameAt(k, i);
+    g.save(); g.globalAlpha = f.alpha * (k.alpha ?? 100) / 100;
+    g.translate(ox + k.x * cw + f.dx * u, oy + k.y * ch + (f.dy + (f.charDy ? f.charDy(0) : 0)) * u);
+    g.rotate((k.rot || 0) * Math.PI / 180); g.scale(f.scale * (k.flip ? -1 : 1), f.scale);
+    if (f.charHue) g.filter = `hue-rotate(${f.charHue(0)}deg) saturate(1.4)`;
+    if (k.shadow || f.glow > 1) { g.shadowColor = f.glow > 1 ? '#fff6c8' : 'rgba(0,0,0,.55)'; g.shadowBlur = (f.glow > 1 ? 8 * f.glow : 10) * sx; g.shadowOffsetY = f.glow > 1 ? 0 : 4 * sx; }
+    if (f.glitch) { const d = f.glitch * u * .4, a0 = g.globalAlpha; g.globalAlpha = a0 * .5; g.drawImage(im, -w / 2 - d, -h / 2, w, h); g.drawImage(im, -w / 2 + d, -h / 2, w, h); g.globalAlpha = a0; }
+    g.drawImage(im, -w / 2, -h / 2, w, h);
+    g.restore();
+  }
+}
 function star4(g, x, y, r) { const q = r * .18; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x + q, y - q, x + r, y); g.quadraticCurveTo(x + q, y + q, x, y + r); g.quadraticCurveTo(x - q, y + q, x - r, y); g.quadraticCurveTo(x - q, y - q, x, y - r); g.fill(); }
 function symAlong(g, x, y, w, h, step, fn) {
   const nx = Math.max(2, Math.round(w / step)), ny = Math.max(2, Math.round(h / step)), sx = w / nx, sy = h / ny; let k = 0;
@@ -672,6 +702,7 @@ function renderFrame(i, W, H) {
   scaleTo(g, f.src, r, W, H, pixel);
   if (f.paint) scaleTo(g, f.paint, r, W, H, pixel);
   sharpenCanvas(g, W, H, (+$('#sharpen').value || 0) / 100);
+  drawStickers(g, i, 0, 0, W / r.w, W, H);
   drawImgFrame(g, 0, 0, W, H, i);
   drawTexts(g, i, 0, 0, W / r.w, H / r.h, W, H);   // 글자는 최종 크기에서 바로 그려서 늘 선명
   return c;
@@ -701,6 +732,7 @@ function drawStage() {
     cg.globalAlpha = .35; const p = frames[cur - 1]; cg.drawImage(p.src, 0, 0); if (p.paint) cg.drawImage(p.paint, 0, 0); cg.globalAlpha = 1;
   }
   if (f.paint) cg.drawImage(f.paint, 0, 0);
+  drawStickers(cg, cur, crop.x, crop.y, 1, crop.w, crop.h);
   drawImgFrame(cg, crop.x, crop.y, crop.w, crop.h, cur);
   drawTexts(cg, cur, crop.x, crop.y, 1, 1, crop.w, crop.h);
   // 자른 영역 밖 어둡게
@@ -710,6 +742,10 @@ function drawStage() {
     cg.beginPath(); cg.rect(0, 0, baseW, baseH); cg.rect(r.x, r.y + r.h, r.w, -r.h); cg.fill('evenodd');
     cg.strokeStyle = '#fff'; cg.lineWidth = 1.5 / s; cg.setLineDash(mode === 'crop' ? [6 / s, 4 / s] : []); cg.strokeRect(r.x, r.y, r.w, r.h); cg.setLineDash([]);
     if (mode === 'crop') { cg.fillStyle = '#fff'; for (const [hx, hy] of handles()) cg.fillRect(hx - 5 / s, hy - 5 / s, 10 / s, 10 / s); }
+  }
+  if (mode === 'text' && stickers[actStk]) {
+    const k = stickers[actStk], { w, h } = stkBox(k, r.w, r.h); cg.save(); cg.translate(r.x + k.x * r.w, r.y + k.y * r.h); cg.rotate((k.rot || 0) * Math.PI / 180);
+    cg.strokeStyle = '#ff9f1c'; cg.lineWidth = 2 / s; cg.setLineDash([6 / s, 4 / s]); cg.strokeRect(-w / 2, -h / 2, w, h); cg.setLineDash([]); cg.restore();
   }
   if (mode === 'text' && texts[actText]) {
     const t = texts[actText]; cg.strokeStyle = '#4f6ef7'; cg.lineWidth = 2 / s;
@@ -741,7 +777,15 @@ cv.addEventListener('pointerdown', e => {
     if (f.paint) p.getContext('2d').drawImage(f.paint, 0, 0);
     f.paint = p; drag = { t: 'paint', lx: x, ly: y }; stroke(x, y, x, y);
   } else if (mode === 'text') {
-    if (!texts[actText]) return toast('먼저 오른쪽에서 글자를 추가하세요.');
+    // 이미지를 누르면 그 이미지를 끌어 옮기고, 빈 곳을 누르면 고른 글자를 옮겨요
+    for (let j = stickers.length - 1; j >= 0; j--) {
+      const k = stickers[j]; if (cur + 1 < k.from || cur + 1 > k.to) continue;
+      const { w, h } = stkBox(k, crop.w, crop.h), a = -(k.rot || 0) * Math.PI / 180, px = x - (crop.x + k.x * crop.w), py = y - (crop.y + k.y * crop.h);
+      const rx = px * Math.cos(a) - py * Math.sin(a), ry = px * Math.sin(a) + py * Math.cos(a);
+      if (Math.abs(rx) <= w / 2 && Math.abs(ry) <= h / 2) { pushUndo(); actStk = j; drag = { t: 'stk', dx: px, dy: py }; renderStickers(); drawStage(); return; }
+    }
+    if (!texts[actText]) { if (stickers[actStk]) { pushUndo(); drag = { t: 'stk', dx: 0, dy: 0 }; moveStk(x, y); drawStage(); return; } return toast('먼저 오른쪽에서 글자나 이미지를 추가하세요.'); }
+    actStk = -1; renderStickers();
     pushUndo(); drag = { t: 'text' }; moveText(x, y);
   }
 });
@@ -758,6 +802,7 @@ cv.addEventListener('pointermove', e => {
     if (w > 4 && h > 4) crop = { x: Math.max(0, nx), y: Math.max(0, ny), w: Math.min(w, baseW), h: Math.min(h, baseH) };
   } else if (drag.t === 'paint') { stroke(drag.lx, drag.ly, x, y); drag.lx = x; drag.ly = y; }
   else if (drag.t === 'text') moveText(x, y);
+  else if (drag.t === 'stk') moveStk(x, y);
   drawStage();
 });
 cv.addEventListener('pointerup', () => {
@@ -766,6 +811,7 @@ cv.addEventListener('pointerup', () => {
   if (t === 'paint') renderThumb(cur);
   if (t === 'new' || t === 'move') { crop = { x: Math.round(crop.x), y: Math.round(crop.y), w: Math.round(crop.w), h: Math.round(crop.h) }; syncSize(); renderTimeline(); }
   if (t === 'text') { renderTexts(); renderTimeline(); }
+  if (t === 'stk') { renderTimeline(); }
   drawStage();
 });
 function stroke(x0, y0, x1, y1) {
@@ -776,6 +822,7 @@ function stroke(x0, y0, x1, y1) {
   g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 + .01, y1); g.stroke();
   g.globalCompositeOperation = 'source-over';
 }
+function moveStk(x, y) { const k = stickers[actStk]; if (!k) return; k.x = Math.max(-.2, Math.min(1.2, (x - drag.dx - crop.x) / crop.w)); k.y = Math.max(-.2, Math.min(1.2, (y - drag.dy - crop.y) / crop.h)); }
 function moveText(x, y) { const t = texts[actText]; t.x = Math.max(0, Math.min(1, (x - crop.x) / crop.w)); t.y = Math.max(0, Math.min(1, (y - crop.y) / crop.h)); }
 
 /* ---- 모드 ---- */
@@ -1057,9 +1104,9 @@ function decoBlock(t, i) {
       <label>장식 <select data-k="orn">${opts(TEXT_ORN, t.orn)}</select></label>${t.orn ? `<input type="color" data-k="ornColor" value="${t.ornColor}" title="장식 색">` : ''}
     </div>` : ''}</div>`;
 }
-function fxBlock(t, i) {
+function fxBlock(t, i, skip) {
   const n = Math.max(1, t.to - t.from + 1), list = fxList(t);
-  const add = `<select data-k="addfx" style="flex:1;min-width:120px" title="여러 개를 겹쳐 쓸 수 있어요. ▶ 재생으로 미리 보세요"><option value="">＋ 효과 추가${list.length ? ' (겹치기)' : ''}…</option>${Object.entries(FX_CAT).map(([c, cn]) => `<optgroup label="${cn}">${TEXT_FX.filter(x => x.c === c).map(x => `<option value="${x.k}" title="${x.d || ''}">${x.n}${x.d ? ' · ' + x.d : ''}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  const add = `<select data-k="addfx" style="flex:1;min-width:120px" title="여러 개를 겹쳐 쓸 수 있어요. ▶ 재생으로 미리 보세요"><option value="">＋ 효과 추가${list.length ? ' (겹치기)' : ''}…</option>${Object.entries(FX_CAT).map(([c, cn]) => `<optgroup label="${cn}">${TEXT_FX.filter(x => x.c === c && !(skip || []).includes(x.k)).map(x => `<option value="${x.k}" title="${x.d || ''}">${x.n}${x.d ? ' · ' + x.d : ''}</option>`).join('')}</optgroup>`).join('')}</select>`;
   const items = list.map((e, j) => {
     const d = FX_BY[e.k] || { n: e.k, c: 'loop' }, open = openFx.has(i + ':' + j), rng = `${e.a || 1}~${e.b || n}`;
     const det = !open ? '' : `<div class="fxd">
@@ -1077,7 +1124,7 @@ function fxBlock(t, i) {
 }
 function renderTexts() {
   const box = $('#texts');
-  if (!texts.length) { box.innerHTML = '<div class="hint">아직 글자가 없어요. 추가한 뒤 "T 글자 위치" 모드에서 작업판을 눌러 옮길 수 있어요.</div>'; return; }
+  if (!texts.length) { box.innerHTML = '<div class="hint">아직 글자가 없어요. 추가한 뒤 "✥ 글자·이미지 위치" 모드에서 작업판을 눌러 옮길 수 있어요.</div>'; return; }
   texts.forEach(t => { for (const k in TEXT_DEF) if (t[k] == null) t[k] = k === 'weight' ? tWeight(t) : TEXT_DEF[k]; loadFont(t.font); });
   box.innerHTML = texts.map((t, i) => `<div class="t ${i === actText ? 'act' : ''}" data-i="${i}">
     <textarea rows="2" data-k="text" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:4px 7px">${t.text.replace(/</g, '&lt;')}</textarea>
@@ -1182,6 +1229,79 @@ $('#mineBox').addEventListener('click', e => {
     if (myPresets.some(p => FONT_BY[p.p.font]?.user)) toast('내 폰트 파일은 JSON에 안 들어가요. 다른 기기에선 폰트도 다시 올려 주세요.');
   }
 });
+
+/* ================= 이미지 겹치기 ================= */
+const STK_SKIP = ['type', 'wave', 'jump'];
+async function fileToImgs(f) {
+  const fit = src => { const m = Math.min(1, 900 / Math.max(src.width, src.height)), c = newCanvas(Math.max(1, Math.round(src.width * m)), Math.max(1, Math.round(src.height * m))); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; };
+  if (f.type === 'image/gif' && 'ImageDecoder' in window) {
+    try {
+      const dec = new ImageDecoder({ data: await f.arrayBuffer(), type: 'image/gif' }); await dec.tracks.ready;
+      const n = Math.min(200, dec.tracks.selectedTrack.frameCount), imgs = [], delays = [];
+      for (let i = 0; i < n; i++) { const { image } = await dec.decode({ frameIndex: i }); const c = newCanvas(image.displayWidth, image.displayHeight); c.getContext('2d').drawImage(image, 0, 0); imgs.push(fit(c)); delays.push(Math.max(20, Math.round((image.duration || 100000) / 1000))); image.close(); }
+      if (imgs.length) return { imgs, delays };
+    } catch (e) {}
+  }
+  const b = await createImageBitmap(f); return { imgs: [fit(b)], delays: [100] };
+}
+async function addStickers(files) {
+  files = files.filter(f => f.type.startsWith('image/')); if (!files.length) return;
+  if (!frames.length) return toast('먼저 왼쪽에서 바탕이 될 사진이나 영상을 불러오세요.');
+  pushUndo(); let n = 0;
+  for (const f of files) {
+    try { const { imgs, delays } = await fileToImgs(f); const off = (stickers.length % 5) * .06;
+      stickers.push({ name: f.name.replace(/\.[^.]+$/, '').slice(0, 30), imgs, delays, x: .3 + off, y: .3 + off, w: Math.min(.4, .4 * imgs[0].width / Math.max(imgs[0].width, imgs[0].height) + .1), rot: 0, alpha: 100, flip: false, shadow: false, from: 1, to: frames.length, fxs: [] }); n++; }
+    catch (e) { toast(f.name + ' 은(는) 열 수 없어요.'); }
+  }
+  actStk = stickers.length - 1; setMode('text'); renderStickers(); renderTimeline(); drawStage();
+  if (n) toast(`이미지 ${n}개를 겹쳤어요. 작업판에서 끌어서 옮길 수 있어요.`);
+}
+function renderStickers() {
+  const box = $('#stks'); if (!box) return;
+  if (!stickers.length) { box.innerHTML = '<div class="hint">스티커·로고·캐릭터 같은 이미지를 여러 개 겹쳐 올릴 수 있어요. 투명 PNG나 움직이는 GIF도 돼요. 여기로 끌어다 놓아도 돼요.</div>'; return; }
+  box.innerHTML = stickers.map((k, i) => {
+    if (!k._th) { const c = newCanvas(44, 44), g = c.getContext('2d'), im = k.imgs[0], m = Math.min(44 / im.width, 44 / im.height); g.drawImage(im, (44 - im.width * m) / 2, (44 - im.height * m) / 2, im.width * m, im.height * m); k._th = c.toDataURL(); }
+    return `<div class="t ${i === actStk ? 'act' : ''}" data-i="${i}">
+    <div class="row" style="margin-top:0"><img src="${k._th}" style="width:44px;height:44px;border-radius:6px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/10px 10px"><b style="flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${k.name.replace(/</g, '&lt;')}${k.imgs.length > 1 ? ` <span class="hint">움직임 ${k.imgs.length}장</span>` : ''}</b>
+      <button class="sm" data-act="sup" title="앞으로">▲</button><button class="sm" data-act="sdown" title="뒤로">▼</button></div>
+    <div class="fx"><label>크기 <input type="range" data-k="w" min="2" max="150" value="${Math.round(k.w * 100)}" style="width:80px"></label><label>회전 <input type="range" data-k="rot" min="-180" max="180" value="${k.rot}" style="width:80px"></label></div>
+    <div class="fx"><label>진하기 <input type="range" data-k="alpha" min="0" max="100" value="${k.alpha}" style="width:80px"></label><label><input type="checkbox" data-k="flip" ${k.flip ? 'checked' : ''}> 좌우 반전</label><label><input type="checkbox" data-k="shadow" ${k.shadow ? 'checked' : ''}> 그림자</label></div>
+    ${fxBlock(k, 's' + i, STK_SKIP)}
+    <div class="row"><label style="min-width:0">프레임</label><input type="number" data-k="from" value="${k.from}" min="1" style="width:56px">~<input type="number" data-k="to" value="${k.to}" min="1" style="width:56px">
+      <span class="spacer"></span><button class="sm" data-act="scenter" title="가운데로">가운데</button><button class="sm" data-act="sdup">복제</button><button class="sm" data-act="sdel">삭제</button></div></div>`;
+  }).join('');
+}
+$('#sAdd').onclick = () => $('#sFile').click();
+$('#sFile').onchange = e => { addStickers([...e.target.files]); e.target.value = ''; };
+$('#stkCard').addEventListener('dragover', e => { e.preventDefault(); });
+$('#stkCard').addEventListener('drop', e => { e.preventDefault(); addStickers([...e.dataTransfer.files]); });
+$('#stks').addEventListener('focusin', e => { const el = e.target.closest('.t'); if (el && +el.dataset.i !== actStk) { actStk = +el.dataset.i; document.querySelectorAll('#stks .t').forEach((x, k) => x.classList.toggle('act', k === actStk)); if (mode !== 'text') setMode('text'); drawStage(); } });
+let stkEditT = 0;
+$('#stks').addEventListener('input', e => {
+  const el = e.target.closest('.t'); if (!el) return; const i = +el.dataset.i, k = stickers[i]; if (!k) return;
+  const fk = e.target.dataset.fk, key = e.target.dataset.k;
+  if (key === 'addfx') { const v = e.target.value; if (!v) return; pushUndo(); fxList(k).push(newFx(v)); openFx.add('s' + i + ':' + (k.fxs.length - 1)); renderStickers(); drawStage(); return; }
+  if (!stkEditT) pushUndo(); clearTimeout(stkEditT); stkEditT = setTimeout(() => { stkEditT = 0; renderTimeline(); }, 600);
+  if (fk) { const fx = fxList(k)[+e.target.closest('.fxi').dataset.j]; if (!fx) return; fx[fk] = e.target.tagName === 'SELECT' ? e.target.value : +e.target.value; drawStage(); return; }
+  if (!key) return;
+  const v = e.target.type === 'checkbox' ? e.target.checked : +e.target.value;
+  k[key] = key === 'w' ? v / 100 : v;
+  if (key === 'from' || key === 'to') { k.from = Math.max(1, Math.min(frames.length, k.from)); k.to = Math.max(k.from, Math.min(frames.length, k.to)); }
+  drawStage();
+});
+$('#stks').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const i = +b.closest('.t').dataset.i, a = b.dataset.act, k = stickers[i]; if (!k) return;
+  if (a === 'fxopen') { const key = 's' + i + ':' + b.closest('.fxi').dataset.j; openFx.has(key) ? openFx.delete(key) : openFx.add(key); renderStickers(); return; }
+  pushUndo();
+  if (a === 'fxdel') { fxList(k).splice(+b.closest('.fxi').dataset.j, 1); openFx.clear(); }
+  if (a === 'sdel') { stickers.splice(i, 1); actStk = Math.min(actStk, stickers.length - 1); openFx.clear(); }
+  if (a === 'sdup') { stickers.splice(i + 1, 0, { ...k, x: k.x + .05, y: k.y + .05, fxs: JSON.parse(JSON.stringify(k.fxs || [])) }); actStk = i + 1; }
+  if (a === 'sup' && i < stickers.length - 1) { [stickers[i], stickers[i + 1]] = [stickers[i + 1], stickers[i]]; actStk = i + 1; openFx.clear(); }
+  if (a === 'sdown' && i > 0) { [stickers[i], stickers[i - 1]] = [stickers[i - 1], stickers[i]]; actStk = i - 1; openFx.clear(); }
+  if (a === 'scenter') { k.x = .5; k.y = .5; }
+  renderStickers(); renderTimeline(); drawStage();
+});
+renderStickers();
 
 /* ================= 크기 ================= */
 function outSize() { return [Math.max(16, +$('#outW').value || 16), Math.max(16, +$('#outH').value || 16)]; }
@@ -1401,7 +1521,7 @@ $('#make').onclick = async () => {
 };
 
 /* ================= 전체 갱신 / 단축키 ================= */
-function renderAll() { fitStage(); syncSize(); renderTimeline(); renderTexts(); drawStage(); }
+function renderAll() { fitStage(); syncSize(); renderTimeline(); renderTexts(); renderStickers(); drawStage(); }
 $('#undo').onclick = undo; $('#redo').onclick = redo;
 window.addEventListener('resize', () => { fitStage(); drawStage(); });
 document.addEventListener('keydown', e => {
@@ -1443,7 +1563,7 @@ const GUIDE = [
   { t: '1. 불러오기', b: `<ul><li><b>사진 여러 장</b>: 파일을 끌어다 놓거나 골라요. 이름 순서대로 프레임이 돼요.</li><li><b>영상</b>: 시작·끝 시간과 초당 프레임 수를 정하고 <b>프레임 뽑기</b>를 눌러요.</li><li><b>추가 방식</b>에서 새로 시작할지, 지금 프레임 뒤에 이어 붙일지 고를 수 있어요.</li></ul>
     <div class="tip">💡 영상은 2~4초, 초당 10~15장이면 부드럽고 용량도 적당해요.</div>` },
   { t: '2. 타임라인에서 프레임 편집', b: `<ul><li>프레임을 끌어서 순서를 바꾸고, 프레임마다 보여 줄 시간(ms)을 정해요.</li><li>Shift/Ctrl로 여러 개 골라 한꺼번에 지우거나 복제할 수 있어요.</li><li><kbd>Space</kbd> 재생 · <kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Delete</kbd> 지우기 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</li></ul>` },
-  { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요. 한글 폰트 30여 종과 <b>장르 프리셋</b>(로판·무협·판타지·공포 등)을 한 번에 고를 수 있어요. <b>효과</b>(타이핑·페이드·흔들림·물결·무지개 등)는 여러 개를 겹쳐 쓸 수 있고, ⚙로 구간·속도·방향·반복을 바꿔요. <b>🎀 꾸미기</b>로 배경 상자·말풍선·밑줄·형광펜·양옆 장식을 달고, 왼쪽 <b>🖼 프레임 틀</b>로 사진 전체에 테두리를 씌워요. <b>📁 내 폰트·프리셋</b>에서 폰트 파일을 올리거나 내 스타일을 저장·내보낼 수 있어요.</li></ul>
+  { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요. 한글 폰트 30여 종과 <b>장르 프리셋</b>(로판·무협·판타지·공포 등)을 한 번에 고를 수 있어요. <b>효과</b>(타이핑·페이드·흔들림·물결·무지개 등)는 여러 개를 겹쳐 쓸 수 있고, ⚙로 구간·속도·방향·반복을 바꿔요. <b>🧩 이미지 겹치기</b>로 스티커·로고·움직이는 GIF를 여러 개 올려 끌어 옮기고 크기·회전·효과를 줄 수 있어요. <b>🎀 꾸미기</b>로 배경 상자·말풍선·밑줄·형광펜·양옆 장식을 달고, 왼쪽 <b>🖼 프레임 틀</b>로 사진 전체에 테두리를 씌워요. <b>📁 내 폰트·프리셋</b>에서 폰트 파일을 올리거나 내 스타일을 저장·내보낼 수 있어요.</li></ul>
     <div class="tip">💡 글자는 마지막 크기에서 따로 그려서, 업스케일해도 흐려지지 않아요.</div>` },
   { t: '4. 크기와 업스케일', b: `<ul><li><b>프리셋</b>으로 가로 크기를 고르거나 직접 입력해요.</li><li><b>×2 ×3 ×4</b>: 자른 영역을 그 배수만큼 키워요 (최대 2000px).</li><li><b>확대 방식</b>: 사진·영상은 <b>부드럽게</b>, 도트·픽셀 이모티콘은 <b>픽셀 그대로</b>(뭉개지지 않고 칸이 또렷하게 커져요).</li><li><b>선명하게</b>: 키운 뒤 흐릿하면 20~40 정도로 올려요. 너무 높이면 테두리에 하얀 띠가 생겨요.</li></ul>
     <div class="tip">💡 작은 원본을 크게 키우면 정보가 없는 부분을 채우는 것이라 어느 정도는 흐려져요. 가능하면 원본을 크게 불러오는 게 가장 좋아요.</div>` },
