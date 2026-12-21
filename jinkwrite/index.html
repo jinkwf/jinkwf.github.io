@@ -342,18 +342,33 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 }
 /* ---------- 진입 인트로 (링크 모음) ---------- */
 body.intro-on{overflow:hidden}
-.intro{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:28px 16px;overflow-y:auto;background:#121317;transition:opacity .45s ease,visibility .45s}
+.intro{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px 40px;overflow-y:auto;background:#121317;transition:opacity .45s ease,visibility .45s}
 .intro[hidden]{display:none}
 .intro.out{opacity:0;visibility:hidden}
-.ibg{position:absolute;inset:-40px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;filter:blur(14px) saturate(1.15);opacity:.55;transform:scale(1.08);animation:idrift 26s ease-in-out infinite alternate}
+.ibg{position:fixed;inset:-40px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;filter:blur(14px) saturate(1.15);opacity:.55;transform:scale(1.08);animation:idrift 26s ease-in-out infinite alternate}
 .ibg div{background:#2a2c33 center/cover no-repeat;border-radius:10px;min-height:28vh}
-.intro::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(18,19,23,.35),rgba(18,19,23,.88) 70%);pointer-events:none;z-index:1}
+.intro::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(18,19,23,.35),rgba(18,19,23,.88) 70%);pointer-events:none;z-index:1}
 @keyframes idrift{to{transform:scale(1.14) translate3d(-2%,-3%,0)}}
 .icard{position:relative;z-index:2;width:100%;max-width:400px;margin:auto;text-align:center;color:#fff;animation:iup .6s cubic-bezier(.2,.7,.2,1) both}
 @keyframes iup{from{opacity:0;transform:translateY(16px)}}
-.iav{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font:800 36px/1 var(--f);color:#16171b;background:linear-gradient(135deg,#fff,#e9e2d4);box-shadow:0 0 0 4px rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.4)}
-.inm{font:800 26px/1.2 var(--f);letter-spacing:-.01em}
-.isub{margin-top:6px;font-size:14px;color:rgba(255,255,255,.72)}
+.iprof{padding-bottom:20px;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ihd{height:150px;background:linear-gradient(135deg,#3a3550,#1d2a3a) center/cover no-repeat}
+.iav{position:relative;width:92px;height:92px;margin:-46px auto 12px;border-radius:50%;display:grid;place-items:center;font:800 36px/1 var(--f);color:#16171b;background:linear-gradient(135deg,#fff,#e9e2d4) center/cover no-repeat;border:4px solid #1b1c21;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.ibio{margin:8px 18px 0;font-size:13.5px;color:rgba(255,255,255,.6);white-space:pre-line}
+.isec{margin-top:26px;text-align:left}
+.isec h2{display:flex;align-items:baseline;gap:8px;margin:0 4px 10px;font:800 17px var(--f);color:#fff}
+.isec h2 small{font:500 12px var(--f);color:rgba(255,255,255,.45)}
+.ilist{display:flex;flex-direction:column;gap:8px}
+.icd{display:flex;align-items:center;gap:12px;width:100%;padding:9px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:inherit;text-align:left;cursor:pointer;transition:background .2s}
+.icd:hover{background:rgba(255,255,255,.14)}
+.icd .th{width:58px;height:72px;flex:none;border-radius:9px;background:#2a2c33 center 20%/cover no-repeat}
+.icd .tx{flex:1;min-width:0}
+.icd b{display:block;font:700 15px/1.35 var(--f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icd small{display:block;margin-top:2px;font-size:12.5px;color:rgba(255,255,255,.55);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icd .ds{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;color:rgba(255,255,255,.72)}
+.icd .nw{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:var(--new);font:800 10.5px/1.6 var(--f);vertical-align:1px}
+.inm{font:800 26px/1.2 var(--f);letter-spacing:-.01em;padding:0 16px}
+.isub{margin-top:6px;padding:0 16px;font-size:14px;color:rgba(255,255,255,.72)}
 .icnt{margin-top:2px;font-size:12.5px;color:rgba(255,255,255,.5)}
 .ilinks{display:flex;flex-direction:column;gap:12px;margin-top:26px;text-align:left}
 .ib{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 20px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:600 16px var(--f);cursor:pointer;transition:background .2s,transform .15s}
@@ -388,10 +403,14 @@ body.intro-on{overflow:hidden}
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Jin_K 바로가기" hidden>
   <div class="ibg" id="ibg" aria-hidden="true"></div>
   <div class="icard">
-    <div class="iav">J</div>
-    <h1 class="inm">Jin_K</h1>
-    <p class="isub">AI 캐릭터 제작자 · 가이드버스 / 오메가버스</p>
-    <p class="icnt" id="icnt"></p>
+    <div class="iprof">
+      <div class="ihd" id="ihd"></div>
+      <div class="iav" id="iav">J</div>
+      <h1 class="inm" id="inm">Jin_K</h1>
+      <p class="isub" id="isub">AI 캐릭터 제작자 · 가이드버스 / 오메가버스</p>
+      <p class="ibio" id="ibio" hidden></p>
+      <p class="icnt" id="icnt"></p>
+    </div>
     <div class="ilinks">
       <div class="iacc">
         <button class="ib" type="button" data-acc="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4Z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/></svg><span>공지</span><em id="inew" hidden>N</em><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -408,6 +427,8 @@ body.intro-on{overflow:hidden}
         </div>
       </div>
     </div>
+    <section class="isec" aria-label="신작"><h2>신작<small>새로 올라온 순</small></h2><div class="ilist" id="inewl"></div></section>
+    <section class="isec" aria-label="대표작"><h2>대표작</h2><div class="ilist" id="ifeat"></div></section>
     <div class="ich">
       <a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener" style="--d:#7B52E6">WHIF</a>
       <a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener" style="--d:#E9468A">Tingle</a>
@@ -519,7 +540,7 @@ body.intro-on{overflow:hidden}
 <footer>
   <div class="wrap">
     <span>© Jin_K</span>
-    <span><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a><a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a><a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a><a class="js-mail" href="#" target="_blank" rel="noopener">이메일</a><a href="https://open.kakao.com/o/sFqjQmBi" target="_blank" rel="noopener">오픈채팅</a><a href="notice.html">공지 관리</a></span>
+    <span><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a><a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a><a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a><a class="js-mail" href="#" target="_blank" rel="noopener">이메일</a><a href="https://open.kakao.com/o/sFqjQmBi" target="_blank" rel="noopener">오픈채팅</a><a href="notice.html">공지 관리</a><a href="profile.html">프로필 꾸미기</a></span>
   </div>
 </footer>
 
@@ -1421,6 +1442,23 @@ function renderIntroNotices(){
   const seen=new Set(),imgs=[];
   [...FEATURED.map(f=>ALL.find(e=>e.it[0]===f.name)),...ALL].forEach(e=>{if(e&&e.it[3]&&!seen.has(e.it[3])&&imgs.length<12){seen.add(e.it[3]);imgs.push(e.it[3])}});
   const bg=document.getElementById("ibg");imgs.forEach(u=>{const d=$("div");d.style.backgroundImage='url("'+u+'")';bg.append(d)});
+  /* 신작 3개(added 날짜 최신순, 자동) · 대표작(FEATURED) */
+  const icard=(e,isNew)=>{const b=$("button","icd");b.type="button";const th=$("span","th");if(e.it[3])th.style.backgroundImage='url("'+e.it[3]+'")';
+    const tx=$("span","tx"),t=$("b");if(isNew&&isFresh(e.it[4]))t.append($("span","nw","NEW"));t.append(document.createTextNode(e.it[0]));
+    const f=FEATURED.find(x=>x.name===e.it[0]);tx.append(t,$("small",null,isNew?fmt(e.it[4].added)+" · "+wname(e):wname(e)));
+    const d=(!isNew&&f&&f.sub)||e.it[1];if(d)tx.append($("small","ds",d));
+    b.append(th,tx);b.onclick=()=>{closeIntro();openPop([e],0)};return b};
+  document.getElementById("inewl").append(...fresh.slice(0,3).map(e=>icard(e,true)));
+  document.getElementById("ifeat").append(...FEATURED.map(f=>ALL.find(e=>e.it[0]===f.name)).filter(Boolean).map(e=>icard(e,false)));
+  /* 프로필 꾸미기 (jinkwrite/profile.json · profile.html에서 편집) */
+  fetch("profile.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(pf=>{if(!pf)return;
+    const u=v=>!v?"":/^(https?:|data:)/.test(v)?v:v+"?v="+(pf.v||"");
+    if(pf.header){const h=document.getElementById("ihd");h.style.backgroundImage='url("'+u(pf.header)+'")';h.style.backgroundPosition="50% "+(pf.headerPos??50)+"%"}
+    const av=document.getElementById("iav");if(pf.avatar){av.style.backgroundImage='url("'+u(pf.avatar)+'")';av.textContent=""}else if(pf.name)av.textContent=pf.name.charAt(0).toUpperCase();
+    if(pf.name)document.getElementById("inm").textContent=pf.name;
+    if(pf.sub!=null)document.getElementById("isub").textContent=pf.sub;
+    const bi=document.getElementById("ibio");if(pf.bio){bi.textContent=pf.bio;bi.hidden=false}
+  }).catch(()=>{});
   intro.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{const w=b.parentElement,on=!w.classList.contains("on");intro.querySelectorAll(".iacc").forEach(x=>x.classList.remove("on"));w.classList.toggle("on",on)});
   document.getElementById("igo").onclick=closeIntro;
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeIntro()});
