@@ -213,6 +213,32 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 .pl a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
 .pl a:hover{color:var(--accent);border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- 가이드버스 · 세 개의 시대 ---------- */
+.eras{margin-bottom:48px;padding:30px 30px 26px;border-radius:14px;background:#16171b;color:#e9e6e0}
+.eras .eh{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.eras h2{font:900 26px/1.2 var(--f);letter-spacing:-.02em;color:#fff}
+.eras .eh span{font:600 12px var(--f);color:#c9a24c;letter-spacing:.08em}
+.eras .ed{margin-top:8px;font-size:14px;color:rgba(233,230,224,.62)}
+.etl{display:flex;height:34px;margin-top:20px;border-radius:6px;overflow:hidden}
+.etl button{display:flex;align-items:center;padding:0 12px;border:0;color:#fff;font:700 12px var(--f);letter-spacing:.04em;cursor:pointer;white-space:nowrap;overflow:hidden}
+.etl button:hover{filter:brightness(1.15)}
+.ety{position:relative;height:18px;margin-top:6px;font-size:11.5px;color:rgba(233,230,224,.45)}
+.ety span{position:absolute;transform:translateX(-50%)}
+.ety span:first-child{transform:none}.ety span:last-child{transform:translateX(-100%)}
+.ecards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:760px){.ecards{grid-template-columns:1fr}.ecard{min-height:0}.ecard .ei{height:190px}.etl button{font-size:10.5px;padding:0 8px}.eras{padding:24px 18px 20px}}
+.ecard{position:relative;display:flex;flex-direction:column;min-height:300px;padding:0;border:0;border-top:3px solid var(--ec);border-radius:10px;overflow:hidden;background:#1e2025;color:inherit;text-align:left;font:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.ecard:hover{transform:translateY(-3px);box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+.ecard .ei{position:relative;height:240px;background:linear-gradient(160deg,color-mix(in srgb,var(--ec) 55%,#0d0e11),#0d0e11);overflow:hidden}
+.ecard .ei img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;display:block;opacity:.92}
+.ecard .ei b{position:absolute;inset:0;display:grid;place-items:center;font:400 34px/1 Georgia,"Times New Roman",serif;letter-spacing:.12em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.ecard .ei img+b{display:none}
+.ecard .eb{flex:1;padding:16px 18px 18px}
+.ecard h3{font:900 22px/1.1 var(--f);letter-spacing:.01em;color:#fff}
+.ecard small{display:block;margin-top:4px;font-size:12.5px;color:rgba(233,230,224,.55)}
+.ecard p{margin-top:10px;font-size:13.5px;line-height:1.7;color:rgba(233,230,224,.78)}
+.ecard .ef{display:block;margin-top:12px;font:600 12.5px var(--f);color:var(--ec)}
+.ecard.soon{cursor:default}.ecard.soon:hover{transform:none;box-shadow:none}
 /* ---------- 공지 ---------- */
 .nbar{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 16px;border:1px solid #f0c9c9;border-radius:10px;background:#fff6f6;color:var(--ink);font:500 14.5px var(--f);cursor:pointer;width:100%;text-align:left}
 .nbar:hover{border-color:var(--new)}
@@ -446,12 +472,12 @@ const P=(n,o)=>C(n,"",o);
 const V=["20ver","14ver"];
 const WH="WHIF",TG="Tingle",DM="Doomchk",PO="Postype",A5=[WH,TG,DM,PO];
 const CATS=[
- {tag:"가이드버스",name:"대격변시대",color:"#E8B923",worldLink:"https://posty.pe/pg00k9cc",rows:[{items:[
+ {tag:"가이드버스",name:"WAKE · 대격변시대",color:"#C8643F",era:"WAKE",worldLink:"https://posty.pe/pg00k9cc",rows:[{items:[
    C("강태현",J("%EA%B0%95%ED%83%9C%ED%98%84%20(3).png"),{pf:[WH,TG,DM,PO]}),
    C("권레오",J("%EA%B6%8C%EB%A0%88%EC%98%A4_%EC%86%90%EC%9E%A1%EA%B3%A0%20%EC%9B%80%20(2).png"),{pf:A5}),
    C("백지한",J("%EB%B0%B1%EC%A7%80%ED%95%9C.png"),{pf:[WH,TG]})
  ]}]},
- {tag:"가이드버스",name:"대공존시대",color:"#5FD07A",worldLink:"https://posty.pe/pg00k9cc",rows:[
+ {tag:"가이드버스",name:"TETHER · 대공존시대",color:"#3E9A93",era:"TETHER",worldLink:"https://posty.pe/pg00k9cc",rows:[
   {items:[
    C("연다비",J("%EC%97%B0%EB%8B%A4%EB%B9%84_%EB%AC%B4%EB%A0%A5%EA%B0%90.png"),{tags:V,pf:A5}),
    C("세가지",M("%EC%84%B8%EA%B0%80%EC%A7%80_%20%EC%95%BC%EC%98%81.png")),
@@ -1052,6 +1078,34 @@ function section(c,title,rows,list,showDate){
   });
   return s;
 }
+
+/* ---------- 가이드버스 · 세 개의 시대 (STRAY 세계관 도감 기준) ---------- */
+const ERAS=[
+  {k:"WAKE",ko:"대격변시대",y:"2030–2039",from:2030,to:2040,c:"#C8643F",img:J("WAKE.jpg"),
+   t:"세상이 깨어난 날, 아무도 준비되어 있지 않았다. 에스퍼는 쏟아졌고 가이드는 2년 늦게 왔다. 3년의 시위 끝에 2035년 가이드 센터가 세워지며, 혼란은 겨우 질서라는 이름을 얻었다."},
+  {k:"TETHER",ko:"대공존시대",y:"2040–2059",from:2040,to:2060,c:"#3E9A93",img:"",
+   t:"2040년, 모든 에스퍼와 가이드에게 번호가 붙었다. 페어는 태블릿 워치로 서로를 묶었고, 매칭률이 사람과 사람 사이를 정했다. 그러나 2053년 협회 지하에서 드러난 불법 연구가 그 끈을 끊었다."},
+  {k:"STRAY",ko:"본편",y:"2060–2070",from:2060,to:2070,c:"#B23A35",img:J("STRAY.jpg"),
+   t:"묶이지 않은 것들의 시대. 협회는 권한만 남았고 거리는 길드가 나눠 가졌다. 2070년, 협회보다 길드가 먼저 도착하는 세상."}
+];
+function eraBlock(){
+  const s=$("section","eras"),h=$("div","eh");
+  h.append($("h2",null,"40년, 세 개의 시대"),$("span",null,"GUIDEVERSE"));
+  s.append(h,$("p","ed","깨어나고(WAKE), 묶이고(TETHER), 흩어졌다(STRAY). 2035년 센터 설립으로 잡힌 질서가 18년 만에 53년 사태로 깨졌다."));
+  const ciOf=k=>CATS.findIndex(c=>c.era===k);
+  const tl=$("div","etl"),ty=$("div","ety"),span=2070-2030;
+  ERAS.forEach(e=>{const b=$("button",null,e.k+" · "+e.ko);b.type="button";b.style.cssText=`flex:${e.to-e.from};background:${e.c}`;const ci=ciOf(e.k);b.onclick=()=>ci>=0?setWorld(ci):null;tl.append(b)});
+  [2030,2040,2060,2070].forEach(y=>{const t=$("span",null,y);t.style.left=((y-2030)/span*100)+"%";ty.append(t)});
+  const cs=$("div","ecards");
+  ERAS.forEach(e=>{
+    const ci=ciOf(e.k),b=$("button","ecard"+(ci<0?" soon":""));b.type="button";b.style.setProperty("--ec",e.c);
+    const im=$("div","ei");if(e.img)loadImg(im,e.img,e.k,false);im.append($("b",null,e.k));
+    const bd=$("div","eb");bd.append($("h3",null,e.k),$("small",null,e.ko+" · "+e.y),$("p",null,e.t));
+    bd.append($("span","ef",ci>=0?countOf(CATS[ci])+"작품 보기 →":"본편 · 공개 예정"));
+    b.append(im,bd);if(ci>=0)b.onclick=()=>setWorld(ci);cs.append(b);
+  });
+  s.append(tl,ty,cs);return s;
+}
 function render(){
   const nq=norm(state.q);
   const ok=e=>{
@@ -1073,8 +1127,10 @@ function render(){
     const fr=fresh.filter(ok).slice(0,NEW_MAX);
     if(!state.genre&&state.world<0&&!state.plat&&!state.q&&!state.fav&&fr.length)
       secs.push(section(null,"최근 추가된 작품",[{list:fr}],list,true));
+    let eraDone=false;
     CATS.forEach((c,ci)=>{
       if(state.world>=0&&ci!==state.world)return;
+      if(!eraDone&&c.era&&state.world<0&&!state.plat&&!state.q&&!state.fav&&(!state.genre||state.genre==="가이드버스")){eraDone=true;secs.push(eraBlock())}
       const rows=c.rows.map(r=>({t:r.t,note:r.note,list:r.items.map(it=>({it,c,ci,w:c.subWorld&&r.t?r.t:""})).filter(ok)})).filter(r=>r.list.length);
       if(rows.length)secs.push(section(c,null,rows,list,false));
     });
