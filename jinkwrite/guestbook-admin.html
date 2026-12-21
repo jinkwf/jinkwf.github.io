@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jin_K · 방명록 관리</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{--f:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;--ink:#1d2327;--sub:#3c434a;--muted:#646970;--line:#e3e5e8;--soft:#f6f7f9;--accent:#2a4d8f;--accent-soft:#eef2fa;--new:#d63638}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 15px/1.7 var(--f);color:var(--ink);background:var(--soft);word-break:keep-all}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+header h1{font:800 24px var(--f);letter-spacing:-.02em}
+header nav{margin-left:auto;display:flex;gap:14px}
+header a{color:var(--accent);font-size:14px;text-decoration:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.card h2{font:700 15px var(--f);margin-bottom:10px}
+input,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:400 14.5px/1.6 var(--f);color:var(--ink);background:#fff}
+textarea{min-height:70px;resize:vertical}
+.login{display:flex;gap:8px;flex-wrap:wrap}.login input{flex:1;min-width:180px}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 13.5px var(--f);cursor:pointer;white-space:nowrap}
+.btn.line{background:#fff;color:var(--accent)}
+.btn.del{background:#fff;border-color:var(--new);color:var(--new)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{margin-top:10px;font-size:13.5px;color:var(--muted);white-space:pre-line}.msg.err{color:var(--new)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tools label{display:flex;align-items:center;gap:6px;font-size:14px}
+.tools .sp{margin-left:auto;color:var(--muted);font-size:13px}
+.it{padding:14px 0;border-top:1px solid var(--line)}.it:first-child{border-top:0}
+.it .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.it .ic{font-size:20px}.it .ic svg{width:22px;height:22px;vertical-align:-5px}
+.it .h b{font-weight:700}.it .h small{color:var(--muted);font-size:12.5px}
+.tag{padding:0 7px;border-radius:4px;background:#f3e7c9;color:#7a5a00;font:700 11.5px/1.7 var(--f)}
+.it .t{margin:6px 0 8px;white-space:pre-line;overflow-wrap:anywhere;color:var(--sub)}
+.it .r{display:flex;gap:8px;align-items:flex-start}
+.it .r textarea{min-height:44px}
+.it .acts{display:flex;flex-direction:column;gap:6px}
+.empty{color:var(--muted);text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>📒 방명록 관리</h1><nav><a href="notice.html">공지 관리</a><a href="profile.html">프로필 꾸미기</a><a href="./#guestbook">방명록 보기</a></nav></header>
+
+  <div class="card" id="loginCard">
+    <h2>관리자 로그인</h2>
+    <form class="login" id="loginForm"><input type="email" id="em" value="aua235@gmail.com" autocomplete="username"><input type="password" id="pw" placeholder="Supabase에서 만든 비밀번호" autocomplete="current-password"><button class="btn" type="submit">로그인</button></form>
+    <p class="msg" id="lmsg">비밀글까지 모두 보려면 로그인하세요. 로그인 정보는 이 브라우저 탭을 닫으면 지워져요.</p>
+  </div>
+
+  <div class="card" id="listCard" hidden>
+    <div class="tools"><label><input type="checkbox" id="onlySecret" style="width:auto"> 비밀글만 보기</label><button class="btn line" id="reload" type="button">새로고침</button><button class="btn line" id="logout" type="button">로그아웃</button><span class="sp" id="cnt"></span></div>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+const GB={url:"https://xqfzmswypchwhrpbbawv.supabase.co",key:"sb_publishable_BKoiz8lOANWWPNOnSB7Brg_2-cTYjvK"};
+const SK="jink_gb_admin";
+const ICON={guide:'<svg viewBox="0 0 24 24"><path d="M12 2.5 20.2 7v10L12 21.5 3.8 17V7Z" fill="#3E9A93"/><circle cx="9.3" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="14.7" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.7"/></svg>',chick:"🐥",paw:"🐾",heart:"💗",star:"⭐",flower:"🌸",moon:"🌙",ghost:"👻"};
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let ses=null,rows=[];
+try{ses=JSON.parse(sessionStorage.getItem(SK)||"null")}catch(e){}
+async function auth(body,grant){
+  const r=await fetch(`${GB.url}/auth/v1/token?grant_type=${grant}`,{method:"POST",headers:{apikey:GB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.message||("로그인 실패 "+r.status));
+  ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000};try{sessionStorage.setItem(SK,JSON.stringify(ses))}catch(e){}
+}
+async function token(){if(ses&&Date.now()>ses.exp)await auth({refresh_token:ses.rt},"refresh_token");return ses.at}
+async function db(path,opt={}){
+  const r=await fetch(GB.url+"/rest/v1/"+path,{...opt,headers:{apikey:GB.key,Authorization:"Bearer "+await token(),"Content-Type":"application/json",...(opt.headers||{})},cache:"no-store"});
+  if(!r.ok)throw new Error("Supabase "+r.status+" "+(await r.text()).slice(0,160));
+  return r.status===204?null:r.json();
+}
+const fmt=t=>{const d=new Date(t);return d.getFullYear()+". "+(d.getMonth()+1)+". "+d.getDate()+". "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+async function load(){
+  try{rows=await db("guestbook?select=*&order=created_at.desc&limit=500");render()}
+  catch(e){$("#list").replaceChildren(el("p","empty","불러오지 못했어요: "+e.message))}
+}
+function render(){
+  const only=$("#onlySecret").checked,L=rows.filter(r=>!only||r.secret);
+  $("#cnt").textContent=`전체 ${rows.length}개 · 비밀글 ${rows.filter(r=>r.secret).length}개`;
+  const box=$("#list");box.replaceChildren();
+  if(!L.length){box.append(el("p","empty","방명록이 없어요."));return}
+  L.forEach(r=>{
+    const it=el("div","it"),h=el("div","h"),ic=el("span","ic");
+    if(ICON[r.icon]&&ICON[r.icon].startsWith("<svg"))ic.innerHTML=ICON[r.icon];else ic.textContent=ICON[r.icon]||"🐥";
+    h.append(ic,el("b",null,r.nick),el("small",null,fmt(r.created_at)));if(r.secret)h.append(el("span","tag","🔒 비밀글"));
+    const rw=el("div","r"),ta=el("textarea");ta.placeholder="답글 (비우고 저장하면 답글 삭제 · 비밀글 답글은 공개되지 않아요)";ta.value=r.reply||"";
+    const acts=el("div","acts"),sv=el("button","btn","답글 저장"),dl=el("button","btn del","삭제");sv.type=dl.type="button";
+    sv.onclick=async()=>{sv.disabled=true;try{await db("guestbook?id=eq."+r.id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({reply:ta.value.trim()||null})});r.reply=ta.value.trim()||null;sv.textContent="저장됨 ✓";setTimeout(()=>sv.textContent="답글 저장",1500)}catch(e){alert("저장 실패: "+e.message)}finally{sv.disabled=false}};
+    dl.onclick=async()=>{if(!confirm(`'${r.nick}'님의 글을 삭제할까요?`))return;dl.disabled=true;try{await db("guestbook?id=eq."+r.id,{method:"DELETE",headers:{Prefer:"return=minimal"}});rows=rows.filter(x=>x!==r);render()}catch(e){alert("삭제 실패: "+e.message);dl.disabled=false}};
+    acts.append(sv,dl);rw.append(ta,acts);
+    it.append(h,el("p","t",r.body),rw);box.append(it);
+  });
+}
+function show(on){$("#listCard").hidden=!on;$("#loginForm").hidden=on;$("#lmsg").textContent=on?"로그인되어 있어요.":"비밀글까지 모두 보려면 로그인하세요. 로그인 정보는 이 브라우저 탭을 닫으면 지워져요.";if(on)load()}
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("#lmsg");m.className="msg";m.textContent="로그인하는 중…";
+  try{await auth({email:$("#em").value.trim(),password:$("#pw").value},"password");$("#pw").value="";show(true)}
+  catch(err){m.className="msg err";m.textContent="로그인 실패: "+err.message}});
+$("#logout").onclick=()=>{ses=null;try{sessionStorage.removeItem(SK)}catch(e){}show(false)};
+$("#reload").onclick=load;$("#onlySecret").onchange=render;
+show(!!ses);
+</script>
+</body>
+</html>

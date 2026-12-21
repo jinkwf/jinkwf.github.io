@@ -396,6 +396,42 @@ body.intro-on{overflow:hidden}
 .ich a:hover{background:rgba(255,255,255,.16)}
 .ift{margin-top:22px;font-size:11.5px;color:rgba(255,255,255,.35)}
 @media(prefers-reduced-motion:reduce){.ibg,.icard{animation:none}}
+/* ---------- 방명록 (Supabase) ---------- */
+#gdlg{width:min(620px,calc(100vw - 24px))}
+.gpop{position:relative;padding:30px 26px 26px}
+.gpop h2{font:800 23px/1.3 var(--f)}
+.gsub{margin-top:4px;font-size:13.5px;color:var(--muted)}
+.gform{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.gicons{display:flex;flex-wrap:wrap;gap:6px}
+.gicons button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;background:#fff;cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.gicons button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.gi{width:26px;height:26px;display:grid;place-items:center;font-size:19px;line-height:1}
+.gi svg{width:24px;height:24px}
+.grow{display:flex;gap:10px;align-items:center;margin-top:10px}
+.grow input{flex:1;min-width:0}
+.gform input:not([type]),.gform textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:400 14.5px/1.6 var(--f);color:var(--ink);background:#fff}
+.gform textarea{margin-top:8px;min-height:92px;resize:vertical;display:block}
+.gsec{display:flex;align-items:center;gap:5px;flex:none;font-size:13.5px;color:var(--sub);cursor:pointer;white-space:nowrap}
+.ghp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.gbar{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.gbar small{color:var(--muted);font-size:12px}
+.gmsg{margin-top:6px;font-size:13px;color:var(--muted)}.gmsg:empty{display:none}.gmsg.err{color:var(--new)}
+.glist{margin-top:18px;display:flex;flex-direction:column}
+.glist li{display:flex;gap:12px;padding:14px 2px;border-top:1px solid var(--line)}
+.glist li:first-child{border-top:0}
+.glist .ga{width:40px;height:40px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.glist .gc{flex:1;min-width:0}
+.glist .gh{display:flex;align-items:baseline;gap:8px}
+.glist .gh b{font:700 14.5px var(--f)}
+.glist .gh small{font-size:12px;color:var(--muted)}
+.glist .gt{margin-top:3px;white-space:pre-line;overflow-wrap:anywhere;color:var(--sub);font-size:14.5px}
+.glist .gt.lock{color:var(--muted);font-style:italic}
+.glist .gr{margin-top:8px;padding:8px 11px;border-radius:8px;background:var(--accent-soft);font-size:13.5px;color:var(--sub);white-space:pre-line}
+.glist .gr b{color:var(--accent);margin-right:6px}
+.gempty{justify-content:center;color:var(--muted);font-size:14px}
+.gmore{display:block;margin:10px auto 0}
+.ib .ic{font:600 12px var(--f);color:rgba(255,255,255,.5)}
+@media(max-width:560px){.gpop{padding:26px 16px 20px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -426,6 +462,7 @@ body.intro-on{overflow:hidden}
           <a class="isub2 js-mail" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>이메일 보내기</a>
         </div>
       </div>
+      <button class="ib" type="button" id="igb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>방명록</span><small class="ic" id="igbn"></small></button>
     </div>
     <section class="isec" aria-label="신작"><h2>신작<small>새로 올라온 순</small></h2><div class="ilist" id="inewl"></div></section>
     <section class="isec" aria-label="대표작"><h2>대표작</h2><div class="ilist" id="ifeat"></div></section>
@@ -445,6 +482,7 @@ body.intro-on{overflow:hidden}
       <a href="#main" id="mNew">최근 추가</a>
       <a href="#gallery3d" class="js-3d">3D 갤러리</a>
       <a href="#notice">공지</a>
+      <a href="#guestbook" class="js-gb">방명록</a>
       <details class="drop"><summary>문의</summary>
         <div class="dm">
           <a class="js-mail" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>이메일 보내기</a>
@@ -540,12 +578,26 @@ body.intro-on{overflow:hidden}
 <footer>
   <div class="wrap">
     <span>© Jin_K</span>
-    <span><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a><a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a><a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a><a class="js-mail" href="#" target="_blank" rel="noopener">이메일</a><a href="https://open.kakao.com/o/sFqjQmBi" target="_blank" rel="noopener">오픈채팅</a><a href="notice.html">공지 관리</a><a href="profile.html">프로필 꾸미기</a></span>
+    <span><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a><a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a><a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a><a class="js-mail" href="#" target="_blank" rel="noopener">이메일</a><a href="https://open.kakao.com/o/sFqjQmBi" target="_blank" rel="noopener">오픈채팅</a><a href="notice.html">공지 관리</a><a href="profile.html">프로필 꾸미기</a><a href="guestbook-admin.html">방명록 관리</a></span>
   </div>
 </footer>
 
 <dialog id="dlg" aria-label="작품 상세"><div class="pop" id="pop"></div></dialog>
 <dialog id="ndlg" aria-label="공지"><div class="npop" id="npop"></div></dialog>
+<dialog id="gdlg" aria-label="방명록"><div class="gpop">
+  <button class="close" type="button" id="gclose" aria-label="닫기">✕</button>
+  <h2>방명록</h2><p class="gsub">남겨주신 한 마디 한 마디 다 읽고 있어요. 비밀글은 Jin_K만 볼 수 있어요.</p>
+  <form class="gform" id="gform" autocomplete="off">
+    <div class="gicons" id="gicons" role="radiogroup" aria-label="아이콘"></div>
+    <div class="grow"><input id="gnick" maxlength="20" placeholder="닉네임" required><label class="gsec"><input type="checkbox" id="gsecret"> 🔒 비밀글</label></div>
+    <input class="ghp" id="ghp" tabindex="-1" aria-hidden="true" placeholder="website">
+    <textarea id="gbody" maxlength="1000" placeholder="내용을 남겨주세요 (최대 1000자)" required></textarea>
+    <div class="gbar"><small id="gcnt">0 / 1000</small><button class="btn" type="submit" id="gsend">남기기</button></div>
+    <p class="gmsg" id="gmsg"></p>
+  </form>
+  <ul class="glist" id="glist"><li class="gempty">불러오는 중…</li></ul>
+  <button class="btn line gmore" type="button" id="gmore" hidden>더 보기</button>
+</div></dialog>
 
 <script>
 /* ============================================================
@@ -1462,6 +1514,60 @@ function renderIntroNotices(){
   intro.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{const w=b.parentElement,on=!w.classList.contains("on");intro.querySelectorAll(".iacc").forEach(x=>x.classList.remove("on"));w.classList.toggle("on",on)});
   document.getElementById("igo").onclick=closeIntro;
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeIntro()});
+})();
+
+/* ---------- 방명록 (Supabase · 공개 목록은 guestbook_public 뷰, 비밀글 내용은 관리 페이지에서만) ---------- */
+const GB={url:"https://xqfzmswypchwhrpbbawv.supabase.co",key:"sb_publishable_BKoiz8lOANWWPNOnSB7Brg_2-cTYjvK",page:30};
+const GB_ICON_SVG={guide:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.2 7v10L12 21.5 3.8 17V7Z" fill="#3E9A93"/><circle cx="9.3" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="14.7" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.7"/></svg>'};
+const GB_ICONS=[["guide","가이드버스"],["chick","병아리","🐥"],["paw","고양이 발바닥","🐾"],["heart","하트","💗"],["star","별","⭐"],["flower","꽃","🌸"],["moon","달","🌙"],["ghost","유령","👻"]];
+function gbIcon(k){const d=GB_ICONS.find(x=>x[0]===k)||GB_ICONS[1],s=$("span","gi");if(GB_ICON_SVG[d[0]])s.innerHTML=GB_ICON_SVG[d[0]];else s.textContent=d[2];s.title=d[1];return s}
+const gdlg=document.getElementById("gdlg");let gbIco="chick",gbOff=0,gbLoaded=false;
+const gbH=()=>({apikey:GB.key,"Content-Type":"application/json"});
+function gbDate(t){const d=new Date(t);return d.getFullYear()+". "+(d.getMonth()+1)+". "+d.getDate()+". "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function gbItem(r){const li=$("li"),a=$("span","ga");a.append(gbIcon(r.icon));const c=$("div","gc"),h=$("div","gh");h.append($("b",null,r.nick),$("small",null,gbDate(r.created_at)));
+  c.append(h,r.secret?$("p","gt lock","🔒 비밀글이에요. Jin_K만 볼 수 있어요."):$("p","gt",r.body||""));
+  if(r.reply){const rp=$("div","gr");rp.append($("b",null,"Jin_K"),document.createTextNode(r.reply));c.append(rp)}
+  li.append(a,c);return li}
+async function gbLoad(more){
+  const ul=document.getElementById("glist");if(!more){gbOff=0}
+  try{const r=await fetch(`${GB.url}/rest/v1/guestbook_public?select=*&order=created_at.desc&offset=${gbOff}&limit=${GB.page}`,{headers:gbH(),cache:"no-store"});
+    if(!r.ok)throw 0;const rows=await r.json();
+    if(!more)ul.replaceChildren();rows.forEach(x=>ul.append(gbItem(x)));gbOff+=rows.length;
+    if(!ul.children.length)ul.append($("li","gempty","아직 방명록이 없어요. 첫 글을 남겨주세요!"));
+    document.getElementById("gmore").hidden=rows.length<GB.page;gbLoaded=true;
+  }catch(e){if(!more)ul.replaceChildren($("li","gempty","방명록을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요."))}
+}
+function openGB(){if(!gdlg.open)gdlg.showModal();gdlg.scrollTop=0;if(!gbLoaded)gbLoad(false)}
+(()=>{
+  const box=document.getElementById("gicons");
+  GB_ICONS.forEach(([k,n])=>{const b=$("button");b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-label",n);b.setAttribute("aria-checked",String(k===gbIco));b.append(gbIcon(k));
+    b.onclick=()=>{gbIco=k;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",String(x===b)))};box.append(b)});
+  try{const v=JSON.parse(localStorage.getItem("jink_gb")||"{}");if(v.nick)document.getElementById("gnick").value=v.nick;if(v.icon){gbIco=v.icon;box.querySelectorAll("button").forEach((x,i)=>x.setAttribute("aria-checked",String(GB_ICONS[i][0]===gbIco)))}}catch(e){}
+  const bd=document.getElementById("gbody");bd.addEventListener("input",()=>{document.getElementById("gcnt").textContent=bd.value.length+" / 1000"});
+  document.getElementById("gclose").onclick=()=>gdlg.close();
+  gdlg.addEventListener("click",e=>{if(e.target===gdlg)gdlg.close()});
+  document.getElementById("gmore").onclick=()=>gbLoad(true);
+  document.querySelectorAll(".js-gb").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openGB()}));
+  const ig=document.getElementById("igb");if(ig)ig.onclick=openGB;
+  if(location.hash==="#guestbook")setTimeout(openGB,300);
+  document.getElementById("gform").addEventListener("submit",async e=>{
+    e.preventDefault();const m=document.getElementById("gmsg"),btn=document.getElementById("gsend");m.className="gmsg";
+    if(document.getElementById("ghp").value)return;
+    const nick=document.getElementById("gnick").value.trim(),body=bd.value.trim(),secret=document.getElementById("gsecret").checked;
+    if(!nick||!body){m.className="gmsg err";m.textContent="닉네임과 내용을 적어주세요.";return}
+    let last=0;try{last=+localStorage.getItem("jink_gb_t")||0}catch(_){}
+    if(Date.now()-last<30000){m.className="gmsg err";m.textContent="조금 뒤에 다시 남겨주세요. (30초에 한 번)";return}
+    btn.disabled=true;m.textContent="남기는 중…";
+    try{const r=await fetch(GB.url+"/rest/v1/guestbook",{method:"POST",headers:{...gbH(),Prefer:"return=minimal"},body:JSON.stringify({nick:nick.slice(0,20),body:body.slice(0,1000),icon:gbIco,secret})});
+      if(!r.ok)throw new Error(r.status);
+      try{localStorage.setItem("jink_gb_t",String(Date.now()));localStorage.setItem("jink_gb",JSON.stringify({nick,icon:gbIco}))}catch(_){}
+      bd.value="";document.getElementById("gsecret").checked=false;document.getElementById("gcnt").textContent="0 / 1000";
+      m.textContent=secret?"비밀글을 남겼어요. Jin_K만 볼 수 있어요 💌":"방명록을 남겼어요. 고마워요!";gbLoad(false);
+    }catch(err){m.className="gmsg err";m.textContent="남기지 못했어요. 잠시 뒤 다시 시도해 주세요."}
+    finally{btn.disabled=false}
+  });
+  /* 인트로 버튼 옆에 글 수 표시 */
+  fetch(`${GB.url}/rest/v1/guestbook_public?select=id`,{method:"HEAD",headers:{...gbH(),Prefer:"count=exact"}}).then(r=>{const c=(r.headers.get("content-range")||"").split("/")[1];if(c&&+c>0){const n=document.getElementById("igbn");if(n)n.textContent=c+"개"}}).catch(()=>{});
 })();
 /* ---------- 이메일: 주소를 화면에 쓰지 않고 Gmail 메일 쓰기 창으로 바로 연결 ---------- */
 (()=>{
