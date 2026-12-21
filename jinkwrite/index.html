@@ -339,10 +339,82 @@ span.pbtn{color:var(--muted);background:var(--soft)}
   .g3d-top{padding:12px 14px;gap:10px}
   .g3d-top .lg small{display:none}
 }
+/* ---------- 진입 인트로 (링크 모음) ---------- */
+body.intro-on{overflow:hidden}
+.intro{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:28px 16px;overflow-y:auto;background:#121317;transition:opacity .45s ease,visibility .45s}
+.intro[hidden]{display:none}
+.intro.out{opacity:0;visibility:hidden}
+.ibg{position:absolute;inset:-40px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;filter:blur(14px) saturate(1.15);opacity:.55;transform:scale(1.08);animation:idrift 26s ease-in-out infinite alternate}
+.ibg div{background:#2a2c33 center/cover no-repeat;border-radius:10px;min-height:28vh}
+.intro::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(18,19,23,.35),rgba(18,19,23,.88) 70%);pointer-events:none;z-index:1}
+@keyframes idrift{to{transform:scale(1.14) translate3d(-2%,-3%,0)}}
+.icard{position:relative;z-index:2;width:100%;max-width:400px;margin:auto;text-align:center;color:#fff;animation:iup .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes iup{from{opacity:0;transform:translateY(16px)}}
+.iav{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font:800 36px/1 var(--f);color:#16171b;background:linear-gradient(135deg,#fff,#e9e2d4);box-shadow:0 0 0 4px rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.4)}
+.inm{font:800 26px/1.2 var(--f);letter-spacing:-.01em}
+.isub{margin-top:6px;font-size:14px;color:rgba(255,255,255,.72)}
+.icnt{margin-top:2px;font-size:12.5px;color:rgba(255,255,255,.5)}
+.ilinks{display:flex;flex-direction:column;gap:12px;margin-top:26px;text-align:left}
+.ib{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 20px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:600 16px var(--f);cursor:pointer;transition:background .2s,transform .15s}
+.ib:hover{background:rgba(255,255,255,.17)}.ib:active{transform:scale(.985)}
+.ib svg{width:22px;height:22px;flex:none}
+.ib span{flex:1}
+.ib .cv{width:18px;height:18px;opacity:.7;transition:transform .25s}
+.ib em{font:700 11px/1 var(--f);font-style:normal;padding:4px 6px;border-radius:99px;background:var(--new);color:#fff}
+.ib.main{justify-content:center;text-align:center;background:#fff;color:#16171b;border-color:#fff;font-size:17px;min-height:62px}
+.ib.main span{flex:none}.ib.main i{font-style:normal;transition:transform .2s}.ib.main:hover{background:#f1ede5}.ib.main:hover i{transform:translateX(4px)}
+.iacc.on .cv{transform:rotate(180deg)}
+.iacc.on>.ib{border-radius:16px 16px 0 0;background:rgba(255,255,255,.17)}
+.ipanel{display:none;padding:10px 12px 12px;border:1px solid rgba(255,255,255,.16);border-top:0;border-radius:0 0 16px 16px;background:rgba(255,255,255,.07);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.iacc.on .ipanel{display:block}
+.iempty,.ihint{padding:6px 8px;font-size:13.5px;color:rgba(255,255,255,.65)}
+.inote,.isub2{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:0;border-radius:10px;background:none;color:#fff;font:500 14.5px var(--f);text-align:left;text-decoration:none;cursor:pointer}
+.inote:hover,.isub2:hover{background:rgba(255,255,255,.1)}
+.isub2 svg{width:19px;height:19px;flex:none;opacity:.85}
+.inote b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.inote small{flex:none;font-size:12px;color:rgba(255,255,255,.5)}
+.inote .pin{margin-right:6px;padding:2px 6px;border-radius:5px;background:var(--new);font-size:11px}
+.ich{display:flex;justify-content:center;gap:8px;margin-top:26px;flex-wrap:wrap}
+.ich a{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);font:600 13px var(--f);text-decoration:none}
+.ich a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--d);box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.ich a:hover{background:rgba(255,255,255,.16)}
+.ift{margin-top:22px;font-size:11.5px;color:rgba(255,255,255,.35)}
+@media(prefers-reduced-motion:reduce){.ibg,.icard{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Jin_K 바로가기" hidden>
+  <div class="ibg" id="ibg" aria-hidden="true"></div>
+  <div class="icard">
+    <div class="iav">J</div>
+    <h1 class="inm">Jin_K</h1>
+    <p class="isub">AI 캐릭터 제작자 · 가이드버스 / 오메가버스</p>
+    <p class="icnt" id="icnt"></p>
+    <div class="ilinks">
+      <div class="iacc">
+        <button class="ib" type="button" data-acc="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4Z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/></svg><span>공지</span><em id="inew" hidden>N</em><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="ipanel" id="ipn"><p class="iempty">지금은 새 공지가 없어요.</p></div>
+      </div>
+      <button class="ib main" type="button" id="igo"><span>캐릭터 보러가기</span><i>→</i></button>
+      <div class="iacc">
+        <button class="ib" type="button" data-acc="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg><span>문의하기</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="ipanel">
+          <p class="ihint">문의·건의·이식 요청 언제나 환영해요!</p>
+          <a class="isub2" href="https://open.kakao.com/o/sFqjQmBi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.3c.6.1 1.3.2 1.9.2 5 0 9-3.1 9-7s-4-6.9-9-6.9Z"/></svg>카카오톡 오픈채팅</a>
+          <a class="isub2" href="https://x.com/Jin_k__wf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg>X (@Jin_k__wf)</a>
+          <a class="isub2 js-mail" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>이메일 보내기</a>
+        </div>
+      </div>
+    </div>
+    <div class="ich">
+      <a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener" style="--d:#7B52E6">WHIF</a>
+      <a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener" style="--d:#E9468A">Tingle</a>
+      <a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener" style="--d:#1d2327">Postype</a>
+    </div>
+    <p class="ift">© Jin_K</p>
+  </div>
+</div>
 <header class="site-head">
   <div class="wrap bar">
     <a class="logo" href="#" id="home">Jin_K<small>Creator</small></a>
@@ -1323,12 +1395,32 @@ function openNotice(n){
 function nItem(n){const li=$("li"),b=$("button");b.type="button";const t=$("b");if(n.pin)t.append($("span","pin","고정"));t.append(document.createTextNode(n.title));b.append(t,$("small",null,n.date.replace(/-/g,". ")));b.onclick=()=>openNotice(n);li.append(b);return li}
 fetch("notices.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(list=>{
   NOTICES=(Array.isArray(list)?list:[]).filter(n=>n&&n.title&&n.date).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.date.localeCompare(a.date));
-  if(!NOTICES.length)return;
+  renderIntroNotices();if(!NOTICES.length)return;
   const top=NOTICES.find(n=>n.pin)||(Date.now()-Date.parse(NOTICES[0].date)<14*864e5?NOTICES[0]:null);
   if(top){const nb=document.getElementById("nbar");nb.append($("span","lb","공지"),$("span","tt",top.title),$("span","dt",fmt(top.date)));nb.onclick=()=>openNotice(top);nb.hidden=false}
   const ul=document.getElementById("nlist");NOTICES.slice(0,5).forEach(n=>ul.append(nItem(n)));document.getElementById("nwrap").hidden=false;
 }).catch(()=>{});
 
+
+/* ---------- 진입 인트로 (리틀리 같은 링크 모음 · 주소에 #이 붙어 들어오면 건너뜀) ---------- */
+const intro=document.getElementById("intro");
+function closeIntro(){if(!intro||intro.hidden)return;intro.classList.add("out");document.body.classList.remove("intro-on");setTimeout(()=>{intro.hidden=true},460)}
+function renderIntroNotices(){
+  const pn=document.getElementById("ipn");if(!pn||!NOTICES.length)return;
+  pn.replaceChildren(...NOTICES.slice(0,5).map(n=>{const b=$("button","inote");b.type="button";const t=$("b");if(n.pin)t.append($("span","pin","고정"));t.append(document.createTextNode(n.title));b.append(t,$("small",null,fmt(n.date)));b.onclick=()=>{closeIntro();openNotice(n)};return b}));
+  if(NOTICES.some(n=>n.pin||Date.now()-Date.parse(n.date)<14*864e5))document.getElementById("inew").hidden=false;
+}
+(()=>{
+  if(location.hash&&location.hash!=="#"){intro.remove();return}
+  intro.hidden=false;document.body.classList.add("intro-on");
+  document.getElementById("icnt").textContent="작품 "+ALL.length+"개";
+  const seen=new Set(),imgs=[];
+  [...FEATURED.map(f=>ALL.find(e=>e.it[0]===f.name)),...ALL].forEach(e=>{if(e&&e.it[3]&&!seen.has(e.it[3])&&imgs.length<12){seen.add(e.it[3]);imgs.push(e.it[3])}});
+  const bg=document.getElementById("ibg");imgs.forEach(u=>{const d=$("div");d.style.backgroundImage='url("'+u+'")';bg.append(d)});
+  intro.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{const w=b.parentElement,on=!w.classList.contains("on");intro.querySelectorAll(".iacc").forEach(x=>x.classList.remove("on"));w.classList.toggle("on",on)});
+  document.getElementById("igo").onclick=closeIntro;
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeIntro()});
+})();
 /* ---------- 이메일: 주소를 화면에 쓰지 않고 Gmail 메일 쓰기 창으로 바로 연결 ---------- */
 (()=>{
   const to=["aua235","gmail.com"].join("@");
