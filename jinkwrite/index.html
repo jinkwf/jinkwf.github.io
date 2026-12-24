@@ -295,6 +295,8 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 .fav.on svg{fill:#e5484d;stroke:#e5484d}
 .fav.fpop{animation:favpop .35s}
 @keyframes favpop{40%{transform:scale(1.3)}}
+.cbadge{position:absolute;top:13px;right:46px;padding:2px 9px;border-radius:999px;background:#ffd84d;color:#1d2327;font:800 11px/1.6 var(--f);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.crumb .rt.ct{border-radius:999px;padding:0 8px;background:#ffd84d;color:#1d2327;letter-spacing:0}
 .rbs{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
 .rbadge{padding:1px 7px;border-radius:3px;background:rgba(214,54,56,.92);color:#fff;font:800 10.5px/1.6 var(--f);letter-spacing:.06em}
 .rbadge.s{background:rgba(31,138,91,.9)}
@@ -1074,6 +1076,9 @@ function favBtn(name){
 const SAFE_LIST=new Set(["연다비","하은우 & 하은호","연다비 l 하은우 l 하은호","박하인","차선태","@_0312","OPEN DOOR","RE:MIND","서원림"]);
 /* SAFE·UNSAFE 버전이 둘 다 있는 작품 (배지 둘 다, 필터 양쪽에 모두 나와요) */
 const BOTH_LIST=new Set(["연다비","하은우 & 하은호"]);
+/* 공모전 태그: 여기 적은 작품(카드 이름 그대로)에 노란 '공모전' 태그가 붙어요. 끝나면 이름만 지우세요. */
+const CONTEST_LIST=new Set(["임한결","오늘부터 드래곤","욜라쾨투린 Jólakötturinn","동방 태하","드래곤 육아는 처음이라서요"]);
+const isC=e=>CONTEST_LIST.has(e.it[0]);
 const isU=e=>!SAFE_LIST.has(e.it[0]);
 const isB=e=>BOTH_LIST.has(e.it[0]);
 const RATE_KEY="jink_rate";
@@ -1203,6 +1208,7 @@ function card(e,list,i,showDate){
   const th=$("div","thumb");
   if(img)loadImg(th,img,name);else th.textContent=name.trim()[0];
   if(isFresh(o))th.append($("span","badge","NEW"));
+  if(isC(e))th.append($("span","cbadge","공모전"));
   const rbs=$("span","rbs");if(isB(e))rbs.append($("span","rbadge s","SAFE"),$("span","rbadge","UNSAFE"));else rbs.append(isU(e)?$("span","rbadge","UNSAFE"):$("span","rbadge s","SAFE"));th.append(rbs);
   const pfs=sp(o.pf||[]);
   const pfTxt=pfs.length?pfs.slice(0,2).join(" · ")+(pfs.length>2?" 외 "+(pfs.length-2):""):"";
@@ -1325,6 +1331,7 @@ function openPop(list,i){
   const top=$("div"),cr=$("p","crumb");
   cr.append($("b",null,genresOf(e).join(" · ")),document.createTextNode(" › "+plain(c.name)+(e.w?" › "+e.w:"")));
   if(isB(e))cr.append($("span","rt s","SAFE"),$("span","rt","UNSAFE"));else cr.append(isU(e)?$("span","rt","UNSAFE"):$("span","rt s","SAFE"));
+  if(isC(e))cr.append($("span","rt ct","공모전"));
   const tt=$("div","ptitle");tt.append($("h2",null,name),favBtn(name));
   top.append(cr,tt);
   if(desc)top.append($("p","ds",desc));
