@@ -435,6 +435,7 @@ body.intro-on{overflow:hidden}
 .ib .ic{font:600 12px var(--f);color:rgba(255,255,255,.5)}
 @media(max-width:560px){.gpop{padding:26px 16px 20px}}
 </style>
+<script src="../statusmaker/lock.js" data-manual></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -580,7 +581,7 @@ body.intro-on{overflow:hidden}
 <footer>
   <div class="wrap">
     <span>© Jin_K</span>
-    <span><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a><a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a><a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a><a class="js-mail" href="#" target="_blank" rel="noopener">이메일</a><a href="https://open.kakao.com/o/sFqjQmBi" target="_blank" rel="noopener">오픈채팅</a><a href="notice.html">공지 관리</a><a href="profile.html">프로필 꾸미기</a><a href="guestbook-admin.html">방명록 관리</a></span>
+    <span><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a><a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a><a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a><a class="js-mail" href="#" target="_blank" rel="noopener">이메일</a><a href="https://open.kakao.com/o/sFqjQmBi" target="_blank" rel="noopener">오픈채팅</a><a href="notice.html">공지 관리</a><a href="profile.html">프로필 꾸미기</a><a href="guestbook-admin.html">방명록 관리</a><a href="#" id="ownerLink">🔒 나만 보기</a></span>
   </div>
 </footer>
 
@@ -1008,6 +1009,9 @@ const FLIP_IMGS={
   "강아지":"https://jinkwf.github.io/jinkwrite/%EA%B0%95%EC%95%84%EC%A7%80.png"
 };
 /* 둠칫(Doomchk)에 공개 중인 작품 — 여기 없는 작품은 둠칫 태그·링크가 자동으로 빠져요 */
+/* 나만 보기 작품 — 캐릭터 제작실 비밀번호로 잠금을 푼 탭에서만 보여요 (페이지 하단 '🔒 나만 보기') */
+const PRIVATE=new Set(["천은단","레프"]);
+const IS_OWNER=(()=>{try{return !!(window.jinkLock&&jinkLock.ok())}catch(e){return false}})();
 const DM_KEEP=new Set(["무서욱","연다비","하은우 & 하은호","11.11"]);
 /* 맨 위 대표작 배너
    name  = 위 목록에 있는 작품 이름 (이미지·팝업은 자동으로 연결돼요)
@@ -1108,6 +1112,8 @@ function loadImg(box,url,alt,sk=true){
 /* 전체 작품 목록 */
 /* 세계관 이름: subWorld:true 인 묶음(합작)은 소분류 이름을 세계관으로 보여 줘요 */
 const wname=e=>e.w||plain(e.c.name);
+if(!IS_OWNER){for(let i=CATS.length-1;i>=0;i--){const c=CATS[i];c.rows.forEach(r=>{r.items=r.items.filter(it=>!PRIVATE.has(it[0]))});c.rows=c.rows.filter(r=>r.items.length);if(!c.rows.length)CATS.splice(i,1)}}
+else CATS.forEach(c=>c.rows.forEach(r=>r.items.forEach(it=>{if(PRIVATE.has(it[0])){it[4].tags=[...(it[4].tags||[]),"🔒 나만 보기"]}})));
 const ALL=[];
 CATS.forEach((c,ci)=>c.rows.forEach(r=>r.items.forEach(it=>ALL.push({it,c,ci,w:c.subWorld&&r.t?r.t:""}))));
 const fresh=ALL.filter(e=>e.it[4].added).sort((a,b)=>b.it[4].added.localeCompare(a.it[4].added));
@@ -1574,6 +1580,9 @@ function openGB(){if(!gdlg.open)gdlg.showModal();gdlg.scrollTop=0;if(!gbLoaded)g
   /* 인트로 버튼 옆에 글 수 표시 */
   fetch(`${GB.url}/rest/v1/guestbook_public?select=id`,{method:"HEAD",headers:{...gbH(),Prefer:"count=exact"}}).then(r=>{const c=(r.headers.get("content-range")||"").split("/")[1];if(c&&+c>0){const n=document.getElementById("igbn");if(n)n.textContent=c+"개"}}).catch(()=>{});
 })();
+/* 나만 보기 잠금 풀기 / 잠그기 */
+(()=>{const a=document.getElementById("ownerLink");if(!a)return;if(IS_OWNER)a.textContent="🔓 나만 보기 잠그기";
+  a.onclick=e=>{e.preventDefault();if(IS_OWNER){try{sessionStorage.removeItem("jink-lock-ok")}catch(_){}location.reload()}else if(window.jinkLock)jinkLock.ask("나만 보기 작품",()=>location.reload())}})();
 /* ---------- 이메일: 주소를 화면에 쓰지 않고 Gmail 메일 쓰기 창으로 바로 연결 ---------- */
 (()=>{
   const to=["aua235","gmail.com"].join("@");
