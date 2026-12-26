@@ -798,7 +798,7 @@ const PFMAP={
 "레프":[],
 "권레오":[WH,TG,DM,PO,"로판AI"],
 "LIMITLESS":[WH],
-"11.11":[WH],
+"11.11":[WH,DM],
 "@_0312":[WH,TG,PO],
 "OPEN DOOR":[WH,TG],
 "동방 태하":[PO],
@@ -1007,6 +1007,8 @@ const FLIP_IMGS={
   "하연수":"https://jinkwf.github.io/jinkwrite/%ED%95%98%EC%97%B0%EC%88%98.png",
   "강아지":"https://jinkwf.github.io/jinkwrite/%EA%B0%95%EC%95%84%EC%A7%80.png"
 };
+/* 둠칫(Doomchk)에 공개 중인 작품 — 여기 없는 작품은 둠칫 태그·링크가 자동으로 빠져요 */
+const DM_KEEP=new Set(["무서욱","연다비","하은우 & 하은호","11.11"]);
 /* 맨 위 대표작 배너
    name  = 위 목록에 있는 작품 이름 (이미지·팝업은 자동으로 연결돼요)
    title = 큰 제목 / sub = 소제목 / text = 소내용(해시태그 등)
@@ -1030,6 +1032,7 @@ CATS.forEach(c=>c.rows.forEach(r=>r.items.forEach(it=>{
   if(it[4].pf)it[4].pf=[...it[4].pf];
   if(DESC[it[0]])it[1]=DESC[it[0]];
   if(LINKS[it[0]])it[2]=LINKS[it[0]];
+  if(!DM_KEEP.has(it[0])){if(it[4].pf)it[4].pf=it[4].pf.filter(x=>x!==DM);if(it[2]&&it[2].includes("doomchk.com"))it[2]="";if(PLAT_LINKS[it[0]])delete PLAT_LINKS[it[0]][DM]}
 })));
 const addLinks=(map,plat)=>Object.entries(map).forEach(([n,u])=>{(PLAT_LINKS[n]=PLAT_LINKS[n]||{})[plat]=u});
 addLinks(TINGLE_LINKS,"Tingle");addLinks(ROFAN_LINKS,"로판AI");
