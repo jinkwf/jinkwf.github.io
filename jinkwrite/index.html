@@ -524,7 +524,7 @@ body.intro-on{overflow:hidden}
         <h4>공지</h4>
         <p>안녕하세요. Jin_K입니다.<br>문의사항과 건의사항, 이식요청 사항은 언제나 대환영입니다!</p>
         <p><span class="lab">주 플랫폼</span><span class="pl"><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a> · <a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a> · <a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a></span></p>
-        <p><span class="lab">부 플랫폼</span><span class="pl s">로판AI · Caveduck · Doomchk · 티팟 · 누아룸 · 젤로</span></p>
+        <p><span class="lab">부 플랫폼</span><span class="pl s">로판AI · Caveduck · Doomchk · 티팟 · 젤로</span></p>
         <div id="nwrap" hidden><span class="lab">최근 공지</span><ul class="nlist" id="nlist"></ul></div>
         <p><span class="lab">제작 사이트</span><a href="https://jinkwf.github.io/jinksseeworld/" target="_blank" rel="noopener">NSFW 에셋 랜덤 프롬프트 생성기.v4.0.2</a><span class="adult">19+</span><br>(사용 희망하시는 분들은 연락주세요.)</p>
       </section>
@@ -1012,6 +1012,8 @@ const FLIP_IMGS={
 /* 나만 보기 작품 — 캐릭터 제작실 비밀번호로 잠금을 푼 탭에서만 보여요 (페이지 하단 '🔒 나만 보기') */
 const PRIVATE=new Set(["천은단","레프"]);
 const IS_OWNER=(()=>{try{return !!(window.jinkLock&&jinkLock.ok())}catch(e){return false}})();
+/* 나만 보기 플랫폼 — 링크 공개로 돌린 곳. 태그·링크·목록이 방문자에게는 안 보여요 */
+const PRIVATE_PF=new Set(["누아룸","라페"]);
 const DM_KEEP=new Set(["무서욱","연다비","하은우 & 하은호","11.11"]);
 /* 맨 위 대표작 배너
    name  = 위 목록에 있는 작품 이름 (이미지·팝업은 자동으로 연결돼요)
@@ -1044,8 +1046,10 @@ Object.entries(EXTRA_LINKS).forEach(([n,o])=>Object.assign(PLAT_LINKS[n]=PLAT_LI
 VER_LINKS["연다비"].push({label:"Tingle 14ver",url:"https://tingle.chat/chat/characters/52847"});
 VER_LINKS["하은우 & 하은호"].push({label:"Tingle 14ver",url:"https://tingle.chat/chat/characters/52857"});
 
+if(!IS_OWNER){CATS.forEach(c=>c.rows.forEach(r=>r.items.forEach(it=>{if(it[4].pf)it[4].pf=it[4].pf.filter(x=>!PRIVATE_PF.has(x))})));Object.values(PLAT_LINKS).forEach(o=>PRIVATE_PF.forEach(p=>delete o[p]))}
+
 /* 플랫폼 순서 · 점 색상 */
-const PF_MAIN=[WH,TG,PO],PF_SUB=["로판AI","Caveduck",DM,TP,"누아룸","젤로"],PFL=[...PF_MAIN,...PF_SUB];
+const PF_MAIN=[WH,TG,PO],PF_SUB=["로판AI","Caveduck",DM,TP,"누아룸","젤로"].filter(p=>IS_OWNER||!PRIVATE_PF.has(p)),PFL=[...PF_MAIN,...PF_SUB];
 const DOT={WHIF:"#7B52E6",Tingle:"#E9468A",Postype:"#1d2327","로판AI":"#E6B800",Caveduck:"#FF8C00",Doomchk:"#FF9CC4","티팟":"#20A98F","누아룸":"linear-gradient(135deg,#FFD21F 50%,#111 50%)","젤로":"linear-gradient(135deg,#8B5CF6 50%,#111 50%)"};
 const sp=a=>[...a].sort((x,y)=>PFL.indexOf(x)-PFL.indexOf(y));
 /* 플랫폼 아이콘: 이미지 주소를 넣으면 그 아이콘이 쓰이고, 비워 두면 색 + 첫 글자로 보여요.
