@@ -257,6 +257,16 @@ span.pbtn{color:var(--muted);background:var(--soft)}
 .npop .nd{font-size:13px;color:var(--muted)}
 .npop h2{font:800 23px/1.35 var(--f);margin:6px 0 16px;letter-spacing:-.01em}
 .npop .nb{white-space:pre-line;color:var(--sub);font-size:15px;line-height:1.85}
+.npop .nb.rich{white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere}
+.npop .nb.rich>*:first-child{margin-top:0}.npop .nb.rich p,.npop .nb.rich ul,.npop .nb.rich ol,.npop .nb.rich blockquote,.npop .nb.rich pre,.npop .nb.rich table,.npop .nb.rich figure,.npop .nb.rich details{margin:0 0 .8em}
+.npop .nb.rich h2,.npop .nb.rich h3,.npop .nb.rich h4,.npop .nb.rich h5{margin:1.1em 0 .5em;color:var(--ink);line-height:1.4}.npop .nb.rich h2{font-size:1.3em}.npop .nb.rich h3{font-size:1.15em}.npop .nb.rich h4,.npop .nb.rich h5{font-size:1.03em}
+.npop .nb.rich img,.npop .nb.rich video{display:block;max-width:100%;height:auto;border-radius:8px;margin:.6em 0}.npop .nb.rich iframe{max-width:100%;border:0;border-radius:8px}
+.npop .nb.rich ul,.npop .nb.rich ol{padding-left:1.4em}.npop .nb.rich ul{list-style:disc}.npop .nb.rich ol{list-style:decimal}.npop .nb.rich li{margin:.2em 0}
+.npop .nb.rich blockquote{padding:.4em 0 .4em 1em;border-left:3px solid var(--line);color:var(--muted)}
+.npop .nb.rich code{padding:1px 5px;border-radius:4px;background:rgba(127,127,127,.15);font-size:.92em}.npop .nb.rich pre{padding:10px 12px;border-radius:8px;background:rgba(127,127,127,.12);overflow:auto;white-space:pre}.npop .nb.rich pre code{padding:0;background:none}
+.npop .nb.rich hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}.npop .nb.rich a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.npop .nb.rich table{border-collapse:collapse;width:100%;font-size:.95em}.npop .nb.rich th,.npop .nb.rich td{border:1px solid var(--line);padding:6px 9px;text-align:left}.npop .nb.rich mark{padding:0 2px;border-radius:3px}
+
 .npop .nact{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .npop .nall{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
 .npop .nall h5{font:600 12.5px var(--f);color:var(--muted);margin-bottom:4px}
@@ -436,6 +446,7 @@ body.intro-on{overflow:hidden}
 @media(max-width:560px){.gpop{padding:26px 16px 20px}}
 </style>
 <script src="../statusmaker/lock.js" data-manual></script>
+<script src="noticefmt.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -1476,7 +1487,8 @@ ndlg.addEventListener("click",e=>{if(e.target===ndlg)ndlg.close()});
 function openNotice(n){
   const x=$("button","close","✕");x.type="button";x.setAttribute("aria-label","닫기");x.onclick=()=>ndlg.close();
   const d=$("p","nd",n.date.replace(/-/g,". ")+(n.plat?" · "+n.plat:""));
-  const box=[x,d,$("h2",null,n.title),$("div","nb",n.body)];
+  const nb=$("div","nb");if(window.NoticeFmt)NoticeFmt.render(nb,n);else nb.textContent=n.body;
+  const box=[x,d,$("h2",null,n.title),nb];
   const ac=$("div","nact");
   if(n.char){const e=ALL.find(z=>z.it[0]===n.char);if(e){const b=$("button","btn line",n.char+" 보기");b.type="button";b.onclick=()=>{ndlg.close();openPop([e],0)};ac.append(b)}}
   if(ac.children.length)box.push(ac);

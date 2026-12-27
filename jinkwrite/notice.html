@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <script src="../statusmaker/lock.js"></script>
+<script src="noticefmt.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -41,7 +42,21 @@ textarea{min-height:280px;resize:vertical}
 .prev{margin-top:16px;padding:16px 18px;border:1px dashed var(--line);border-radius:10px;background:#fffdf7}
 .prev h3{font:700 17px var(--f);margin-bottom:4px}
 .prev small{color:var(--muted)}
-.prev p{margin-top:10px;white-space:pre-line;color:var(--sub)}
+.prev .pvb{margin-top:10px;white-space:pre-line;color:var(--sub)}
+.rich{white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere}
+.rich>*:first-child{margin-top:0}.rich p,.rich ul,.rich ol,.rich blockquote,.rich pre,.rich table,.rich figure,.rich details{margin:0 0 .8em}
+.rich h2,.rich h3,.rich h4,.rich h5{margin:1.1em 0 .5em;color:var(--ink);line-height:1.4}.rich h2{font-size:1.3em}.rich h3{font-size:1.15em}.rich h4,.rich h5{font-size:1.03em}
+.rich img,.rich video{display:block;max-width:100%;height:auto;border-radius:8px;margin:.6em 0}.rich iframe{max-width:100%;border:0;border-radius:8px}
+.rich ul,.rich ol{padding-left:1.4em}.rich ul{list-style:disc}.rich ol{list-style:decimal}.rich li{margin:.2em 0}
+.rich blockquote{padding:.4em 0 .4em 1em;border-left:3px solid var(--line);color:var(--muted)}
+.rich code{padding:1px 5px;border-radius:4px;background:rgba(127,127,127,.15);font-size:.92em}.rich pre{padding:10px 12px;border-radius:8px;background:rgba(127,127,127,.12);overflow:auto;white-space:pre}.rich pre code{padding:0;background:none}
+.rich hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}.rich a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.rich table{border-collapse:collapse;width:100%;font-size:.95em}.rich th,.rich td{border:1px solid var(--line);padding:6px 9px;text-align:left}.rich mark{padding:0 2px;border-radius:3px}
+.ftb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}.ftb select{width:auto;padding:6px 9px}
+.ftb button,.ftb label.up{padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font:600 13px var(--f);color:var(--sub);cursor:pointer}
+.ftb button:hover,.ftb label.up:hover{border-color:var(--accent);color:var(--accent)}.ftb .sp{flex:1}
+.hint2{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+
 .tok{display:flex;gap:8px;align-items:center}
 .tok input{flex:1}
 .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
@@ -75,14 +90,18 @@ textarea{min-height:280px;resize:vertical}
       </div>
       <label class="chk"><input type="checkbox" id="pin"> 상단에 고정 (작품 아카이브 맨 위 알림줄에 표시)</label>
       <label for="body">내용</label>
+      <div class="ftb"><select id="fmt" aria-label="본문 형식"><option value="md">마크다운</option><option value="html">HTML</option><option value="text">글 그대로</option></select>
+        <span class="mdb"><button type="button" data-ins="b" title="굵게">B</button> <button type="button" data-ins="i" title="기울임"><i>I</i></button> <button type="button" data-ins="h" title="소제목">제목</button> <button type="button" data-ins="ul" title="목록">• 목록</button> <button type="button" data-ins="q" title="인용">❝</button> <button type="button" data-ins="a" title="링크">링크</button> <button type="button" data-ins="hr" title="구분선">―</button></span>
+        <span class="sp"></span><label class="up">🖼 이미지 올리기<input type="file" id="imgUp" accept="image/*" multiple hidden></label></div>
       <textarea id="body" placeholder="줄바꿈은 그대로 표시돼요."></textarea>
+      <p class="hint2" id="fmtHint"></p>
       <div class="btns">
         <button class="btn" id="pubBtn" type="button">게시하기</button>
         <button class="btn del" id="delBtn" type="button">삭제</button>
         <button class="btn line" id="copyBtn" type="button">본문 복사</button>
       </div>
       <p class="msg" id="msg"></p>
-      <div class="prev"><small>미리보기</small><h3 id="pvT"></h3><small id="pvD"></small><p id="pvB"></p></div>
+      <div class="prev"><small>미리보기</small><h3 id="pvT"></h3><small id="pvD"></small><div id="pvB" class="pvb"></div></div>
     </div>
   </div>
 </div>
@@ -113,7 +132,7 @@ async function load(){
     if(f){sha=f.sha;notices=JSON.parse(b64d(f.content))}else{sha=null;notices=[]}
   }catch(e){
     try{const r=await fetch("notices.json?t="+Date.now(),{cache:"no-store"});notices=r.ok?await r.json():[]}catch(_){notices=[]}
-    $("#tokMsg").textContent="GitHub에서 불러오지 못해 사이트에 올라간 공지를 표시했어요. 게시하려면 토큰을 연결하세요.";
+    $("#msg").className="msg";$("#msg").textContent="GitHub에서 불러오지 못해 사이트에 올라간 공지를 표시했어요.";
   }
   notices.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   renderList();edit(notices[0]||null);
@@ -133,10 +152,43 @@ function edit(n){
   cur=n;$("#edTitle").textContent=n?"공지 수정":"새 공지 작성";
   $("#title").value=n?n.title||"":"";$("#date").value=n?n.date||today():today();
   $("#char").value=n?n.char||"":"";$("#plat").value=n?n.plat||"":"";
-  $("#pin").checked=n?!!n.pin:false;$("#body").value=n?n.body||"":"";
+  $("#pin").checked=n?!!n.pin:false;$("#body").value=n?n.body||"":"";$("#fmt").value=n?(n.fmt||"text"):"md";fmtUI();
   $("#delBtn").disabled=!n;$("#msg").textContent="";renderList();preview();
 }
-function preview(){$("#pvT").textContent=$("#title").value;$("#pvD").textContent=$("#date").value+($("#char").value?" · "+$("#char").value:"");$("#pvB").textContent=$("#body").value}
+function preview(){$("#pvT").textContent=$("#title").value;$("#pvD").textContent=$("#date").value+($("#char").value?" · "+$("#char").value:"");
+  const el=$("#pvB");NoticeFmt.render(el,{fmt:$("#fmt").value,body:$("#body").value});
+  el.querySelectorAll("img").forEach(im=>{const k=im.getAttribute("src");if(LOCALIMG[k])im.src=LOCALIMG[k]})}
+/* 방금 올린 그림은 사이트 반영(1~2분) 전이라 미리보기에서는 이 기기의 사본으로 보여줘요 */
+const LOCALIMG={};
+const HINT={md:"마크다운: **굵게** *기울임* ## 소제목 - 목록 > 인용 [글자](주소) ![](그림주소) · 표·HTML 블록도 돼요",html:"HTML: 태그를 그대로 써요. script·style·onclick 같은 건 지워지고, 그림은 https 주소나 올린 그림 주소를 써요. iframe은 유튜브·비메오·스포티파이만 돼요",text:"글 그대로: 줄바꿈만 살려서 보여줘요 (예전 공지 방식)"};
+function fmtUI(){const f=$("#fmt").value;$("#fmtHint").textContent=HINT[f];document.querySelector(".mdb").style.display=f==="md"?"":"none"}
+$("#fmt").addEventListener("change",()=>{fmtUI();preview()});
+function insAt(before,after,ph){const ta=$("#body"),a=ta.selectionStart,b=ta.selectionEnd,sel=ta.value.slice(a,b)||ph||"";ta.setRangeText(before+sel+(after||""),a,b,"end");if(!b||a===b){ta.selectionStart=a+before.length;ta.selectionEnd=a+before.length+sel.length}ta.focus();preview()}
+document.querySelector(".mdb").addEventListener("click",e=>{const k=e.target.closest("[data-ins]");if(!k)return;const ta=$("#body"),ls=ta.value.lastIndexOf("\n",ta.selectionStart-1)+1;
+  ({b:()=>insAt("**","**","굵게"),i:()=>insAt("*","*","기울임"),a:()=>insAt("[","](https://)","링크 글자"),hr:()=>insAt("\n\n---\n\n",""),
+    h:()=>{ta.setSelectionRange(ls,ls);insAt("## ","")},ul:()=>{ta.setSelectionRange(ls,ls);insAt("- ","")},q:()=>{ta.setSelectionRange(ls,ls);insAt("> ","")}})[k.dataset.ins]()});
+async function shrink(file){
+  if(/gif|svg/.test(file.type)||file.size<400*1024)return file;
+  try{const bm=await createImageBitmap(file),sc=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    const bl=await new Promise(r=>c.toBlob(r,"image/webp",.86));return bl&&bl.size<file.size?new File([bl],file.name.replace(/\.\w+$/,"")+".webp",{type:"image/webp"}):file}catch(e){return file}}
+$("#imgUp").addEventListener("change",async e=>{
+  const files=[...e.target.files];e.target.value="";if(!files.length)return;
+  if(!tok()){$("#msg").className="msg err";$("#msg").textContent="그림을 올리려면 먼저 위에서 GitHub 토큰을 연결해 주세요.";return}
+  const m=$("#msg");m.className="msg";
+  for(const [i,f0] of files.entries()){
+    m.textContent=`그림 올리는 중… (${i+1}/${files.length})`;
+    try{const f=await shrink(f0),ext=(f.name.match(/\.(\w+)$/)||[,"png"])[1].toLowerCase();
+      const name="notice/"+new Date(Date.now()+9*36e5).toISOString().slice(0,10).replace(/-/g,"")+"-"+Date.now().toString(36)+"."+ext;
+      const buf=new Uint8Array(await f.arrayBuffer());let bin="";for(let j=0;j<buf.length;j+=0x8000)bin+=String.fromCharCode(...buf.subarray(j,j+0x8000));
+      const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/jinkwrite/${name}`,{method:"PUT",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+tok(),"Content-Type":"application/json"},body:JSON.stringify({message:"공지 그림: "+f0.name,content:btoa(bin),branch:"main"})});
+      if(!r.ok)throw new Error("GitHub "+r.status+" "+(await r.text()).slice(0,120));
+      LOCALIMG[name]=URL.createObjectURL(f);
+      const fm=$("#fmt").value;if(fm==="text"){$("#fmt").value="md";fmtUI()}
+      insAt($("#fmt").value==="html"?`<img src="${name}" alt="">\n`:`\n![](${name})\n`,"");
+    }catch(err){m.className="msg err";m.textContent="그림 올리기 실패: "+err.message+(/ (401|403|404) /.test(err.message)?"\n토큰에 jinkwf.github.io 쓰기 권한이 있는지 위 연결 상태를 확인해 주세요.":"");return}
+  }
+  m.textContent=`그림 ${files.length}장을 올리고 본문에 넣었어요. 게시하기를 눌러야 공지에 반영돼요.`;
+});
 ["#title","#date","#char","#body"].forEach(s=>$(s).addEventListener("input",preview));
 async function save(list,msg){
   if(!tok()){$("#msg").className="msg err";$("#msg").textContent="먼저 위에서 GitHub 토큰을 연결해 주세요.";return false}
@@ -151,7 +203,7 @@ async function save(list,msg){
 $("#pubBtn").onclick=async()=>{
   const t=$("#title").value.trim(),bd=$("#body").value.trim();
   if(!t||!bd){$("#msg").className="msg err";$("#msg").textContent="제목과 내용을 입력해 주세요.";return}
-  const n={id:cur?cur.id:"n"+Date.now().toString(36),date:$("#date").value||today(),title:t,body:bd,pin:$("#pin").checked};
+  const n={id:cur?cur.id:"n"+Date.now().toString(36),date:$("#date").value||today(),title:t,body:bd,pin:$("#pin").checked};if($("#fmt").value!=="text")n.fmt=$("#fmt").value;
   const ch=$("#char").value.trim(),pl=$("#plat").value.trim();if(ch)n.char=ch;if(pl)n.plat=pl;
   const list=notices.filter(x=>x.id!==n.id);list.push(n);list.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   if(await save(list,(cur?"공지 수정: ":"공지 게시: ")+t)){cur=n;renderList()}
@@ -161,7 +213,7 @@ $("#delBtn").onclick=async()=>{
   const t=cur.title;if(await save(notices.filter(x=>x.id!==cur.id),"공지 삭제: "+t)){edit(notices[0]||null)}
 };
 $("#newBtn").onclick=()=>edit(null);
-$("#copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("#title").value+"\n\n"+$("#body").value);$("#msg").className="msg";$("#msg").textContent="제목과 본문을 복사했어요. 플랫폼 공지에 붙여 넣으세요."}catch(e){}};
+$("#copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("#title").value+"\n\n"+NoticeFmt.plain({fmt:$("#fmt").value,body:$("#body").value}));$("#msg").className="msg";$("#msg").textContent="제목과 본문을 (꾸밈 없는 글로) 복사했어요. 플랫폼 공지에 붙여 넣으세요."}catch(e){}};
 $("#saveTok").onclick=()=>{const v=$("#tok").value.trim();if(!v)return;try{localStorage.setItem(TK,v)}catch(e){}$("#tok").value="";checkTok();load()};
 $("#clearTok").onclick=()=>{try{localStorage.removeItem(TK)}catch(e){}checkTok()};
 /* 연결 점검: 토큰이 jinkwf.github.io 저장소에 쓸 수 있는지 GitHub에 직접 물어봐요 */
