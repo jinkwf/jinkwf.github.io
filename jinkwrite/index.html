@@ -137,6 +137,9 @@ footer a:hover{color:var(--accent)}
 dialog{border:0;border-radius:10px;padding:0;width:min(900px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;margin:auto;color:var(--ink);background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(20,22,26,.55)}
 .pop{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);min-height:420px;touch-action:pan-y}
+.pintro{grid-column:1/-1;padding:0 0 8px;border-top:1px solid var(--line)}
+.pintro h5{padding:18px 30px 10px;font:700 13px var(--f);color:var(--muted);letter-spacing:.04em}
+.pintro iframe{display:block;width:100%;height:480px;border:0;background:transparent}
 .pimg{position:relative;background:var(--soft);display:grid;place-items:center;min-height:320px;color:#a7aaad;font:700 64px var(--f)}
 .pimg img{width:100%;height:100%;max-height:min(84vh,680px);object-fit:contain;display:block;transition:opacity .35s}
 .pimg .wait{position:absolute;bottom:16px;font:500 13px var(--f)}
@@ -1020,6 +1023,11 @@ const FLIP_IMGS={
   "강아지":"https://jinkwf.github.io/jinkwrite/%EA%B0%95%EC%95%84%EC%A7%80.png"
 };
 /* 둠칫(Doomchk)에 공개 중인 작품 — 여기 없는 작품은 둠칫 태그·링크가 자동으로 빠져요 */
+/* 캐릭터 소개 (팝업 아래에 펼쳐지는 작품별 소개 HTML · jinkwrite/intro/ 폴더)
+   "작품 이름":"intro/파일이름.html" 처럼 적으면 돼요 */
+const CHAR_INTRO={
+};
+const PAGE_V="1";
 /* 나만 보기 작품 — 캐릭터 제작실 비밀번호로 잠금을 푼 탭에서만 보여요 (페이지 하단 '🔒 나만 보기') */
 const PRIVATE=new Set(["천은단","레프"]);
 const IS_OWNER=(()=>{try{return !!(window.jinkLock&&jinkLock.ok())}catch(e){return false}})();
@@ -1360,30 +1368,23 @@ function openPop(list,i){
   const vers=VER_LINKS[name];
   if(vers||(o.tags&&o.tags.length)){
     const bk=$("div","blk"),pl=$("div","plist");
-    bk.append($("h5",null,vers?"버전별 바로가기":"버전"));
-    if(vers)vers.forEach(v=>{const a=$("a","pbtn",v.label+" ↗");a.href=v.url;a.target="_blank";a.rel="noopener";pl.append(a)});
-    else o.tags.forEach(t=>pl.append($("span","pbtn",t)));
+    bk.append($("h5",null,"버전"));
+    (vers?vers.map(v=>v.label):o.tags).forEach(t=>pl.append($("span","pbtn",t)));
     bk.append(pl);info.append(bk);
   }
   const pfs=sp(o.pf||[]);
   if(pfs.length){
     const bk=$("div","blk"),pl=$("div","plist");
-    bk.append($("h5",null,"플레이 가능한 플랫폼"));
+    bk.append($("h5",null,"플랫폼"));
     pfs.forEach(p=>{
-      const url=PLAT_LINKS[name]&&PLAT_LINKS[name][p];
-      const el=url?$("a","pbtn"):$("span","pbtn");
-      el.append(pfIcon(p,18),document.createTextNode(p+(url?" ↗":"")));
-      if(url){el.href=url;el.target="_blank";el.rel="noopener"}
-      pl.append(el);
+      const el=$("span","pbtn");el.append(pfIcon(p,18),document.createTextNode(p));pl.append(el);
     });
     bk.append(pl);info.append(bk);
   }
-  if(link||INTRO_LINKS[name]){
+  const own=link&&link.includes("github.io")?link:"";
+  if(own||INTRO_LINKS[name]){
     const ac=$("div","acts");
-    if(link){
-      const label=link.includes("github.io")?"소개페이지":link.includes("doomchk.com")?"둠칫에서 보기":"에셋 보기";
-      const a=$("a","btn",label);a.href=link;a.target="_blank";a.rel="noopener";ac.append(a);
-    }
+    if(own){const a=$("a","btn","소개페이지");a.href=own;a.target="_blank";a.rel="noopener";ac.append(a)}
     if(INTRO_LINKS[name]){const a=$("a","btn line","소개 · 도감 페이지");a.href=INTRO_LINKS[name];a.target="_blank";a.rel="noopener";ac.append(a)}
     info.append(ac);
   }
@@ -1393,7 +1394,16 @@ function openPop(list,i){
     pv.type=nx.type="button";pv.onclick=()=>openPop(cur,pi-1);nx.onclick=()=>openPop(cur,pi+1);
     nav.append(pv,$("span",null,(pi+1)+" / "+cur.length),nx);info.append(nav);
   }
-  pop.replaceChildren(x,pimg,info);
+  const kids=[x,pimg,info];
+  if(CHAR_INTRO[name]){
+    const sec=$("section","pintro"),fr=document.createElement("iframe");
+    sec.append($("h5",null,"캐릭터 소개"));
+    fr.src=CHAR_INTRO[name]+(CHAR_INTRO[name].includes("?")?"&":"?")+"v="+PAGE_V;fr.title=name+" 소개";fr.loading="lazy";
+    const fit=()=>{try{const d=fr.contentDocument;if(d&&d.documentElement)fr.style.height=Math.max(240,d.documentElement.scrollHeight)+"px"}catch(_){}};
+    fr.addEventListener("load",()=>{fit();try{new ResizeObserver(fit).observe(fr.contentDocument.documentElement)}catch(_){}setTimeout(fit,600)});
+    sec.append(fr);kids.push(sec);
+  }
+  pop.replaceChildren(...kids);
   if(!dlg.open)dlg.showModal();
   dlg.scrollTop=0;
 }
