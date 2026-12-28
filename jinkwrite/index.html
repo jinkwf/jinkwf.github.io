@@ -520,7 +520,7 @@ body.intro-on{overflow:hidden}
     <div class="stats" id="stats"></div>
     <button class="g3d-enter js-3d" type="button">3D 갤러리 입장 <i>→</i></button>
   </section>
-  <section class="sites" aria-label="사이트별 보기">
+  <section class="sites" aria-label="사이트별 보기" hidden>
     <div class="sites-h"><h4>사이트별 보기</h4><small>아이콘을 누르면 그 사이트에 올라간 작품만 모아 보여드려요</small></div>
     <div class="sitebar" id="sitebar"></div>
   </section>
@@ -537,8 +537,6 @@ body.intro-on{overflow:hidden}
       <section class="widget notice" id="notice">
         <h4>공지</h4>
         <p>안녕하세요. Jin_K입니다.<br>문의사항과 건의사항, 이식요청 사항은 언제나 대환영입니다!</p>
-        <p><span class="lab">주 플랫폼</span><span class="pl"><a href="https://www.whif.io/profile/Jin_K" target="_blank" rel="noopener">WHIF</a> · <a href="https://tingle.chat/chat/users/411411/profile?tab=characters" target="_blank" rel="noopener">Tingle</a> · <a href="https://www.postype.com/@jin-kww" target="_blank" rel="noopener">Postype</a></span></p>
-        <p><span class="lab">부 플랫폼</span><span class="pl s">로판AI · Caveduck · Doomchk · 티팟 · 젤로</span></p>
         <div id="nwrap" hidden><span class="lab">최근 공지</span><ul class="nlist" id="nlist"></ul></div>
         <p><span class="lab">제작 사이트</span><a href="https://jinkwf.github.io/jinksseeworld/" target="_blank" rel="noopener">NSFW 에셋 랜덤 프롬프트 생성기.v4.0.2</a><span class="adult">19+</span><br>(사용 희망하시는 분들은 연락주세요.)</p>
       </section>
@@ -570,7 +568,7 @@ body.intro-on{overflow:hidden}
         <ul class="catlist" id="catlist"></ul>
       </section>
 
-      <section class="widget">
+      <section class="widget" hidden>
         <h4>플랫폼</h4>
         <div class="tagcloud" id="tagcloud"></div>
       </section>
@@ -1075,8 +1073,8 @@ CATS.forEach(c=>c.rows.forEach(r=>r.items.forEach(it=>{
 const addLinks=(map,plat)=>Object.entries(map).forEach(([n,u])=>{(PLAT_LINKS[n]=PLAT_LINKS[n]||{})[plat]=u});
 addLinks(TINGLE_LINKS,"Tingle");addLinks(ROFAN_LINKS,"로판AI");
 Object.entries(EXTRA_LINKS).forEach(([n,o])=>Object.assign(PLAT_LINKS[n]=PLAT_LINKS[n]||{},o));
-VER_LINKS["연다비"].push({label:"Tingle 14ver",url:"https://tingle.chat/chat/characters/52847"});
-VER_LINKS["하은우 & 하은호"].push({label:"Tingle 14ver",url:"https://tingle.chat/chat/characters/52857"});
+/* VER_LINKS["연다비"].push({label:"Tingle 14ver",url:"https://tingle.chat/chat/characters/52847"}); */
+/* VER_LINKS["하은우 & 하은호"].push({label:"Tingle 14ver",url:"https://tingle.chat/chat/characters/52857"}); */
 
 if(!IS_OWNER){CATS.forEach(c=>c.rows.forEach(r=>r.items.forEach(it=>{if(it[4].pf)it[4].pf=it[4].pf.filter(x=>!PRIVATE_PF.has(x))})));Object.values(PLAT_LINKS).forEach(o=>PRIVATE_PF.forEach(p=>delete o[p]))}
 
@@ -1159,7 +1157,7 @@ const state={genre:"",world:-1,plat:"",q:"",isNew:false,fav:false,rate:(()=>{try
 const main=document.getElementById("main"),q=document.getElementById("q");
 
 /* 숫자 요약 */
-[[CATS.length,"세계관"],[ALL.length,"작품"],[PFL.length,"플랫폼"]].forEach(([v,t])=>{
+[[CATS.length,"세계관"],[ALL.length,"작품"]].forEach(([v,t])=>{
   const s=$("span");s.append($("b",null,v),document.createTextNode(t));document.getElementById("stats").append(s);
 });
 
@@ -1250,9 +1248,7 @@ function card(e,list,i,showDate){
   if(isFresh(o))th.append($("span","badge","NEW"));
   if(isC(e))th.append($("span","cbadge","공모전"));
   const rbs=$("span","rbs");if(isB(e))rbs.append($("span","rbadge s","SAFE"),$("span","rbadge","UNSAFE"));else rbs.append(isU(e)?$("span","rbadge","UNSAFE"):$("span","rbadge s","SAFE"));th.append(rbs);
-  const pfs=sp(o.pf||[]);
-  const pfTxt=pfs.length?pfs.slice(0,2).join(" · ")+(pfs.length>2?" 외 "+(pfs.length-2):""):"";
-  const meta=showDate?fmt(o.added)+" 추가"+(pfTxt?" · "+pfTxt:""):(desc||pfTxt);
+  const meta=showDate?fmt(o.added)+" 추가":desc;
   b.append(th,$("span","cat",wname(e)),$("h3",null,name));
   if(meta)b.append($("p","meta",meta));
   b.onclick=()=>openPop(list,i);
@@ -1383,15 +1379,6 @@ function openPop(list,i){
     const bk=$("div","blk"),pl=$("div","plist");
     bk.append($("h5",null,"버전"));
     (vers?vers.map(v=>v.label):o.tags).forEach(t=>pl.append($("span","pbtn",t)));
-    bk.append(pl);info.append(bk);
-  }
-  const pfs=sp(o.pf||[]);
-  if(pfs.length){
-    const bk=$("div","blk"),pl=$("div","plist");
-    bk.append($("h5",null,"플랫폼"));
-    pfs.forEach(p=>{
-      const el=$("span","pbtn");el.append(pfIcon(p,18),document.createTextNode(p));pl.append(el);
-    });
     bk.append(pl);info.append(bk);
   }
   const own=link&&link.includes("github.io")?link:"";
