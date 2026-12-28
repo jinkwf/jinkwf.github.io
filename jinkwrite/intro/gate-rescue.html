@@ -183,6 +183,77 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
  .foot{justify-content:center;text-align:center}
  .raw>div>div[style*="padding:0 18px"]{padding:0 12px!important}
 }
+
+/* ---------- 움직임 ---------- */
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06) translateY(-1%)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--ac2)}60%{box-shadow:0 0 0 6px transparent}}
+@keyframes sig{0%,100%{opacity:.25}30%{opacity:1}}
+@keyframes fillv{from{width:0}to{width:var(--v)}}
+@keyframes wob{0%,100%{width:var(--v)}35%{width:calc(var(--v) - 4%)}70%{width:calc(var(--v) + 2%)}}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-1.5px,.5px)}40%{transform:translate(1.5px,-.5px)}60%{transform:translate(-1px,0)}80%{transform:translate(1px,.5px)}}
+@keyframes redline{0%,100%{opacity:.55;box-shadow:0 0 0 transparent}50%{opacity:1;box-shadow:0 0 5px #ff3b47}}
+@keyframes ecg{to{stroke-dashoffset:-1200}}
+@keyframes vig{0%,100%{opacity:.25}50%{opacity:.6}}
+@keyframes ping{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes flick{0%,100%{opacity:1}8%{opacity:.35}10%{opacity:1}52%{opacity:1}54%{opacity:.5}56%{opacity:1}}
+@keyframes glitch{0%,92%,100%{text-shadow:none;transform:none}93%{text-shadow:2px 0 #e5484d,-2px 0 #6fd0ff;transform:translateX(1px)}95%{text-shadow:-2px 0 #e5484d,2px 0 #6fd0ff;transform:translateX(-1px)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.hero>img.main{animation:kb 22s ease-in-out infinite alternate;transform-origin:50% 30%}
+.hero{overflow:hidden}
+.dot{animation:blink 1.6s ease-in-out infinite}
+.hero.hot::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(229,40,50,.55) 100%);animation:vig 2.4s ease-in-out infinite}
+.wm{position:absolute;top:14px;left:14px;width:46%;max-width:300px;z-index:3;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+/* 상태 모니터 */
+.mon{margin-top:20px;border:1px solid var(--ln2);border-radius:10px;background:#070709;overflow:hidden}
+.mh{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--pan2);border-bottom:1px solid var(--ln);font-size:10px;letter-spacing:2px;color:var(--mu)}
+.mh b{color:var(--hi);font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec{width:8px;height:8px;border-radius:50%;background:#e5484d;flex:none;animation:blink 1.1s steps(2,end) infinite}
+.sigb{display:flex;align-items:flex-end;gap:2px;height:12px;flex:none}
+.sigb i{width:3px;background:var(--ac);border-radius:1px;animation:sig 1.4s ease-in-out infinite}
+.sigb i:nth-child(1){height:4px}.sigb i:nth-child(2){height:7px;animation-delay:.15s}.sigb i:nth-child(3){height:10px;animation-delay:.3s}.sigb i:nth-child(4){height:12px;animation-delay:.45s}
+.clk{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:1px;color:var(--ac);flex:none;min-width:64px;text-align:right}
+.clk .cl{animation:blink 1s steps(2,end) infinite}
+.clk.frz{color:#ff8a8e;animation:glitch 4s infinite}
+.ecgw{position:relative;height:46px;border-bottom:1px solid var(--ln);background:repeating-linear-gradient(90deg,transparent 0 29px,rgba(255,255,255,.04) 29px 30px),repeating-linear-gradient(0deg,transparent 0 11px,rgba(255,255,255,.04) 11px 12px)}
+.ecgw svg{position:absolute;inset:0;width:100%;height:100%}
+.ecgw path{fill:none;stroke:var(--ec,var(--ac));stroke-width:2;stroke-dasharray:300 900;animation:ecg 2.8s linear infinite;filter:drop-shadow(0 0 3px var(--ec,var(--ac)))}
+.ecgw path.bg{stroke-dasharray:none;animation:none;opacity:.12;filter:none}
+.mon.hot .ecgw path{animation-duration:1.4s}
+.ecgw .pg{position:absolute;right:14px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--ec,var(--ac))}
+.ecgw .pg::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--ec,var(--ac));animation:ping 1.8s ease-out infinite}
+.mrows{padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
+.mr{font-size:12.5px}
+.mr .ml{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}
+.mr .ml span{color:var(--sub)}
+.mr .ml b{color:var(--hi);font-weight:700;text-align:right}
+.mr.hot .ml b{color:#ff8a8e}
+.trk{position:relative;height:8px;background:#16161b;border-radius:6px;overflow:visible}
+.trk .fl{position:absolute;left:0;top:0;bottom:0;width:var(--v);border-radius:6px;background:linear-gradient(90deg,var(--ac),var(--ac));animation:fillv 1.6s cubic-bezier(.2,.7,.2,1) both,wob 3.2s ease-in-out 1.6s infinite}
+.mr.hot .fl{background:linear-gradient(90deg,var(--ac),#ff4d57);box-shadow:0 0 10px rgba(255,60,70,.55)}
+.mr.hot .trk{animation:shake .5s linear infinite}
+.mr.cold .fl{background:#3a3a44;animation:fillv 1.6s both}
+.trk .rl{position:absolute;z-index:2;top:-3px;bottom:-3px;left:var(--th);width:2px;background:#fff;border-radius:1px;animation:redline 1.6s ease-in-out infinite}
+.mr .mt{display:flex;justify-content:space-between;gap:8px}
+.mr .thl{flex:none;color:#ff6b74;letter-spacing:1px}
+.mr .mt{margin-top:4px;font-size:11px;color:var(--mu)}
+.mon.zap .fl{animation:fillv 1.6s both,flick 2.6s 1.6s infinite}
+/* 사용자 원본 소개(심성훈·정윤조 등)에 있는 계기도 움직이기 */
+.raw span[style*="border-radius:50%;background:#e5484d"],.raw span[style*="border-radius:50%;background:#6fcf8f"],.raw span[style*="border-radius:50%;background:#ff6b8a"]{animation:blink 1.4s ease-in-out infinite}
+.raw span[style*="width:min(9px"]:nth-of-type(3){animation-delay:.2s}.raw span[style*="width:min(9px"]:nth-of-type(4){animation-delay:.4s}.raw span[style*="width:min(9px"]:nth-of-type(5){animation-delay:.6s}
+.raw div[style*="width:74%;height:100%"]{animation:fillv74 1.6s cubic-bezier(.2,.7,.2,1) both,shakebar .5s linear 1.6s infinite}
+@keyframes fillv74{from{width:0}to{width:74%}}
+@keyframes shakebar{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.raw div[style*="left:70%;width:min(2px"],.raw div[style*="left:60%;width:min(2px"]{animation:redline 1.6s ease-in-out infinite;background:#ff3b47!important}
+.raw div[style*="font-size:clamp(28px, 8vw, 44px)"]{animation:glitch 4s infinite}
+.raw div[style*="width:100%;height:100%;background:linear-gradient(90deg,#2f9e6a"]{animation:fillv100 2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fillv100{from{width:0}to{width:100%}}
+.raw span[style*="background:#3a1a24;color:#ff9db5"]{animation:blink 2s ease-in-out infinite}
+.raw div[style*="font-size:22px;letter-spacing:6px"]{animation:pulseText 3s ease-in-out infinite}
+@keyframes pulseText{0%,100%{letter-spacing:6px}50%{letter-spacing:9px}}
+.raw div[style*="aspect-ratio:4/5"],.raw img[style*="aspect-ratio:4/5"]{animation:kb 22s ease-in-out infinite alternate}
+.raw div[style*="position:relative;width:100%"]{overflow:hidden}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 </head>
@@ -190,7 +261,7 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
 <div class="card" style="--bg:#0d0b0b;--bg2:#171112;--bgA:rgba(13,11,11,.9);--tx:#e4dcd8;--hi:#f6efec;--sub:#c2b6b1;--mu:#8f8380;--ac:#ff8a6b;--ac2:#e5484d;--ac2b:#5a2326;--ac3:#4a2a24;--ln:#2a2020;--ln2:#3a2a28;--pan:#151010;--pan2:#1d1515;--wbg:#1a0f10;--wln:#4a1d20">
 <div class="hero">
 <img class="main" src="https://jinkwf.github.io/jinkwrite/%EB%B3%B4%EC%9C%A1%EC%9B%90%EA%B2%8C%EC%9D%B4%ED%8A%B8%EB%A9%94%EC%9D%B8.png" alt="보육원 게이트" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-position:center 30%;">
-<img class="emb" src="https://jinkwf.github.io/guideverse-emblems/01_GUIDE_CENTER.png" alt="emblem" loading="lazy" referrerpolicy="no-referrer">
+
 <div class="stat"><span class="dot"></span>TFT · DEPLOYED</div>
 <div class="ov">
 <div class="kick">OUT-OF-GRADE GATE · RESCUE OPERATION</div>
@@ -201,6 +272,7 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
 </div></div>
 <div class="in">
 <div class="tags"><span class="tag a">등급 외 게이트</span><span class="tag b">생존자 구출</span><span class="tag">TFT 6인</span><span class="tag">시뮬레이션</span></div>
+<div class="mon hot"><div class="mh"><span class="rec"></span><b>GATE MONITOR · OUT-OF-GRADE</b><span class="sigb"><i></i><i></i><i></i><i></i></span><span class="clk"></span></div><div class="ecgw" style="--ec:#ff8a6b"><svg viewBox="0 0 600 60" preserveAspectRatio="none"><path class="bg" d="M0 30 L20 30 L26 8 L30 46 L34 20 L40 30 L70 30 L74 24 L78 34 L82 30 L120 30 L126 8 L130 46 L134 20 L140 30 L170 30 L174 24 L178 34 L182 30 L220 30 L226 8 L230 46 L234 20 L240 30 L270 30 L274 24 L278 34 L282 30 L320 30 L326 8 L330 46 L334 20 L340 30 L370 30 L374 24 L378 34 L382 30 L420 30 L426 8 L430 46 L434 20 L440 30 L470 30 L474 24 L478 34 L482 30 L520 30 L526 8 L530 46 L534 20 L540 30 L570 30 L574 24 L578 34 L582 30"/><path d="M0 30 L20 30 L26 8 L30 46 L34 20 L40 30 L70 30 L74 24 L78 34 L82 30 L120 30 L126 8 L130 46 L134 20 L140 30 L170 30 L174 24 L178 34 L182 30 L220 30 L226 8 L230 46 L234 20 L240 30 L270 30 L274 24 L278 34 L282 30 L320 30 L326 8 L330 46 L334 20 L340 30 L370 30 L374 24 L378 34 L382 30 L420 30 L426 8 L430 46 L434 20 L440 30 L470 30 L474 24 L478 34 L482 30 L520 30 L526 8 L530 46 L534 20 L540 30 L570 30 L574 24 L578 34 L582 30"/></svg><span class=pg></span></div><div class="mrows"><div class="mr hot"><div class="ml"><span>게이트 불안정도</span><b>등급 외</b></div><div class="trk" style="--v:96%"><i class="fl"></i><i class="rl" style="--th:80%"></i></div><div class="mt"><span>측정 한계 초과 · 붕괴 진행 중</span><span class="thl">▲80 레드라인</span></div></div><div class="mr "><div class="ml"><span>TFT 투입 인원</span><b>5 / 6</b></div><div class="trk" style="--v:83%"><i class="fl"></i></div><div class="mt"><span>심성훈 · 긴급 해외 파견</span></div></div><div class="mr "><div class="ml"><span>생존자 신호</span><b>탐지 중…</b></div><div class="trk" style="--v:34%"><i class="fl"></i></div><div class="mt"><span>아이들과 교사의 신호를 추적합니다</span></div></div></div></div>
 <div class="ban"><img class="" src="https://jinkwf.github.io/gate2047/2047%EB%B3%B4%EC%9C%A1%EC%9B%90%EA%B2%8C%EC%9D%B4%ED%8A%B8%20%281%29.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-position:center;"><div class="bo"><div class="bk">MISSION OBJECTIVE</div><div class="bt">⁺ 보육원 게이트 클리어 및 생존자 구출 ⁺</div><div class="bs">🚨 보육원 게이트 TFT팀 출동</div></div></div>
 <div class="sh"><span>🗂 MEMBER</span><i></i></div>
 <div class="mem"><div class="mm" style="--pc:#9fc7a8"><div class="mi"><img class="" src="https://jinkwf.github.io/%EC%84%B8%EA%B0%80%EC%A7%80_%20%EC%95%BC%EC%98%81.png" alt="세가지" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-position:center 12%;"></div><div class="mb"><div class="mr">⚔️ 전위</div><div class="mn">세가지</div><div class="ms"><span class="">40세 · 남</span><span class="">1세대 S급 에스퍼</span><span class="">180cm / 70kg</span><span class="k">신체강화</span></div><p>초기 대각성을 버텨낸 베테랑 검객. 현역 최상위 클래스.<br>신체 강화 영향으로 외형은 약 23세 수준에서 노화 멈춤.<br>대충 쓸어넘겨 묶은 잿빛 로우 포니테일, 진녹색 눈. 세상만사 귀찮아 보이는 흐린 눈빛.</p><div class="roles"><span>전위</span><span>호위</span><span>근접전</span><span>생존자 보호</span><span>강행 돌파</span></div></div></div><div class="mm" style="--pc:#c8a27a"><div class="mi"><img class="" src="https://jinkwf.github.io/%EC%9C%A4%EC%B2%AD%EB%A6%AC_%EB%A7%88%EC%8A%A4%ED%81%AC.png" alt="윤청리" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-position:center 12%;"></div><div class="mb"><div class="mr">🌀 좌표 · 이동</div><div class="mn">윤청리</div><div class="ms"><span class="">34세 · 남</span><span class="">1세대 S급 에스퍼</span><span class="">188cm / 86kg</span><span class="k">공간이동</span></div><p>흐트러진 갈색 머리, 날카로운 갈색 눈. 항상 마스크 착용.</p><div class="roles"><span>게이트 내부 공간 좌표 분석</span><span>인원 이동</span><span>비상 탈출</span><span>좌표 비콘 관리</span></div></div></div><div class="mm" style="--pc:#f0a8c8"><div class="mi"><img class="" src="https://jinkwf.github.io/%EB%8B%A8%EC%9E%84_%EB%AF%B8%EC%86%8C%EB%A5%BC%20%EC%A7%80%EC%96%B4%EB%B3%B4%EC%9D%B8%EB%8B%A4.png" alt="단임" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-position:center 12%;"></div><div class="mb"><div class="mr">💉 힐러</div><div class="mn">단임</div><div class="ms"><span class="">28세 · 여</span><span class="">1세대 S급 에스퍼</span><span class="">168cm / 54kg</span><span class="k">치유 및 상태 고정</span><span class="k">특수 · 시간 및 존재 고정</span></div><p>은색과 핑크색이 은은하게 섞인 롱웨이브 헤어. 맑고 투명한 피부, 짙은 흑안.</p><div class="roles"><span>부상자 치료</span><span>생존자 응급 처치</span><span>팀 상태 유지</span></div></div></div><div class="mm" style="--pc:#9aa6ff"><div class="mi"><div class="pe">🌙</div></div><div class="mb"><div class="mr">🌙 서포터</div><div class="mn">단소</div><div class="ms"><span class="">26세 · 여</span><span class="">2세대 S급 에스퍼</span><span class="">166cm / 52kg</span><span class="k">디버프</span><span class="k">특수 · 정신 감응 및 기억 공유</span></div><p>단임의 여동생. 흑발, 흑안.</p><div class="roles"><span>단임의 서포트</span><span>전투 시 적에게 디버프</span></div></div></div><div class="mm" style="--pc:#b48cf0"><div class="mi"><img class="" src="https://jinkwf.github.io/jinkwrite/%EA%B0%95%ED%83%9C%ED%98%84%20%283%29.png" alt="강태현" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-position:center 12%;"></div><div class="mb"><div class="mr">👑 사령관</div><div class="mn">강태현</div><div class="ms"><span class="">40세 · 남</span><span class="">S급 가이드 (이레귤러)</span><span class="">2세대 가이드</span><span class="">188cm / 80kg</span><span class="">가이드센터 협회장</span></div><p>탄탄하고 선명한 근육질, 넓은 어깨. 짙은 보라색 머리, 자색 눈동자. 능글맞고 여유로운 표정.</p><p style="margin-top:8px;padding:8px 10px;background:#120d18;border-radius:6px;font-size:12.5px"><b style="color:#b48cf0">이레귤러</b> · 가이드 파장을 자유롭게 조율·변조. 대부분의 에스퍼에게 최소 <b class="hl">90%</b> 수준의 안정 효과. 에스퍼들의 안정화와 폭주 방지를 위해 직접 게이트에 동행.</p><div class="roles"><span>전두지휘</span><span>사령관</span><span>구조팀의 가이딩 담당</span></div></div></div></div>
@@ -211,5 +283,10 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
 </div>
 <div class="foot"><span>🚨 BOYUKWON GATE · TFT</span><span>RESCUE OPERATION</span><span>Jin_K</span></div>
 </div>
+<script>
+(function(){function p(n){return(n<10?'0':'')+n}
+function tick(){var d=new Date();document.querySelectorAll('.clk:not(.frz)').forEach(function(c){c.innerHTML=p(d.getHours())+'<span class="cl">:</span>'+p(d.getMinutes())+'<span class="cl">:</span>'+p(d.getSeconds())})}
+tick();setInterval(tick,1000);})();
+</script>
 </body>
 </html>

@@ -183,6 +183,77 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
  .foot{justify-content:center;text-align:center}
  .raw>div>div[style*="padding:0 18px"]{padding:0 12px!important}
 }
+
+/* ---------- 움직임 ---------- */
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06) translateY(-1%)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--ac2)}60%{box-shadow:0 0 0 6px transparent}}
+@keyframes sig{0%,100%{opacity:.25}30%{opacity:1}}
+@keyframes fillv{from{width:0}to{width:var(--v)}}
+@keyframes wob{0%,100%{width:var(--v)}35%{width:calc(var(--v) - 4%)}70%{width:calc(var(--v) + 2%)}}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-1.5px,.5px)}40%{transform:translate(1.5px,-.5px)}60%{transform:translate(-1px,0)}80%{transform:translate(1px,.5px)}}
+@keyframes redline{0%,100%{opacity:.55;box-shadow:0 0 0 transparent}50%{opacity:1;box-shadow:0 0 5px #ff3b47}}
+@keyframes ecg{to{stroke-dashoffset:-1200}}
+@keyframes vig{0%,100%{opacity:.25}50%{opacity:.6}}
+@keyframes ping{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes flick{0%,100%{opacity:1}8%{opacity:.35}10%{opacity:1}52%{opacity:1}54%{opacity:.5}56%{opacity:1}}
+@keyframes glitch{0%,92%,100%{text-shadow:none;transform:none}93%{text-shadow:2px 0 #e5484d,-2px 0 #6fd0ff;transform:translateX(1px)}95%{text-shadow:-2px 0 #e5484d,2px 0 #6fd0ff;transform:translateX(-1px)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.hero>img.main{animation:kb 22s ease-in-out infinite alternate;transform-origin:50% 30%}
+.hero{overflow:hidden}
+.dot{animation:blink 1.6s ease-in-out infinite}
+.hero.hot::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(229,40,50,.55) 100%);animation:vig 2.4s ease-in-out infinite}
+.wm{position:absolute;top:14px;left:14px;width:46%;max-width:300px;z-index:3;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+/* 상태 모니터 */
+.mon{margin-top:20px;border:1px solid var(--ln2);border-radius:10px;background:#070709;overflow:hidden}
+.mh{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--pan2);border-bottom:1px solid var(--ln);font-size:10px;letter-spacing:2px;color:var(--mu)}
+.mh b{color:var(--hi);font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec{width:8px;height:8px;border-radius:50%;background:#e5484d;flex:none;animation:blink 1.1s steps(2,end) infinite}
+.sigb{display:flex;align-items:flex-end;gap:2px;height:12px;flex:none}
+.sigb i{width:3px;background:var(--ac);border-radius:1px;animation:sig 1.4s ease-in-out infinite}
+.sigb i:nth-child(1){height:4px}.sigb i:nth-child(2){height:7px;animation-delay:.15s}.sigb i:nth-child(3){height:10px;animation-delay:.3s}.sigb i:nth-child(4){height:12px;animation-delay:.45s}
+.clk{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:1px;color:var(--ac);flex:none;min-width:64px;text-align:right}
+.clk .cl{animation:blink 1s steps(2,end) infinite}
+.clk.frz{color:#ff8a8e;animation:glitch 4s infinite}
+.ecgw{position:relative;height:46px;border-bottom:1px solid var(--ln);background:repeating-linear-gradient(90deg,transparent 0 29px,rgba(255,255,255,.04) 29px 30px),repeating-linear-gradient(0deg,transparent 0 11px,rgba(255,255,255,.04) 11px 12px)}
+.ecgw svg{position:absolute;inset:0;width:100%;height:100%}
+.ecgw path{fill:none;stroke:var(--ec,var(--ac));stroke-width:2;stroke-dasharray:300 900;animation:ecg 2.8s linear infinite;filter:drop-shadow(0 0 3px var(--ec,var(--ac)))}
+.ecgw path.bg{stroke-dasharray:none;animation:none;opacity:.12;filter:none}
+.mon.hot .ecgw path{animation-duration:1.4s}
+.ecgw .pg{position:absolute;right:14px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--ec,var(--ac))}
+.ecgw .pg::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--ec,var(--ac));animation:ping 1.8s ease-out infinite}
+.mrows{padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
+.mr{font-size:12.5px}
+.mr .ml{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}
+.mr .ml span{color:var(--sub)}
+.mr .ml b{color:var(--hi);font-weight:700;text-align:right}
+.mr.hot .ml b{color:#ff8a8e}
+.trk{position:relative;height:8px;background:#16161b;border-radius:6px;overflow:visible}
+.trk .fl{position:absolute;left:0;top:0;bottom:0;width:var(--v);border-radius:6px;background:linear-gradient(90deg,var(--ac),var(--ac));animation:fillv 1.6s cubic-bezier(.2,.7,.2,1) both,wob 3.2s ease-in-out 1.6s infinite}
+.mr.hot .fl{background:linear-gradient(90deg,var(--ac),#ff4d57);box-shadow:0 0 10px rgba(255,60,70,.55)}
+.mr.hot .trk{animation:shake .5s linear infinite}
+.mr.cold .fl{background:#3a3a44;animation:fillv 1.6s both}
+.trk .rl{position:absolute;z-index:2;top:-3px;bottom:-3px;left:var(--th);width:2px;background:#fff;border-radius:1px;animation:redline 1.6s ease-in-out infinite}
+.mr .mt{display:flex;justify-content:space-between;gap:8px}
+.mr .thl{flex:none;color:#ff6b74;letter-spacing:1px}
+.mr .mt{margin-top:4px;font-size:11px;color:var(--mu)}
+.mon.zap .fl{animation:fillv 1.6s both,flick 2.6s 1.6s infinite}
+/* 사용자 원본 소개(심성훈·정윤조 등)에 있는 계기도 움직이기 */
+.raw span[style*="border-radius:50%;background:#e5484d"],.raw span[style*="border-radius:50%;background:#6fcf8f"],.raw span[style*="border-radius:50%;background:#ff6b8a"]{animation:blink 1.4s ease-in-out infinite}
+.raw span[style*="width:min(9px"]:nth-of-type(3){animation-delay:.2s}.raw span[style*="width:min(9px"]:nth-of-type(4){animation-delay:.4s}.raw span[style*="width:min(9px"]:nth-of-type(5){animation-delay:.6s}
+.raw div[style*="width:74%;height:100%"]{animation:fillv74 1.6s cubic-bezier(.2,.7,.2,1) both,shakebar .5s linear 1.6s infinite}
+@keyframes fillv74{from{width:0}to{width:74%}}
+@keyframes shakebar{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.raw div[style*="left:70%;width:min(2px"],.raw div[style*="left:60%;width:min(2px"]{animation:redline 1.6s ease-in-out infinite;background:#ff3b47!important}
+.raw div[style*="font-size:clamp(28px, 8vw, 44px)"]{animation:glitch 4s infinite}
+.raw div[style*="width:100%;height:100%;background:linear-gradient(90deg,#2f9e6a"]{animation:fillv100 2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fillv100{from{width:0}to{width:100%}}
+.raw span[style*="background:#3a1a24;color:#ff9db5"]{animation:blink 2s ease-in-out infinite}
+.raw div[style*="font-size:22px;letter-spacing:6px"]{animation:pulseText 3s ease-in-out infinite}
+@keyframes pulseText{0%,100%{letter-spacing:6px}50%{letter-spacing:9px}}
+.raw div[style*="aspect-ratio:4/5"],.raw img[style*="aspect-ratio:4/5"]{animation:kb 22s ease-in-out infinite alternate}
+.raw div[style*="position:relative;width:100%"]{overflow:hidden}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 </head>
@@ -200,7 +271,7 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
 <p style="font-size:14px;margin:8px 0 0;color:#dfe6f0">"손대지 마. 가이드 따위 필요 없으니까."<br><span style="color:#8a93a3;font-style:italic">"…나 버리지 마. 내가 잘못했어."</span></p>
 </div></div>
 
-<div style="padding:0 18px">
+<div style="padding:0 18px"><div style="--ac:#d4af5f;--ac2:#9fc0e8;--hi:#f3ecda;--sub:#b9c6d9;--mu:#8a93a3;--ln:#2a2f3d;--ln2:#3a3426;--pan:#141924;--pan2:#1b2130"><div class="mon"><div class="mh"><span class="rec"></span><b>ESPER FILE · 연다비 (20)</b><span class="sigb"><i></i><i></i><i></i><i></i></span><span class="clk"></span></div><div class="ecgw" style="--ec:#c0584a"><svg viewBox="0 0 600 60" preserveAspectRatio="none"><path class="bg" d="M0 30 L30 30 L36 26 L42 30 L50 30 L54 6 L59 52 L64 30 L80 30 L88 24 L96 30 L120 30 L150 30 L156 26 L162 30 L170 30 L174 6 L179 52 L184 30 L200 30 L208 24 L216 30 L240 30 L270 30 L276 26 L282 30 L290 30 L294 6 L299 52 L304 30 L320 30 L328 24 L336 30 L360 30 L390 30 L396 26 L402 30 L410 30 L414 6 L419 52 L424 30 L440 30 L448 24 L456 30 L480 30 L510 30 L516 26 L522 30 L530 30 L534 6 L539 52 L544 30 L560 30 L568 24 L576 30 L600 30"/><path d="M0 30 L30 30 L36 26 L42 30 L50 30 L54 6 L59 52 L64 30 L80 30 L88 24 L96 30 L120 30 L150 30 L156 26 L162 30 L170 30 L174 6 L179 52 L184 30 L200 30 L208 24 L216 30 L240 30 L270 30 L276 26 L282 30 L290 30 L294 6 L299 52 L304 30 L320 30 L328 24 L336 30 L360 30 L390 30 L396 26 L402 30 L410 30 L414 6 L419 52 L424 30 L440 30 L448 24 L456 30 L480 30 L510 30 L516 26 L522 30 L530 30 L534 6 L539 52 L544 30 L560 30 L568 24 L576 30 L600 30"/></svg><span class=pg></span></div><div class="mrows"><div class="mr hot"><div class="ml"><span>폭주 위험도</span><b>폭주 직전</b></div><div class="trk" style="--v:83%"><i class="fl"></i><i class="rl" style="--th:70%"></i></div><div class="mt"><span>"손대지 마."</span><span class="thl">▲70 레드라인</span></div></div><div class="mr "><div class="ml"><span>공식 등급</span><b>B (실제 S)</b></div><div class="trk" style="--v:35%"><i class="fl"></i></div><div class="mt"><span>트라우마로 인한 임시 판정</span></div></div><div class="mr "><div class="ml"><span>{{user}} 매칭 수치</span><b>접촉 시 표시</b></div><div class="trk" style="--v:50%"><i class="fl"></i></div><div class="mt"><span>애정도에 따라 오르내린다</span></div></div></div></div></div>
 
 <div style="position:relative;margin-top:26px;border-radius:10px;overflow:hidden;border:1px solid #4a2a2a;background:#0e1118">
 <img src="https://jinkwf.github.io/gate2047/2047%EB%B3%B4%EC%9C%A1%EC%9B%90%EA%B2%8C%EC%9D%B4%ED%8A%B8%20%281%29.png" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;opacity:0.7">
@@ -316,6 +387,7 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
 <p class="c">14살. 공식 등급 <b class="ac">B급.</b><br>하지만 사실은— 보육원 게이트에서 홀로 살아남은<br><b class="hl">S급 염력 에스퍼, 연다비.</b></p>
 <p class="c m">문제는 능력보다는 성격.<br>가이드를 싫어하고, 억제기도 거부하고,<br>불안하면 소리부터 지르면서 주변 물건을 날려버리는데—</p>
 <p class="c">막상 혼자 두면 또 슬쩍 <b class="hl">{{user}}</b>를 찾는다.<br><span style="color:var(--mu)">그리고 센터는 결국 이 사고뭉치를 {{user}}에게 맡겨버렸다.</span></p>
+<div class="mon"><div class="mh"><span class="rec"></span><b>CARE ROOM · 연다비 (14)</b><span class="sigb"><i></i><i></i><i></i><i></i></span><span class="clk"></span></div><div class="ecgw" style="--ec:#9fc0e8"><svg viewBox="0 0 600 60" preserveAspectRatio="none"><path class="bg" d="M0 30 L30 30 L36 26 L42 30 L50 30 L54 6 L59 52 L64 30 L80 30 L88 24 L96 30 L120 30 L150 30 L156 26 L162 30 L170 30 L174 6 L179 52 L184 30 L200 30 L208 24 L216 30 L240 30 L270 30 L276 26 L282 30 L290 30 L294 6 L299 52 L304 30 L320 30 L328 24 L336 30 L360 30 L390 30 L396 26 L402 30 L410 30 L414 6 L419 52 L424 30 L440 30 L448 24 L456 30 L480 30 L510 30 L516 26 L522 30 L530 30 L534 6 L539 52 L544 30 L560 30 L568 24 L576 30 L600 30"/><path d="M0 30 L30 30 L36 26 L42 30 L50 30 L54 6 L59 52 L64 30 L80 30 L88 24 L96 30 L120 30 L150 30 L156 26 L162 30 L170 30 L174 6 L179 52 L184 30 L200 30 L208 24 L216 30 L240 30 L270 30 L276 26 L282 30 L290 30 L294 6 L299 52 L304 30 L320 30 L328 24 L336 30 L360 30 L390 30 L396 26 L402 30 L410 30 L414 6 L419 52 L424 30 L440 30 L448 24 L456 30 L480 30 L510 30 L516 26 L522 30 L530 30 L534 6 L539 52 L544 30 L560 30 L568 24 L576 30 L600 30"/></svg><span class=pg></span></div><div class="mrows"><div class="mr hot"><div class="ml"><span>불안 지수</span><b>출렁임</b></div><div class="trk" style="--v:72%"><i class="fl"></i><i class="rl" style="--th:65%"></i></div><div class="mt"><span>불안하면 물건이 날아간다</span><span class="thl">▲65 레드라인</span></div></div><div class="mr "><div class="ml"><span>공식 등급</span><b>B (실제 S)</b></div><div class="trk" style="--v:35%"><i class="fl"></i></div><div class="mt"><span>트라우마로 인한 임시 판정</span></div></div><div class="mr "><div class="ml"><span>{{user}} 애착도</span><b>???</b></div><div class="trk" style="--v:18%"><i class="fl"></i></div><div class="mt"><span>…진짜 안 버릴 거야?</span></div></div></div></div>
 <div class="sh"><span>😠 겉 / 🥺 속</span><i></i></div>
 <div class="bub"><div><small>😠 겉</small>“가이드 필요 없어!! 손대지 마!!”</div><div class="r"><small>속 🥺</small>‘……진짜 안 버릴 거야?’</div></div>
 <div class="sh"><span>🐤 PROFILE</span><i></i></div>
@@ -334,6 +406,11 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
 function show(k){bs.forEach(function(b){b.classList.toggle('on',b.dataset.v===k)});ps.forEach(function(p){p.hidden=p.dataset.v!==k});try{parent.postMessage({jinkIntroResize:1},'*')}catch(e){}}
 bs.forEach(function(b){b.onclick=function(){show(b.dataset.v);window.scrollTo(0,0)}});
 var m=location.hash.match(/v=([\w]+)/);show(m?m[1]:bs[0].dataset.v);})();
+</script>
+<script>
+(function(){function p(n){return(n<10?'0':'')+n}
+function tick(){var d=new Date();document.querySelectorAll('.clk:not(.frz)').forEach(function(c){c.innerHTML=p(d.getHours())+'<span class="cl">:</span>'+p(d.getMinutes())+'<span class="cl">:</span>'+p(d.getSeconds())})}
+tick();setInterval(tick,1000);})();
 </script>
 </body>
 </html>
