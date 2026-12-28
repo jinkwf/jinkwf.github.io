@@ -1037,8 +1037,17 @@ const CHAR_INTRO={
   "연다비":"intro/yeondabi.html",
   "정윤조":"intro/jeongyunjo.html",
   "하은우 & 하은호":"intro/haeunwoo-eunho.html",
+  "연다비 l 하은우 l 하은호":"intro/trio-14.html",
+  "보육원게이트 시뮬레이션":"intro/gate-rescue.html",
+  "나의 장례식":"intro/my-funeral.html",
+  "X":"intro/x.html",
+  "단임":"intro/danim.html",
+  "세가지":"intro/segaji.html",
+  "백지한":"intro/baekjihan.html",
+  "권레오":"intro/kwonleo.html",
+  "강태현":"intro/kangtaehyun.html",
 };
-const PAGE_V="1";
+const PAGE_V="2";
 /* 나만 보기 작품 — 캐릭터 제작실 비밀번호로 잠금을 푼 탭에서만 보여요 (페이지 하단 '🔒 나만 보기') */
 const PRIVATE=new Set(["천은단","레프"]);
 const IS_OWNER=(()=>{try{return !!(window.jinkLock&&jinkLock.ok())}catch(e){return false}})();
@@ -1399,8 +1408,8 @@ function openPop(list,i){
     const sec=$("section","pintro"),fr=document.createElement("iframe");
     sec.append($("h5",null,"캐릭터 소개"));
     fr.src=CHAR_INTRO[name]+(CHAR_INTRO[name].includes("?")?"&":"?")+"v="+PAGE_V;fr.title=name+" 소개";fr.loading="lazy";
-    const fit=()=>{try{const d=fr.contentDocument;if(d&&d.documentElement)fr.style.height=Math.max(240,d.documentElement.scrollHeight)+"px"}catch(_){}};
-    fr.addEventListener("load",()=>{fit();try{new ResizeObserver(fit).observe(fr.contentDocument.documentElement)}catch(_){}setTimeout(fit,600)});
+    const fit=()=>{try{const d=fr.contentDocument;if(d&&d.body)fr.style.height=Math.max(240,Math.ceil(d.body.getBoundingClientRect().height)+20)+"px"}catch(_){}};
+    fr.addEventListener("load",()=>{fit();try{new ResizeObserver(fit).observe(fr.contentDocument.body)}catch(_){}setTimeout(fit,600);setTimeout(fit,2000)});
     sec.append(fr);kids.push(sec);
   }
   pop.replaceChildren(...kids);
