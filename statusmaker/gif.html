@@ -286,7 +286,8 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
     <div class="card res">
       <h2>결과</h2>
       <div class="row"><label style="min-width:0">형식</label>
-        <select id="fmt" style="width:auto"><option value="gif">GIF</option><option value="webp">WebP (움직이는)</option></select>
+        <select id="fmt" style="width:auto"><option value="gif">GIF</option><option value="webp">WebP (움직이는)</option><option value="png">PNG (정지 이미지)</option><option value="jpg">JPG (정지 이미지)</option></select>
+        <select id="still" style="width:auto;display:none"><option value="cur">지금 보는 프레임</option><option value="all">모든 프레임 (ZIP)</option></select>
         <span id="webpOpt" class="row" style="margin:0;flex:1;display:none"><label style="min-width:0">화질</label><input type="range" id="webpQ" min="40" max="100" value="90" style="flex:1"><span class="hint" id="webpQV">90</span></span></div>
       <div class="hint" id="fmtHint" style="margin-bottom:6px"></div>
       <div id="prog" hidden><div class="bar"><i id="progBar"></i></div><div class="hint" id="progTxt"></div></div>
@@ -1589,13 +1590,14 @@ async function encodeWebp(onProg) {
   onProg(1, '마무리'); return new Blob([head, ...body], { type: 'image/webp' });
 }
 function syncFmt() {
-  const w = $('#fmt').value === 'webp';
-  $('#webpOpt').style.display = w ? 'flex' : 'none'; $('#make').textContent = w ? 'WebP 만들기' : 'GIF 만들기';
-  $('#fmtHint').textContent = w ? (webpOK ? 'WebP는 색 제한이 없어서 GIF보다 훨씬 선명하고 보통 용량도 작아요. 다만 올릴 곳이 WebP를 받는지 확인하세요. (색 수·디더링 설정은 GIF에만 쓰여요)' : '⚠ 이 브라우저는 WebP 만들기를 지원하지 않아요. 크롬·엣지·파이어폭스에서 열어 주세요.') : '어디든 올릴 수 있는 가장 흔한 형식이에요. 256색까지만 쓸 수 있어요.';
-  try { localStorage.setItem('jink-gif-fmt', JSON.stringify({ f: $('#fmt').value, q: $('#webpQ').value })); } catch (e) {}
+  const f = $('#fmt').value, w = f === 'webp', st = f === 'png' || f === 'jpg';
+  $('#webpOpt').style.display = (w || f === 'jpg') ? 'flex' : 'none'; $('#still').style.display = st ? '' : 'none';
+  $('#make').textContent = ({ gif: 'GIF', webp: 'WebP', png: 'PNG', jpg: 'JPG' })[f] + ' 만들기';
+  $('#fmtHint').textContent = st ? (f === 'png' ? 'PNG는 화질 손실이 없고 투명한 부분도 그대로 남아요. 움직임 없이 한 장으로 저장돼요. 여러 장이 필요하면 "모든 프레임 (ZIP)"을 고르세요.' : 'JPG는 용량이 가장 작은 사진 형식이에요. 투명한 부분은 흰색으로 채워져요. 움직임 없이 한 장으로 저장되고, 여러 장이 필요하면 "모든 프레임 (ZIP)"을 고르세요.') : w ? (webpOK ? 'WebP는 색 제한이 없어서 GIF보다 훨씬 선명하고 보통 용량도 작아요. 다만 올릴 곳이 WebP를 받는지 확인하세요. (색 수·디더링 설정은 GIF에만 쓰여요)' : '⚠ 이 브라우저는 WebP 만들기를 지원하지 않아요. 크롬·엣지·파이어폭스에서 열어 주세요.') : '어디든 올릴 수 있는 가장 흔한 형식이에요. 256색까지만 쓸 수 있어요.';
+  try { localStorage.setItem('jink-gif-fmt', JSON.stringify({ f: $('#fmt').value, q: $('#webpQ').value, s: $('#still').value })); } catch (e) {}
 }
-try { const o = JSON.parse(localStorage.getItem('jink-gif-fmt') || 'null'); if (o) { $('#fmt').value = o.f || 'gif'; $('#webpQ').value = o.q || 90; $('#webpQV').textContent = $('#webpQ').value; } } catch (e) {}
-$('#fmt').onchange = syncFmt; $('#webpQ').oninput = () => { $('#webpQV').textContent = $('#webpQ').value; syncFmt(); };
+try { const o = JSON.parse(localStorage.getItem('jink-gif-fmt') || 'null'); if (o) { $('#fmt').value = o.f || 'gif'; if (o.s) $('#still').value = o.s; $('#webpQ').value = o.q || 90; $('#webpQV').textContent = $('#webpQ').value; } } catch (e) {}
+$('#fmt').onchange = syncFmt; $('#still').onchange = syncFmt; $('#webpQ').oninput = () => { $('#webpQV').textContent = $('#webpQ').value; syncFmt(); };
 setTimeout(syncFmt);
 async function encodeGif(onProg) {
   const [W, H] = outSize(), ncol = +$('#colors').value, dither = +$('#dither').value, local = $('#localPal').checked, loop = +$('#loop').value;
@@ -1623,6 +1625,36 @@ async function encodeGif(onProg) {
   return new Blob([o.out()], { type: 'image/gif' });
 }
 
+/* ================= PNG · JPG (정지 이미지) ================= */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) { // 압축 없이 담는 ZIP (이미지는 이미 압축돼 있어서 충분해요)
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const le = (n, b) => { const a = new Uint8Array(b); for (let i = 0; i < b; i++) a[i] = (n >>> (8 * i)) & 255; return a; };
+  for (const f of files) {
+    const nm = enc.encode(f.name), c = crc32(f.data), sz = f.data.length;
+    const fix = [le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(0x21, 2), le(c, 4), le(sz, 4), le(sz, 4), le(nm.length, 2), le(0, 2)];
+    const lh = [le(0x04034b50, 4), ...fix, nm]; parts.push(...lh, f.data);
+    cen.push(le(0x02014b50, 4), le(20, 2), ...fix, le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(off, 4), nm);
+    off += 30 + nm.length + sz;
+  }
+  const cs = cen.reduce((a, b) => a + b.length, 0);
+  return new Blob([...parts, ...cen, le(0x06054b50, 4), le(0, 2), le(0, 2), le(files.length, 2), le(files.length, 2), le(cs, 4), le(off, 4), le(0, 2)], { type: 'application/zip' });
+}
+async function encodeStill(fmt, all, onProg) {
+  const [W, H] = outSize(), q = +$('#webpQ').value / 100, type = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
+  const one = async i => { let c = renderFrame(i, W, H);
+    if (fmt === 'jpg') { const b = newCanvas(W, H), g = b.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(c, 0, 0); c = b; }
+    return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('이미지로 바꾸지 못했어요')), type, q)); };
+  if (!all) { onProg(.5, '그리는 중'); const b = await one(Math.min(Math.max(cur, 0), frames.length - 1)); onProg(1, '마무리'); return b; }
+  const files = [], pad = String(frames.length).length;
+  for (let i = 0; i < frames.length; i++) {
+    const b = await one(i); files.push({ name: `${String(i + 1).padStart(pad, '0')}.${fmt}`, data: new Uint8Array(await b.arrayBuffer()) });
+    onProg((i + 1) / frames.length * .95, `${fmt.toUpperCase()} 굽는 중 ${i + 1}/${frames.length}`); if (i % 3 === 0) await tick();
+  }
+  onProg(1, 'ZIP으로 묶는 중'); return zipStore(files);
+}
+
 $('#make').onclick = async () => {
   if (!frames.length) return;
   if (playing) togglePlay();
@@ -1631,15 +1663,18 @@ $('#make').onclick = async () => {
   try {
     $('#progTxt').textContent = '폰트 불러오는 중'; await fontsReady();
     const fmt = $('#fmt').value;
-    const blob = await (fmt === 'webp' ? encodeWebp : encodeGif)((p, m) => { $('#progBar').style.width = (p * 100).toFixed(1) + '%'; $('#progTxt').textContent = m; });
+    const prog = (p, m) => { $('#progBar').style.width = (p * 100).toFixed(1) + '%'; $('#progTxt').textContent = m; };
+    const still = fmt === 'png' || fmt === 'jpg', zip = still && $('#still').value === 'all' && frames.length > 1;
+    const blob = still ? await encodeStill(fmt, zip, prog) : await (fmt === 'webp' ? encodeWebp : encodeGif)(prog);
     if (lastResult) URL.revokeObjectURL(lastResult);
-    const url = lastResult = URL.createObjectURL(blob), [W, H] = outSize(), ext = fmt === 'webp' ? 'webp' : 'gif';
+    const url = lastResult = URL.createObjectURL(blob), [W, H] = outSize(), ext = zip ? 'zip' : fmt;
     const total = frames.reduce((a, f) => a + f.delay, 0);
-    $('#result').innerHTML = `<img src="${url}" alt="결과 ${ext.toUpperCase()}">
-      <div class="row"><span class="big">${fmtBytes(blob.size)}</span><span class="hint">${W}×${H} · ${frames.length}프레임 · ${(total / 1000).toFixed(2)}초 · ${((performance.now() - t0) / 1000).toFixed(1)}초 걸림</span></div>
+    const info = still ? (zip ? `${W}×${H} · ${frames.length}장 · ZIP` : `${W}×${H} · ${Math.min(Math.max(cur, 0), frames.length - 1) + 1}번째 프레임`) : `${W}×${H} · ${frames.length}프레임 · ${(total / 1000).toFixed(2)}초`;
+    $('#result').innerHTML = (zip ? `<div class="hint" style="padding:18px 0;text-align:center">🗂 프레임 ${frames.length}장을 ${fmt.toUpperCase()}로 담은 ZIP이에요.<br>파일 이름은 프레임 순서대로 번호가 붙어요.</div>` : `<img src="${url}" alt="결과 ${ext.toUpperCase()}">`) + `
+      <div class="row"><span class="big">${fmtBytes(blob.size)}</span><span class="hint">${info} · ${((performance.now() - t0) / 1000).toFixed(1)}초 걸림</span></div>
       ${blob.size > 10 * 1048576 ? '<div class="hint" style="color:var(--bad)">10MB가 넘어요. 올릴 곳의 용량 제한을 확인하세요.</div>' : ''}
       <div class="row"><input id="fname" value="my.${ext}" style="flex:1"><button class="pri" id="dl">내려받기</button></div>`;
-    $('#dl').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = ($('#fname').value || 'my').replace(/\.(gif|webp)$/i, '') + '.' + ext; document.body.appendChild(a); a.click(); a.remove(); };
+    $('#dl').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = ($('#fname').value || 'my').replace(/\.(gif|webp|png|jpe?g|zip)$/i, '') + '.' + ext; document.body.appendChild(a); a.click(); a.remove(); };
   } catch (e) { console.error(e); toast('만드는 중 문제가 생겼어요: ' + e.message); }
   btn.disabled = false; $('#prog').hidden = true;
 };
@@ -1693,7 +1728,7 @@ const GUIDE = [
     <div class="tip">💡 작은 원본을 크게 키우면 정보가 없는 부분을 채우는 것이라 어느 정도는 흐려져요. 가능하면 원본을 크게 불러오는 게 가장 좋아요.</div>` },
   { t: '5. 화질 팁: 왜 GIF가 깨질까?', b: `<p>GIF는 한 장에 <b>256색</b>까지만 쓸 수 있어요. 그래서 그라데이션, 하늘, 피부처럼 색이 조금씩 변하는 곳이 계단처럼 끊겨 보여요.</p>
     <ul><li><b>화질 프리셋 → 선명하게</b>(추천): 256색, 프레임마다 색 계산, 디더링 약하게.</li><li><b>디더링</b>은 점을 섞어 중간색처럼 보이게 해요. 계단이 보이면 약하게/보통, 자글자글하면 없음.</li><li><b>프레임마다 색 계산</b>을 켜면 장면이 바뀌어도 색이 잘 맞아요 (용량은 조금 ↑).</li><li><b>용량 줄이기</b> 프리셋은 128색·디더링 없음이라 가볍지만 덜 매끄러워요.</li></ul>` },
-  { t: '6. 만들기 · 내려받기', b: `<ul><li>오른쪽 <b>결과</b>에서 형식(GIF / 움직이는 WebP)을 고르고, 오른쪽 위 <b>만들기</b>를 누르면 결과와 용량이 나와요. WebP는 색 제한이 없어 더 선명해요.</li><li>파일 이름을 정하고 <b>내려받기</b>를 눌러요.</li><li>올릴 곳의 용량 제한(예: 10MB)을 넘으면 크기·프레임 수·색 수를 줄여 다시 만들어요.</li></ul>
+  { t: '6. 만들기 · 내려받기', b: `<ul><li>오른쪽 <b>결과</b>에서 형식(GIF / 움직이는 WebP / 정지 이미지 PNG·JPG)을 고르고, 오른쪽 위 <b>만들기</b>를 누르면 결과와 용량이 나와요. WebP는 색 제한이 없어 더 선명해요.</li><li>파일 이름을 정하고 <b>내려받기</b>를 눌러요.</li><li>올릴 곳의 용량 제한(예: 10MB)을 넘으면 크기·프레임 수·색 수를 줄여 다시 만들어요.</li></ul>
     <div class="tip">✅ 다 읽었어요! 이제 사진이나 영상을 불러와 시작해 보세요.</div>` },
 ];
 let gi = 0;
