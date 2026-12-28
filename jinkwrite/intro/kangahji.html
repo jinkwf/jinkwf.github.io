@@ -400,6 +400,72 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
 .adult{display:inline-block;margin-top:10px;padding:3px 12px;border:2px solid var(--red);color:var(--red);font:700 13px "Courier Prime",monospace;letter-spacing:3px;transform:rotate(-2deg)}
 @media(max-width:520px){.dbody{padding:0 14px}.dh{padding:14px}.dh img{height:36px}.photo{flex-basis:180px}.tbl th{width:auto;white-space:normal}.cls{font-size:9.5px;letter-spacing:2px;padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){.stamp{animation:none}}
+
+.rx{margin-top:14px;border:1.5px solid var(--ink);background:rgba(255,255,255,.32);position:relative}
+.rx .rh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--ink);font:700 11px "Courier Prime",monospace;letter-spacing:2px}
+.rx .rh .rec{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:blink 1.1s steps(2,end) infinite}
+.rx .rb{display:flex;flex-wrap:wrap;gap:12px;padding:12px}
+.rx .cell{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px dashed var(--ln2);background:rgba(255,255,255,.35)}
+.rx .cell>span{display:block;font:700 10px "Courier Prime",monospace;letter-spacing:2px;color:var(--mu2);margin-bottom:4px}
+.kao{font-family:ui-monospace,"Courier Prime",Menlo,monospace;font-size:19px;line-height:1.4;color:var(--hi);min-height:1.4em;transition:opacity .25s}
+.kao.fade{opacity:0}
+.kao+small{display:block;margin-top:2px;font-size:12.5px;color:var(--ink2);transition:opacity .25s}
+pre.art{margin:0;font:600 13px/1.25 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);white-space:pre;overflow:hidden}
+.steam span{display:inline-block;animation:steam 2.4s ease-in-out infinite}
+.steam span:nth-child(2){animation-delay:.4s}.steam span:nth-child(3){animation-delay:.8s}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}40%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
+.tbar{font:700 14px ui-monospace,Menlo,monospace;letter-spacing:1px;color:var(--navy)}
+.tbar.r{color:var(--red)}
+.tbar b{font-weight:700}
+.tbar .on{animation:blink 1.2s steps(2,end) infinite}
+.drift{position:relative;height:30px;overflow:hidden}
+.drift i{position:absolute;bottom:-20px;font-style:normal;font-size:16px;color:#8a5fb0;animation:drift 5s linear infinite;opacity:0}
+.drift i:nth-child(1){left:8%}.drift i:nth-child(2){left:30%;animation-delay:1.2s}.drift i:nth-child(3){left:55%;animation-delay:2.4s}.drift i:nth-child(4){left:78%;animation-delay:3.6s}
+@keyframes drift{0%{transform:translateY(0) rotate(0);opacity:0}20%{opacity:1}100%{transform:translateY(-55px) rotate(80deg);opacity:0}}
+.wag{display:inline-block;animation:wag .5s ease-in-out infinite alternate}
+@keyframes wag{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.scent{display:flex;align-items:center;gap:8px;font-size:13px}
+.scent .sb{flex:1;height:10px;border:1px solid var(--ink2);background:linear-gradient(90deg,#f4a0b5,#f8d6de 45%,#5b2a3a 55%,#2f3a24);background-size:220% 100%;animation:scentshift 6s ease-in-out infinite}
+@keyframes scentshift{0%,35%{background-position:0% 0}55%,90%{background-position:100% 0}100%{background-position:0% 0}}
+.snake{font:600 15px ui-monospace,Menlo,monospace;color:#2f5a2a;white-space:nowrap;overflow:hidden;position:relative;height:22px}
+.snake span{position:absolute;left:-40%;animation:slither 6s linear infinite}
+@keyframes slither{to{left:105%}}
+.radar{position:relative;width:110px;height:110px;margin:4px auto;border-radius:50%;border:1.5px solid var(--ink);background:repeating-radial-gradient(circle,transparent 0 17px,rgba(42,36,29,.25) 17px 18px)}
+.radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(158,28,28,.45),transparent 25%);animation:sweep2 2.6s linear infinite}
+.radar::after{content:"";position:absolute;left:62%;top:30%;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1.3s steps(2,end) infinite}
+@keyframes sweep2{to{transform:rotate(360deg)}}
+.daynight{position:relative;padding:10px 12px;transition:background .8s,color .8s}
+.daynight.night{background:#1d1a24;color:#e9e1f2}
+.daynight.night .kao{color:#ffb3c6}
+.daynight.night small{color:#b9aecb!important}
+.chain{font:700 15px ui-monospace,Menlo,monospace;color:var(--ink2);letter-spacing:1px}
+.chain b{color:var(--red)}
+.chain .t{display:inline-block;animation:shake .45s linear infinite}
+/* 넘어가는 달력 */
+.cals{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:14px 12px 16px}
+.cal{flex:0 0 170px;position:relative;perspective:700px;cursor:pointer;user-select:none}
+.cal .who{text-align:center;font:700 11px "Courier Prime","Nanum Myeongjo",monospace;letter-spacing:2px;margin-bottom:6px}
+.cal .stack{position:relative;height:190px}
+.cal .rings{position:absolute;top:-7px;left:0;right:0;z-index:5;display:flex;justify-content:space-around;padding:0 26px}
+.cal .rings i{width:10px;height:18px;border:3px solid #6f6a62;border-radius:6px;background:transparent}
+.cal .pg{position:absolute;inset:0;background:#fffdf7;border:1px solid #c9b994;box-shadow:0 6px 14px rgba(60,40,10,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;transform-origin:50% 0;backface-visibility:hidden;border-radius:3px 3px 6px 6px}
+.cal .pg::before{content:"";position:absolute;top:0;left:0;right:0;height:34px;background:var(--navy);border-radius:3px 3px 0 0}
+.cal .pg .mo{position:absolute;top:8px;left:0;right:0;text-align:center;color:#f3ead6;font:700 12px "Courier Prime",monospace;letter-spacing:4px}
+.cal .pg .d{margin-top:34px;font:800 54px/1 "Nanum Myeongjo",serif;color:var(--ink)}
+.cal .pg .wd{font:700 11px "Courier Prime",monospace;letter-spacing:3px;color:var(--ink2)}
+.cal .pg .dd{margin-top:6px;font:700 13px "Courier Prime",monospace;color:var(--navy)}
+.cal .pg .st{font-size:12px;color:var(--ink2);margin-top:2px;font-family:ui-monospace,Menlo,monospace}
+.cal .pg.wrn .dd{color:#b06a00}
+.cal .pg.evd::before{background:var(--red)}
+.cal .pg.evd .d{color:var(--red)}
+.cal .pg.evd .dd{color:var(--red);animation:blink .8s steps(2,end) infinite}
+.cal .pg.evd{animation:evshake .5s linear 3}
+@keyframes evshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+.cal .pg.flip{animation:flipup .7s cubic-bezier(.5,0,.4,1) forwards;z-index:4}
+@keyframes flipup{0%{transform:rotateX(0)}100%{transform:rotateX(-105deg);opacity:0}}
+.cal .pg.evd .stampx{position:absolute;right:6px;top:40px;padding:1px 8px;border:2px double var(--red);color:var(--red);font:700 13px "Courier Prime",monospace;letter-spacing:3px;transform:rotate(-12deg);animation:slam .5s cubic-bezier(.2,1.6,.4,1) both}
+.cal .cy{text-align:center;margin-top:8px;font:700 10.5px "Courier Prime",monospace;letter-spacing:1px;color:var(--ink2)}
+@media(prefers-reduced-motion:reduce){.cal .pg.flip{animation:none;opacity:0}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-myeongjo@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-myeongjo@5/800.css">
@@ -415,7 +481,10 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
 <div class="subj"><div class="info"><div class="lab">SUBJECT · 우성 알파</div><h1>강아지<span class="cur"></span></h1><div class="en">KANG AH-JI · DOMINANT ALPHA</div><div class="tagline">NSI대학교 경영학과 1학년 · '경영대 남신'</div></div>
 <div class="photo"><span class="clip"></span><div class="ph"><img src="https://jinkwf.github.io/jinkwrite/%EC%9C%A0%EC%A0%80%EC%9D%91%EC%8B%9C%2C%EC%A7%88%ED%88%AC.png" alt="강아지" loading="lazy" referrerpolicy="no-referrer" style="object-position:center 20%"></div><div class="cap pen">@mungmung_A</div><span class="stamp">WATCH LIST</span></div></div>
 <div class="quote">"웃어주지 마요.<br>나 질투 나서 속 뒤집어질 것 같으니까."<small>— 관찰 기록 중 발언</small></div>
-<div class="meter"><div class="mh"><span><span class="rec"></span>페로몬 반응 측정</span><span class="clk"></span></div><div class="row hot"><div class="l"><span>독점욕 · 텐션</span><b>끝까지 차오르는 중</b></div><div class="tr2" style="--v:86%"><i></i><em style="--th:75%"></em></div><div class="n"><span>75 초과 시 향 변화 — 와일드 베리 우드</span><span class="t">▲75 경계선</span></div></div><div class="row "><div class="l"><span>포커페이스</span><b>{{user}} 앞에서 붕괴</b></div><div class="tr2" style="--v:14%"><i></i></div><div class="n"><span>그 외 대상에게는 완벽</span></div></div><div class="row "><div class="l"><span>무해한 대형견 연기</span><b>유지 중</b></div><div class="tr2" style="--v:72%"><i></i></div><div class="n"><span>새내기다운 풋풋함은 연기</span></div></div></div>
+<div class="rx"><div class="rh"><span><span class="rec"></span>🐶 대형견 모드 감지기 · @mungmung_A</span><span class="clk"></span></div><div class="rb"><div class="cell"><span>🐾 현재 모드</span><div class="kao" data-frames='[&quot;∪･ω･∪&quot;, &quot;∪^ω^∪ ~♪&quot;, &quot;∪｀ω´∪&quot;, &quot;∪◣_◢∪&quot;]' data-ms="2000" data-caps='[&quot;무해한 대형견 (꼬리 살랑)&quot;, &quot;딸기맛 사탕 하나 드실래요?&quot;, &quot;…방금 그 사람한테 웃어줬어요?&quot;, &quot;독점욕 MAX — 웃어주지 마요.&quot;]'>∪･ω･∪</div><small>무해한 대형견 (꼬리 살랑)</small></div><div class="cell"><span>🍓 → 🫐 페로몬 변화</span><div class="scent"><span>🍓 생딸기&amp;새벽이슬</span><div class="sb"></div><span>🫐 와일드 베리 우드</span></div><div class="tbar r" data-v="86" data-n="12" data-ch="■" data-em="□"><b></b> 텐션 끝까지 차오르는 중</div></div><div class="cell"><span>🎭 포커페이스</span><div class="kao" data-frames='[&quot;(￣▽￣)b&quot;, &quot;(｀・ω・´)&quot;, &quot;(;´Д`)&quot;]' data-ms="2400" data-caps='[&quot;경영대 남신 · 완벽한 미소&quot;, &quot;원하는 건 손에 넣는다 (냉철)&quot;, &quot;{{user}} 앞에서는… 붕괴&quot;]'>(￣▽￣)b</div><small>경영대 남신 · 완벽한 미소</small></div><div class="cell"><span>🍬 주머니 수색</span><pre class="art">  ┌───────────┐
+  │ 🍓 x 7    │ 딸기맛 사탕
+  │ 🍧 기프티콘 │ 구슬 아이스크림
+  └───────────┘</pre></div></div></div>
 <div class="sec"><h2><b>01</b>인적 사항<i></i></h2><div class="grid"><div class=""><span>이름</span>강아지 <small>(Kang Ah-ji)</small></div><div class=""><span>나이</span>20세</div><div class=""><span>신체</span>186cm · 78kg</div><div class=""><span>형질</span><span class='red'>우성 알파 (Alpha)</span></div><div class=""><span>소속</span>NSI대학교 경영학과 1학년</div><div class=""><span>외형</span>화려한 금발, 깊고 투명한 벽안</div><div class=""><span>거주</span>학교 앞 오피스텔 1501호</div><div class=""><span>SNS</span><span class='mono'>@mungmung_A</span></div></div></div>
 <div class="sec"><h2><b>02</b>페로몬 기록<i></i></h2><table class="tbl"><tr><th>평상시</th><td>청량하고 달콤한 <span class='mark'>생딸기 &amp; 새벽이슬</span> 향</td></tr><tr><th>임계 초과</th><td>독점욕이나 텐션이 끝까지 차오르면,<br>묵직하고 압도적인 <span class='red'>와일드 베리 우드</span> 향으로 변한다.</td></tr><tr><th>♡ 좋아하는 것</th><td>딸기맛 사탕, 구슬 아이스크림, <b class='hl'>{{user}}</b></td></tr><tr><th>✕ 싫어하는 것</th><td>무시당하는 것, 어린애 취급</td></tr></table></div>
 <div class="sec"><h2><b>03</b>관찰 보고 · ABOUT<i></i></h2><div class="story"><p>입학하자마자 에브리타임을 뒤집어 놓은 <b class="hl">'경영대 남신'</b>.<br>과잠이나 셔츠 한 장만 걸쳐도 시선이 따라붙는 체격에, 평소엔 대형견처럼 무해하게 웃고 다닌다.<br>주머니엔 늘 딸기맛 사탕, 폰엔 구슬 아이스크림 기프티콘.</p>
@@ -451,5 +520,27 @@ document.querySelectorAll('.raw > div > div:first-child').forEach(function(h){va
 })();
 </script>
 <script>document.querySelectorAll('.rd').forEach(function(e){e.tabIndex=0;e.title='눌러서 열람';e.addEventListener('click',function(){e.classList.toggle('open')})});</script>
+<script>
+(function(){
+/* 텍스트 이모티콘 프레임 전환 */
+document.querySelectorAll('[data-frames]').forEach(function(el){var f=JSON.parse(el.getAttribute('data-frames')),i=0,ms=+el.getAttribute('data-ms')||2200,cap=el.nextElementSibling&&el.nextElementSibling.tagName==='SMALL'?el.nextElementSibling:null,caps=el.getAttribute('data-caps')?JSON.parse(el.getAttribute('data-caps')):null,tg=el.getAttribute('data-toggle')?el.closest(el.getAttribute('data-toggle')):null;
+ function show(){el.textContent=f[i];if(cap&&caps)cap.textContent=caps[i];if(tg)tg.classList.toggle('night',i%2===1)}
+ show();setInterval(function(){el.classList.add('fade');if(cap)cap.style.opacity=0;setTimeout(function(){i=(i+1)%f.length;show();el.classList.remove('fade');if(cap)cap.style.opacity=1},260)},ms)});
+/* 텍스트 게이지 출렁임 */
+document.querySelectorAll('.tbar[data-v]').forEach(function(el){var v=+el.dataset.v,n=+el.dataset.n||12,ch=el.dataset.ch||'■',em=el.dataset.em||'□';function draw(x){var k=Math.max(0,Math.min(n,Math.round(x/100*n)));el.querySelector('b').textContent='['+ch.repeat(k)+em.repeat(n-k)+']'}draw(v);setInterval(function(){draw(v+(Math.random()*16-8))},1100)});
+/* 넘어가는 달력 */
+var MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],WD=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+document.querySelectorAll('.cal').forEach(function(c){
+ var left=c.dataset.left==='?'?null:+c.dataset.left,ev=c.dataset.ev||'RUT',evk=c.dataset.evk||'(ꐦ°᷄д°᷅)',stack=c.querySelector('.stack'),k=0,timer=null,unknown=left===null,steps=unknown?5:left;
+ function mk(i){var d=new Date();d.setDate(d.getDate()+i);var p=document.createElement('div'),rem=steps-i,isEv=rem<=0;p.className='pg'+(isEv?' evd':rem<=2?' wrn':'');
+  var st=isEv?evk:(c.dataset['s'+Math.min(rem,3)]||'');
+  p.innerHTML='<div class="mo">'+MO[d.getMonth()]+' · '+d.getFullYear()+'</div><div class="d">'+(unknown&&!isEv?'?':d.getDate())+'</div><div class="wd">'+WD[d.getDay()]+'</div><div class="dd">'+(isEv?ev+' DAY':(unknown?'D-?':'D-'+rem))+'</div><div class="st"></div>'+(isEv?'<span class="stampx">'+ev+'</span>':'');p.querySelector('.st').textContent=st;return p}
+ function reset(){stack.querySelectorAll('.pg').forEach(function(p){p.remove()});k=0;stack.appendChild(mk(0))}
+ function next(){var cur=stack.querySelector('.pg:last-child');if(k>=steps){setTimeout(reset,0);return}k++;var n=mk(k);stack.insertBefore(n,cur);cur.classList.add('flip');setTimeout(function(){cur.remove()},700)}
+ function loop(){clearTimeout(timer);var hold=k>=steps?3400:1200;timer=setTimeout(function(){next();loop()},hold)}
+ reset();loop();c.addEventListener('click',function(){next();loop()});
+});
+})();
+</script>
 </body>
 </html>
