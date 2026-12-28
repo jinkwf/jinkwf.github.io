@@ -163,11 +163,14 @@ function fromHash(h) {
   return file + (frag ? '#' + frag : '');
 }
 
+const TOOL_V = '20261228b'; // 도구를 고치면 이 값을 바꿔서 예전 화면(캐시)이 뜨지 않게 해요
+function withV(h) { if (/^(\.\.\/|https?:)/.test(h) || h.includes('?')) return h; const i = h.indexOf('#'); return i < 0 ? h + '?v=' + TOOL_V : h.slice(0, i) + '?v=' + TOOL_V + h.slice(i); }
 function show(href) {
   const isHome = !href;
   home.classList.toggle('hide', !isHome);
   view.classList.toggle('hide', isHome);
   if (!isHome) {
+    href = withV(href);
     const cur = view.getAttribute('src') || '';
     if (cur.split('#')[0] !== href.split('#')[0] || cur === href) {
       view.setAttribute('src', 'about:blank');            // 다른 도구에서 저장한 내용을 새로 읽도록 다시 열기
