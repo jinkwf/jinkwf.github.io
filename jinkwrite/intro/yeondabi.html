@@ -254,6 +254,37 @@ summary small{font-size:10px;letter-spacing:1px;color:var(--mu)}
 .raw div[style*="aspect-ratio:4/5"],.raw img[style*="aspect-ratio:4/5"]{animation:kb 22s ease-in-out infinite alternate}
 .raw div[style*="position:relative;width:100%"]{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- 아웃글로우 · 글라스 ---------- */
+@keyframes breathe{0%,100%{box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 0 1px var(--ln),0 0 22px -6px var(--ac)}50%{box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 0 1px var(--ac3),0 0 46px -4px var(--ac)}}
+@keyframes sweep{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(220%) skewX(-18deg)}}
+@keyframes edge{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.card{animation:breathe 5s ease-in-out infinite;position:relative}
+.gl{position:relative;isolation:isolate;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s,background-color .35s}
+.gl::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;opacity:0;transition:opacity .35s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,transparent 70%)}
+.gl>.shine{position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;z-index:6;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);transform:translateX(-120%) skewX(-18deg);border-radius:inherit}
+.gl.ring::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:6;opacity:0;transition:opacity .35s;background:linear-gradient(90deg,var(--ac),transparent 30%,var(--ac2) 60%,transparent 80%,var(--ac));background-size:200% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.tag,.pill,.chips span,.roles span,.mm .ms span{transition:box-shadow .3s,color .3s,border-color .3s}
+.hero>img.main{transition:translate .6s cubic-bezier(.2,.7,.2,1)}
+.ov h1{text-shadow:0 0 24px color-mix(in srgb,var(--ac) 45%,transparent)}
+.kick,.sh span{text-shadow:0 0 12px color-mix(in srgb,var(--ac) 50%,transparent)}
+.vtabs button{transition:box-shadow .3s,background .3s}
+.vtabs button.on{box-shadow:0 0 18px rgba(255,255,255,.35)}
+@media(hover:hover){
+ .gl:hover{transform:translateY(-2px);box-shadow:0 10px 28px -10px rgba(0,0,0,.7),0 0 22px -6px var(--ac);border-color:var(--ac3)!important}
+ .gl:hover::before{opacity:1}
+ .gl:hover>.shine{animation:sweep .9s cubic-bezier(.3,.6,.3,1)}
+ .gl.ring:hover::after{opacity:.9;animation:edge 2.4s linear infinite}
+ .ban:hover img,.it:hover img{transform:scale(1.05);opacity:.85}
+ .ban img,.it img{transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .6s}
+ .tag:hover,.pill:hover,.chips span:hover,.roles span:hover,.mm .ms span:hover{box-shadow:0 0 12px -2px var(--ac);color:var(--hi);border-color:var(--ac)}
+ .ava img:hover{box-shadow:0 0 0 5px var(--bg),0 0 0 6px var(--ac),0 0 28px var(--ac)}
+ .vtabs button:hover{box-shadow:0 0 14px rgba(255,255,255,.25)}
+ .tr:hover b{box-shadow:0 0 12px -2px var(--ac)}
+}
+@keyframes breathe2{0%,100%{box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 20px -8px rgba(255,255,255,.25)}50%{box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 44px -6px rgba(255,255,255,.35)}}
+.raw>div{animation:breathe2 5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.card,.raw>div{animation:none}.gl,.gl:hover{transform:none!important}}
 </style>
 
 </head>
@@ -411,6 +442,18 @@ var m=location.hash.match(/v=([\w]+)/);show(m?m[1]:bs[0].dataset.v);})();
 (function(){function p(n){return(n<10?'0':'')+n}
 function tick(){var d=new Date();document.querySelectorAll('.clk:not(.frz)').forEach(function(c){c.innerHTML=p(d.getHours())+'<span class="cl">:</span>'+p(d.getMinutes())+'<span class="cl">:</span>'+p(d.getSeconds())})}
 tick();setInterval(tick,1000);})();
+</script>
+<script>
+(function(){
+var mine='.mini,.box,.doc,.mm,.pp,.play>div,.it,.idc,.mon,.tip,.locks>div,.ban,.warn,.term,.bub>div,.note,.code,details,.mem>div,.form';
+var raw='.raw div[style*="border-radius:8px"],.raw div[style*="border-radius:10px"],.raw div[style*="border-radius:6px"],.raw details,.raw div[style*="border-radius:4px 14px"],.raw div[style*="border-radius:14px 4px"]';
+function prep(el,ring){if(el.classList.contains('gl'))return;var st=el.getAttribute('style')||'';if(/position:\s*absolute/.test(st))return;if(getComputedStyle(el).position==='static')el.style.position='relative';if(getComputedStyle(el).overflow==='visible')el.style.overflow='hidden';el.classList.add('gl');if(ring)el.classList.add('ring');var s=document.createElement('i');s.className='shine';el.appendChild(s)}
+document.querySelectorAll(mine).forEach(function(e){prep(e,/\b(idc|mon|doc|ban)\b/.test(e.className))});
+document.querySelectorAll(raw).forEach(function(e){if(e.closest('.mon'))return;prep(e,false)});
+document.addEventListener('pointermove',function(ev){var t=ev.target.closest&&ev.target.closest('.gl');if(!t)return;var r=t.getBoundingClientRect();t.style.setProperty('--mx',(ev.clientX-r.left)+'px');t.style.setProperty('--my',(ev.clientY-r.top)+'px')},{passive:true});
+var hs=document.querySelectorAll('.hero');hs.forEach(function(h){var im=h.querySelector('img.main')||h.querySelector('img');if(!im)return;h.addEventListener('pointermove',function(ev){var r=h.getBoundingClientRect();var x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;im.style.translate=(-x*14)+'px '+(-y*10)+'px'});h.addEventListener('pointerleave',function(){im.style.translate='0 0'})});
+document.querySelectorAll('.raw > div > div:first-child').forEach(function(h){var im=h.querySelector('img');if(!im)return;im.style.transition='translate .6s cubic-bezier(.2,.7,.2,1)';h.addEventListener('pointermove',function(ev){var r=h.getBoundingClientRect();var x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;im.style.translate=(-x*14)+'px '+(-y*10)+'px'});h.addEventListener('pointerleave',function(){im.style.translate='0 0'})});
+})();
 </script>
 </body>
 </html>
