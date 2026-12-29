@@ -217,6 +217,17 @@ kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-r
       <div class="row"><label style="min-width:0"><input type="checkbox" id="localPal" checked> 프레임마다 색 계산 (더 선명, 용량 ↑)</label></div>
       <div class="hint">GIF는 한 장에 256색까지만 쓸 수 있어서 그라데이션·피부·하늘이 계단처럼 깨지기 쉬워요. 그럴 땐 디더링을 <b>약하게</b>, 프레임마다 색 계산을 켜 두세요.<br>용량을 줄이려면: 크기 ↓, 프레임 수 ↓, 색 수 ↓, 디더링 없음.</div>
     </div>
+    <div class="card" id="fxCard">
+      <h2>🎬 편집 · 효과 <span class="hint" style="font-weight:400">프리미어처럼</span></h2>
+      <div class="hint" style="font-weight:700;color:var(--text)">⏱ 속도 · 순서 <span style="font-weight:400;color:var(--sub)">타임라인에서 여러 장 고르면 그 구간만, 아니면 전체</span></div>
+      <div class="row"><button class="sm" id="spSlow">🐢 2배 느리게</button><button class="sm" id="spFast">🐇 2배 빠르게</button><span class="hint">거꾸로·핑퐁은 타임라인의 <b>역재생 · 부메랑</b> 버튼으로 해요</span></div>
+      <div class="hint" style="font-weight:700;color:var(--text);margin-top:8px">🎞 장면 전환 <span style="font-weight:400;color:var(--sub)">지금 프레임 → 다음 프레임 사이 · 마지막 프레임이면 첫 프레임으로 잇는 루프 전환</span></div>
+      <div class="row"><select id="trK" style="flex:1;min-width:120px"></select><input type="number" id="trN" value="8" min="2" max="40" style="width:52px" title="전환 프레임 수">장<input type="number" id="trMs" value="400" min="40" step="20" style="width:66px" title="전환 전체 길이">ms<button class="sm pri" id="trGo">넣기</button></div>
+      <div class="hint" style="font-weight:700;color:var(--text);margin-top:8px">✨ 효과 레이어 <span style="font-weight:400;color:var(--sub)">조정 레이어처럼 프레임 구간마다 켜져요 · 위에서부터 차례로 적용</span></div>
+      <div class="row"><select id="fxAdd" style="flex:1"></select></div>
+      <div class="texts" id="fxl"></div>
+      <div class="hint" id="fxTip" style="margin-top:6px;color:#b45309"></div>
+    </div>
     <div class="card">
       <h2>🖼 프레임 틀</h2>
       <div class="row"><label>틀 모양</label><select id="frK" style="flex:1"></select></div>
@@ -353,9 +364,9 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 const fmtBytes = n => n > 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB';
 
 /* ================= 되돌리기 (복사-후-수정 방식) ================= */
-function snap() { return { frames: frames.map(f => ({ ...f })), crop: crop && { ...crop }, texts: JSON.parse(JSON.stringify(texts)), stickers: stickers.map(k => ({ ...k, fxs: JSON.parse(JSON.stringify(k.fxs || [])) })), cur, baseW, baseH }; }
+function snap() { return { fxl: JSON.parse(JSON.stringify(typeof fxl === 'undefined' ? [] : fxl)), frames: frames.map(f => ({ ...f })), crop: crop && { ...crop }, texts: JSON.parse(JSON.stringify(texts)), stickers: stickers.map(k => ({ ...k, fxs: JSON.parse(JSON.stringify(k.fxs || [])) })), cur, baseW, baseH }; }
 function pushUndo() { undoStack.push(snap()); if (undoStack.length > 40) undoStack.shift(); redoStack = []; updUndo(); }
-function restore(s) { frames = s.frames; crop = s.crop; texts = s.texts; stickers = s.stickers || []; actStk = Math.min(actStk, stickers.length - 1); baseW = s.baseW; baseH = s.baseH; cur = Math.min(s.cur, frames.length - 1); sel = new Set(frames.length ? [Math.max(0, cur)] : []); renderAll(); }
+function restore(s) { if (s.fxl) { fxl = s.fxl; setTimeout(() => renderFx(), 0); } frames = s.frames; crop = s.crop; texts = s.texts; stickers = s.stickers || []; actStk = Math.min(actStk, stickers.length - 1); baseW = s.baseW; baseH = s.baseH; cur = Math.min(s.cur, frames.length - 1); sel = new Set(frames.length ? [Math.max(0, cur)] : []); renderAll(); }
 function undo() { if (!undoStack.length) return; redoStack.push(snap()); restore(undoStack.pop()); updUndo(); }
 function redo() { if (!redoStack.length) return; undoStack.push(snap()); restore(redoStack.pop()); updUndo(); }
 function updUndo() { $('#undo').disabled = !undoStack.length; $('#redo').disabled = !redoStack.length; }
@@ -658,7 +669,7 @@ function drawStickers(g, i, ox, oy, sx, cw, ch) {
     if (i + 1 < k.from || i + 1 > k.to) continue;
     const f = fxState(k, i, 1); if (f.shown < 1 || f.alpha <= .01) continue;
     const { w, h } = stkBox(k, cw, ch), u = Math.min(w, h), im = stkFrameAt(k, i);
-    g.save(); g.globalAlpha = f.alpha * (k.alpha ?? 100) / 100;
+    g.save(); g.globalAlpha = f.alpha * (k.alpha ?? 100) / 100; if (k.blend) g.globalCompositeOperation = k.blend;
     g.translate(ox + k.x * cw + f.dx * u, oy + k.y * ch + (f.dy + (f.charDy ? f.charDy(0) : 0)) * u);
     g.rotate((k.rot || 0) * Math.PI / 180); g.scale(f.scale * (k.flip ? -1 : 1), f.scale);
     if (f.charHue) g.filter = `hue-rotate(${f.charHue(0)}deg) saturate(1.4)`;
@@ -731,28 +742,43 @@ function drawTexts(g, i, ox, oy, sx, sy, cw, ch) {
     const total = lines.reduce((a, l) => a + l.cs.length, 0), lh = fs * (t.lineH || 1.2);
     const f = fxState(t, i, total);
     if (f.alpha <= 0.01) { g.restore(); continue; }
-    g.globalAlpha = f.alpha;
-    g.translate(ox + t.x * cw + f.dx * fs * 3, oy + t.y * ch + f.dy * fs * 3); g.scale(f.scale, f.scale);
+    g.globalAlpha = f.alpha * (t.alpha ?? 100) / 100;
+    g.translate(ox + t.x * cw + f.dx * fs * 3, oy + t.y * ch + f.dy * fs * 3); g.rotate((t.rot || 0) * Math.PI / 180); g.scale(f.scale, f.scale);
     const top = -(lines.length - 1) * lh / 2;
     let fill = t.color;
     if (t.grad) { const gr = g.createLinearGradient(0, top - fs * .55, 0, -top + fs * .55); gr.addColorStop(0, t.color); gr.addColorStop(1, t.color2 || t.color); fill = gr; }
     const sh = t.shBlur > 0 || t.shY > 0 || f.glow > 1;
     const setSh = on => { g.shadowColor = on ? t.shColor : 'transparent'; g.shadowBlur = on ? Math.max(t.shBlur || 0, f.glow > 1 ? 6 : 0) * f.glow * sx : 0; g.shadowOffsetX = 0; g.shadowOffsetY = on ? (t.shY || 0) * sx : 0; };
-    const glyphs = []; let ci = 0;
-    lines.forEach((l, li) => { let x = -l.w / 2; l.cs.forEach((c, j) => { if (ci < f.shown) glyphs.push({ c, x, y: top + li * lh + (f.charDy ? f.charDy(ci) * fs : 0), ci }); x += l.ws[j] + sp; ci++; }); });
+    const glyphs = []; let ci = 0; const wMax = Math.max(...lines.map(l => l.w)), arcOn = t.arc && !t.vert;
+    let vb = null;
+    if (t.vert) {   // 세로쓰기: 줄마다 한 칸, 오른쪽 줄부터
+      const colW = fs * (t.lineH || 1.2), maxN = Math.max(1, ...lines.map(l => l.cs.length)), stepY = fs * 1.02 + sp, nC = lines.length;
+      lines.forEach((l, li) => { const cx = ((nC - 1) / 2 - li) * colW; l.cs.forEach((c, j) => { if (ci < f.shown) glyphs.push({ c, x: cx - l.ws[j] / 2, w: l.ws[j], y: (-(maxN - 1) / 2 + j) * stepY + (f.charDy ? f.charDy(ci) * fs : 0), ci }); ci++; }); });
+      vb = { w: nC * colW, h: maxN * stepY };
+    } else lines.forEach((l, li) => { let x = t.align === 'left' ? -wMax / 2 : t.align === 'right' ? wMax / 2 - l.w : -l.w / 2; l.cs.forEach((c, j) => { if (ci < f.shown) glyphs.push({ c, x, w: l.ws[j], y: top + li * lh + (f.charDy ? f.charDy(ci) * fs : 0), ci }); x += l.ws[j] + sp; ci++; }); });
+    let arcEx = 0;
+    if (arcOn) {   // 글자 휘기: 원호를 따라 한 글자씩 놓아요 (100 = 반원)
+      const R0 = Math.max(fs, wMax / (Math.PI * Math.abs(t.arc) / 100)), sg = t.arc > 0 ? 1 : -1;
+      for (const q of glyphs) { const th = (q.x + q.w / 2) / R0, dy = R0 * (1 - Math.cos(th)); q.cx = R0 * Math.sin(th); q.y += sg * dy; q.r = sg * th; arcEx = Math.max(arcEx, dy); }
+      t._arcSg = sg;
+    }
+    const at = (q, dx, fn) => { if (q.r != null) { g.save(); g.translate(q.cx + dx, q.y); g.rotate(q.r); fn(-q.w / 2, 0); g.restore(); } else fn(q.x + dx, q.y); };
     const layers = [];
     if (t.stroke2W > 0) layers.push([t.stroke2, (Math.max(0, t.strokeW || 0) + t.stroke2W) * sx * 2]);
     if (t.strokeW > 0) layers.push([t.stroke, t.strokeW * sx * 2]);
     const paint = (fillOverride, dx) => glyphs.forEach(q => {
       const fl = fillOverride || (f.charHue ? `hsl(${f.charHue(q.ci)},95%,62%)` : fill);
       if (!fillOverride) {
-        if (sh) { setSh(true); if (layers.length) { g.strokeStyle = layers[0][0]; g.lineWidth = layers[0][1]; g.strokeText(q.c, q.x + dx, q.y); } else { g.fillStyle = fl; g.fillText(q.c, q.x + dx, q.y); } setSh(false); }
-        for (const [c, w] of layers) { g.strokeStyle = c; g.lineWidth = w; g.strokeText(q.c, q.x + dx, q.y); }
+        if (sh) { setSh(true); at(q, dx, (X, Y) => { if (layers.length) { g.strokeStyle = layers[0][0]; g.lineWidth = layers[0][1]; g.strokeText(q.c, X, Y); } else { g.fillStyle = fl; g.fillText(q.c, X, Y); } }); setSh(false); }
+        for (const [c, w] of layers) at(q, dx, (X, Y) => { g.strokeStyle = c; g.lineWidth = w; g.strokeText(q.c, X, Y); });
       }
-      g.fillStyle = fl; g.fillText(q.c, q.x + dx, q.y);
+      at(q, dx, (X, Y) => { g.fillStyle = fl; g.fillText(q.c, X, Y); });
     });
     // 꾸미기: 배경 상자 · 형광펜 (글자 뒤)
-    const bw = Math.max(...lines.map(l => l.w)), bh = lines.length * lh, bx = -bw / 2, by = top - lh / 2;
+    let bw = Math.max(...lines.map(l => l.w)), bh = lines.length * lh, bx = -bw / 2, by = top - lh / 2;
+    if (vb) { bw = vb.w; bh = vb.h; bx = -bw / 2; by = -bh / 2; }
+    if (arcOn) { bh += arcEx; if (t._arcSg < 0) by -= arcEx; }
+    t._bw = (bw + fs * .4) / sx; t._bh = (bh + fs * .2) / sx; t._by = (by + bh / 2) / sx;
     if (t.box) {
       const pd = (t.boxPad ?? 10) * sx, x0 = bx - pd * 1.4, y0 = by - pd, w0 = bw + pd * 2.8, h0 = bh + pd * 2, a0 = g.globalAlpha;
       g.globalAlpha = a0 * (t.boxAlpha ?? 60) / 100; g.fillStyle = t.boxColor || '#000';
@@ -766,10 +792,10 @@ function drawTexts(g, i, ox, oy, sx, sy, cw, ch) {
       g.fill(); g.globalAlpha = a0;
       if (t.box === 'speech' || t.box === 'round' || t.box === 'pill') { if (t.boxLine) { g.strokeStyle = t.boxLine; g.lineWidth = Math.max(1, fs * .06); g.stroke(); } }
     }
-    if (t.line === 'hl') { const a0 = g.globalAlpha; g.globalAlpha = a0 * .6; g.fillStyle = t.lineColor || '#ffe14d'; lines.forEach((l, li) => g.fillRect(-l.w / 2 - fs * .08, top + li * lh + fs * .02, l.w + fs * .16, fs * .42)); g.globalAlpha = a0; }
+    if (t.line === 'hl' && !vb && !arcOn) { const a0 = g.globalAlpha; g.globalAlpha = a0 * .6; g.fillStyle = t.lineColor || '#ffe14d'; lines.forEach((l, li) => g.fillRect(-l.w / 2 - fs * .08, top + li * lh + fs * .02, l.w + fs * .16, fs * .42)); g.globalAlpha = a0; }
     paint(null, 0);
     // 꾸미기: 밑줄·취소선 · 양옆 장식 (글자 앞)
-    if (t.line === 'under' || t.line === 'strike' || t.line === 'wavy') {
+    if ((t.line === 'under' || t.line === 'strike' || t.line === 'wavy') && !vb && !arcOn) {
       g.strokeStyle = t.lineColor || '#ffe14d'; g.lineWidth = Math.max(1, fs * .07); g.lineCap = 'round';
       lines.forEach((l, li) => { const y = top + li * lh + (t.line === 'strike' ? fs * .02 : fs * .58), x0 = -l.w / 2, x1 = l.w / 2; g.beginPath();
         if (t.line === 'wavy') { const st = fs * .25; g.moveTo(x0, y); for (let x = x0; x < x1; x += st) g.quadraticCurveTo(x + st / 2, y + ((x - x0) / st % 2 < 1 ? -1 : 1) * fs * .09, x + st, y); } else { g.moveTo(x0, y); g.lineTo(x1, y); }
@@ -828,9 +854,11 @@ function renderFrame(i, W, H) {
   scaleTo(g, f.src, r, W, H, pixel);
   if (f.paint) scaleTo(g, f.paint, r, W, H, pixel);
   sharpenCanvas(g, W, H, (+$('#sharpen').value || 0) / 100);
+  applyFX(c, i, 'base');
   drawStickers(g, i, 0, 0, W / r.w, W, H);
   drawImgFrame(g, 0, 0, W, H, i);
   drawTexts(g, i, 0, 0, W / r.w, H / r.h, W, H);   // 글자는 최종 크기에서 바로 그려서 늘 선명
+  applyFX(c, i, 'post');
   return c;
 }
 
@@ -858,9 +886,11 @@ function drawStage() {
     cg.globalAlpha = .35; const p = frames[cur - 1]; cg.drawImage(p.src, 0, 0); if (p.paint) cg.drawImage(p.paint, 0, 0); cg.globalAlpha = 1;
   }
   if (f.paint) cg.drawImage(f.paint, 0, 0);
+  fxStageBase(f);
   drawStickers(cg, cur, crop.x, crop.y, 1, crop.w, crop.h);
   drawImgFrame(cg, crop.x, crop.y, crop.w, crop.h, cur);
   drawTexts(cg, cur, crop.x, crop.y, 1, 1, crop.w, crop.h);
+  fxStagePost();
   // 자른 영역 밖 어둡게
   const r = crop;
   if (r.x > 0 || r.y > 0 || r.w < baseW || r.h < baseH || mode === 'crop') {
@@ -869,14 +899,12 @@ function drawStage() {
     cg.strokeStyle = '#fff'; cg.lineWidth = 1.5 / s; cg.setLineDash(mode === 'crop' ? [6 / s, 4 / s] : []); cg.strokeRect(r.x, r.y, r.w, r.h); cg.setLineDash([]);
     if (mode === 'crop') { cg.fillStyle = '#fff'; for (const [hx, hy] of handles()) cg.fillRect(hx - 5 / s, hy - 5 / s, 10 / s, 10 / s); }
   }
-  if (mode === 'text' && stickers[actStk]) {
-    const k = stickers[actStk], { w, h } = stkBox(k, r.w, r.h); cg.save(); cg.translate(r.x + k.x * r.w, r.y + k.y * r.h); cg.rotate((k.rot || 0) * Math.PI / 180);
-    cg.strokeStyle = '#ff9f1c'; cg.lineWidth = 2 / s; cg.setLineDash([6 / s, 4 / s]); cg.strokeRect(-w / 2, -h / 2, w, h); cg.setLineDash([]); cg.restore();
-  }
-  if (mode === 'text' && texts[actText]) {
-    const t = texts[actText]; cg.strokeStyle = '#4f6ef7'; cg.lineWidth = 2 / s;
-    const cx = r.x + t.x * r.w, cy = r.y + t.y * r.h; cg.beginPath(); cg.arc(cx, cy, 10 / s, 0, 7); cg.stroke();
-  }
+  { const hd = selHandles(); if (hd && !playing) { const col = hd.type === 'stk' ? '#ff9f1c' : '#4f6ef7', q = 1 / view.k;
+    cg.save(); cg.translate(hd.cx, hd.cy); cg.rotate(hd.a); cg.strokeStyle = col; cg.lineWidth = 1.6 * q; cg.setLineDash([6 * q, 4 * q]); cg.strokeRect(-hd.hw, -hd.hh + hd.oy, hd.hw * 2, hd.hh * 2); cg.setLineDash([]);
+    cg.beginPath(); cg.moveTo(0, -hd.hh + hd.oy); cg.lineTo(0, -hd.hh + hd.oy - 22 * q); cg.stroke(); cg.restore();
+    const dot = (p, sq) => { cg.fillStyle = '#fff'; cg.strokeStyle = col; cg.lineWidth = 2 * q; cg.beginPath(); if (sq) cg.rect(p[0] - 6 * q, p[1] - 6 * q, 12 * q, 12 * q); else cg.arc(p[0], p[1], 7 * q, 0, 7); cg.fill(); cg.stroke(); };
+    dot(hd.ro, false); dot(hd.rs, true);
+    cg.fillStyle = col; cg.font = `${11 * q}px sans-serif`; cg.textAlign = 'center'; cg.fillText('⟳', hd.ro[0], hd.ro[1] + 4 * q); } }
   $('#stInfo').textContent = `프레임 ${cur + 1} / ${frames.length} · 작업 크기 ${baseW}×${baseH} · 자른 영역 ${Math.round(r.w)}×${Math.round(r.h)}`;
   const total = frames.reduce((a, f) => a + f.delay, 0);
   $('#stTime').textContent = `총 길이 ${(total / 1000).toFixed(2)}초`;
@@ -903,6 +931,17 @@ cv.addEventListener('pointerdown', e => {
     if (f.paint) p.getContext('2d').drawImage(f.paint, 0, 0);
     f.paint = p; drag = { t: 'paint', lx: x, ly: y }; stroke(x, y, x, y);
   } else if (mode === 'text') {
+    // 손잡이: ⟳ 동그라미 = 회전, ■ 네모 = 크기
+    const hd = selHandles();
+    if (hd) { const near = p => Math.hypot(x - p[0], y - p[1]) < 13 / view.k;
+      if (near(hd.ro)) { pushUndo(); drag = { t: 'rot', hd, a0: Math.atan2(y - hd.cy, x - hd.cx), r0: hd.item.rot || 0 }; return; }
+      if (near(hd.rs)) { pushUndo(); drag = { t: 'rsz', hd, d0: Math.max(1, Math.hypot(x - hd.cx, y - hd.cy)), v0: hd.type === 'text' ? hd.item.size : hd.item.w }; return; } }
+    // 글자를 직접 눌러서 고르고 끌어요
+    for (let j = texts.length - 1; j >= 0; j--) {
+      const t = texts[j]; if (!t.text || cur + 1 < t.from || cur + 1 > t.to || !t._bw) continue;
+      const a = -(t.rot || 0) * Math.PI / 180, px = x - (crop.x + t.x * crop.w), py = y - (crop.y + t.y * crop.h), rx = px * Math.cos(a) - py * Math.sin(a), ry = px * Math.sin(a) + py * Math.cos(a) - (t._by || 0);
+      if (Math.abs(rx) <= t._bw / 2 && Math.abs(ry) <= t._bh / 2) { pushUndo(); actText = j; actStk = -1; drag = { t: 'text', dx: px, dy: py }; renderTexts(); renderStickers(); drawStage(); return; }
+    }
     // 이미지를 누르면 그 이미지를 끌어 옮기고, 빈 곳을 누르면 고른 글자를 옮겨요
     for (let j = stickers.length - 1; j >= 0; j--) {
       const k = stickers[j]; if (cur + 1 < k.from || cur + 1 > k.to) continue;
@@ -929,6 +968,11 @@ cv.addEventListener('pointermove', e => {
   } else if (drag.t === 'paint') { stroke(drag.lx, drag.ly, x, y); drag.lx = x; drag.ly = y; }
   else if (drag.t === 'text') moveText(x, y);
   else if (drag.t === 'stk') moveStk(x, y);
+  else if (drag.t === 'rot') { let d = drag.r0 + (Math.atan2(y - drag.hd.cy, x - drag.hd.cx) - drag.a0) * 180 / Math.PI; d = normDeg(d);
+    if (e.shiftKey) d = Math.round(d / 15) * 15; else for (const sn of [0, 90, -90, 180, -180, 45, -45, 135, -135]) if (Math.abs(d - sn) < 3) d = sn;
+    drag.hd.item.rot = Math.round(d); }
+  else if (drag.t === 'rsz') { const k = Math.hypot(x - drag.hd.cx, y - drag.hd.cy) / drag.d0;
+    if (drag.hd.type === 'text') drag.hd.item.size = Math.max(6, Math.min(600, Math.round(drag.v0 * k))); else drag.hd.item.w = Math.max(.02, Math.min(3, drag.v0 * k)); }
   drawStage();
 });
 cv.addEventListener('pointerup', () => {
@@ -937,6 +981,7 @@ cv.addEventListener('pointerup', () => {
   if (t === 'paint') renderThumb(cur);
   if (t === 'new' || t === 'move') { crop = { x: Math.round(crop.x), y: Math.round(crop.y), w: Math.round(crop.w), h: Math.round(crop.h) }; syncSize(); renderTimeline(); }
   if (t === 'text') { renderTexts(); renderTimeline(); }
+  if (t === 'rot' || t === 'rsz') { renderTexts(); renderStickers(); }
   if (t === 'stk') { renderTimeline(); }
   drawStage();
 });
@@ -949,15 +994,38 @@ function stroke(x0, y0, x1, y1) {
   g.globalCompositeOperation = 'source-over';
 }
 function moveStk(x, y) { const k = stickers[actStk]; if (!k) return; k.x = Math.max(-.2, Math.min(1.2, (x - drag.dx - crop.x) / crop.w)); k.y = Math.max(-.2, Math.min(1.2, (y - drag.dy - crop.y) / crop.h)); }
-function moveText(x, y) { const t = texts[actText]; t.x = Math.max(0, Math.min(1, (x - crop.x) / crop.w)); t.y = Math.max(0, Math.min(1, (y - crop.y) / crop.h)); }
+function moveText(x, y) { const t = texts[actText]; t.x = Math.max(-.1, Math.min(1.1, (x - (drag && drag.dx || 0) - crop.x) / crop.w)); t.y = Math.max(-.1, Math.min(1.1, (y - (drag && drag.dy || 0) - crop.y) / crop.h)); }
+const normDeg = d => { d = ((d + 180) % 360 + 360) % 360 - 180; return d === -180 ? 180 : d; };
+// 지금 고른 글자·이미지의 테두리와 손잡이 (작업판 좌표)
+function selHandles() {
+  if (mode !== 'text' || !crop) return null; const q = 1 / view.k;
+  let item, type, hw, hh, oy = 0;
+  if (stickers[actStk] && cur + 1 >= stickers[actStk].from && cur + 1 <= stickers[actStk].to) { item = stickers[actStk]; type = 'stk'; const b = stkBox(item, crop.w, crop.h); hw = b.w / 2; hh = b.h / 2; }
+  else if (texts[actText] && texts[actText].text && cur + 1 >= texts[actText].from && cur + 1 <= texts[actText].to) { item = texts[actText]; type = 'text'; hw = (item._bw || 80) / 2; hh = (item._bh || 30) / 2; oy = item._by || 0; }
+  else return null;
+  hw += 5 * q; hh += 5 * q;
+  const cx = crop.x + item.x * crop.w, cy = crop.y + item.y * crop.h, a = (item.rot || 0) * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+  const P = (lx, ly) => [cx + lx * cs - ly * sn, cy + lx * sn + ly * cs];
+  return { item, type, cx, cy, a, hw, hh, oy, rs: P(hw, hh + oy), ro: P(0, -hh + oy - 22 * q) };
+}
+let wheelT = 0;
+cv.addEventListener('wheel', e => {
+  if (mode !== 'text') return; const hd = selHandles(); if (!hd) return; e.preventDefault();
+  if (!wheelT) pushUndo(); clearTimeout(wheelT); wheelT = setTimeout(() => { wheelT = 0; renderTexts(); renderStickers(); }, 400);
+  const d = e.deltaY < 0 ? 1 : -1, it = hd.item;
+  if (e.shiftKey || e.altKey) it.rot = normDeg((it.rot || 0) + d * (e.altKey ? 1 : 5));
+  else if (hd.type === 'text') it.size = Math.max(6, Math.min(600, Math.round(it.size * (1 + d * .06)))); else it.w = Math.max(.02, Math.min(3, it.w * (1 + d * .06)));
+  drawStage();
+}, { passive: false });
 
 /* ---- 모드 ---- */
-const ASPECTS = [['자유', 0], ['1:1', 1], ['4:3', 4 / 3], ['3:4', 3 / 4], ['16:9', 16 / 9], ['9:16', 9 / 16]];
+const ASPECTS = [['자유', 0], ['1:1', 1], ['2:3', 2 / 3], ['3:2', 3 / 2], ['4:3', 4 / 3], ['3:4', 3 / 4], ['4:5', 4 / 5], ['16:9', 16 / 9], ['9:16', 9 / 16]];
 function setMode(m) {
   mode = m;
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   const o = $('#modeOpts');
-  if (m === 'crop') o.innerHTML = ASPECTS.map(([n, v]) => `<button class="sm ${cropAspect === v ? 'on' : ''}" data-asp="${v}">${n}</button>`).join('') + '<button class="sm" id="cropReset">전체</button>';
+  if (m === 'crop') o.innerHTML = ASPECTS.map(([n, v]) => `<button class="sm ${cropAspect === v ? 'on' : ''}" data-asp="${v}">${n}</button>`).join('') + '<button class="sm" id="cropReset">전체</button>'
+    + `<span style="display:inline-flex;gap:4px;align-items:center;margin-left:6px"><input type="number" id="cropW" value="${Math.round(crop.w)}" min="8" max="${baseW}" style="width:64px" title="자를 가로 (px)">×<input type="number" id="cropH" value="${Math.round(crop.h)}" min="8" max="${baseH}" style="width:64px" title="자를 세로 (px)">px<button class="sm" id="cropPx">적용</button><span class="hint">최대 ${baseW}×${baseH}</span></span>`;
   else if (m === 'brush') o.innerHTML = `<input type="color" id="bColor" value="${brush.color}"><input type="range" id="bSize" min="1" max="60" value="${brush.size}"><span class="hint" id="bSizeT">${brush.size}px</span><button class="sm" id="bClear">이 프레임 그림 지우기</button><button class="sm" id="bCopy">다음 프레임에 복사</button>`;
   else if (m === 'eraser') o.innerHTML = `<input type="range" id="eSize" min="4" max="120" value="${eraserSize}"><span class="hint" id="eSizeT">${eraserSize}px</span><span class="hint">직접 그린 선만 지워져요</span>`;
   else o.innerHTML = '';
@@ -968,6 +1036,11 @@ $('#modes').onclick = e => { const b = e.target.closest('button'); if (b) setMod
 $('#modeOpts').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.asp !== undefined) { cropAspect = +b.dataset.asp; pushUndo(); applyAspect(); setMode('crop'); syncSize(); renderTimeline(); }
+  else if (b.id === 'cropPx') {
+    const w = Math.round(Math.max(8, Math.min(baseW, +$('#cropW').value || crop.w))), h = Math.round(Math.max(8, Math.min(baseH, +$('#cropH').value || crop.h))), cx = crop.x + crop.w / 2, cy = crop.y + crop.h / 2;
+    pushUndo(); cropAspect = 0; crop = { x: Math.round(Math.max(0, Math.min(baseW - w, cx - w / 2))), y: Math.round(Math.max(0, Math.min(baseH - h, cy - h / 2))), w, h };
+    setMode('crop'); syncSize(); renderTimeline(); toast(`${w}×${h}px로 잘랐어요. 끌어서 위치를 옮길 수 있어요.`);
+  }
   else if (b.id === 'cropReset') { pushUndo(); cropAspect = 0; crop = { x: 0, y: 0, w: baseW, h: baseH }; setMode('crop'); syncSize(); renderTimeline(); }
   else if (b.id === 'bClear') { pushUndo(); frames[cur].paint = null; renderThumb(cur); drawStage(); }
   else if (b.id === 'bCopy') {
@@ -1205,7 +1278,7 @@ const TEXT_PRESETS = [
   { n: '📺 예능 자막', d: '두꺼운 고딕 + 노랑 + 굵은 테두리', p: { font: 'blackhan', weight: 400, spacing: 0, italic: false, color: '#ffe14d', grad: false, color2: '#ffe14d', stroke: '#000000', strokeW: 6, shColor: '#000000', shBlur: 0, shY: 4 } },
   { n: '✍ 감성', d: '펜 손글씨 + 은은한 그림자', p: { font: 'pen', weight: 400, spacing: 1, italic: false, color: '#ffffff', grad: false, color2: '#ffffff', stroke: '#000000', strokeW: 0, shColor: '#000000', shBlur: 8, shY: 1 } },
 ];
-const TEXT_DEF = { font: 'pretendard', weight: 800, spacing: 0, italic: false, grad: false, color2: '#ffd36b', shColor: '#000000', shBlur: 0, shY: 0, stroke2: '#ffffff', stroke2W: 0, box: '', boxColor: '#000000', boxAlpha: 60, boxPad: 10, boxLine: '', line: '', lineColor: '#ffe14d', orn: '', ornColor: '#ffe680' };
+const TEXT_DEF = { rot: 0, alpha: 100, align: 'center', vert: false, arc: 0, lineH: 1.2, font: 'pretendard', weight: 800, spacing: 0, italic: false, grad: false, color2: '#ffd36b', shColor: '#000000', shBlur: 0, shY: 0, stroke2: '#ffffff', stroke2W: 0, box: '', boxColor: '#000000', boxAlpha: 60, boxPad: 10, boxLine: '', line: '', lineColor: '#ffe14d', orn: '', ornColor: '#ffe680' };
 function fontOptions(cur) {
   const groups = [...new Set(FONTS.map(f => f.g))];
   return groups.map(g => `<optgroup label="${g}">${FONTS.filter(f => f.g === g).map(f => `<option value="${f.k}" ${f.k === cur ? 'selected' : ''}>${f.n}</option>`).join('')}</optgroup>`).join('');
@@ -1265,6 +1338,15 @@ function renderTexts() {
       <label title="기울임"><input type="checkbox" data-k="italic" ${t.italic ? 'checked' : ''}> 기울임</label>
       <label><input type="checkbox" data-k="grad" ${t.grad ? 'checked' : ''}> 그라데</label>${t.grad ? `<input type="color" data-k="color2" value="${t.color2}" title="아래쪽 색">` : ''}
     </div>
+    <div class="fx"><label>회전 <input type="range" data-k="rot" min="-180" max="180" value="${t.rot}" style="width:80px"></label><input type="number" data-k="rot" value="${t.rot}" min="-180" max="180" style="width:52px">°
+      <button class="sm" data-act="rotL" title="15° 왼쪽">↺</button><button class="sm" data-act="rotR" title="15° 오른쪽">↻</button><button class="sm" data-act="rot0" title="바로 세우기">0°</button>
+      <button class="sm" data-act="szDn" title="작게">A−</button><button class="sm" data-act="szUp" title="크게">A+</button></div>
+    <div class="fx"><label>진하기 <input type="range" data-k="alpha" min="0" max="100" value="${t.alpha}" style="width:70px"></label>
+      <label>정렬 <select data-k="align"><option value="left" ${t.align === 'left' ? 'selected' : ''}>왼쪽</option><option value="center" ${t.align === 'center' ? 'selected' : ''}>가운데</option><option value="right" ${t.align === 'right' ? 'selected' : ''}>오른쪽</option></select></label>
+      <label>줄 간격 <input type="number" data-k="lineH" value="${t.lineH}" min="0.6" max="3" step="0.1" style="width:52px"></label>
+      <label><input type="checkbox" data-k="vert" ${t.vert ? 'checked' : ''}> 세로쓰기</label></div>
+    <div class="fx"><label title="+ 는 ∩ 모양, − 는 ∪ 모양">글자 휘기 <input type="range" data-k="arc" min="-100" max="100" value="${t.arc}" style="width:90px"></label><span class="hint">${t.arc}</span>
+      <label>빠른 위치 <select data-k="qpos"><option value="">…</option><option value="0,0">↖</option><option value="1,0">↑ 위 가운데</option><option value="2,0">↗</option><option value="0,1">← 왼쪽</option><option value="1,1">● 정가운데</option><option value="2,1">→ 오른쪽</option><option value="0,2">↙</option><option value="1,2">↓ 아래 가운데</option><option value="2,2">↘</option></select></label></div>
     <div class="fx"><label>그림자</label><input type="color" data-k="shColor" value="${t.shColor}" title="그림자/빛 색">
       <label>번짐 <input type="number" data-k="shBlur" value="${t.shBlur}" min="0" max="60"></label>
       <label title="아래로 내리기">↓ <input type="number" data-k="shY" value="${t.shY}" min="0" max="30"></label></div>
@@ -1307,9 +1389,11 @@ $('#texts').addEventListener('input', e => {
     renderTexts(); refreshFonts(); drawStage(); return;
   }
   if (k === 'addfx') { const v = e.target.value; if (!v) return; pushUndo(); fxList(t).push(newFx(v)); openFx.add(el.dataset.i + ':' + (t.fxs.length - 1)); renderTexts(); drawStage(); return; }
+  if (k === 'qpos') { const v = e.target.value; if (!v) return; pushUndo(); const [a, b] = v.split(',').map(Number); t.x = [.15, .5, .85][a]; t.y = [.12, .5, .88][b]; t.align = a === 0 ? 'left' : a === 2 ? 'right' : 'center'; renderTexts(); drawStage(); return; }
   if (!textEditT) pushUndo(); clearTimeout(textEditT); textEditT = setTimeout(() => { textEditT = 0; renderTimeline(); }, 600);
   t[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'number' || e.target.type === 'range' || k === 'weight') ? +e.target.value : e.target.value;
   if (k === 'font') { const ws = FONT_BY[t.font].w; if (!ws.includes(t.weight)) t.weight = ws.reduce((a, b) => Math.abs(b - t.weight) < Math.abs(a - t.weight) ? b : a); }
+  if (k === 'rot' || k === 'arc') { const row = e.target.closest('.fx'); row.querySelectorAll(`[data-k="${k}"]`).forEach(x => { if (x !== e.target) x.value = t[k]; }); if (k === 'arc') row.querySelector('.hint').textContent = t[k]; }
   if (k === 'font' || k === 'grad' || k === 'box' || k === 'line' || k === 'orn' || k === 'stroke2W') { const a = document.activeElement === e.target; renderTexts(); if (a) $(`#texts .t[data-i="${el.dataset.i}"] [data-k="${k}"]`)?.focus(); }
   if (k === 'font' || k === 'weight' || k === 'italic' || k === 'text') refreshFonts();
   drawStage();
@@ -1322,6 +1406,7 @@ $('#texts').addEventListener('click', e => {
   if (b.dataset.act === 'fxdel') { fxList(texts[i]).splice(+b.closest('.fxi').dataset.j, 1); openFx.clear(); }
   if (b.dataset.act === 'del') { texts.splice(i, 1); actText = Math.min(actText, texts.length - 1); openFx.clear(); openDeco.clear(); }
   if (b.dataset.act === 'pos') { const t = texts[i]; t.x = .5; t.y = t.y > .7 ? .15 : t.y < .3 ? .5 : .85; }
+  { const t = texts[i], a = b.dataset.act; if (t && a === 'rotL') t.rot = normDeg((t.rot || 0) - 15); if (t && a === 'rotR') t.rot = normDeg((t.rot || 0) + 15); if (t && a === 'rot0') t.rot = 0; if (t && a === 'szUp') t.size = Math.min(600, Math.round(t.size * 1.12)); if (t && a === 'szDn') t.size = Math.max(6, Math.round(t.size / 1.12)); }
   renderTexts(); renderTimeline(); drawStage();
 });
 
@@ -1358,6 +1443,7 @@ $('#mineBox').addEventListener('click', e => {
 
 /* ================= 이미지 겹치기 ================= */
 const STK_SKIP = ['type', 'wave', 'jump'];
+const STK_BLENDS = [['', '보통'], ['screen', '스크린 (빛·불꽃)'], ['lighter', '더하기 (강한 빛)'], ['multiply', '곱하기 (그림자)'], ['overlay', '오버레이'], ['soft-light', '소프트 라이트'], ['color-dodge', '닷지'], ['difference', '차이'], ['luminosity', '광도']];
 async function fileToImgs(f) {
   const fit = src => { const m = Math.min(1, 900 / Math.max(src.width, src.height)), c = newCanvas(Math.max(1, Math.round(src.width * m)), Math.max(1, Math.round(src.height * m))); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; };
   { const an = await decodeAnim(f, 200).catch(() => null); if (an && an.length) return { imgs: an.map(a => fit(a.c)), delays: an.map(a => a.delay) }; }
@@ -1393,7 +1479,7 @@ function renderStickers() {
     <div class="row" style="margin-top:0"><img src="${k._th}" style="width:44px;height:44px;border-radius:6px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/10px 10px"><b style="flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${k.name.replace(/</g, '&lt;')}${k.imgs.length > 1 ? ` <span class="hint">움직임 ${k.imgs.length}장</span>` : ''}</b>
       <button class="sm" data-act="sbg" title="배경 지우기">✂ 배경 지우기</button><button class="sm" data-act="sup" title="앞으로">▲</button><button class="sm" data-act="sdown" title="뒤로">▼</button></div>
     <div class="fx"><label>크기 <input type="range" data-k="w" min="2" max="150" value="${Math.round(k.w * 100)}" style="width:80px"></label><label>회전 <input type="range" data-k="rot" min="-180" max="180" value="${k.rot}" style="width:80px"></label></div>
-    <div class="fx"><label>진하기 <input type="range" data-k="alpha" min="0" max="100" value="${k.alpha}" style="width:80px"></label><label><input type="checkbox" data-k="flip" ${k.flip ? 'checked' : ''}> 좌우 반전</label><label><input type="checkbox" data-k="shadow" ${k.shadow ? 'checked' : ''}> 그림자</label></div>
+    <div class="fx"><label>진하기 <input type="range" data-k="alpha" min="0" max="100" value="${k.alpha}" style="width:80px"></label><label><input type="checkbox" data-k="flip" ${k.flip ? 'checked' : ''}> 좌우 반전</label><label><input type="checkbox" data-k="shadow" ${k.shadow ? 'checked' : ''}> 그림자</label><label title="아래 그림과 섞는 방식">합성 <select data-k="blend">${STK_BLENDS.map(([v, n]) => `<option value="${v}" ${(k.blend || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
     ${fxBlock(k, 's' + i, STK_SKIP)}
     <div class="row"><label style="min-width:0">프레임</label><input type="number" data-k="from" value="${k.from}" min="1" style="width:56px">~<input type="number" data-k="to" value="${k.to}" min="1" style="width:56px">
       <span class="spacer"></span><button class="sm" data-act="scenter" title="가운데로">가운데</button><button class="sm" data-act="sdup">복제</button><button class="sm" data-act="sdel">삭제</button></div></div>`;
@@ -1413,7 +1499,7 @@ $('#stks').addEventListener('input', e => {
   if (!stkEditT) pushUndo(); clearTimeout(stkEditT); stkEditT = setTimeout(() => { stkEditT = 0; renderTimeline(); }, 600);
   if (fk) { const fx = fxList(k)[+e.target.closest('.fxi').dataset.j]; if (!fx) return; fx[fk] = e.target.tagName === 'SELECT' ? e.target.value : +e.target.value; drawStage(); return; }
   if (!key) return;
-  const v = e.target.type === 'checkbox' ? e.target.checked : +e.target.value;
+  const v = e.target.type === 'checkbox' ? e.target.checked : e.target.tagName === 'SELECT' ? e.target.value : +e.target.value;
   k[key] = key === 'w' ? v / 100 : v;
   if (key === 'from' || key === 'to') { k.from = Math.max(1, Math.min(frames.length, k.from)); k.to = Math.max(k.from, Math.min(frames.length, k.to)); }
   drawStage();
@@ -1781,6 +1867,308 @@ $('#make').onclick = async () => {
   btn.disabled = false; $('#prog').hidden = true;
 };
 
+/* ================= 🎬 편집 · 효과 (프리미어식) =================
+   효과 레이어 fxl: {k, on, from, to, p:{...}, m:{s:'none'|'circle'|'rect', x,y,w,h,f,inv}}
+   base 단계(카메라·크로마 키)는 바탕 사진에만, post 단계는 글자·스티커까지 합친 화면 전체에 적용돼요 */
+let fxl = [];
+const fxRng = s => { s = (s >>> 0) || 1; return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const hexRgb = h => { h = (h || '#000000').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgba = (h, a) => { const [r, g, b] = hexRgb(h); return `rgba(${r},${g},${b},${a})`; };
+const EASE = { linear: t => t, smooth: t => t * t * (3 - 2 * t), in: t => t * t, out: t => 1 - (1 - t) * (1 - t) };
+function fxCopy(c) { const d = newCanvas(c.width, c.height); d.getContext('2d').drawImage(c, 0, 0); return d; }
+function fxPix(c, fn) { const g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height); fn(im.data, c.width, c.height); g.putImageData(im, 0, 0); }
+function fxBlur(src, r) {   // 줄였다 늘리는 방식의 흐림 (모든 브라우저에서 동작)
+  const W = src.width, H = src.height; if (r < .6) return fxCopy(src);
+  const w = Math.max(1, Math.round(W / r)), h = Math.max(1, Math.round(H / r));
+  const a = newCanvas(w, h), ag = a.getContext('2d'); ag.imageSmoothingQuality = 'high'; ag.drawImage(src, 0, 0, w, h);
+  const m = newCanvas(Math.min(W, w * 2), Math.min(H, h * 2)), mg = m.getContext('2d'); mg.imageSmoothingQuality = 'high'; mg.drawImage(a, 0, 0, m.width, m.height);
+  const o = newCanvas(W, H), og = o.getContext('2d'); og.imageSmoothingQuality = 'high'; og.drawImage(m, 0, 0, W, H); return o;
+}
+function fxRgbShift(c, dx, dy = 0) {
+  dx = Math.round(dx); dy = Math.round(dy); if (!dx && !dy) return;
+  fxPix(c, (d, W, H) => { const s = new Uint8ClampedArray(d);
+    for (let y = 0; y < H; y++) { const yr = Math.min(H - 1, Math.max(0, y - dy)), yb = Math.min(H - 1, Math.max(0, y + dy));
+      for (let x = 0; x < W; x++) { const q = (y * W + x) * 4, xr = Math.min(W - 1, Math.max(0, x - dx)), xb = Math.min(W - 1, Math.max(0, x + dx));
+        d[q] = s[(yr * W + xr) * 4]; d[q + 2] = s[(yb * W + xb) * 4 + 2]; } } });
+}
+function fxSlices(c, rnd, n, amt) {
+  const W = c.width, H = c.height, src = fxCopy(c), g = c.getContext('2d');
+  for (let j = 0; j < n; j++) { const y = rnd() * H | 0, h = Math.max(1, rnd() * H * .12 | 0), dx = (rnd() - .5) * amt * W * .25;
+    g.clearRect(0, y, W, h); g.drawImage(src, 0, y, W, h, dx, y, W, h); if (dx > 0) g.drawImage(src, 0, y, 1, h, 0, y, dx, h); }
+}
+// 입자: 구간 길이에 맞춰 정수 바퀴만 돌아서 반복 재생해도 끊기지 않아요
+function fxParticles(g, x, kind) {
+  const { W, H, lp, p } = x, U = Math.min(W, H) / 400, rnd = fxRng(4242 + kind.length * 97), N = Math.round(p.cnt), sp = Math.max(1, Math.round(p.spd)), wc = Math.round((p.wind || 0) / 34);
+  const col = p.col || '#ffffff';
+  g.save();
+  for (let j = 0; j < N; j++) {
+    const x0 = rnd(), y0 = rnd(), z = .45 + rnd() * .55, ph = rnd(), cyc = sp * (z > .75 ? 2 : 1), sz = (p.size || 3) * U * z;
+    let px = ((x0 + wc * lp) % 1 + 1) % 1, py;
+    if (kind === 'ember') py = 1 - ((y0 + cyc * lp) % 1); else if (kind === 'sparkle' || kind === 'firefly') py = y0; else py = (y0 + cyc * lp) % 1;
+    if (kind === 'snow' || kind === 'petal') px += Math.sin(2 * Math.PI * (lp * cyc + ph)) * .02;
+    if (kind === 'firefly') { px += Math.sin(2 * Math.PI * (lp + ph)) * .05; py += Math.cos(2 * Math.PI * (lp * 2 + ph)) * .04; }
+    const X = px * W, Y = py * (H + sz * 8) - sz * 4;
+    if (kind === 'snow') { g.globalAlpha = .45 + .55 * z; g.fillStyle = col; g.beginPath(); g.arc(X, Y, sz, 0, 7); g.fill(); }
+    else if (kind === 'rain') { g.globalAlpha = .35 + .4 * z; g.strokeStyle = col; g.lineWidth = Math.max(1, sz * .35); g.beginPath(); g.moveTo(X, Y); g.lineTo(X - (p.wind || 0) * .04 * sz, Y + sz * 7); g.stroke(); }
+    else if (kind === 'petal') { g.globalAlpha = .6 + .4 * z; g.fillStyle = col; g.save(); g.translate(X, Y); g.rotate(2 * Math.PI * (lp * cyc + ph)); g.scale(1, .55 + .45 * Math.abs(Math.sin(2 * Math.PI * (lp * 2 + ph)))); g.beginPath(); g.ellipse(0, 0, sz * 1.6, sz, 0, 0, 7); g.fill(); g.restore(); }
+    else if (kind === 'sparkle') { const tw = Math.max(0, Math.sin(2 * Math.PI * (lp * sp + ph))); if (tw < .05) continue; g.globalAlpha = tw; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = sz * 3; star4(g, X, Y, sz * 2.2 * tw); g.shadowBlur = 0; }
+    else if (kind === 'ember') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (.5 + .5 * z) * (.6 + .4 * Math.sin(2 * Math.PI * (lp * 3 + ph))); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = sz * 4; g.beginPath(); g.arc(X, Y, sz * .8, 0, 7); g.fill(); g.shadowBlur = 0; g.globalCompositeOperation = 'source-over'; }
+    else if (kind === 'firefly') { const a = .25 + .75 * Math.max(0, Math.sin(2 * Math.PI * (lp * sp + ph))); g.globalAlpha = a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = sz * 5; g.beginPath(); g.arc(X, Y, sz * .7, 0, 7); g.fill(); g.shadowBlur = 0; }
+  }
+  g.restore();
+}
+const GRADE_PRESETS = {
+  none: { n: '기본', br: 0, ct: 0, sat: 0, temp: 0, tint: 0, hue: 0, fade: 0, sepia: 0, split: 0 },
+  bw: { n: '흑백', br: 0, ct: 15, sat: -100, temp: 0, tint: 0, hue: 0, fade: 0, sepia: 0, split: 0 },
+  sepia: { n: '세피아', br: 4, ct: 5, sat: -30, temp: 0, tint: 0, hue: 0, fade: 10, sepia: 80, split: 0 },
+  cine: { n: '시네마틱 (청록·주황)', br: -3, ct: 18, sat: 10, temp: 0, tint: 0, hue: 0, fade: 6, sepia: 0, split: 60 },
+  film: { n: '빛바랜 필름', br: 6, ct: -12, sat: -25, temp: 12, tint: 4, hue: 0, fade: 35, sepia: 15, split: 0 },
+  horror: { n: '공포 (탈색·녹색)', br: -14, ct: 28, sat: -60, temp: -12, tint: -25, hue: 0, fade: 8, sepia: 0, split: 0 },
+  dream: { n: '몽환 핑크', br: 10, ct: -10, sat: 10, temp: 8, tint: 30, hue: 0, fade: 22, sepia: 0, split: 0 },
+  cold: { n: '차갑게', br: 0, ct: 6, sat: -5, temp: -40, tint: 0, hue: 0, fade: 0, sepia: 0, split: 0 },
+  warm: { n: '따뜻하게', br: 3, ct: 4, sat: 8, temp: 38, tint: 5, hue: 0, fade: 0, sepia: 0, split: 0 },
+  vivid: { n: '쨍하게', br: 2, ct: 22, sat: 45, temp: 0, tint: 0, hue: 0, fade: 0, sepia: 0, split: 0 },
+  night: { n: '밤 (푸른 저채도)', br: -22, ct: 10, sat: -45, temp: -45, tint: 0, hue: 0, fade: 12, sepia: 0, split: 0 },
+};
+// 파라미터: [키, 이름, 최소, 최대, 기본] · ['sel',키,이름,[[값,이름]..],기본] · ['col',키,이름,기본] · ['chk',키,이름,기본] · ['hd',제목]
+const FXD = {
+  camera: { n: '🎥 카메라 움직임 (키프레임)', g: '움직임', st: 'base', nomask: 1, d: '시작·끝 키프레임 사이를 자동으로 움직여요. 줌인(켄 번즈)·패닝·회전·페이드', ps: [
+    ['hd', '▶ 시작 키프레임'], ['s0', '확대 %', 30, 400, 100], ['x0', '좌우 %', -60, 60, 0], ['y0', '위아래 %', -60, 60, 0], ['r0', '회전 °', -180, 180, 0], ['o0', '진하기 %', 0, 100, 100],
+    ['hd', '■ 끝 키프레임'], ['s1', '확대 %', 30, 400, 130], ['x1', '좌우 %', -60, 60, 0], ['y1', '위아래 %', -60, 60, 0], ['r1', '회전 °', -180, 180, 0], ['o1', '진하기 %', 0, 100, 100],
+    ['sel', 'ease', '속도 곡선', [['smooth', '부드럽게'], ['linear', '일정하게'], ['in', '점점 빠르게'], ['out', '점점 느리게']], 'smooth']],
+    run(c, g, x) { const p = x.p, e = (EASE[p.ease] || EASE.smooth)(x.t), L = (a, b) => a + (b - a) * e, s = L(p.s0, p.s1) / 100, src = fxCopy(c);
+      g.clearRect(0, 0, x.W, x.H); g.save(); g.globalAlpha = L(p.o0, p.o1) / 100; g.translate(x.W / 2 + L(p.x0, p.x1) / 100 * x.W, x.H / 2 + L(p.y0, p.y1) / 100 * x.H); g.rotate(L(p.r0, p.r1) * Math.PI / 180); g.scale(s, s); g.imageSmoothingQuality = 'high'; g.drawImage(src, -x.W / 2, -x.H / 2); g.restore(); } },
+  shake: { n: '🫨 화면 흔들림', g: '움직임', st: 'post', nomask: 1, ps: [['amt', '세기', 1, 100, 25]],
+    run(c, g, x) { const r = fxRng(x.i * 7919 + 13), a = x.p.amt / 100 * Math.min(x.W, x.H) * .05, dx = (r() - .5) * 2 * a, dy = (r() - .5) * 2 * a, s = 1 + a * 2.2 / Math.min(x.W, x.H), src = fxCopy(c);
+      g.clearRect(0, 0, x.W, x.H); g.save(); g.translate(x.W / 2 + dx, x.H / 2 + dy); g.scale(s, s); g.drawImage(src, -x.W / 2, -x.H / 2); g.restore(); } },
+  grade: { n: '🎨 색 보정 (루메트리)', g: '색', st: 'post', d: '프리셋을 고른 뒤 슬라이더로 다듬어요', ps: [
+    ['sel', 'pre', '프리셋', Object.entries(GRADE_PRESETS).map(([k, v]) => [k, v.n]), 'cine'],
+    ['br', '밝기', -100, 100, 0], ['ct', '대비', -100, 100, 0], ['sat', '채도', -100, 100, 0], ['temp', '색온도', -100, 100, 0], ['tint', '색조 (초록↔분홍)', -100, 100, 0],
+    ['hue', '색상 회전 °', -180, 180, 0], ['fade', '빛바램', 0, 100, 0], ['sepia', '세피아', 0, 100, 0], ['split', '청록·주황 분리', 0, 100, 0]],
+    run(c, g, x) { const p = x.p, br = p.br * 1.28, ct = (100 + p.ct) / 100, sat = 1 + p.sat / 100, tp = p.temp * .45, tn = p.tint * .35, fd = p.fade / 100 * 60, sp = p.sepia / 100, sl = p.split / 100 * 34;
+      const h = p.hue * Math.PI / 180, cs = Math.cos(h), sn = Math.sin(h), hm = p.hue ? [.213 + cs * .787 - sn * .213, .715 - cs * .715 - sn * .715, .072 - cs * .072 + sn * .928, .213 - cs * .213 + sn * .143, .715 + cs * .285 + sn * .14, .072 - cs * .072 - sn * .283, .213 - cs * .213 - sn * .787, .715 - cs * .715 + sn * .715, .072 + cs * .928 + sn * .072] : null;
+      fxPix(c, d => { for (let q = 0; q < d.length; q += 4) { let r = d[q], gg = d[q + 1], b = d[q + 2];
+        if (hm) { const a = r, e = gg, f = b; r = a * hm[0] + e * hm[1] + f * hm[2]; gg = a * hm[3] + e * hm[4] + f * hm[5]; b = a * hm[6] + e * hm[7] + f * hm[8]; }
+        r = (r - 128) * ct + 128 + br; gg = (gg - 128) * ct + 128 + br; b = (b - 128) * ct + 128 + br;
+        const l = .299 * r + .587 * gg + .114 * b; r = l + (r - l) * sat; gg = l + (gg - l) * sat; b = l + (b - l) * sat;
+        r += tp + tn * .5; gg -= tn; b -= tp - tn * .5;
+        if (sp) { const sr = l * 1.07 + 18, sg = l * .95 + 6, sb = l * .78; r += (sr - r) * sp; gg += (sg - gg) * sp; b += (sb - b) * sp; }
+        if (sl) { const w = (l - 128) / 128; if (w > 0) { r += sl * w; gg += sl * w * .35; b -= sl * w * .7; } else { r += sl * w * .8; gg -= sl * w * .15; b -= sl * w * .9; } }
+        if (fd) { r = r * (1 - fd / 255) + fd; gg = gg * (1 - fd / 255) + fd; b = b * (1 - fd / 255) + fd; }
+        d[q] = r; d[q + 1] = gg; d[q + 2] = b; } }); } },
+  posterize: { n: '🟫 포스터 (색 단계 줄이기)', g: '색', st: 'post', ps: [['lv', '단계', 2, 16, 5]],
+    run(c, g, x) { const n = Math.round(x.p.lv) - 1; fxPix(c, d => { for (let q = 0; q < d.length; q += 4) for (let k = 0; k < 3; k++) d[q + k] = Math.round(d[q + k] / 255 * n) / n * 255; }); } },
+  invert: { n: '🔄 반전 (네거티브)', g: '색', st: 'post', ps: [['amt', '세기 %', 0, 100, 100]],
+    run(c, g, x) { const a = x.p.amt / 100; fxPix(c, d => { for (let q = 0; q < d.length; q += 4) for (let k = 0; k < 3; k++) d[q + k] += (255 - 2 * d[q + k]) * a; }); } },
+  glow: { n: '🌟 글로우 (빛 번짐)', g: '빛·질감', st: 'post', d: '밝은 부분이 부드럽게 퍼져요', ps: [['amt', '세기 %', 0, 200, 80], ['thr', '밝은 부분 기준', 0, 95, 55], ['rad', '퍼짐', 2, 60, 18], ['col', 'tc', '빛 색', '#fff2c4'], ['tcA', '빛 색 섞기 %', 0, 100, 30], ['chk', 'pulse', '숨쉬듯 깜빡', false]],
+    run(c, g, x) { const p = x.p, s = 4, w = Math.max(1, x.W / s | 0), h = Math.max(1, x.H / s | 0), b = newCanvas(w, h), bg = b.getContext('2d'); bg.drawImage(c, 0, 0, w, h);
+      const th = p.thr * 2.55, [tr, tg2, tb] = hexRgb(p.tc), ta = p.tcA / 100;
+      fxPix(b, d => { for (let q = 0; q < d.length; q += 4) { const l = .299 * d[q] + .587 * d[q + 1] + .114 * d[q + 2], m = l <= th ? 0 : Math.min(1, (l - th) / (256 - th) * 1.6) * d[q + 3] / 255;
+        d[q] = (d[q] + (tr - d[q]) * ta) * m; d[q + 1] = (d[q + 1] + (tg2 - d[q + 1]) * ta) * m; d[q + 2] = (d[q + 2] + (tb - d[q + 2]) * ta) * m; d[q + 3] = 255; } });
+      const bl = fxBlur(b, Math.max(1, p.rad * x.U / s)); let a = p.amt / 100; if (p.pulse) a *= .55 + .45 * Math.sin(2 * Math.PI * x.lp);
+      g.save(); g.globalCompositeOperation = 'screen'; while (a > 0) { g.globalAlpha = Math.min(1, a); g.drawImage(bl, 0, 0, x.W, x.H); a -= 1; } g.restore(); } },
+  noise: { n: '📺 노이즈 · 필름 그레인', g: '빛·질감', st: 'post', ps: [['amt', '세기 %', 0, 100, 35], ['size', '알갱이 크기', 1, 6, 1], ['chk', 'mono', '흑백 알갱이', true], ['chk', 'anim', '프레임마다 움직이기', true]],
+    run(c, g, x) { const p = x.p, s = Math.max(1, Math.round(p.size * Math.max(1, x.U))), w = Math.ceil(x.W / s), h = Math.ceil(x.H / s), n = newCanvas(w, h), r = fxRng(p.anim ? x.i * 9973 + 1 : 7);
+      fxPix(n, d => { for (let q = 0; q < d.length; q += 4) { if (p.mono) { const v = r() * 255; d[q] = d[q + 1] = d[q + 2] = v; } else { d[q] = r() * 255; d[q + 1] = r() * 255; d[q + 2] = r() * 255; } d[q + 3] = 255; } });
+      g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = p.amt / 100; g.imageSmoothingEnabled = false; g.drawImage(n, 0, 0, w * s, h * s); g.restore(); } },
+  mosaic: { n: '🔲 모자이크', g: '빛·질감', st: 'post', d: '영역을 원·사각으로 정하면 그 부분만 가릴 수 있어요', ps: [['size', '칸 크기', 2, 80, 14]],
+    run(c, g, x) { const b = Math.max(2, x.p.size * x.U), w = Math.max(1, Math.round(x.W / b)), h = Math.max(1, Math.round(x.H / b)), t = newCanvas(w, h), tg = t.getContext('2d');
+      tg.imageSmoothingQuality = 'high'; tg.drawImage(c, 0, 0, w, h); g.save(); g.clearRect(0, 0, x.W, x.H); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, x.W, x.H); g.restore(); } },
+  blur: { n: '🌫 흐림', g: '빛·질감', st: 'post', d: '영역 + "영역 밖에 적용"이면 가장자리만 흐려져요', ps: [['rad', '흐림 정도', 1, 40, 8]],
+    run(c, g, x) { const b = fxBlur(c, x.p.rad * x.U); g.clearRect(0, 0, x.W, x.H); g.drawImage(b, 0, 0); } },
+  vignette: { n: '⚫ 비네팅', g: '빛·질감', st: 'post', nomask: 1, ps: [['amt', '진하기 %', 0, 100, 55], ['size', '밝은 가운데 크기', 10, 90, 45], ['col', 'col', '색', '#000000']],
+    run(c, g, x) { const R = Math.hypot(x.W, x.H) / 2, gr = g.createRadialGradient(x.W / 2, x.H / 2, R * x.p.size / 100, x.W / 2, x.H / 2, R);
+      gr.addColorStop(0, rgba(x.p.col, 0)); gr.addColorStop(1, rgba(x.p.col, x.p.amt / 100)); g.save(); g.fillStyle = gr; g.fillRect(0, 0, x.W, x.H); g.restore(); } },
+  letterbox: { n: '🎬 레터박스 (시네마 띠)', g: '빛·질감', st: 'post', nomask: 1, ps: [['size', '띠 두께 %', 2, 30, 11], ['col', 'col', '색', '#000000'], ['chk', 'anim', '구간 동안 서서히 들어오기', false]],
+    run(c, g, x) { const h = x.H * x.p.size / 100 * (x.p.anim ? EASE.smooth(x.t) : 1); g.save(); g.fillStyle = x.p.col; g.fillRect(0, 0, x.W, h); g.fillRect(0, x.H - h, x.W, h); g.restore(); } },
+  scan: { n: '📟 스캔라인 (CRT)', g: '빛·질감', st: 'post', ps: [['gap', '줄 간격', 2, 12, 3], ['amt', '진하기 %', 0, 100, 30], ['chk', 'move', '흐르기', true]],
+    run(c, g, x) { const s = Math.max(2, x.p.gap * Math.max(1, x.U * .7)), off = x.p.move ? x.lp * s * 4 % s : 0; g.save(); g.fillStyle = `rgba(0,0,0,${x.p.amt / 100})`; for (let y = off - s; y < x.H; y += s) g.fillRect(0, y, x.W, s / 2); g.restore(); } },
+  vhs: { n: '📼 VHS', g: '빛·질감', st: 'post', ps: [['amt', '세기', 0, 100, 50]],
+    run(c, g, x) { const a = x.p.amt / 100, r = fxRng(x.i * 131 + 5); fxRgbShift(c, 3 * a * x.U + 1); if (r() < .5 + a * .4) fxSlices(c, r, 1 + (a * 3 | 0), a * .25);
+      g.save(); g.globalAlpha = .12 + a * .2; g.fillStyle = '#fff'; for (let j = 0; j < 2 + a * 5; j++) g.fillRect(0, r() * x.H, x.W, Math.max(1, x.U)); const ty = ((x.lp * 1.7) % 1) * x.H; g.globalAlpha = .1 + a * .15; g.fillRect(0, ty, x.W, x.H * .04); g.restore(); } },
+  glitch: { n: '⚡ 글리치', g: '빛·질감', st: 'post', ps: [['amt', '세기', 0, 100, 60], ['freq', '튀는 빈도 %', 5, 100, 45]],
+    run(c, g, x) { const r = fxRng(x.i * 31 + 7); if (r() * 100 > x.p.freq) return; const a = x.p.amt / 100; fxSlices(c, r, 3 + (a * 8 | 0), a); fxRgbShift(c, (r() - .5) * 18 * a * x.U, (r() - .5) * 4 * a * x.U);
+      if (r() < a * .6) { g.save(); g.globalCompositeOperation = 'difference'; g.fillStyle = ['#0ff', '#f0f', '#ff0'][r() * 3 | 0]; g.fillRect(r() * x.W, r() * x.H, x.W * .3 * r(), x.H * .05); g.restore(); } } },
+  rgb: { n: '🌈 색수차 (RGB 어긋남)', g: '빛·질감', st: 'post', ps: [['amt', '어긋남', 1, 30, 5], ['chk', 'anim', '떨리기', false]],
+    run(c, g, x) { const r = fxRng(x.i * 17 + 3), k = x.p.anim ? .4 + r() * 1.2 : 1; fxRgbShift(c, x.p.amt * x.U * k); } },
+  flare: { n: '☀ 렌즈 플레어', g: '빛·질감', st: 'post', nomask: 1, ps: [['x', '위치 좌우 %', 0, 100, 78], ['y', '위치 위아래 %', 0, 100, 20], ['size', '크기', 10, 200, 70], ['col', 'col', '색', '#ffd9a0'], ['chk', 'pulse', '반짝이기', true]],
+    run(c, g, x) { const p = x.p, X = x.W * p.x / 100, Y = x.H * p.y / 100, R = p.size * x.U * (p.pulse ? .85 + .15 * Math.sin(2 * Math.PI * x.lp * 2) : 1);
+      g.save(); g.globalCompositeOperation = 'screen';
+      let gr = g.createRadialGradient(X, Y, 0, X, Y, R); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.25, rgba(p.col, .55)); gr.addColorStop(1, rgba(p.col, 0)); g.fillStyle = gr; g.fillRect(X - R, Y - R, R * 2, R * 2);
+      g.save(); g.translate(X, Y); g.scale(4, .07); gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, 'rgba(255,255,255,.8)'); gr.addColorStop(1, rgba(p.col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore();
+      const cx = x.W / 2, cy = x.H / 2; [[.5, .18, .25], [1.25, .1, .18], [1.7, .28, .12]].forEach(([k, rr, a]) => { const gx = X + (cx - X) * k * 1.2, gy = Y + (cy - Y) * k * 1.2, r2 = R * rr * 2; const q = g.createRadialGradient(gx, gy, 0, gx, gy, r2); q.addColorStop(0, rgba(p.col, a)); q.addColorStop(1, rgba(p.col, 0)); g.fillStyle = q; g.beginPath(); g.arc(gx, gy, r2, 0, 7); g.fill(); });
+      g.restore(); } },
+  leak: { n: '🔥 라이트 릭 (흐르는 빛)', g: '빛·질감', st: 'post', nomask: 1, ps: [['amt', '세기 %', 0, 100, 45], ['col', 'c1', '색 1', '#ff7a3c'], ['col', 'c2', '색 2', '#ffd36b'], ['spd', '흐르는 바퀴', 1, 4, 1]],
+    run(c, g, x) { const p = x.p, a = 2 * Math.PI * x.lp * Math.round(p.spd), R = Math.max(x.W, x.H) * .7; g.save(); g.globalCompositeOperation = 'screen';
+      [[p.c1, 0, .9], [p.c2, Math.PI, .7]].forEach(([cl, o, k]) => { const X = x.W * (.5 + .55 * Math.cos(a + o)), Y = x.H * (.5 + .45 * Math.sin(a * .5 + o)), q = g.createRadialGradient(X, Y, 0, X, Y, R * k); q.addColorStop(0, rgba(cl, p.amt / 100)); q.addColorStop(1, rgba(cl, 0)); g.fillStyle = q; g.fillRect(0, 0, x.W, x.H); });
+      g.restore(); } },
+  fade: { n: '🌗 화면 페이드 인·아웃', g: '빛·질감', st: 'post', nomask: 1, d: '구간 처음→끝 동안 서서히 바뀌어요', ps: [['sel', 'dir', '방향', [['in', '페이드 인 (색→화면)'], ['out', '페이드 아웃 (화면→색)']], 'in'], ['col', 'col', '색', '#000000']],
+    run(c, g, x) { const t = EASE.smooth(x.t), a = x.p.dir === 'in' ? 1 - t : t; g.save(); g.fillStyle = rgba(x.p.col, a); g.fillRect(0, 0, x.W, x.H); g.restore(); } },
+  iris: { n: '⭕ 아이리스 (원형 닫기·열기)', g: '빛·질감', st: 'post', nomask: 1, ps: [['sel', 'dir', '방향', [['close', '닫히기'], ['open', '열리기']], 'close'], ['x', '중심 좌우 %', 0, 100, 50], ['y', '중심 위아래 %', 0, 100, 50], ['col', 'col', '색', '#000000']],
+    run(c, g, x) { const t = EASE.smooth(x.t), k = x.p.dir === 'close' ? 1 - t : t, X = x.W * x.p.x / 100, Y = x.H * x.p.y / 100, R = Math.hypot(Math.max(X, x.W - X), Math.max(Y, x.H - Y)) * k;
+      g.save(); g.fillStyle = x.p.col; g.beginPath(); g.rect(0, 0, x.W, x.H); g.arc(X, Y, Math.max(0, R), 0, 7, true); g.fill('evenodd'); g.restore(); } },
+  snow: { n: '❄ 눈', g: '날씨·입자', st: 'post', nomask: 1, ps: [['cnt', '개수', 5, 400, 90], ['size', '크기', 1, 12, 3], ['spd', '속도 (바퀴)', 1, 4, 1], ['wind', '바람', -100, 100, 15], ['col', 'col', '색', '#ffffff']], run(c, g, x) { fxParticles(g, x, 'snow'); } },
+  rain: { n: '🌧 비', g: '날씨·입자', st: 'post', nomask: 1, ps: [['cnt', '개수', 10, 500, 160], ['size', '길이', 1, 12, 4], ['spd', '속도 (바퀴)', 1, 6, 3], ['wind', '바람', -100, 100, -20], ['col', 'col', '색', '#cfe3ff']], run(c, g, x) { fxParticles(g, x, 'rain'); } },
+  petal: { n: '🌸 꽃잎', g: '날씨·입자', st: 'post', nomask: 1, ps: [['cnt', '개수', 5, 200, 40], ['size', '크기', 1, 12, 4], ['spd', '속도 (바퀴)', 1, 4, 1], ['wind', '바람', -100, 100, 40], ['col', 'col', '색', '#ffb7c9']], run(c, g, x) { fxParticles(g, x, 'petal'); } },
+  sparkle: { n: '✨ 반짝이', g: '날씨·입자', st: 'post', nomask: 1, ps: [['cnt', '개수', 3, 150, 26], ['size', '크기', 1, 14, 4], ['spd', '반짝 횟수', 1, 4, 2], ['col', 'col', '색', '#fff6c8']], run(c, g, x) { fxParticles(g, x, 'sparkle'); } },
+  ember: { n: '🔥 불씨', g: '날씨·입자', st: 'post', nomask: 1, ps: [['cnt', '개수', 5, 200, 45], ['size', '크기', 1, 10, 3], ['spd', '속도 (바퀴)', 1, 4, 1], ['wind', '바람', -100, 100, 10], ['col', 'col', '색', '#ff9a3c']], run(c, g, x) { fxParticles(g, x, 'ember'); } },
+  firefly: { n: '🪲 반딧불', g: '날씨·입자', st: 'post', nomask: 1, ps: [['cnt', '개수', 3, 120, 22], ['size', '크기', 1, 10, 3], ['spd', '깜빡 횟수', 1, 4, 1], ['col', 'col', '색', '#d9ff7a']], run(c, g, x) { fxParticles(g, x, 'firefly'); } },
+  chroma: { n: '🟩 크로마 키 (초록·파랑 배경 빼기)', g: '합성', st: 'base', d: '바탕 영상의 단색 배경을 투명하게 지워요. 아래에 스티커로 새 배경을 깔 수 있어요', ps: [['col', 'key', '뺄 색', '#00ff00'], ['tol', '범위', 0, 100, 28], ['soft', '부드러운 경계', 0, 60, 12], ['chk', 'spill', '초록 번짐 줄이기', true]],
+    run(c, g, x) { const [kr, kg, kb] = hexRgb(x.p.key), tol = x.p.tol, sf = Math.max(.01, x.p.soft), dom = kg >= kr && kg >= kb ? 1 : kb >= kr ? 2 : 0;
+      fxPix(c, d => { for (let q = 0; q < d.length; q += 4) { const dist = Math.hypot(d[q] - kr, d[q + 1] - kg, d[q + 2] - kb) / 4.41;
+        if (dist < tol) d[q + 3] = 0; else if (dist < tol + sf) d[q + 3] *= (dist - tol) / sf;
+        if (x.p.spill && dist < tol + sf * 3) { const o = [0, 1, 2].filter(k => k !== dom), m = Math.max(d[q + o[0]], d[q + o[1]]); if (d[q + dom] > m) d[q + dom] = m; } } }); } },
+};
+const FX_GROUPS = ['움직임', '색', '빛·질감', '날씨·입자', '합성'];
+function fxDefaults(k) { const p = {}; for (const a of FXD[k].ps) { if (a[0] === 'hd') continue; if (a[0] === 'sel' || a[0] === 'col' || a[0] === 'chk') p[a[1]] = a[a.length - 1]; else p[a[0]] = a[4]; } if (k === 'grade') Object.assign(p, GRADE_PRESETS[p.pre] || {}); delete p.n; return p; }
+function fxActive(i, st) { return fxl.filter(e => e.on && FXD[e.k] && FXD[e.k].st === st && i + 1 >= e.from && i + 1 <= e.to); }
+function fxMaskCanvas(m, W, H) {   // 하얀 = 효과가 들어가는 곳 (부드러운 경계는 그림자 번짐으로)
+  const c = newCanvas(W, H), g = c.getContext('2d'), X = W * m.x / 100, Y = H * m.y / 100, w = W * m.w / 100, h = H * m.h / 100, f = Math.min(W, H) * m.f / 100;
+  const shape = () => { g.beginPath(); if (m.s === 'circle') g.ellipse(X, Y, Math.max(1, w / 2), Math.max(1, h / 2), 0, 0, 7); else g.rect(X - w / 2, Y - h / 2, w, h); };
+  g.fillStyle = '#fff'; if (f > .5) { g.save(); g.translate(-W * 3, 0); g.shadowColor = '#fff'; g.shadowBlur = f; g.shadowOffsetX = W * 3; shape(); g.fill(); g.restore(); } else { shape(); g.fill(); }
+  if (m.inv) { const o = newCanvas(W, H), og = o.getContext('2d'); og.fillStyle = '#fff'; og.fillRect(0, 0, W, H); og.globalCompositeOperation = 'destination-out'; og.drawImage(c, 0, 0); return o; }
+  return c;
+}
+function applyFX(c, i, st) {
+  const list = fxActive(i, st); if (!list.length) return;
+  const W = c.width, H = c.height, g = c.getContext('2d'), U = Math.min(W, H) / 400;
+  for (const e of list) { const D = FXD[e.k], n = e.to - e.from + 1, j = i + 1 - e.from;
+    const x = { W, H, i, U, p: e.p, n, t: n > 1 ? j / (n - 1) : 1, lp: n > 0 ? j / n : 0 };
+    try {
+      if (D.nomask || !e.m || e.m.s === 'none') { D.run(c, g, x); continue; }
+      const tmp = fxCopy(c); D.run(tmp, tmp.getContext('2d'), x);
+      tmp.getContext('2d').globalCompositeOperation = 'destination-in'; tmp.getContext('2d').drawImage(fxMaskCanvas(e.m, W, H), 0, 0);
+      g.save(); g.globalCompositeOperation = 'destination-out'; g.drawImage(fxMaskCanvas(e.m, W, H), 0, 0); g.restore();
+      g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(tmp, 0, 0); g.restore();
+    } catch (err) { console.warn('효과 오류', e.k, err); }
+  }
+}
+function fxStagePx() { const s = view.s; return { x: Math.round(crop.x * s), y: Math.round(crop.y * s), w: Math.max(1, Math.round(crop.w * s)), h: Math.max(1, Math.round(crop.h * s)) }; }
+function fxStageBase(f) {
+  if (mode === 'crop' || !fxActive(cur, 'base').length) return;
+  const P = fxStagePx(), t = newCanvas(P.w, P.h), tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
+  tg.drawImage(f.src, crop.x, crop.y, crop.w, crop.h, 0, 0, P.w, P.h); if (f.paint) tg.drawImage(f.paint, crop.x, crop.y, crop.w, crop.h, 0, 0, P.w, P.h);
+  applyFX(t, cur, 'base'); cg.save(); cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(P.x, P.y, P.w, P.h); cg.drawImage(t, P.x, P.y); cg.restore();
+}
+function fxStagePost() {
+  if (mode === 'crop' || !fxActive(cur, 'post').length) return;
+  const P = fxStagePx(), t = newCanvas(P.w, P.h); t.getContext('2d').drawImage(cv, P.x, P.y, P.w, P.h, 0, 0, P.w, P.h);
+  applyFX(t, cur, 'post'); cg.save(); cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(P.x, P.y, P.w, P.h); cg.drawImage(t, P.x, P.y); cg.restore();
+}
+
+/* ---------- 프레임 편집: 속도 · 거꾸로 · 핑퐁 · 솎기 · 전환 ---------- */
+function fxTargets() { const a = sel.size > 1 ? [...sel].sort((p, q) => p - q) : frames.map((_, i) => i); return a; }
+function rangeHolders() { return [...texts, ...stickers, ...fxl]; }
+function afterFrameEdit(oldLen, fn) {   // fn(item) → 범위 고치기. 끝까지 덮던 항목은 새 끝까지 늘려요
+  for (const it of rangeHolders()) { const toEnd = it.to >= oldLen; fn(it); if (toEnd) it.to = frames.length; it.from = Math.max(1, Math.min(frames.length, it.from)); it.to = Math.max(it.from, Math.min(frames.length, it.to)); }
+  sel = new Set([Math.min(cur, frames.length - 1)]); cur = Math.min(cur, frames.length - 1); renderAll(); renderFx();
+}
+const cloneFrame = f => ({ ...f, paint: f.paint ? fxCopy(f.paint) : null });
+function flatFrame(f) { const c = newCanvas(baseW, baseH), g = c.getContext('2d'); g.drawImage(f.src, 0, 0); if (f.paint) g.drawImage(f.paint, 0, 0); return c; }
+$('#spSlow').onclick = () => { if (!frames.length) return; pushUndo(); for (const i of fxTargets()) frames[i].delay = Math.min(10000, frames[i].delay * 2); renderAll(); toast('2배 느리게 바꿨어요.'); };
+$('#spFast').onclick = () => { if (!frames.length) return; pushUndo(); let lim = 0; for (const i of fxTargets()) { const d = Math.round(frames[i].delay / 2); if (d < 20) lim++; frames[i].delay = Math.max(20, d); } renderAll(); toast(lim ? '일부 프레임은 이미 가장 빨라요 (20ms). 더 빠르게 하려면 타임라인의 "2장마다 1장 지우기"를 써요.' : '2배 빠르게 바꿨어요.'); };
+if ($('#spRev')) $('#spRev').onclick = () => { if (frames.length < 2) return; pushUndo(); const t = fxTargets(), v = t.map(i => frames[i]).reverse(); t.forEach((i, k) => frames[i] = v[k]); renderAll(); toast('순서를 거꾸로 뒤집었어요.'); };
+if ($('#spPing')) $('#spPing').onclick = () => {
+  const t = fxTargets(); if (t.length < 3) return toast('프레임이 3장 이상 있어야 핑퐁을 만들 수 있어요.');
+  if (t[t.length - 1] - t[0] !== t.length - 1) return toast('핑퐁은 이어진 프레임 구간에만 쓸 수 있어요.');
+  const add = t.slice(1, -1).reverse().map(i => cloneFrame(frames[i])); if (frames.length + add.length > MAX_FRAMES) return toast(`프레임은 ${MAX_FRAMES}장까지예요.`);
+  pushUndo(); const oldLen = frames.length, at = t[t.length - 1] + 1; frames.splice(at, 0, ...add);
+  afterFrameEdit(oldLen, it => { if (it.from > at) it.from += add.length; if (it.to >= at) it.to += add.length; }); toast(`앞으로 갔다 되돌아오는 프레임 ${add.length}장을 붙였어요.`);
+};
+if ($('#spDrop')) $('#spDrop').onclick = () => {
+  const t = fxTargets(); if (t.length < 3) return toast('프레임이 3장 이상일 때 쓸 수 있어요.');
+  pushUndo(); const oldLen = frames.length, drop = new Set(t.filter((_, k) => k % 2 === 1)), map = []; let last = 0; const nf = [];
+  frames.forEach((f, i) => { if (drop.has(i)) { if (nf.length) nf[nf.length - 1].delay += f.delay; map[i] = Math.max(0, nf.length - 1); } else { nf.push(f); map[i] = nf.length - 1; } });
+  frames = nf; afterFrameEdit(oldLen, it => { it.from = map[it.from - 1] + 1; it.to = map[Math.min(oldLen, it.to) - 1] + 1; }); toast(`${drop.size}장을 덜어냈어요. 전체 길이는 그대로예요.`);
+};
+const TRANS = [['dissolve', '교차 디졸브'], ['black', '검은 화면 거쳐 가기'], ['white', '하얀 플래시'], ['pushL', '밀기 ←'], ['pushR', '밀기 →'], ['pushU', '밀기 ↑'], ['slideL', '덮으며 들어오기 ←'], ['wipeL', '닦아내기 →'], ['zoom', '줌 인 전환'], ['iris', '원형으로 열기'], ['glitch', '글리치 전환']];
+$('#trK').innerHTML = TRANS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+function transFrame(A, B, u, k) {
+  const W = baseW, H = baseH, c = newCanvas(W, H), g = c.getContext('2d'), e = EASE.smooth(u);
+  if (k === 'dissolve') { g.drawImage(A, 0, 0); g.globalAlpha = u; g.drawImage(B, 0, 0); }
+  else if (k === 'black' || k === 'white') { g.drawImage(u < .5 ? A : B, 0, 0); g.fillStyle = k === 'black' ? '#000' : '#fff'; g.globalAlpha = k === 'white' ? Math.max(0, 1 - Math.abs(u - .5) * 2.4) : 1 - Math.abs(u - .5) * 2; g.fillRect(0, 0, W, H); }
+  else if (k === 'pushL') { g.drawImage(A, -e * W, 0); g.drawImage(B, W - e * W, 0); }
+  else if (k === 'pushR') { g.drawImage(A, e * W, 0); g.drawImage(B, -W + e * W, 0); }
+  else if (k === 'pushU') { g.drawImage(A, 0, -e * H); g.drawImage(B, 0, H - e * H); }
+  else if (k === 'slideL') { g.drawImage(A, 0, 0); g.drawImage(B, W * (1 - e), 0); }
+  else if (k === 'wipeL') { g.drawImage(A, 0, 0); g.save(); g.beginPath(); g.rect(0, 0, W * e, H); g.clip(); g.drawImage(B, 0, 0); g.restore(); }
+  else if (k === 'zoom') { g.drawImage(B, 0, 0); const s = 1 + e * 1.6; g.globalAlpha = 1 - e; g.translate(W / 2, H / 2); g.scale(s, s); g.drawImage(A, -W / 2, -H / 2); }
+  else if (k === 'iris') { g.drawImage(A, 0, 0); g.save(); g.beginPath(); g.arc(W / 2, H / 2, Math.hypot(W, H) / 2 * e, 0, 7); g.clip(); g.drawImage(B, 0, 0); g.restore(); }
+  else if (k === 'glitch') { g.drawImage(u < .5 ? A : B, 0, 0); const a = Math.sin(Math.PI * u), r = fxRng(Math.round(u * 1000) + 3); fxSlices(c, r, 4 + (a * 8 | 0), a); fxRgbShift(c, (r() - .5) * 30 * a * Math.min(W, H) / 400); }
+  return c;
+}
+$('#trGo').onclick = () => {
+  if (frames.length < 2) return toast('프레임이 2장 이상 있어야 전환을 넣을 수 있어요.');
+  const n = Math.max(2, Math.min(40, +$('#trN').value || 8)), ms = Math.max(40, +$('#trMs').value || 400), k = $('#trK').value;
+  if (frames.length + n > MAX_FRAMES) return toast(`프레임은 ${MAX_FRAMES}장까지예요.`);
+  pushUndo(); const oldLen = frames.length, a = cur, wrap = a === frames.length - 1, A = flatFrame(frames[a]), B = flatFrame(frames[wrap ? 0 : a + 1]);
+  const add = []; for (let j = 0; j < n; j++) add.push({ src: transFrame(A, B, (j + 1) / (n + 1), k), paint: null, delay: Math.max(20, Math.round(ms / n)) });
+  const at = a + 1; frames.splice(at, 0, ...add);
+  afterFrameEdit(oldLen, it => { if (it.from > at) it.from += n; if (it.to >= at && !(wrap)) it.to += n; });
+  toast(wrap ? `마지막 → 첫 프레임으로 이어지는 루프 전환 ${n}장을 넣었어요.` : `${a + 1}번과 다음 프레임 사이에 전환 ${n}장을 넣었어요.`);
+};
+
+/* ---------- 효과 레이어 UI ---------- */
+$('#fxAdd').innerHTML = '<option value="">+ 효과 추가…</option>' + FX_GROUPS.map(gn => `<optgroup label="${gn}">${Object.entries(FXD).filter(([, d]) => d.g === gn).map(([k, d]) => `<option value="${k}">${d.n}</option>`).join('')}</optgroup>`).join('');
+$('#fxAdd').onchange = e => {
+  const k = e.target.value; e.target.value = ''; if (!k) return; if (!frames.length) return toast('먼저 사진이나 영상을 불러오세요.');
+  pushUndo(); const t = sel.size > 1 ? [...sel].sort((p, q) => p - q) : null;
+  fxl.push({ k, on: true, from: t ? t[0] + 1 : 1, to: t ? t[t.length - 1] + 1 : frames.length, p: fxDefaults(k), m: { s: 'none', x: 50, y: 50, w: 40, h: 40, f: 4, inv: false }, open: true });
+  renderFx(); drawStage();
+};
+function fxParamHtml(e) {
+  const D = FXD[e.k], v = e.p;
+  return D.ps.map(a => {
+    if (a[0] === 'hd') return `<div style="width:100%;font-size:12px;font-weight:700;color:var(--text);margin-top:4px">${a[1]}</div>`;
+    if (a[0] === 'sel') return `<label>${a[2]} <select data-p="${a[1]}">${a[3].map(([o, n]) => `<option value="${o}" ${v[a[1]] === o ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+    if (a[0] === 'col') return `<label>${a[2]} <input type="color" data-p="${a[1]}" value="${v[a[1]]}"></label>`;
+    if (a[0] === 'chk') return `<label><input type="checkbox" data-p="${a[1]}" ${v[a[1]] ? 'checked' : ''}> ${a[2]}</label>`;
+    return `<label>${a[1]} <input type="range" data-p="${a[0]}" min="${a[2]}" max="${a[3]}" value="${v[a[0]]}" style="width:78px"><span class="hint" style="min-width:26px">${v[a[0]]}</span></label>`;
+  }).join('');
+}
+function renderFx() {
+  const box = $('#fxl'); if (!box) return;
+  const heavy = fxl.some(e => e.on && ['glow', 'noise', 'grade', 'leak', 'blur', 'flare', 'vhs'].includes(e.k));
+  $('#fxTip').textContent = heavy && $('#fmt').value === 'gif' ? '💡 글로우·노이즈·색 보정처럼 부드러운 효과는 GIF(256색)에서 거칠어지거나 용량이 커질 수 있어요. 결과 형식을 WebP로 하면 훨씬 깨끗해요.' : '';
+  if (!fxl.length) { box.innerHTML = '<div class="hint">아직 효과가 없어요. 위에서 골라 추가하면 구간(프레임 ~ 프레임)마다 켜지는 조정 레이어처럼 쌓여요.</div>'; return; }
+  box.innerHTML = fxl.map((e, i) => { const D = FXD[e.k]; if (!D) return ''; const m = e.m || { s: 'none' };
+    return `<div class="t" data-i="${i}" style="${e.on ? '' : 'opacity:.55'}">
+    <div class="row" style="margin-top:0"><label style="min-width:0"><input type="checkbox" data-on ${e.on ? 'checked' : ''}></label><b style="flex:1;font-size:13px;cursor:pointer" data-a="open">${D.n} <span class="hint">${e.from}~${e.to}</span></b>
+      <button class="sm" data-a="up" title="먼저 적용">▲</button><button class="sm" data-a="down" title="나중에 적용">▼</button><button class="sm" data-a="dup">복제</button><button class="sm" data-a="del">삭제</button></div>
+    ${e.open ? `${D.d ? `<div class="hint" style="margin:2px 0 4px">${D.d}</div>` : ''}<div class="fx">${fxParamHtml(e)}</div>
+    <div class="row"><label style="min-width:0">프레임</label><input type="number" data-r="from" value="${e.from}" min="1" style="width:56px">~<input type="number" data-r="to" value="${e.to}" min="1" style="width:56px"><button class="sm" data-a="all">전체</button><button class="sm" data-a="sel" title="타임라인에서 고른 프레임들로">고른 구간</button></div>
+    ${D.nomask ? '' : `<div class="fx"><label>적용 영역 <select data-m="s"><option value="none" ${m.s === 'none' ? 'selected' : ''}>화면 전체</option><option value="circle" ${m.s === 'circle' ? 'selected' : ''}>원 (마스크)</option><option value="rect" ${m.s === 'rect' ? 'selected' : ''}>사각 (마스크)</option></select></label>
+      ${m.s !== 'none' ? `<label>좌우 <input type="range" data-m="x" min="0" max="100" value="${m.x}" style="width:64px"></label><label>위아래 <input type="range" data-m="y" min="0" max="100" value="${m.y}" style="width:64px"></label><label>너비 <input type="range" data-m="w" min="2" max="140" value="${m.w}" style="width:64px"></label><label>높이 <input type="range" data-m="h" min="2" max="140" value="${m.h}" style="width:64px"></label><label>경계 흐림 <input type="range" data-m="f" min="0" max="30" value="${m.f}" style="width:64px"></label><label><input type="checkbox" data-m="inv" ${m.inv ? 'checked' : ''}> 영역 밖에 적용</label>` : ''}</div>`}` : ''}
+    </div>`; }).join('');
+}
+let fxEditT = 0, fxRaf = 0;
+const fxRedraw = () => { if (fxRaf) return; fxRaf = requestAnimationFrame(() => { fxRaf = 0; drawStage(); }); };
+$('#fxl').addEventListener('input', e => {
+  const el = e.target.closest('.t'); if (!el) return; const it = fxl[+el.dataset.i]; if (!it) return;
+  if (!fxEditT) pushUndo(); clearTimeout(fxEditT); fxEditT = setTimeout(() => { fxEditT = 0; }, 600);
+  const t = e.target, val = t.type === 'checkbox' ? t.checked : (t.type === 'range' || t.type === 'number') ? +t.value : t.value;
+  if (t.hasAttribute('data-on')) { it.on = t.checked; renderFx(); }
+  else if (t.dataset.p) { it.p[t.dataset.p] = val; if (t.type === 'range' && t.nextElementSibling) t.nextElementSibling.textContent = val;
+    if (it.k === 'grade' && t.dataset.p === 'pre') { Object.assign(it.p, GRADE_PRESETS[val] || {}); delete it.p.n; it.p.pre = val; renderFx(); } }
+  else if (t.dataset.m) { it.m[t.dataset.m] = val; if (t.dataset.m === 's') renderFx(); }
+  else if (t.dataset.r) { it[t.dataset.r] = val; it.from = Math.max(1, Math.min(frames.length, it.from || 1)); it.to = Math.max(it.from, Math.min(frames.length, it.to || frames.length)); }
+  fxRedraw();
+});
+$('#fxl').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.closest('.t').dataset.i, a = b.dataset.a, it = fxl[i]; if (!it) return;
+  if (a === 'open') { it.open = !it.open; renderFx(); return; }
+  pushUndo();
+  if (a === 'del') fxl.splice(i, 1);
+  if (a === 'dup') fxl.splice(i + 1, 0, JSON.parse(JSON.stringify(it)));
+  if (a === 'up' && i > 0) [fxl[i - 1], fxl[i]] = [fxl[i], fxl[i - 1]];
+  if (a === 'down' && i < fxl.length - 1) [fxl[i + 1], fxl[i]] = [fxl[i], fxl[i + 1]];
+  if (a === 'all') { it.from = 1; it.to = frames.length; }
+  if (a === 'sel') { const t = [...sel].sort((p, q) => p - q); if (t.length) { it.from = t[0] + 1; it.to = t[t.length - 1] + 1; } }
+  renderFx(); drawStage();
+});
+$('#fmt').addEventListener('change', renderFx);
+renderFx();
+
 /* ================= 전체 갱신 / 단축키 ================= */
 function renderAll() { fitStage(); syncSize(); renderTimeline(); renderTexts(); renderStickers(); drawStage(); }
 $('#undo').onclick = undo; $('#redo').onclick = redo;
@@ -1788,6 +2176,13 @@ window.addEventListener('resize', () => { fitStage(); drawStage(); });
 document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !$('#guide').hidden || !$('#bgm').hidden) return;
   const k = e.key.toLowerCase();
+  if (mode === 'text' && !e.ctrlKey && !e.metaKey && !e.altKey) { const hd = selHandles();
+    if (hd) { const it = hd.item, st = e.shiftKey ? 10 : 1; let hit = true;
+      if (k === 'arrowleft') it.x -= st / crop.w; else if (k === 'arrowright') it.x += st / crop.w; else if (k === 'arrowup') it.y -= st / crop.h; else if (k === 'arrowdown') it.y += st / crop.h;
+      else if (k === '[' || k === ']' || k === '{' || k === '}') it.rot = normDeg((it.rot || 0) + (k === ']' || k === '}' ? 1 : -1) * (e.shiftKey ? 15 : 5));
+      else if (k === '-' || k === '=' || k === '+' || k === '_') { const d = k === '-' || k === '_' ? -1 : 1; if (hd.type === 'text') it.size = Math.max(6, Math.min(600, Math.round(it.size * (1 + d * .08)))); else it.w = Math.max(.02, Math.min(3, it.w * (1 + d * .08))); }
+      else hit = false;
+      if (hit) { e.preventDefault(); if (!wheelT) pushUndo(); clearTimeout(wheelT); wheelT = setTimeout(() => { wheelT = 0; renderTexts(); renderStickers(); }, 500); drawStage(); return; } } }
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1830,6 +2225,8 @@ const GUIDE = [
     <div class="tip">💡 작은 원본을 크게 키우면 정보가 없는 부분을 채우는 것이라 어느 정도는 흐려져요. 가능하면 원본을 크게 불러오는 게 가장 좋아요.</div>` },
   { t: '5. 화질 팁: 왜 GIF가 깨질까?', b: `<p>GIF는 한 장에 <b>256색</b>까지만 쓸 수 있어요. 그래서 그라데이션, 하늘, 피부처럼 색이 조금씩 변하는 곳이 계단처럼 끊겨 보여요.</p>
     <ul><li><b>화질 프리셋 → 선명하게</b>(추천): 256색, 프레임마다 색 계산, 디더링 약하게.</li><li><b>디더링</b>은 점을 섞어 중간색처럼 보이게 해요. 계단이 보이면 약하게/보통, 자글자글하면 없음.</li><li><b>프레임마다 색 계산</b>을 켜면 장면이 바뀌어도 색이 잘 맞아요 (용량은 조금 ↑).</li><li><b>용량 줄이기</b> 프리셋은 128색·디더링 없음이라 가볍지만 덜 매끄러워요.</li></ul>` },
+  { t: '🎬 편집 · 효과', b: `<ul><li><b>속도</b>: 타임라인에서 여러 장 고르고 🐢/🐇 버튼 (안 고르면 전체).</li><li><b>장면 전환</b>: 전환이 들어갈 앞 프레임을 고르고 종류·장 수·길이를 정해 <b>넣기</b>. 마지막 프레임에서 넣으면 첫 프레임으로 이어지는 <b>루프 전환</b>이 돼요.</li><li><b>효과 레이어</b>: 카메라 움직임(시작·끝 키프레임), 색 보정 프리셋, 글로우, 노이즈, 모자이크, 흐림, 비네팅, 레터박스, VHS, 글리치, 색수차, 렌즈 플레어, 라이트 릭, 페이드, 아이리스, 눈·비·꽃잎·반짝이·불씨·반딧불, 크로마 키. 프레임 구간마다 켜지고 위에서부터 차례로 적용돼요.</li><li><b>적용 영역(마스크)</b>: 원·사각으로 그 부분만 효과. "영역 밖에 적용"이면 바깥만 (예: 얼굴만 모자이크, 가장자리만 흐림).</li><li>부드러운 효과는 GIF보다 <b>WebP</b>로 저장하면 훨씬 깨끗해요.</li></ul>` },
+  { t: '✥ 글자 · 이미지 손잡이', b: `<ul><li>"✥ 글자·이미지 위치" 모드에서 글자를 <b>직접 눌러</b> 고르고 끌어요.</li><li><b>⟳ 동그라미</b>를 끌면 회전 (Shift 누르면 15°씩, 0·45·90°에 착 붙어요), <b>■ 네모</b>를 끌면 크기.</li><li>마우스 <b>휠</b> = 크기, <b>Shift+휠</b> = 회전.</li><li>키보드: <b>방향키</b> 1px 이동(Shift 10px), <b>[ ]</b> 회전, <b>− +</b> 크기.</li><li>글자 칸에서 회전·진하기·정렬·줄 간격·<b>세로쓰기</b>·<b>글자 휘기</b>·빠른 위치(9칸)를 정할 수 있어요.</li><li>스티커에는 <b>합성</b>(스크린·곱하기·오버레이 등)이 있어요. 불꽃·빛 소재는 스크린으로 얹으면 자연스러워요.</li></ul>` },
   { t: '6. 만들기 · 내려받기', b: `<ul><li>오른쪽 <b>결과</b>에서 형식(GIF / 움직이는 WebP / 정지 이미지 PNG·JPG)을 고르고, 오른쪽 위 <b>만들기</b>를 누르면 결과와 용량이 나와요. WebP는 색 제한이 없어 더 선명해요.</li><li>파일 이름을 정하고 <b>내려받기</b>를 눌러요.</li><li>올릴 곳의 용량 제한(예: 10MB)을 넘으면 크기·프레임 수·색 수를 줄여 다시 만들어요.</li></ul>
     <div class="tip">✅ 다 읽었어요! 이제 사진이나 영상을 불러와 시작해 보세요.</div>` },
 ];
