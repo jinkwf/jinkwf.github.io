@@ -368,7 +368,106 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handleFiles([...e.dataTransfer.files]); };
 $('#file').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
 
-async function handleFiles(files) {
+
+/* ================= 움직이는 GIF · WebP · APNG 풀기 ================= */
+// 크롬·엣지는 브라우저 디코더(ImageDecoder), 그 밖(사파리 등)은 직접 풀어요 → [{c:캔버스, delay:ms}]
+async function decodeAnim(f, max) {
+  const buf = await f.arrayBuffer(), u = new Uint8Array(buf), t = f.type || '';
+  const isGif = u[0] === 0x47 && u[1] === 0x49 && u[2] === 0x46;
+  const isWebp = u[0] === 0x52 && u[8] === 0x57 && u[9] === 0x45 && u[10] === 0x42 && u[11] === 0x50;
+  const isPng = u[0] === 0x89 && u[1] === 0x50;
+  const type = isGif ? 'image/gif' : isWebp ? 'image/webp' : isPng ? 'image/png' : t;
+  if (!isGif && !isWebp && !isPng) return null;
+  if ('ImageDecoder' in window) {
+    try {
+      if (await ImageDecoder.isTypeSupported(type)) {
+        const dec = new ImageDecoder({ data: buf, type }); await dec.tracks.ready;
+        const n = Math.min(max, dec.tracks.selectedTrack.frameCount);
+        if (n > 1 || !isPng) { const out = [];
+          for (let i = 0; i < n; i++) { const { image } = await dec.decode({ frameIndex: i }); const c = newCanvas(image.displayWidth, image.displayHeight); c.getContext('2d').drawImage(image, 0, 0); out.push({ c, delay: Math.max(20, Math.round((image.duration || 100000) / 1000)) }); image.close(); }
+          dec.close(); if (out.length) return out; }
+      }
+    } catch (e) { /* 아래 직접 풀기 */ }
+  }
+  try { if (isGif) return gifFrames(u, max); if (isWebp) return await webpFrames(u, max); } catch (e) { console.warn(e); }
+  return null;
+}
+function gifFrames(u, max) {
+  let p = 6; const rd = () => u[p++], rw = () => { const v = u[p] | (u[p + 1] << 8); p += 2; return v; };
+  const W = rw(), H = rw(), pk = rd(); p += 2;
+  let gct = null; if (pk & 0x80) { const n = 2 << (pk & 7); gct = u.subarray(p, p + n * 3); p += n * 3; }
+  const pix = new Uint8ClampedArray(W * H * 4), out = [];
+  let disp = 0, delay = 100, trans = -1;
+  while (p < u.length && out.length < max) {
+    const b = rd();
+    if (b === 0x3B) break;
+    if (b === 0x21) { const lab = rd();
+      if (lab === 0xF9) { rd(); const f = rd(); delay = rw() * 10; const ti = rd(); rd(); disp = (f >> 2) & 7; trans = (f & 1) ? ti : -1; }
+      else { let n; while ((n = rd())) p += n; }
+      continue; }
+    if (b !== 0x2C) break;
+    const fx = rw(), fy = rw(), fw = rw(), fh = rw(), ip = rd(); let ct = gct;
+    if (ip & 0x80) { const n = 2 << (ip & 7); ct = u.subarray(p, p + n * 3); p += n * 3; }
+    const ms = rd(), parts = []; let n, len = 0; while ((n = rd())) { parts.push(u.subarray(p, p + n)); p += n; len += n; }
+    const data = new Uint8Array(len); let o = 0; for (const x of parts) { data.set(x, o); o += x.length; }
+    const idx = gifLzw(ms, data, fw * fh), save = disp === 3 ? pix.slice() : null;
+    const rows = []; if (ip & 0x40) { for (const [s0, st] of [[0, 8], [4, 8], [2, 4], [1, 2]]) for (let y = s0; y < fh; y += st) rows.push(y); } else for (let y = 0; y < fh; y++) rows.push(y);
+    if (ct) for (let r = 0; r < fh; r++) { const y = fy + rows[r]; if (y >= H) continue;
+      for (let x = 0; x < fw; x++) { const X = fx + x; if (X >= W) continue; const k = idx[r * fw + x]; if (k === trans) continue;
+        const q = (y * W + X) * 4; pix[q] = ct[k * 3]; pix[q + 1] = ct[k * 3 + 1]; pix[q + 2] = ct[k * 3 + 2]; pix[q + 3] = 255; } }
+    const c = newCanvas(W, H); c.getContext('2d').putImageData(new ImageData(pix.slice(), W, H), 0, 0);
+    out.push({ c, delay: Math.max(20, delay || 100) });
+    if (disp === 2) for (let y = fy; y < Math.min(H, fy + fh); y++) pix.fill(0, (y * W + fx) * 4, (y * W + Math.min(W, fx + fw)) * 4);
+    else if (disp === 3 && save) pix.set(save);
+    disp = 0; delay = 100; trans = -1;
+  }
+  return out.length ? out : null;
+}
+function gifLzw(ms, d, np) {
+  const out = new Uint8Array(np), clr = 1 << ms, eoi = clr + 1, pre = new Int16Array(4096), suf = new Uint8Array(4096), stk = new Uint8Array(4097);
+  for (let i = 0; i < clr; i++) suf[i] = i;
+  let size = ms + 1, mask = (1 << size) - 1, next = eoi + 1, old = -1, first = 0, bits = 0, cur = 0, dp = 0, op = 0;
+  while (op < np) {
+    while (bits < size) { if (dp >= d.length) return out; cur |= d[dp++] << bits; bits += 8; }
+    let code = cur & mask; cur >>>= size; bits -= size;
+    if (code === clr) { size = ms + 1; mask = (1 << size) - 1; next = eoi + 1; old = -1; continue; }
+    if (code === eoi) break;
+    if (old === -1) { out[op++] = suf[code]; old = first = code; continue; }
+    const inc = code; let sp = 0;
+    if (code >= next) { stk[sp++] = first; code = old; }
+    while (code >= clr) { stk[sp++] = suf[code]; code = pre[code]; }
+    first = suf[code]; stk[sp++] = first;
+    while (sp && op < np) out[op++] = stk[--sp];
+    if (next < 4096) { pre[next] = old; suf[next] = first; next++; if (next > mask && size < 12) { size++; mask = (1 << size) - 1; } }
+    old = inc;
+  }
+  return out;
+}
+async function webpFrames(u, max) {
+  const tag = o => String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]), u24 = o => u[o] | (u[o + 1] << 8) | (u[o + 2] << 16), u32 = o => (u24(o) | (u[o + 3] << 24)) >>> 0;
+  let W = 0, H = 0; const fr = [];
+  for (let p = 12; p + 8 <= u.length;) { const id = tag(p), sz = u32(p + 4), d = p + 8;
+    if (id === 'VP8X') { W = u24(d + 4) + 1; H = u24(d + 7) + 1; }
+    if (id === 'ANMF') fr.push({ x: u24(d) * 2, y: u24(d + 3) * 2, w: u24(d + 6) + 1, h: u24(d + 9) + 1, dur: u24(d + 12), fl: u[d + 15], s: d + 16, e: d + sz });
+    p = d + sz + (sz & 1); }
+  if (!fr.length) return null;
+  const chunk = (id, data) => { const h = new Uint8Array(8 + data.length + (data.length & 1)); for (let i = 0; i < 4; i++) h[i] = id.charCodeAt(i); const n = data.length; h[4] = n & 255; h[5] = (n >> 8) & 255; h[6] = (n >> 16) & 255; h[7] = n >>> 24; h.set(data, 8); return h; };
+  const comp = newCanvas(W, H), g = comp.getContext('2d'), out = [];
+  for (const f of fr.slice(0, max)) {
+    const subs = []; let alpha = false;
+    for (let p = f.s; p + 8 <= f.e;) { const id = tag(p), sz = u32(p + 4); if (id === 'ALPH' || id === 'VP8 ' || id === 'VP8L') { subs.push(chunk(id, u.subarray(p + 8, p + 8 + sz))); if (id === 'ALPH') alpha = true; } p += 8 + sz + (sz & 1); }
+    if (alpha) { const x = new Uint8Array(10); x[0] = 0x10; const a = f.w - 1, b = f.h - 1; x[4] = a & 255; x[5] = (a >> 8) & 255; x[6] = a >> 16; x[7] = b & 255; x[8] = (b >> 8) & 255; x[9] = b >> 16; subs.unshift(chunk('VP8X', x)); }
+    const body = subs.reduce((n, c) => n + c.length, 0), hd = new Uint8Array(12); hd.set([82, 73, 70, 70]); const L = body + 4; hd[4] = L & 255; hd[5] = (L >> 8) & 255; hd[6] = (L >> 16) & 255; hd[7] = L >>> 24; hd.set([87, 69, 66, 80], 8);
+    const bmp = await createImageBitmap(new Blob([hd, ...subs], { type: 'image/webp' }));
+    if (f.fl & 2) g.clearRect(f.x, f.y, f.w, f.h);
+    g.drawImage(bmp, f.x, f.y); bmp.close && bmp.close();
+    const c = newCanvas(W, H); c.getContext('2d').drawImage(comp, 0, 0); out.push({ c, delay: Math.max(20, f.dur || 100) });
+    if (f.fl & 1) g.clearRect(f.x, f.y, f.w, f.h);
+  }
+  return out;
+}
+
+async function handleFiles(files, forceMode) {
   if (!files.length) return;
   const vids = files.filter(f => f.type.startsWith('video/'));
   if (vids.length) { loadVideo(vids[0]); return; }
@@ -376,23 +475,25 @@ async function handleFiles(files) {
   if (!imgs.length) return toast('사진이나 영상 파일만 넣을 수 있어요.');
   const list = [];   // {bitmap, delay}
   for (const f of imgs) {
-    if (f.type === 'image/gif' && 'ImageDecoder' in window) {
-      try {
-        const dec = new ImageDecoder({ data: await f.arrayBuffer(), type: 'image/gif' });
-        await dec.tracks.ready; const n = dec.tracks.selectedTrack.frameCount;
-        for (let i = 0; i < n && list.length < MAX_FRAMES; i++) {
-          const { image } = await dec.decode({ frameIndex: i });
-          const c = newCanvas(image.displayWidth, image.displayHeight); c.getContext('2d').drawImage(image, 0, 0);
-          list.push({ bmp: c, delay: Math.max(20, Math.round((image.duration || 100000) / 1000)) }); image.close();
-        }
-        continue;
-      } catch (e) { /* 아래 일반 방식으로 */ }
-    }
+    const an = await decodeAnim(f, MAX_FRAMES - list.length).catch(() => null);
+    if (an && an.length) { for (const a of an) list.push({ bmp: a.c, delay: a.delay }); if (list.length >= MAX_FRAMES) break; continue; }
     try { list.push({ bmp: await createImageBitmap(f), delay: +$('#allDelay').value || 100 }); } catch { toast(f.name + ' 은(는) 열 수 없어요.'); }
     if (list.length >= MAX_FRAMES) break;
   }
   if (!list.length) return;
+  if (!forceMode && frames.length && $('#addMode').value === 'replace') { askMerge(list); return; }
+  if (forceMode) { const m = $('#addMode').value; $('#addMode').value = forceMode; addBitmaps(list); $('#addMode').value = m; return; }
   addBitmaps(list);
+}
+// 이미 작업 중인데 새 파일을 넣으면: 이어 붙일지 새로 시작할지 물어봐요
+function askMerge(list) {
+  let box = document.getElementById('mergeAsk');
+  if (!box) { box = document.createElement('div'); box.id = 'mergeAsk';
+    box.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#1e1f26;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:92vw;font-size:14px';
+    document.body.appendChild(box); }
+  box.innerHTML = `<span style="margin-right:4px">지금 프레임 ${frames.length}장이 있어요. 새로 넣은 ${list.length}장은?</span><button class="pri" data-a="append">뒤에 이어 붙이기</button><button data-a="replace">새로 시작</button><button data-a="x" title="취소">✕</button>`;
+  box.hidden = false;
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { box.hidden = true; const a = b.dataset.a; if (a === 'x') return; const m = $('#addMode').value; $('#addMode').value = a; addBitmaps(list); $('#addMode').value = m; });
 }
 
 function addBitmaps(list) {
@@ -1259,7 +1360,8 @@ $('#mineBox').addEventListener('click', e => {
 const STK_SKIP = ['type', 'wave', 'jump'];
 async function fileToImgs(f) {
   const fit = src => { const m = Math.min(1, 900 / Math.max(src.width, src.height)), c = newCanvas(Math.max(1, Math.round(src.width * m)), Math.max(1, Math.round(src.height * m))); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; };
-  if (f.type === 'image/gif' && 'ImageDecoder' in window) {
+  { const an = await decodeAnim(f, 200).catch(() => null); if (an && an.length) return { imgs: an.map(a => fit(a.c)), delays: an.map(a => a.delay) }; }
+  if (false) {
     try {
       const dec = new ImageDecoder({ data: await f.arrayBuffer(), type: 'image/gif' }); await dec.tracks.ready;
       const n = Math.min(200, dec.tracks.selectedTrack.frameCount), imgs = [], delays = [];
@@ -1719,7 +1821,7 @@ try { const o = JSON.parse(localStorage.getItem('jink-gif-q') || 'null'); if (o)
 const GUIDE = [
   { t: '👋 GIF 제작소에 오신 걸 환영해요', b: `<p>사진 여러 장이나 짧은 영상으로 움직이는 GIF를 만드는 곳이에요. 모든 작업은 <b>이 브라우저 안에서만</b> 처리돼서 파일이 어디로도 올라가지 않아요.</p>
     <ul><li>① 불러오기 → ② 편집 → ③ 크기·화질 → ④ 만들기·내려받기 순서예요.</li><li>이 안내는 오른쪽 위 <b>❓ 사용법</b>으로 언제든 다시 볼 수 있어요.</li></ul>` },
-  { t: '1. 불러오기', b: `<ul><li><b>사진 여러 장</b>: 파일을 끌어다 놓거나 골라요. 이름 순서대로 프레임이 돼요.</li><li><b>영상</b>: 시작·끝 시간과 초당 프레임 수를 정하고 <b>프레임 뽑기</b>를 눌러요.</li><li><b>추가 방식</b>에서 새로 시작할지, 지금 프레임 뒤에 이어 붙일지 고를 수 있어요.</li></ul>
+  { t: '1. 불러오기', b: `<ul><li><b>사진 여러 장</b>: 파일을 끌어다 놓거나 골라요. 이름 순서대로 프레임이 돼요.</li><li><b>영상</b>: 시작·끝 시간과 초당 프레임 수를 정하고 <b>프레임 뽑기</b>를 눌러요.</li><li><b>움직이는 GIF·WebP·APNG</b>도 프레임으로 풀려요. 크기가 달라도 첫 파일 크기에 맞춰져요.</li><li><b>합치기</b>: 작업 중에 GIF나 WebP를 더 넣으면 <b>뒤에 이어 붙이기 / 새로 시작</b>을 물어봐요. GIF+GIF, WebP+WebP, GIF+WebP 모두 돼요. 여러 파일을 한 번에 넣으면 이름 순서대로 이어져요.</li></ul>
     <div class="tip">💡 영상은 2~4초, 초당 10~15장이면 부드럽고 용량도 적당해요.</div>` },
   { t: '2. 타임라인에서 프레임 편집', b: `<ul><li>프레임을 끌어서 순서를 바꾸고, 프레임마다 보여 줄 시간(ms)을 정해요.</li><li>Shift/Ctrl로 여러 개 골라 한꺼번에 지우거나 복제할 수 있어요.</li><li><kbd>Space</kbd> 재생 · <kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Delete</kbd> 지우기 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</li></ul>` },
   { t: '3. 도구: 자르기 · 그리기 · 글자', b: `<ul><li><b>✂ 자르기</b> <kbd>C</kbd>: 필요한 부분만 남겨요. 모든 프레임에 똑같이 적용돼요.</li><li><b>🖌 그리기 / 지우개</b> <kbd>B</kbd> <kbd>E</kbd>: 지금 프레임 위에 그려요.</li><li><b>T 글자</b> <kbd>T</kbd>: 자막·말풍선 글자를 넣고, 보일 프레임 구간을 정할 수 있어요. 한글 폰트 30여 종과 <b>장르 프리셋</b>(로판·무협·판타지·공포 등)을 한 번에 고를 수 있어요. <b>효과</b>(타이핑·페이드·흔들림·물결·무지개 등)는 여러 개를 겹쳐 쓸 수 있고, ⚙로 구간·속도·방향·반복을 바꿔요. <b>🧩 이미지 겹치기</b>로 스티커·로고·움직이는 GIF를 여러 개 올려 끌어 옮기고 크기·회전·효과를 줄 수 있어요. <b>🎀 꾸미기</b>로 배경 상자·말풍선·밑줄·형광펜·양옆 장식을 달고, 왼쪽 <b>🖼 프레임 틀</b>로 사진 전체에 테두리를 씌워요. <b>📁 내 폰트·프리셋</b>에서 폰트 파일을 올리거나 내 스타일을 저장·내보낼 수 있어요.</li></ul>
