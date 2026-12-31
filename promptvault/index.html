@@ -490,7 +490,7 @@ ${c.stats.length<CR.stN?`<button type="button" data-cradd="stats">+ 스탯 추�
 <details class="crd" open><summary><b>엔딩</b> <span class="cnt">${c.endings.length}개</span></summary>
 ${c.endings.map((n,i)=>`<div class="crbox"><div class="h"><b>엔딩 ${i+1}</b><select data-cp="endings.${i}.grade" aria-label="등급" style="width:6.5em;flex:none">${CR_GRADE.map(g=>`<option${(n.grade||'N')===g?' selected':''}>${g}</option>`).join('')}</select>${crIn(`endings.${i}.name`,CR.enName,'엔딩 이름 (20자)')}<button type="button" class="del" data-crdel="endings.${i}" aria-label="엔딩 삭제">✕</button></div>
 <div class="tb" style="margin-top:-4px"><span class="cnt" data-cc="endings.${i}.name"></span></div>
-<div class="row"><div class="fld"><label>스탯 조건</label>${crIn(`endings.${i}.stat`,0,'예) 호감도 80 이상, 의심 20 이하')}</div><div class="fld"><label>턴 조건</label>${crIn(`endings.${i}.turn`,0,'예) 60턴 이후')}</div></div>
+<div class="row"><div class="fld"><label>스탯 조건</label>${crIn(`endings.${i}.stat`,0,'예) 호감도 80 이상, 의심 20 이하')}</div><div class="fld"><label>턴 조건</label>${crIn(`endings.${i}.turn`,0,'필수 · 10턴 이상 예) 30턴')}</div></div>
 <label class="crl">판정 프롬프트</label>${crTA(`endings.${i}.judge`,CR.enJudge,3)}
 <label class="crl">에필로그</label>${crTA(`endings.${i}.epi`,CR.enEpi,5)}</div>`).join('')}
 <button type="button" data-cradd="endings">+ 엔딩 추가</button></details>`;
@@ -546,7 +546,8 @@ function crIssues(x){const o=[],c=x.crack;if(!c)return['크랙 칸 아직 안 �
  (c.kb||[]).forEach((b,i)=>{if(len(b.t)>CR.kbC)o.push(`크랙 키워드북 ${i+1}번 ${len(b.t)}/400자`);if(b.t&&!b.k)o.push(`크랙 키워드북 ${i+1}번 키워드 없음`)});
  if((c.stats||[]).length>CR.stN)o.push(`스탯 ${c.stats.length}/7개`);
  (c.stats||[]).forEach((s,i)=>{if(!s.name)o.push(`스탯 ${i+1} 이름 없음`);if(len(s.rule)>CR.stRule)o.push(`스탯 ${s.name||i+1} 규칙 ${len(s.rule)}/500자`)});
- (c.endings||[]).forEach((n,i)=>{const nm=n.name||`엔딩 ${i+1}`;if(len(n.name)>CR.enName)o.push(`${nm} 이름 ${len(n.name)}/20자`);if(len(n.judge)>CR.enJudge)o.push(`${nm} 판정 ${len(n.judge)}/500자`);if(len(n.epi)>CR.enEpi)o.push(`${nm} 에필로그 ${len(n.epi)}/1,000자`);if(!n.stat&&!n.turn)o.push(`${nm} 조건 없음`)});
+ (c.endings||[]).forEach((n,i)=>{const nm=n.name||`엔딩 ${i+1}`;if(len(n.name)>CR.enName)o.push(`${nm} 이름 ${len(n.name)}/20자`);if(len(n.judge)>CR.enJudge)o.push(`${nm} 판정 ${len(n.judge)}/500자`);if(len(n.epi)>CR.enEpi)o.push(`${nm} 에필로그 ${len(n.epi)}/1,000자`);{const tn=parseInt(n.turn,10);if(!n.turn)o.push(`${nm} 턴 조건 없음(필수)`);else if(tn&&tn<10)o.push(`${nm} 턴 조건 ${tn}턴(10턴 이상)`)}});
+ if((c.endings||[]).length>10)o.push(`엔딩 ${c.endings.length}/10개 (시작 설정마다)`);
  const ps=(x.media||[]).map(m=>situParse(m.name)),bad=ps.filter(p=>!p.ok).length,good=ps.filter(p=>p.cat),tot=new Set(good.map(p=>p.cat)).size+new Set(good.map(p=>p.cat+'_'+p.sit)).size;
  if(bad)o.push(`상황 이미지 이름 고칠 것 ${bad}개`);if(tot>CR.situN)o.push(`상황 분류+상황 ${tot}/80개`);
  return o}

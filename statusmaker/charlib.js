@@ -129,7 +129,8 @@ function reviewChar(world, c, plat) {
     const st = c.stats || [], en = c.endings || [];
     if (st.length > sp.stN) add('err', '스탯', `${st.length}개 / ${sp.stN}개`);
     st.forEach((t, i) => { if (!(t.name || '').trim()) add('warn', `스탯 ${i + 1}`, '이름이 비어 있음'); lim(`스탯 ${t.name || i + 1} 변동 규칙`, t.rule, sp.stRule); if (!(t.rule || '').trim()) add('warn', `스탯 ${t.name || i + 1}`, '변동 규칙이 비어 있음'); });
-    en.forEach((n, i) => { const a = `엔딩 ${n.name || i + 1}`; lim(`${a} 이름`, n.name, sp.enName); lim(`${a} 판정 프롬프트`, n.judge, sp.enJudge); lim(`${a} 에필로그`, n.epi, sp.enEpi); if (!(n.stat || '').trim() && !(n.turn || '').trim()) add('warn', a, '스탯 조건·턴 조건이 둘 다 비어 있음'); });
+    en.forEach((n, i) => { const a = `엔딩 ${n.name || i + 1}`; lim(`${a} 이름`, n.name, sp.enName); lim(`${a} 판정 프롬프트`, n.judge, sp.enJudge); lim(`${a} 에필로그`, n.epi, sp.enEpi); const tn = parseInt(n.turn, 10); if (!(n.turn || '').trim()) add('err', a, '턴 조건은 필수 (10턴 이상)'); else if (tn && tn < 10) add('err', a, `턴 조건 ${tn}턴 → 10턴 이상`); });
+    if (en.length > 10) add('err', '엔딩', `${en.length}개 / 시작 설정마다 10개`);
     const sit = (c.media || []).map(m => (m.situ || '').trim()).filter(Boolean);
     const cats = new Set(sit.map(n => n.split('_')[0])), sits = new Set(sit);
     if (cats.size + sits.size > sp.situN) add('err', '상황 이미지', `분류 ${cats.size} + 상황 ${sits.size} = ${cats.size + sits.size}개 / ${sp.situN}개`);
