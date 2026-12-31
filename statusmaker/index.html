@@ -82,6 +82,8 @@ ol.flow small{display:block;color:var(--sub);font-size:12px}
   <button data-go="../jinksseeworld/">🎲 진크스씨월드</button>
   <button data-go="../jinjinzara/">🖌 진진자라 웹툰공방 🔒</button>
   <button data-go="../promptvault/">🗂 프롬프트 보관함 🔒</button>
+  <div class="grp">다운로드</div>
+  <button data-dl="files/wf-crack-migrate.zip" data-name="위프-크랙-이관도우미.zip">⇄ 위프→크랙 이관 도우미 (크롬 확장) ⬇</button>
   <div class="grp">제작자 페이지 관리</div>
   <button data-open="../jinkwrite/">🏠 제작자 페이지 (작품 아카이브) ↗</button>
   <button data-go="../jinkwrite/notice.html">📢 공지 관리 🔒</button>
@@ -131,6 +133,7 @@ ol.flow small{display:block;color:var(--sub);font-size:12px}
         <div class="tool" data-go="../jinksseeworld/"><span class="cat">우리가 만든 도구</span><div class="ic">🎲</div><b>진크스씨월드</b><span>NSFW 에셋 랜덤 프롬프트 생성기</span></div>
         <div class="tool" data-go="../jinjinzara/"><span class="cat">우리가 만든 도구</span><div class="ic">🖌</div><b>진진자라 웹툰공방 🔒</b><span>캐릭터와 대본을 세로 스크롤 웹툰으로 만드는 도구</span></div>
         <div class="tool" data-go="../promptvault/"><span class="cat">우리가 만든 도구</span><div class="ic">🗂</div><b>프롬프트 보관함 🔒</b><span>캐릭터·세계관 프롬프트, 키워드북, HTML·JSX 상태창을 보관하고 미리보기</span></div>
+        <div class="tool" data-dl="files/wf-crack-migrate.zip" data-name="위프-크랙-이관도우미.zip"><span class="cat">다운로드</span><div class="ic">⇄</div><b>위프→크랙 이관 도우미 ⬇</b><span>크롬 확장 ZIP · 풀고 chrome://extensions → 개발자 모드 → ‘압축해제된 확장 프로그램 로드’</span></div>
         <div class="tool" data-open="../jinkwrite/"><span class="cat">제작자 페이지 관리</span><div class="ic">🏠</div><b>제작자 페이지 ↗</b><span>공개 중인 작품 아카이브를 새 탭으로 열기</span></div>
         <div class="tool" data-go="../jinkwrite/notice.html"><span class="cat">제작자 페이지 관리</span><div class="ic">📢</div><b>공지 관리 🔒</b><span>작품 아카이브 공지 작성·수정·삭제</span></div>
         <div class="tool" data-go="../jinkwrite/profile.html"><span class="cat">제작자 페이지 관리</span><div class="ic">🎨</div><b>프로필 꾸미기 🔒</b><span>인트로 헤더·프로필 이미지, 이름·소개 문구</span></div>
@@ -201,6 +204,8 @@ function setMk(open) {
 document.addEventListener('click', e => {
   const op = e.target.closest('[data-open]');
   if (op) { e.preventDefault(); window.open(op.dataset.open, '_blank', 'noopener'); return; }
+  const dl = e.target.closest('[data-dl]');
+  if (dl) { e.preventDefault(); const a = document.createElement('a'); a.href = dl.dataset.dl + '?v=' + Date.now(); a.download = dl.dataset.name || ''; document.body.append(a); a.click(); a.remove(); return; }
   const t = e.target.closest('[data-go]');
   if (t) {
     e.preventDefault();
