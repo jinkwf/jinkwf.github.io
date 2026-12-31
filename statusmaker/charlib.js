@@ -3,7 +3,7 @@
 /* 플랫폼별 산출물 규격 (공백 포함 글자수). 0 또는 비어 있으면 제한 없음/미확인.
    출처: Jin_K 캐릭터 제작 AI 협업 지침 v1 (9장) + 각 플랫폼 공식 가이드 (2026년 12월 확인) */
 const SPECS = {
-  '크랙':     { main: 7000, kwN: 20, kwC: 400, profile: 1000, stN: 7, stRule: 500, stLv: 4, enName: 20, enJudge: 500, enEpi: 1000, situN: 80, situName: 10, note: '메인 7,000 · 키워드북 400자×20 · 스탯 7개(변동 규칙 500자, 스탯 레벨 4개) · 엔딩(N·R·SR·SSR, 이름 20자, 판정 500자, 에필로그 1,000자) · 상황 이미지·영상 ‘분류_상황’ 10자 이내, 분류+상황 80개 · 소개 1,000자' },
+  '크랙':     { main: 7000, kwN: 20, kwC: 400, profile: 1000, stN: 7, stName: 10, stRule: 500, stLv: 4, stLvT: 100, enName: 20, enJudge: 500, enEpi: 1000, situN: 80, situName: 10, note: '메인 7,000 · 키워드북 400자×20 · 시작 설정마다 스탯 7개(이름 10자, 변동 규칙 500자, 스탯 레벨 4개·각 100자) · 엔딩(N·R·SR·SSR, 이름 20자, 판정 500자, 에필로그 1,000자) · 상황 이미지·영상 ‘분류_상황’ 10자 이내, 분류+상황 80개 · 소개 1,000자' },
   '위프':     { main: 3000, kwN: 15, kwT: 5, kwC: 300, cmdN: 10, cmdP: 400, profile: 2000, comment: 1000, perN: 3, perS: 350, perG: 300, chapPriv: 300, md: true },
   '젤로':     { main: 20000, kwN: 50, kwT: 5, kwC: 500, cmdN: 10, cmdP: 500, profile: 50000, comment: 1000, intro: 2000, note: '메인=1·2단계(세계관·캐릭터·페르소나·등장인물·챕터) 합계 20,000자' },
   '누아룸':   { main: 30000, kwN: 50, kwT: 8, kwC: 800, cmdN: 30, cmdP: 800, profile: 50000, comment: 10000, intro: 2000, note: '명령어=OOC(설명 120자, 프롬프트 800자)' },
@@ -14,7 +14,7 @@ const SPECS = {
   '매들랭':   { profileHtml: 20000 },
   '기타':     {},
 };
-const SPEC_LABELS = { main: '메인프롬프트', kwN: '키워드북 개수', kwT: '키워드 트리거 수', kwC: '키워드 내용', cmdN: '명령어 개수', cmdP: '명령어 전용프롬프트', profile: '캐릭터 소개', profileHtml: '소개 HTML', comment: '작가 코멘트', perN: '추천 페르소나 수', perS: '페르소나 설정', perG: '페르소나 플레이 가이드', chapPriv: '챕터 비공개 프롬프트', intro: '도입부 본문', stN: '스탯 개수', stRule: '스탯 변동 규칙', stLv: '스탯 레벨 수', enName: '엔딩 이름', enJudge: '엔딩 판정 프롬프트', enEpi: '엔딩 에필로그', situN: '상황 분류+상황 수', situName: '상황 이미지 파일 이름' };
+const SPEC_LABELS = { main: '메인프롬프트', kwN: '키워드북 개수', kwT: '키워드 트리거 수', kwC: '키워드 내용', cmdN: '명령어 개수', cmdP: '명령어 전용프롬프트', profile: '캐릭터 소개', profileHtml: '소개 HTML', comment: '작가 코멘트', perN: '추천 페르소나 수', perS: '페르소나 설정', perG: '페르소나 플레이 가이드', chapPriv: '챕터 비공개 프롬프트', intro: '도입부 본문', stN: '스탯 개수', stName: '스탯 이름', stLvT: '스탯 레벨 전개', stRule: '스탯 변동 규칙', stLv: '스탯 레벨 수', enName: '엔딩 이름', enJudge: '엔딩 판정 프롬프트', enEpi: '엔딩 에필로그', situN: '상황 분류+상황 수', situName: '상황 이미지 파일 이름' };
 
 /* 세계관 공통 설정집 (3장) */
 const WORLD_FIELDS = ['시대·배경', '세력·조직·가문', '제도·규칙·법도', '주요 장소', '공통 NPC', '연표·주요 사건', '용어'];
@@ -128,7 +128,7 @@ function reviewChar(world, c, plat) {
   if (sp.stN) {
     const st = c.stats || [], en = c.endings || [];
     if (st.length > sp.stN) add('err', '스탯', `${st.length}개 / ${sp.stN}개`);
-    st.forEach((t, i) => { if (!(t.name || '').trim()) add('warn', `스탯 ${i + 1}`, '이름이 비어 있음'); lim(`스탯 ${t.name || i + 1} 변동 규칙`, t.rule, sp.stRule); if (!(t.rule || '').trim()) add('warn', `스탯 ${t.name || i + 1}`, '변동 규칙이 비어 있음'); });
+    st.forEach((t, i) => { if (!(t.name || '').trim()) add('warn', `스탯 ${i + 1}`, '이름이 비어 있음'); lim(`스탯 ${t.name || i + 1} 이름`, t.name, sp.stName); lim(`스탯 ${t.name || i + 1} 변동 규칙`, t.rule, sp.stRule); (t.levels || []).forEach((l, j) => lim(`스탯 ${t.name || i + 1} Lv${j + 1}`, l.t, sp.stLvT)); if (!(t.rule || '').trim()) add('warn', `스탯 ${t.name || i + 1}`, '변동 규칙이 비어 있음'); });
     en.forEach((n, i) => { const a = `엔딩 ${n.name || i + 1}`; lim(`${a} 이름`, n.name, sp.enName); lim(`${a} 판정 프롬프트`, n.judge, sp.enJudge); lim(`${a} 에필로그`, n.epi, sp.enEpi); const tn = parseInt(n.turn, 10); if (!(n.turn || '').trim()) add('err', a, '턴 조건은 필수 (10턴 이상)'); else if (tn && tn < 10) add('err', a, `턴 조건 ${tn}턴 → 10턴 이상`); });
     if (en.length > 10) add('err', '엔딩', `${en.length}개 / 시작 설정마다 10개`);
     const sit = (c.media || []).map(m => (m.situ || '').trim()).filter(Boolean);

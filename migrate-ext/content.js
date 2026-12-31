@@ -4,7 +4,7 @@
    - 채우기: 크랙 제작 화면에서 칸을 먼저 누르고 [넣기]를 누르면 그 칸에 글이 들어가요. 저장·공개는 직접 눌러요. */
 (() => {
   if (window.__jinkMig) return; window.__jinkMig = 1;
-  const LIM = { main: 7000, about: 1000, kb: 400, stRule: 500, enName: 20, enJudge: 500, enEpi: 1000 };
+  const LIM = { name: 30, line: 30, situ: 1000, stName: 10, stLv: 100, main: 7000, about: 1000, kb: 400, stRule: 500, enName: 20, enJudge: 500, enEpi: 1000 };
   const KINDS = [['main', '메인 프롬프트'], ['about', '소개'], ['kbk', '키워드북 키워드'], ['kbt', '키워드북 내용'], ['intro', '도입부'], ['ui', '상태창'], ['cmd', '명령어'], ['name', '캐릭터 이름'], ['etc', '기타'], ['skip', '빼기']];
   const KL = Object.fromEntries(KINDS);
   const st = { get: k => new Promise(r => chrome.storage.local.get(k, o => r(o[k]))), set: (k, v) => new Promise(r => chrome.storage.local.set({ [k]: v }, r)) };
@@ -94,20 +94,31 @@
       chapters: by('intro').map((x, i) => ({ t: '도입부 ' + (i + 1), x })).slice(0, 10), ui: by('ui').join('\n\n'),
       cmds: b.fields.filter(f => f.kind === 'cmd').map(f => ({ name: f.label, rule: f.value, code: '' })),
       memo: '위프에서 이관 도우미로 가져옴 (' + new Date().toLocaleDateString('ko-KR') + ')\n\n' + b.fields.filter(f => f.kind === 'etc').map(f => `[${f.label}]\n${f.value}`).join('\n\n'),
-      crack: { stage: '이식 예정', main, about, kb: kb.slice(0, 20) }, updated: Date.now()
+      crack: { stage: '이식 예정', name: (name || '').replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim(), main, about, kb: kb.slice(0, 20), starts: (by('intro').length ? by('intro').slice(0, 3) : ['']).map((x, i) => ({ name: x ? '도입부 ' + (i + 1) : '', situ: '', pro: x, guide: '', rec: ['', '', ''], stats: [], endings: [] })) }, updated: Date.now()
     };
   }
   /* 보관함 항목 → 넣을 조각 목록 */
   function pieces(it) {
     const c = it.crack || {}, P = [];
-    const add = (label, text, lim) => { if (text && String(text).trim()) P.push({ label, text: String(text), lim }); };
-    add('캐릭터 이름', it.name);
+    const starts = c.starts && c.starts.length ? c.starts : [{ stats: c.stats || [], endings: c.endings || [] }];
+    const add = (label, text, lim) => { if (text != null && String(text).trim()) P.push({ label, text: String(text), lim }); };
+    add('크랙 이름', c.name || it.name, LIM.name);
+    add('한 줄 소개', c.line, LIM.line);
     add('소개 설명', c.about || it.about, LIM.about);
     add('메인 프롬프트', c.main || it.full || it.comp, LIM.main);
+    starts.forEach((s, i) => {
+      const h = `시작 ${i + 1}`;
+      add(`${h} · 이름`, s.name); add(`${h} · 시작 상황`, s.situ, LIM.situ); add(`${h} · 첫 인사말`, s.pro); add(`${h} · 플레이 가이드`, s.guide);
+      (s.rec || []).forEach((r, k) => add(`${h} · 추천 답변 ${k + 1}`, r));
+      if (c.useEvent) return;
+      (s.stats || []).forEach((t, k) => { const n = `${h} · 스탯 ${k + 1}`; add(n + ' 이름', t.name, LIM.stName); add(n + ' 최소', t.min); add(n + ' 최대', t.max); add(n + ' 시작값', t.def); add(n + ' 단위', t.unit, 3); add(n + ' 변동 규칙', t.rule, LIM.stRule); (t.levels || []).forEach((l, m) => { add(`${n} Lv${m + 1} 구간`, l.r); add(`${n} Lv${m + 1} 전개`, l.t, LIM.stLv); }); });
+      (s.endings || []).forEach((n, k) => { const e = `${h} · 엔딩 ${k + 1}${n.grade ? ' [' + n.grade + ']' : ''}`; add(e + ' 이름', n.name, LIM.enName); add(e + ' 턴 조건', n.turn); add(e + ' 스탯 조건', n.stat); add(e + ' 판정 프롬프트', n.judge, LIM.enJudge); add(e + ' 에필로그', n.epi, LIM.enEpi); add(e + ' 힌트', n.hint); });
+    });
+    if (c.useEvent) (c.events || []).forEach((v, i) => { const h = `이벤트 ${i + 1}`; add(h + ' 이름', v.name, 20); add(h + ' 발생 조건', v.cond, 200); add(h + ' 힌트', v.hint, 30); add(h + ' 연출', v.scene, 1000); add(h + ' 미디어 설명', v.media, 1000); add(h + ' 프롬프트', v.prompt, 500); });
     (c.kb && c.kb.some(x => x.t) ? c.kb : it.kb || []).forEach((x, i) => { if (x.t || x.k) { add(`키워드북 ${i + 1} · 키워드`, x.k); add(`키워드북 ${i + 1} · 내용`, x.t, LIM.kb); } });
-    (c.stats || []).forEach((s, i) => { add(`스탯 ${i + 1} 이름`, s.name); add(`스탯 ${i + 1} 변동 규칙`, s.rule, LIM.stRule); (s.levels || []).forEach((l, j) => { add(`스탯 ${i + 1} Lv${j + 1} 구간`, l.r); add(`스탯 ${i + 1} Lv${j + 1} 전개`, l.t); }); });
-    (c.endings || []).forEach((n, i) => { const h = `엔딩 ${i + 1}${n.grade ? ' [' + n.grade + ']' : ''}`; add(h + ' 이름', n.name, LIM.enName); add(h + ' 스탯 조건', n.stat); add(h + ' 턴 조건', n.turn); add(h + ' 판정 프롬프트', n.judge, LIM.enJudge); add(h + ' 에필로그', n.epi, LIM.enEpi); });
-    (it.chapters || []).forEach((ch, i) => add(`도입부 ${i + 1}${ch.t && ch.t !== '도입부 ' + (i + 1) ? ' · ' + ch.t : ''}`, ch.x));
+    (c.wiki || []).forEach((w, i) => { add(`위키 ${i ? '하위 ' + i : '본문'} · 이름`, w.t); add(`위키 ${i ? '하위 ' + i : '본문'} · 내용`, w.x, 60000); });
+    (c.shorts || []).forEach((s, i) => { add(`단축어 ${i + 1} · 이름`, s.n, 10); add(`단축어 ${i + 1} · 설정`, s.d, 30); add(`단축어 ${i + 1} · 프롬프트`, s.t, 400); });
+    (it.chapters || []).forEach((ch, i) => { if (!starts.some(s => s.pro === ch.x)) add(`도입부 ${i + 1}${ch.t && ch.t !== '도입부 ' + (i + 1) ? ' · ' + ch.t : ''}`, ch.x); });
     add('상태창 규칙', it.uiRule); add('상태창 코드', it.ui);
     (it.cmds || []).forEach(m => { add(`명령어 ${m.name} · 규칙`, m.rule); add(`명령어 ${m.name} · 코드`, m.code); });
     return P;

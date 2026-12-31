@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="lock.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>드라마 자료실</title>
+<script src="vendor/marked.min.js"></script>
+<script src="../jinkwrite/noticefmt.js"></script>
+<style>
+:root{--bg:#f4f5fa;--panel:#fff;--line:#e1e4ee;--ink:#1e1f26;--sub:#6b7080;--ac:#4f6ef7;--soft:#eef1fb;--warn:#b42318}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 -apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,.up{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}.up{text-decoration:none}button:focus-visible,.up:focus-within,a:focus-visible{outline:3px solid #9db0ff;outline-offset:2px}
+header{padding:22px 24px 6px;max-width:1240px;margin:auto}h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:var(--sub);font-size:14px}
+#msg{margin:10px 0 0;font-size:14px}#msg.err{color:var(--warn)}#msg:empty{display:none}
+.lay{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;max-width:1240px;margin:auto;padding:12px 24px 60px;align-items:start}
+.pj{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.pj h2{margin:0;font-size:17px}.pj .st{font-size:12.5px;color:var(--sub);font-weight:400;margin-left:6px}.pj p{margin:4px 0 8px;font-size:13.5px;color:var(--sub)}
+.pj ul{list-style:none;margin:0 -6px;padding:0}.pj li button{width:100%;justify-content:flex-start;text-align:left;border:0;background:transparent;font-weight:400;padding:7px 8px;min-height:44px;display:block}
+.pj li button:hover{background:var(--soft)}.pj li button[aria-current=true]{background:var(--soft);font-weight:700}.pj li small{display:block;color:var(--sub);font-size:12.5px;font-weight:400}
+.pj .ad{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pj .ad>*{min-height:36px;font-size:13px;padding:0 10px}
+#doc{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:60vh}
+.dh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);border-radius:12px 12px 0 0;z-index:2}.dh b{flex:1 1 200px;font-size:16px}
+.body{padding:20px 24px 40px;max-width:820px}.empty{padding:60px 24px;color:var(--sub);text-align:center}
+#doc iframe{display:block;width:100%;height:calc(100vh - 90px);border:0;border-radius:0 0 12px 12px;background:#fff}
+#doc .media{padding:16px;text-align:center}#doc .media img,#doc .media video{max-width:100%;max-height:78vh;border-radius:8px}
+.body h1{font-size:25px;line-height:1.35;margin:0 0 10px}.body h2{font-size:20px;margin:34px 0 10px;padding-top:14px;border-top:1px solid var(--line)}.body h3{font-size:17px;margin:26px 0 8px}
+.body p,.body ul,.body ol{margin:0 0 .8em}.body li>p{margin:.2em 0}.body table{border-collapse:collapse;width:100%;font-size:14px;margin:0 0 1em}.body th,.body td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}.body th{background:var(--soft)}
+.body blockquote,.body pre{position:relative;margin:0 0 1em;padding:14px 16px;border:0;border-radius:10px;background:var(--soft);font-size:14px}.body pre{white-space:pre-wrap;font:13.5px/1.6 ui-monospace,"D2Coding",monospace}.body blockquote p:last-child{margin:0}.body a{color:#3451d1}
+.cpb{display:flex;justify-content:flex-end;margin:0 0 6px}.cpb button{min-height:34px;font-size:13px;padding:0 10px}
+.ovx{overflow-x:auto}
+@media(max-width:860px){.lay{grid-template-columns:minmax(0,1fr);padding:12px 14px 60px}header{padding:18px 14px 4px}.body{padding:16px}.dh{padding:10px 12px}}
+</style>
+</head>
+<body>
+<header><h1>🎬 드라마 자료실</h1><p>대본, 스토리보드, 제작 순서를 모아 둔 곳이에요. 내용은 비공개 저장소에만 있고, 보관함에 연결한 GitHub 토큰으로 불러와요.</p><p id="msg" role="status"></p></header>
+<div class="lay"><div><div id="list"></div><button id="newP">+ 새 작품</button></div><section id="doc"><p class="empty">왼쪽에서 자료를 골라 주세요.</p></section></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cfg=()=>{try{const c=JSON.parse(localStorage.getItem('jink-prompt-vault-gh')||'null');return c&&c.tok?c:null}catch(e){return null}};
+const say=(t,err)=>{const m=$('#msg');m.textContent=t||'';m.className=err?'err':''};
+const API=p=>{const c=cfg();return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${p.split('/').map(encodeURIComponent).join('/')}`};
+async function get(p,raw){const c=cfg();const r=await fetch(API(p)+'?t='+Date.now(),{cache:'no-store',headers:{Authorization:'Bearer '+c.tok,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});if(r.status===404)return null;if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{status:r.status});return raw?r.blob():r.json()}
+async function put(p,b64,msg,sha){const c=cfg();const r=await fetch(API(p),{method:'PUT',headers:{Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64,...(sha?{sha}:{})})});if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{status:r.status});return r.json()}
+const enc=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(r)};
+const blob64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+const TYPE={md:'text/markdown',txt:'text/plain',html:'text/html',htm:'text/html',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',wav:'audio/wav',pdf:'application/pdf'};
+const ext=p=>(p.split('.').pop()||'').toLowerCase();
+let D={projects:[]},sha=null,curP='';
+const why=e=>e.status===401?'토큰이 만료됐어요. 프롬프트 보관함에서 새 토큰을 넣어 주세요.':e.status===403||e.status===404?'토큰에 이 저장소 권한이 없어요.':'불러오지 못했어요. 인터넷 연결을 확인해 주세요.';
+async function load(){if(!cfg()){say('이 브라우저에는 아직 GitHub 토큰이 없어요. 프롬프트 보관함을 열어 ‘GitHub 동기화 설정’에서 한 번 연결하면 여기도 열려요.',1);$('#newP').hidden=true;return}
+ try{const f=await get('drama/index.json');if(f){sha=f.sha;D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,'')),c=>c.charCodeAt(0))))}say('');list()}catch(e){say(why(e),1)}}
+async function saveIdx(msg){try{const r=await put('drama/index.json',enc(JSON.stringify(D,null,1)),msg,sha);sha=r.content.sha;list();return true}catch(e){say(e.status===409?'다른 곳에서 먼저 고쳤어요. 새로고침한 뒤 다시 해 주세요.':why(e),1);return false}}
+function list(){$('#list').innerHTML=D.projects.map((p,i)=>`<div class="pj"><h2>${esc(p.title)}<span class="st">${esc(p.status||'')}</span></h2><p>${esc(p.desc||'')}</p><ul>${(p.docs||[]).map((d,j)=>`<li><button data-o="${i}.${j}" aria-current="${curP===(d.path||d.link)}">${esc(d.title)}${d.link?' ↗':''}<small>${esc(d.date||'')}</small></button></li>`).join('')}</ul><div class="ad"><label class="up">파일 올리기<input type="file" data-up="${i}" multiple hidden></label><button data-note="${i}">글 추가</button><button data-ed="${i}">이름·상태 고치기</button></div></div>`).join('')}
+let url=null;
+async function open(i,j){const d=D.projects[i].docs[j];if(d.link){window.open(d.link,'_blank','noopener');return}
+ curP=d.path;list();const box=$('#doc'),x=ext(d.path);box.innerHTML='<p class="empty">불러오는 중…</p>';
+ let b;try{b=await get(d.path,true)}catch(e){box.innerHTML=`<p class="empty">${esc(why(e))}</p>`;return}
+ if(!b){box.innerHTML='<p class="empty">저장소에 이 파일이 없어요.</p>';return}if(curP!==d.path)return;
+ if(url)URL.revokeObjectURL(url);const bl=new Blob([b],{type:(TYPE[x]||'application/octet-stream')+(/^(md|txt|html?)$/.test(x)?';charset=utf-8':'')});url=URL.createObjectURL(bl);
+ const isT=x==='md'||x==='txt';
+ box.innerHTML=`<div class="dh"><b>${esc(d.title)}</b>${isT?'<button data-a="edit">고치기</button><button data-a="copy">전체 복사</button>':''}<button data-a="down">받기</button>${d.src?`<a class="up" href="${esc(d.src)}" target="_blank" rel="noopener">Claude 원본 ↗</a>`:''}<button data-a="rm">빼기</button></div><div class="ct"></div>`;
+ const ct=box.querySelector('.ct');let text='';
+ if(isT){text=await bl.text();drawText(ct,text,x)}
+ else if(/^html?$/.test(x)){const f=document.createElement('iframe');f.title=d.title;f.setAttribute('sandbox','allow-scripts allow-popups allow-modals allow-downloads');f.setAttribute('allow','clipboard-write');f.src=url;ct.append(f)}
+ else if(/^image/.test(TYPE[x]||''))ct.innerHTML=`<div class="media"><img src="${url}" alt="${esc(d.title)}"></div>`;
+ else if(/^video/.test(TYPE[x]||''))ct.innerHTML=`<div class="media"><video src="${url}" controls playsinline></video></div>`;
+ else if(/^audio/.test(TYPE[x]||''))ct.innerHTML=`<div class="media"><audio src="${url}" controls></audio></div>`;
+ else ct.innerHTML='<p class="empty">미리보기가 없는 파일이에요. ‘받기’로 내려받아 주세요.</p>';
+ if(matchMedia('(max-width:860px)').matches)box.scrollIntoView({block:'start'});
+ box.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+  if(k==='copy')cp(text,a);
+  else if(k==='down'){const l=document.createElement('a');l.href=url;l.download=d.path.split('/').pop();l.click()}
+  else if(k==='rm'){if(!confirm(`목록에서 ‘${d.title}’을(를) 뺄까요?\n파일은 비공개 저장소에 그대로 남아요.`))return;D.projects[i].docs.splice(D.projects[i].docs.indexOf(d),1);curP='';if(await saveIdx('드라마: 목록에서 뺌'))box.innerHTML='<p class="empty">목록에서 뺐어요.</p>'}
+  else if(k==='edit'){ct.innerHTML=`<div class="body" style="max-width:none"><textarea style="width:100%;min-height:65vh;font:14px/1.7 inherit;padding:12px;border:1px solid var(--line);border-radius:9px" aria-label="내용"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="p" data-a="save">저장</button><button data-a="cancel">취소</button></div></div>`;ct.querySelector('textarea').value=text}
+  else if(k==='cancel')drawText(ct,text,x);
+  else if(k==='save'){const v=ct.querySelector('textarea').value;a.textContent='저장 중…';try{const f=await get(d.path);await put(d.path,enc(v),'드라마: '+d.title,f&&f.sha);text=v;d.date=new Date(Date.now()+9*36e5).toISOString().slice(0,10);drawText(ct,text,x);saveIdx('드라마: 날짜')}catch(er){a.textContent='저장';say(why(er),1)}}}}
+function drawText(ct,t,x){if(x==='txt'){ct.innerHTML='<div class="body"><pre></pre></div>';ct.querySelector('pre').textContent=t;return}
+ ct.innerHTML='<div class="body">'+NoticeFmt.clean(marked.parse(t,{gfm:true,breaks:false}))+'</div>';
+ ct.querySelectorAll('table').forEach(e=>{const w=document.createElement('div');w.className='ovx';e.replaceWith(w);w.append(e)});
+ ct.querySelectorAll('blockquote,pre').forEach(q=>{const w=document.createElement('div');w.className='cpb';const b=document.createElement('button');b.textContent='이 칸 복사';b.onclick=()=>cp([...q.children].length&&q.tagName!=='PRE'?[...q.children].map(c=>c.textContent).join('\n\n'):q.textContent,b);w.append(b);q.before(w)})}
+async function cp(t,b){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(e){b.textContent='복사 안 됨'}setTimeout(()=>b.textContent=o,1200)}
+const slug=()=>Date.now().toString(36);
+$('#list').addEventListener('click',async e=>{const o=e.target.closest('[data-o]');if(o){const[i,j]=o.dataset.o.split('.');return open(+i,+j)}
+ const n=e.target.closest('[data-note]');if(n){const p=D.projects[+n.dataset.note],t=prompt('글 제목');if(!t||!t.trim())return;const path=`drama/${p.id}/${slug()}.md`;try{await put(path,enc('# '+t.trim()+'\n\n'),'드라마: '+t);p.docs.push({title:t.trim(),path,date:new Date(Date.now()+9*36e5).toISOString().slice(0,10)});if(await saveIdx('드라마: 글 추가'))open(+n.dataset.note,p.docs.length-1)}catch(er){say(why(er),1)}return}
+ const d=e.target.closest('[data-ed]');if(d){const p=D.projects[+d.dataset.ed];const a=prompt('작품 이름',p.title);if(a==null)return;const b=prompt('한 줄 설명',p.desc||'');if(b==null)return;const c=prompt('상태 (구상, 제작 준비, 제작 중, 완성 …)',p.status||'');if(c==null)return;Object.assign(p,{title:a.trim()||p.title,desc:b.trim(),status:c.trim()});saveIdx('드라마: '+p.title)}});
+$('#list').addEventListener('change',async e=>{const u=e.target.closest('[data-up]');if(!u)return;const i=+u.dataset.up,p=D.projects[i],F=[...u.files];u.value='';let n=0;const big=[];
+ for(const f of F){if(f.size>95*1048576){big.push(f.name);continue}say(`올리는 중… ${n+1}/${F.length} ${f.name}`);const x=(f.name.match(/\.[A-Za-z0-9]{1,6}$/)||[''])[0].toLowerCase(),path=`drama/${p.id}/${slug()}${n}${x}`;try{await put(path,await blob64(f),'드라마: '+f.name);p.docs.push({title:f.name,path,date:new Date(Date.now()+9*36e5).toISOString().slice(0,10)});n++}catch(er){say(why(er),1);return}}
+ if(n&&!(await saveIdx('드라마: 파일 '+n+'개')))return;say(`${n}개 올렸어요.`+(big.length?` 95MB가 넘어 못 올린 파일: ${big.join(', ')}`:''))});
+$('#newP').onclick=()=>{const t=prompt('새 작품 이름');if(!t||!t.trim())return;D.projects.push({id:'p'+slug(),title:t.trim(),desc:'',status:'구상',docs:[]});saveIdx('드라마: 새 작품 '+t)};
+load();
+}
+</script>
+</body>
+</html>

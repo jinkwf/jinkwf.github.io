@@ -1130,18 +1130,29 @@ Object.entries(EXTRA_LINKS).forEach(([n,o])=>Object.assign(PLAT_LINKS[n]=PLAT_LI
 /* VER_LINKS["연다비"].push({label:"Tingle 14ver",url:"https://tingle.chat/chat/characters/52847"}); */
 /* VER_LINKS["하은우 & 하은호"].push({label:"Tingle 14ver",url:"https://tingle.chat/chat/characters/52857"}); */
 
+/* ---------- 프롬프트 보관함 연동 (jinkwrite/crack.json · 보관함이 자동으로 고쳐요) ----------
+   crack = 크랙 링크(맨 앞에 표시) / off = 방문자에게 숨길 플랫폼 / hide = 나만 보기 */
+const CK="크랙";
+const VAULT=(()=>{try{const x=new XMLHttpRequest();x.open("GET","crack.json?t="+Date.now(),false);x.send();return x.status===200?(JSON.parse(x.responseText).works||{}):{}}catch(e){return {}}})();
+CATS.forEach(c=>c.rows.forEach(r=>r.items.forEach(it=>{const v=VAULT[it[0]];if(!v)return;const n=it[0];
+  if(v.off&&!IS_OWNER){if(it[4].pf)it[4].pf=it[4].pf.filter(p=>!v.off.includes(p));if(PLAT_LINKS[n])v.off.forEach(p=>delete PLAT_LINKS[n][p]);if(v.off.includes(WH))delete VER_LINKS[n]}
+  if(v.crack&&/^https:\/\//.test(v.crack)){it[4].pf=[CK,...(it[4].pf||[]).filter(p=>p!==CK)];PLAT_LINKS[n]={[CK]:v.crack,...(PLAT_LINKS[n]||{})}}
+  if(v.hide)PRIVATE.add(n);
+})));
+const HAS_CK=Object.values(VAULT).some(v=>v.crack);
+
 if(!IS_OWNER){CATS.forEach(c=>c.rows.forEach(r=>r.items.forEach(it=>{if(it[4].pf)it[4].pf=it[4].pf.filter(x=>!PRIVATE_PF.has(x))})));Object.values(PLAT_LINKS).forEach(o=>PRIVATE_PF.forEach(p=>delete o[p]))}
 
 /* 플랫폼 순서 · 점 색상 */
-const PF_MAIN=[WH,TG,PO],PF_SUB=["로판AI","Caveduck",DM,TP,"누아룸","젤로"].filter(p=>IS_OWNER||!PRIVATE_PF.has(p)),PFL=[...PF_MAIN,...PF_SUB];
-const DOT={WHIF:"#7B52E6",Tingle:"#E9468A",Postype:"#1d2327","로판AI":"#E6B800",Caveduck:"#FF8C00",Doomchk:"#FF9CC4","티팟":"#20A98F","누아룸":"linear-gradient(135deg,#FFD21F 50%,#111 50%)","젤로":"linear-gradient(135deg,#8B5CF6 50%,#111 50%)"};
+const PF_MAIN=[...(HAS_CK?[CK]:[]),WH,TG,PO],PF_SUB=["로판AI","Caveduck",DM,TP,"누아룸","젤로"].filter(p=>IS_OWNER||(!PRIVATE_PF.has(p)&&CATS.some(c=>c.rows.some(r=>r.items.some(it=>(it[4].pf||[]).includes(p)))))),PFL=[...PF_MAIN,...PF_SUB];
+const DOT={"크랙":"#5B3EA8",WHIF:"#7B52E6",Tingle:"#E9468A",Postype:"#1d2327","로판AI":"#E6B800",Caveduck:"#FF8C00",Doomchk:"#FF9CC4","티팟":"#20A98F","누아룸":"linear-gradient(135deg,#FFD21F 50%,#111 50%)","젤로":"linear-gradient(135deg,#8B5CF6 50%,#111 50%)"};
 const sp=a=>[...a].sort((x,y)=>PFL.indexOf(x)-PFL.indexOf(y));
 /* 플랫폼 아이콘: 이미지 주소를 넣으면 그 아이콘이 쓰이고, 비워 두면 색 + 첫 글자로 보여요.
    예) WHIF:"https://jinkwf.github.io/jinkwrite/icons/whif.png" */
 const PF_ICON={
   WHIF:"",Tingle:"",Postype:"","로판AI":"",Caveduck:"",Doomchk:"","티팟":"","누아룸":"","젤로":""
 };
-const PF_ABBR={WHIF:"W",Tingle:"T",Postype:"P","로판AI":"로",Caveduck:"C",Doomchk:"D","티팟":"티","누아룸":"누","젤로":"젤"};
+const PF_ABBR={"크랙":"크",WHIF:"W",Tingle:"T",Postype:"P","로판AI":"로",Caveduck:"C",Doomchk:"D","티팟":"티","누아룸":"누","젤로":"젤"};
 function pfIcon(p,sz){
   const s=$("span","pfi");if(sz)s.style.setProperty("--sz",sz+"px");
   s.style.setProperty("--dot",DOT[p]||"#999");
