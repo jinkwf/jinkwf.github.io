@@ -472,7 +472,7 @@ function renderCR(){
 <div class="fld"><label for="cr_hold">묶인 곳 · 사유</label><input id="cr_hold" data-cp="hold" value="${esc(c.hold||'')}" placeholder="예) 팅글 계약 1년, 포스타입 공모전 6월까지"></div>
 <div class="fld"><label for="cr_link">크랙 링크</label><input id="cr_link" data-cp="link" value="${esc(c.link||'')}" placeholder="https://crack.wrtn.ai/…"></div>
 </div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px"><button type="button" id="crImport">기존 자료로 빈칸 채우기</button><button type="button" data-crbundle style="background:var(--wine);color:#fff">크랙 전체 복사</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px"><button type="button" id="crImport">기존 자료로 빈칸 채우기</button><button type="button" data-crbundle style="background:var(--wine);color:#fff">크랙 전체 복사</button><button type="button" data-crext title="크롬 ‘위프→크랙 이관 도우미’의 ③ 채우기에 붙여 넣어요">이관 도우미용 복사</button></div>
 <p class="winfo" id="crMsg" style="margin:0 0 6px">빈칸만 채워요: 메인 ← 세계관 공통 + 프롬프트 본문(없으면 압축본), 소개 ← 기본 소개글, 키워드북 ← 캐릭터 키워드북 15 + 세계관 키워드북 5.</p>
 <h3 class="crh">소개 설명</h3>${crTA('about',CR.about,5,'크랙 캐릭터 소개 (1,000자 이내)')}
 <h3 class="crh">메인 프롬프트</h3>${crTA('main',CR.main,14)}
@@ -536,6 +536,7 @@ $('#form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(b.dataset.crdel){const [k,i]=b.dataset.crdel.split('.');if(!confirm('지울까요?'))return;cur.crack[k].splice(+i,1);renderCR();dirty()}
  else if(b.id==='crImport')crImport();
  else if(b.hasAttribute('data-crbundle'))copy(crBundle(),b);
+ else if(b.hasAttribute('data-crext')){crOf(cur);const o=JSON.parse(JSON.stringify(cur));(o.media||[]).forEach(m=>{delete m.thumb});delete o.coverThumb;copy(JSON.stringify(o),b)}
  else if(b.hasAttribute('data-crcopykb'))copy(c.kb.filter(x=>x.t).map((x,i)=>`[${i+1}] 키워드: ${x.k}\n${x.t}`).join('\n\n'),b);
  else return;e.stopImmediatePropagation()},true);
 function crIssues(x){const o=[],c=x.crack;if(!c)return['크랙 칸 아직 안 채움'];
