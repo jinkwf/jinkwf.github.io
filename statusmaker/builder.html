@@ -122,7 +122,7 @@ const STEPS = [
   { t: '3. 관계 (양방향)', r: relStep },
   { t: '4. 메인프롬프트', r: mainStep },
   { t: '5-1. 키워드북', r: kwStep },
-  { t: '5-2. 명령어·상태창', r: cmdStep },
+  { t: '5-2. 명령어·상태창·스탯·엔딩', r: cmdStep },
   { t: '6. 도입부', r: introStep },
   { t: '7. 소개 (텍스트·HTML)', r: profileStep },
   { t: '8. 작가 코멘트·페르소나', r: extraStep },
@@ -354,6 +354,25 @@ function kwStep() {
       ${ta(`keywords.${i}.content`, k.content, { rows: 4, max: sp.kwC, label: '내용 (AI 입력용)', code: true })}</div>`; }).join('')}</div>`;
 }
 
+
+function crStatsCard(c, sp) {
+  c.stats = c.stats || []; c.endings = c.endings || [];
+  c.stats.forEach(t => { t.levels = t.levels || []; while (t.levels.length < sp.stLv) t.levels.push({ r: '', t: '' }); });
+  return `<div class="card"><h2>${esc(c.name)} · 크랙 스탯 <span><button class="sm" id="addStat"${c.stats.length >= sp.stN ? ' disabled' : ''}>+ 스탯</button></span></h2>
+    <div class="tip">스탯은 ${sp.stN}개까지. 스탯마다 변동 규칙(${sp.stRule}자)과 스탯 레벨(구간별 전개) ${sp.stLv}개. 수치가 오르고 내리는 행동을 구체적으로, 구간마다 태도·전개가 눈에 띄게 달라지게.</div>
+    <p class="hint">${c.stats.length}개 / ${sp.stN}개</p>
+    ${c.stats.map((t, i) => `<div class="item">
+      <div class="row"><input data-b="stats.${i}.name" value="${esc(t.name)}" placeholder="스탯 이름 (예: 호감도)" style="flex:1"><input data-b="stats.${i}.range" value="${esc(t.range)}" placeholder="범위·시작값 (예: 0~100, 시작 20)" style="flex:1"><button class="sm del" data-del="stats.${i}">삭제</button></div>
+      ${ta(`stats.${i}.rule`, t.rule, { rows: 3, max: sp.stRule, label: '변동 규칙 (AI 입력용)', code: true })}
+      ${t.levels.map((l, j) => `<div class="row"><span class="hint" style="flex:0 0 36px">Lv${j + 1}</span><input data-b="stats.${i}.levels.${j}.r" value="${esc(l.r)}" placeholder="구간" style="flex:0 0 110px"><input data-b="stats.${i}.levels.${j}.t" value="${esc(l.t)}" placeholder="이 구간의 태도·전개" style="flex:1"></div>`).join('')}</div>`).join('')}</div>
+  <div class="card"><h2>${esc(c.name)} · 크랙 엔딩 <span><button class="sm" id="addEnd">+ 엔딩</button></span></h2>
+    <div class="tip">등급 N·R·SR·SSR, 이름 ${sp.enName}자, 스탯 조건·턴 조건, 판정 프롬프트 ${sp.enJudge}자, 에필로그 ${sp.enEpi}자.</div>
+    ${c.endings.map((n, i) => `<div class="item">
+      <div class="row"><select data-b="endings.${i}.grade" style="flex:0 0 80px">${['N', 'R', 'SR', 'SSR'].map(g => `<option${(n.grade || 'N') === g ? ' selected' : ''}>${g}</option>`).join('')}</select><input data-b="endings.${i}.name" value="${esc(n.name)}" placeholder="엔딩 이름 (${sp.enName}자)" style="flex:1"><button class="sm del" data-del="endings.${i}">삭제</button></div>
+      <div class="row"><input data-b="endings.${i}.stat" value="${esc(n.stat)}" placeholder="스탯 조건 (예: 호감도 80 이상)" style="flex:1"><input data-b="endings.${i}.turn" value="${esc(n.turn)}" placeholder="턴 조건 (예: 60턴 이후)" style="flex:1"></div>
+      ${ta(`endings.${i}.judge`, n.judge, { rows: 3, max: sp.enJudge, label: '판정 프롬프트', code: true })}
+      ${ta(`endings.${i}.epi`, n.epi, { rows: 4, max: sp.enEpi, label: '에필로그' })}</div>`).join('')}</div>`;
+}
 function cmdStep() {
   const c = C(), sp = spec();
   return `<div class="card"><h2>${esc(c.name)} · 명령어 <span>${aiBtn('cmd')} <button class="sm" id="addCmd">+ 명령어</button></span></h2>
@@ -363,6 +382,7 @@ function cmdStep() {
     ${c.commands.map((m, i) => `<div class="item">
       <div class="row"><input data-b="commands.${i}.name" value="${esc(m.name)}" placeholder="!명령어" style="flex:0 0 160px"><input data-b="commands.${i}.desc" value="${esc(m.desc)}" placeholder="설명 (유저에게 보임)" style="flex:1"><button class="sm del" data-del="commands.${i}">삭제</button></div>
       ${ta(`commands.${i}.prompt`, m.prompt, { rows: 5, max: sp.cmdP, label: '전용프롬프트 (AI 입력용)', code: true })}</div>`).join('')}</div>
+${sp.stN ? crStatsCard(c, sp) : ''}
   <div class="card"><h2>상태창·수치 시스템 설계</h2>
     <div class="tip">출력형식·초기값·계승·증감 조건·전환 조건·금지를 정해 메인프롬프트에 옮기세요. 자동 산출 값(랭킹 등)은 공식과 반영 항목을 명시하고, 날짜·시간·수치는 도입부와 맞추세요.</div>
     ${ta('statusRule', c.statusRule || '', { rows: 6, label: '상태창 규칙 메모' })}</div>`;
@@ -414,10 +434,10 @@ function extraStep() {
 function mediaStep() {
   const c = C();
   return `<div class="card"><h2>${esc(c.name)} · 이미지·영상 <button class="sm" id="addMedia">+ 항목</button></h2>
-    <div class="tip">확정된 외형과 장면을 기준으로 만드세요. 직접 그렸거나 생성한 이미지만 (실존 인물·타인 그림 불가).</div>
+    <div class="tip">확정된 외형과 장면을 기준으로 만드세요. 직접 그렸거나 생성한 이미지만 (실존 인물·타인 그림 불가).<br>크랙 상황 이미지·영상은 파일 이름을 ‘분류_상황’(예: 일상_웃음)으로 올리면 자동 분류돼요. 이름은 10자 이내, 분류와 상황을 합쳐 80개까지예요.</div>
     <div class="thumbs">${c.media.filter(m => /\.(png|jpe?g|webp|gif)(\?|$)/i.test(m.url || '')).map(m => `<img src="${esc(m.url)}" alt="" title="${esc(m.memo || '')}">`).join('')}</div>
     ${c.media.map((m, i) => `<div class="item"><div class="row">
-      <input data-b="media.${i}.url" value="${esc(m.url)}" placeholder="이미지·영상 URL" style="flex:2"><input data-b="media.${i}.memo" value="${esc(m.memo)}" placeholder="용도·장면·표정 메모" style="flex:2">
+      <input data-b="media.${i}.url" value="${esc(m.url)}" placeholder="이미지·영상 URL" style="flex:2"><input data-b="media.${i}.memo" value="${esc(m.memo)}" placeholder="용도·장면·표정 메모" style="flex:2"><input data-b="media.${i}.situ" value="${esc(m.situ || '')}" placeholder="크랙 상황 이름 (분류_상황)" style="flex:1;min-width:150px">
       <button class="sm del" data-del="media.${i}">삭제</button></div></div>`).join('')}</div>`;
 }
 
@@ -570,6 +590,8 @@ document.addEventListener('click', e => {
   else if (d.del) { const [k, i] = d.del.split('.'); if (!confirm('삭제할까요?')) return; c[k].splice(+i, 1); }
   else if (b.id === 'addKw') c.keywords.push({ title: '', trig: '', content: '' });
   else if (b.id === 'addCmd') c.commands.push({ name: '!', desc: '', prompt: '' });
+  else if (b.id === 'addStat') { c.stats = c.stats || []; if (c.stats.length < (spec().stN || 7)) c.stats.push({ name: '', range: '', rule: '', levels: [] }); }
+  else if (b.id === 'addEnd') { c.endings = c.endings || []; c.endings.push({ grade: 'N', name: '', stat: '', turn: '', judge: '', epi: '' }); }
   else if (b.id === 'addIntro') c.intros.push({ title: '', status: '', body: '', msg: '', priv: '' });
   else if (b.id === 'addPer') c.personas.push({ name: '', setting: '', guide: '' });
   else if (b.id === 'addMedia') c.media.push({ url: '', memo: '' });

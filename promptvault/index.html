@@ -29,6 +29,14 @@ input,select,textarea{font-size:16px;background:var(--card);border:1px solid var
 .card.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .card .ck{display:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);margin-right:6px;text-align:center;line-height:18px;font-size:14px;color:#fff;vertical-align:middle}
 .cfmove .card .ck{display:inline-block}.cfmove .card.sel .ck{background:var(--acc);border-color:var(--acc)}
+.cr h2{color:#5b3ea8}.crh{font-size:18px;margin:14px 0 6px}.crl{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
+.crd{border-top:1px solid var(--line);margin-top:14px;padding-top:8px}.crd>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:18px}
+.crbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.crbox .h{display:flex;gap:8px;align-items:center;margin-bottom:8px}.crbox .h b{flex:none;color:#5b3ea8}
+.crlv{display:grid;grid-template-columns:3em 9em 1fr;gap:6px;align-items:start;margin:4px 0}.crlv span{padding-top:10px;font-weight:700;color:#5b3ea8}.crlv .tb{grid-column:3}.crlv textarea{grid-column:3}
+@media(max-width:600px){.crlv{grid-template-columns:3em 1fr}.crlv .tb,.crlv textarea{grid-column:1/-1}}
+.chip.crc{background:#ece6fb;color:#4b2f99}
+.legacy{margin-top:18px;border:1px dashed var(--line);border-radius:14px;padding:4px 14px 14px}.legacy>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}.legacy>summary small{font-weight:400;color:var(--mute);font-size:13px}
+#crSitu .over{color:#c0392b}
 </style></head><body>
 
 <style>
@@ -42,7 +50,7 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 #sync{font-size:13px;color:#f3c3d2}
 </style>
 <header><div class="wrap">
-<div><h1>프롬프트 보관함</h1><p>Jin_K 캐릭터 프롬프트 아카이브 · <span id="sync">불러오는 중…</span> <span style="opacity:.6;font-size:12px">· v12.19</span></p></div>
+<div><h1>프롬프트 보관함</h1><p>Jin_K 캐릭터 프롬프트 아카이브 · <span id="sync">불러오는 중…</span> <span style="opacity:.6;font-size:12px">· v13.0 크랙</span></p></div>
 <div class="stats" id="stats"></div>
 </div></header>
 
@@ -245,6 +253,26 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 </div>
 </section>
 
+
+<section class="sec cr" id="crSec"><h2>크랙 <small style="font-size:14px;color:var(--mute)">메인 7,000 · 소개 1,000 · 키워드북 400×20 · 스탯 7 · 엔딩</small></h2><div id="crBody"></div></section>
+<section class="sec media" data-mh="cm"><h2>상황 이미지 · 영상</h2>
+<p class="winfo">이미지 · GIF · 영상을 여러 개 한 번에 올릴 수 있어요. ZIP 파일을 올리면 안에 든 이미지·영상을 꺼내서 하나씩 넣어요. 끌어다 놓아도 돼요. 5개 이상 받을 땐 압축파일(.zip)로 묶어서 받아요.</p>
+<div class="mgrid" id="cmGrid"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="upbtn">파일 올리기 (여러 개)<input type="file" class="hide" data-madd="cm" multiple accept="image/*,video/*,.gif,.zip,application/zip,application/x-zip-compressed"></label><button data-mall="cm">전체 다운로드</button></div>
+<p class="winfo" id="cmInfo" style="margin:8px 0 0"></p>
+<p class="winfo" id="crSitu" style="margin:8px 0 0"></p>
+</section>
+<section class="sec"><h2>도입부 · 챕터 <span class="cnt" id="chCount" style="font-family:inherit;font-size:14px"></span></h2>
+<p class="winfo">챕터(도입부)는 10개까지 저장할 수 있어요. 화살표로 순서를 바꿀 수 있어요.</p>
+<div id="chList"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="chAdd">+ 챕터 추가</button><button id="chCopyAll">전체 복사</button></div></section>
+<section class="sec"><h2>상태창 · 소개 페이지 코드</h2><div id="blocksB"></div></section>
+<section class="sec"><h2>명령어 <span class="cnt" id="ccCount" style="font-family:inherit;font-size:14px"></span></h2>
+<p class="winfo">명령어마다 규칙(지시문)과 HTML/JSX 코드를 따로 넣어요. 명령어 탭에 저장해 둔 것을 불러올 수 있고, 여기서 만든 것을 명령어 탭에 저장할 수도 있어요.</p>
+<div id="ccList"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="ccAdd">+ 새 명령어</button><select id="ccPick" style="width:auto;flex:1 1 200px" aria-label="저장된 명령어 불러오기"></select><button id="ccCopyRules">규칙 전체 복사</button></div></section>
+<section class="sec"><h2>메모</h2><div id="blocksC"></div></section>
+<details class="legacy" id="legacy"><summary>📦 이전 플랫폼 자료 <small>위프 · 팅글 등 — 지우지 않고 그대로 보관돼요</small></summary>
 <section class="sec"><h2>업로드 플랫폼 · 링크</h2>
 <div class="plats" id="plats"></div>
 <p class="winfo" style="margin:8px 0 0">플랫폼을 누르면 아래에 그 플랫폼 칸이 생겨요. 펼치면 태그 · 소개글 · 프롬프트 · 키워드북을 플랫폼마다 따로 적을 수 있어요.</p>
@@ -252,14 +280,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <div class="fld" style="margin-top:12px"><label for="e_links">링크 (한 줄에 하나)</label><textarea id="e_links" data-k="links" rows="3" placeholder="위프 https://www.whif.io/…"></textarea></div>
 <div class="links" id="linkOut"></div>
 </section>
-
 <section class="sec"><h2>기본 소개글 <small style="font-size:14px;color:var(--mute)">원본</small></h2><p class="winfo">플랫폼마다 다르게 쓰려면 위 업로드 플랫폼 칸을 펼쳐서 적어요. 여기는 공통으로 쓰는 원본이에요.</p><div id="blocksD"></div></section>
-<section class="sec media" data-mh="cm"><h2>이미지 · 영상</h2>
-<p class="winfo">이미지 · GIF · 영상을 여러 개 한 번에 올릴 수 있어요. ZIP 파일을 올리면 안에 든 이미지·영상을 꺼내서 하나씩 넣어요. 끌어다 놓아도 돼요. 5개 이상 받을 땐 압축파일(.zip)로 묶어서 받아요.</p>
-<div class="mgrid" id="cmGrid"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="upbtn">파일 올리기 (여러 개)<input type="file" class="hide" data-madd="cm" multiple accept="image/*,video/*,.gif,.zip,application/zip,application/x-zip-compressed"></label><button data-mall="cm">전체 다운로드</button></div>
-<p class="winfo" id="cmInfo" style="margin:8px 0 0"></p>
-</section>
 <section class="sec" id="wSec"><h2>세계관 공통</h2>
 <p id="wInfo" class="winfo"></p>
 <div id="wBody" class="hide">
@@ -271,16 +292,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <section class="sec"><h2>기본 프롬프트 <small style="font-size:14px;color:var(--mute)">원본</small></h2><div id="blocksA"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyAll">세계관 공통 + 압축본 함께 복사</button><button data-bundle="wf" style="background:var(--wine);color:#fff">위프 묶음 복사</button><button data-bundle="tg" style="background:var(--wine);color:#fff">팅글 묶음 복사</button></div><div id="bundleMsg" class="winfo" style="margin-top:8px"></div></section>
 <section class="sec"><h2>기본 키워드북 <small style="font-size:14px;color:var(--mute)">원본</small> <span class="cnt" id="kbN" style="font-family:inherit;font-size:14px"></span></h2><p class="winfo">캐릭터 키워드북은 15칸이에요. 항목마다 키워드 5개, 본문 300자 기준이에요.</p><div id="kbList"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="kbAdd" class="hide">+ 항목 추가</button><button id="kbCopy">전체 복사</button></div></section>
-<section class="sec"><h2>도입부 · 챕터 <span class="cnt" id="chCount" style="font-family:inherit;font-size:14px"></span></h2>
-<p class="winfo">챕터(도입부)는 10개까지 저장할 수 있어요. 화살표로 순서를 바꿀 수 있어요.</p>
-<div id="chList"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="chAdd">+ 챕터 추가</button><button id="chCopyAll">전체 복사</button></div></section>
-<section class="sec"><h2>상태창 · 소개 페이지 코드</h2><div id="blocksB"></div></section>
-<section class="sec"><h2>명령어 <span class="cnt" id="ccCount" style="font-family:inherit;font-size:14px"></span></h2>
-<p class="winfo">명령어마다 규칙(지시문)과 HTML/JSX 코드를 따로 넣어요. 명령어 탭에 저장해 둔 것을 불러올 수 있고, 여기서 만든 것을 명령어 탭에 저장할 수도 있어요.</p>
-<div id="ccList"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="ccAdd">+ 새 명령어</button><select id="ccPick" style="width:auto;flex:1 1 200px" aria-label="저장된 명령어 불러오기"></select><button id="ccCopyRules">규칙 전체 복사</button></div></section>
-<section class="sec"><h2>메모</h2><div id="blocksC"></div></section>
+</details>
 <button id="delBtn">이 캐릭터 삭제</button>
 <div id="delAsk" class="sec hide"><p style="margin:0 0 10px">휴지통으로 옮길까요? 30일 동안 휴지통에서 되살릴 수 있어요.</p><div style="display:flex;gap:8px"><button id="delYes" style="background:var(--acc);color:#fff">삭제</button><button id="delNo">취소</button></div></div>
 </div>
@@ -331,7 +343,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 <script>
 {
 const STAT=['구상','제작중','완료','업로드됨','보류'];
-const PLAT=['위프','팅글','포스타입','젤로','누아룸','매들랭','INK Chat','로판AI','케이브덕','둠칫','티팟'];
+const PLAT=['크랙','위프','팅글','포스타입','젤로','누아룸','매들랭','INK Chat','로판AI','케이브덕','둠칫','티팟'];
 const BLOCKS={
  blocksA:[['full','프롬프트 본문 (미압축)',0,0],['comp','압축본',3000,0]],
  blocksB:[['uiRule','상태창 규칙 (지시문)',0,0],['ui','상태창 코드 (HTML/JSX)',0,1],['introHtml','소개 페이지 (HTML/JSX)',0,1]],
@@ -357,7 +369,7 @@ async function loadState(){
 }
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');if(o.items){meta=Object.assign({pend:{},gone:{},sha:{},mpend:{},mgone:{}},o.meta);return o.items}return o}catch(e){return {}}}
 function cfg(){try{const c=JSON.parse(localStorage.getItem(LC)||'null');return c&&c.tok?c:null}catch(e){return null}}
-function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],pdata:{},cmds:[],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',uiRule:'',ui:'',memo:'',updated:Date.now()}}
+function blank(){return{id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',world:'',tags:'',status:'구상',platforms:[],links:'',common:'',full:'',comp:'',kb:[{k:'',t:''}],pdata:{},cmds:[],chapters:[{t:'',x:''}],media:[],ptags:{},about:'',introHtml:'',intro:'',uiRule:'',ui:'',memo:'',crack:{},updated:Date.now()}}
 
 function wid(n){let h=5381;for(const c of n.trim())h=((h<<5)+h+c.codePointAt(0))>>>0;return 'w'+h.toString(36)}
 function norm(x){return x.type==='cmd'?Object.assign({name:'',rule:'',code:'',memo:'',tags:''},x):x.type==='world'?Object.assign({kb:[{k:'',t:''}],common:'',about:'',memo:'',media:[]},x):Object.assign(blank(),x)}
@@ -404,11 +416,11 @@ function renderList(){
  }
  $('#empty').textContent='아직 보관한 캐릭터가 없어요. ‘+ 새 캐릭터’로 첫 프롬프트를 넣어보세요.';
  const q=$('#q').value.trim().toLowerCase(), fs=$('#fStatus').value, fp=$('#fPlat').value;
- let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),Object.values(x.pdata||{}).map(d=>[d.about,d.prompt,(d.kb||[]).map(b=>b.k+' '+b.t).join(' ')].join(' ')).join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,(x.cmds||[]).map(c=>c.name+' '+c.rule).join(' '),x.comp,x.common,x.uiRule,x.memo,(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
+ let list=arr.filter(x=>(!fw||x.world===fw)&&(!fs||x.status===fs)&&(!fp||(x.platforms||[]).includes(fp))&&(!q||[x.name,x.world,x.tags,Object.values(x.ptags||{}).flat().join(' '),Object.values(x.pdata||{}).map(d=>[d.about,d.prompt,(d.kb||[]).map(b=>b.k+' '+b.t).join(' ')].join(' ')).join(' '),x.full,(x.chapters||[]).map(c=>c.t+' '+c.x).join(' '),x.intro,(x.cmds||[]).map(c=>c.name+' '+c.rule).join(' '),x.comp,x.common,x.uiRule,x.memo,x.crack?[x.crack.main,x.crack.about,x.crack.hold,x.crack.stage,(x.crack.kb||[]).map(b=>b.k+' '+b.t).join(' '),(x.crack.endings||[]).map(n=>n.name).join(' '),(x.crack.stats||[]).map(t=>t.name).join(' ')].join(' '):'',(x.kb||[]).map(k=>k.k+' '+k.t).join(' ')].join(' ').toLowerCase().includes(q)));
  list.sort($('#fSort').value==='n'?(a,b)=>(a.name||'').localeCompare(b.name||'','ko'):(a,b)=>(b.updated||0)-(a.updated||0));
  $('#grid').innerHTML=list.map(x=>`<button class="card" data-id="${esc(x.id)}">${coverDiv(x)}<div class="nm2"><h3>${esc(x.name||'이름 없음')}</h3><div class="w">${esc(x.world||'세계관 미지정')}</div></div>
- <div class="chips"><span class="chip st st-${esc(x.status)}">${esc(x.status)}</span>${(x.platforms||[]).map(p=>`<span class="chip pc">${esc(p)}${(x.ptags&&x.ptags[p]&&x.ptags[p].length)?' · 태그 '+x.ptags[p].length:''}</span>`).join('')}</div>
- <div class="meta">${x.tags?esc(x.tags)+' · ':''}키워드북 ${(x.kb||[]).filter(k=>k.t).length}개 · 챕터 ${(x.chapters||[]).filter(c=>c.x).length||(x.intro?1:0)}개${(x.cmds||[]).length?` · 명령어 ${x.cmds.length}개`:''}${(x.media||[]).length?` · 미디어 ${x.media.length}개`:''} · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
+ <div class="chips"><span class="chip st st-${esc(x.status)}">${esc(x.status)}</span>${x.crack&&x.crack.stage?`<span class="chip crc">크랙 · ${esc(x.crack.stage)}</span>`:''}${(x.platforms||[]).map(p=>`<span class="chip pc">${esc(p)}${(x.ptags&&x.ptags[p]&&x.ptags[p].length)?' · 태그 '+x.ptags[p].length:''}</span>`).join('')}</div>
+ <div class="meta">${x.tags?esc(x.tags)+' · ':''}${x.crack&&x.crack.main?`크랙 메인 ${len(x.crack.main).toLocaleString()}자 · 키워드북 ${(x.crack.kb||[]).filter(k=>k.t).length}/20 · ${(x.crack.stats||[]).length?'스탯 '+x.crack.stats.length+' · ':''}${(x.crack.endings||[]).length?'엔딩 '+x.crack.endings.length+' · ':''}`:`키워드북 ${(x.kb||[]).filter(k=>k.t).length}개 · `} 챕터 ${(x.chapters||[]).filter(c=>c.x).length||(x.intro?1:0)}개${(x.cmds||[]).length?` · 명령어 ${x.cmds.length}개`:''}${(x.media||[]).length?` · 미디어 ${x.media.length}개`:''} · ${new Date(x.updated||0).toLocaleDateString('ko-KR')}</div></button>`).join('');
  $('#empty').classList.toggle('hide',arr.length>0);
 }
 ['#q','#fWorld','#fStatus','#fPlat','#fSort'].forEach(s=>$(s).addEventListener('input',renderList));
@@ -435,11 +447,114 @@ function renderKB(){
  cur.kb.forEach((_,i)=>kbCnt(i));
 }
 function kbCnt(i){{const n=$('#kbN');if(n&&cur)n.textContent=`${cur.kb.filter(b=>b.t||b.k).length}/${KBMAX}`}const b=cur.kb[i],el=document.querySelector(`[data-kc="${i}"]`);if(!el)return;const kw=b.k.split(',').map(s=>s.trim()).filter(Boolean).length;el.textContent=`${len(b.t)}자 · 공백제외 ${lenNS(b.t)} / 300 · 키워드 ${kw}/5`;el.classList.toggle('over',len(b.t)>300||kw>5)}
+
+/* ===== 크랙 전용 칸: 메인 7,000 · 소개 1,000 · 키워드북 400×20 · 스탯 7(규칙 500·레벨 4) · 엔딩 · 상황 이미지/영상 · 이식 상태 ===== */
+const CR={main:7000,about:1000,kbN:20,kbC:400,stN:7,stRule:500,stLv:4,enName:20,enJudge:500,enEpi:1000,situN:80,situName:10};
+const CR_STAGE=['','이식 예정','의무 기간 대기','크랙 비공개 업로드','리뉴얼 중','크랙 공개','크랙 미운영(규정 불가)'];
+const CR_GRADE=['N','R','SR','SSR'];
+function crOf(x){const c=x.crack||(x.crack={});c.kb=c.kb||[];while(c.kb.length<CR.kbN)c.kb.push({k:'',t:''});c.stats=c.stats||[];c.stats.forEach(s=>{s.levels=s.levels||[];while(s.levels.length<CR.stLv)s.levels.push({r:'',t:''})});c.endings=c.endings||[];return c}
+function crGet(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
+function crSet(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k],o);t[last]=v}
+function crCnt(el){const p=el.dataset.cp,lim=+el.dataset.lim||0,v=crGet(cur.crack,p)||'',n=len(v),c=document.querySelector(`[data-cc="${p}"]`);if(!c)return;
+ let s=`${n.toLocaleString()}자`+(lim?` / ${lim.toLocaleString()}`:'');if(/^kb\.\d+\.t$/.test(p)){const kw=kwN(crGet(cur.crack,p.replace(/t$/,'k')));s+=` · 키워드 ${kw}개`}
+ c.textContent=s;c.classList.toggle('over',!!lim&&n>lim)}
+const crTA=(p,lim,rows,ph)=>`<div class="tb"><span class="cnt" data-cc="${p}"></span><span><button type="button" data-crcopy="${p}">복사</button></span></div><textarea data-cp="${p}"${lim?` data-lim="${lim}"`:''} rows="${rows||4}" placeholder="${esc(ph||'')}">${esc(crGet(cur.crack,p)||'')}</textarea>`;
+const crIn=(p,lim,ph)=>`<input data-cp="${p}"${lim?` data-lim="${lim}" maxlength="${lim*2}"`:''} value="${esc(crGet(cur.crack,p)||'')}" placeholder="${esc(ph||'')}">`;
+function renderCR(){
+ const c=crOf(cur),el=$('#crBody');if(!el)return;
+ const kbFilled=c.kb.filter(b=>b.t||b.k).length;
+ el.innerHTML=`
+<div class="row">
+<div class="fld"><label for="cr_stage">이식 상태</label><select id="cr_stage" data-cp="stage">${CR_STAGE.map(s=>`<option value="${s}"${(c.stage||'')===s?' selected':''}>${s||'미정'}</option>`).join('')}</select></div>
+<div class="fld"><label for="cr_until">기존 플랫폼 의무 끝나는 날</label><input id="cr_until" type="date" data-cp="until" value="${esc(c.until||'')}"></div>
+</div>
+<div class="row">
+<div class="fld"><label for="cr_hold">묶인 곳 · 사유</label><input id="cr_hold" data-cp="hold" value="${esc(c.hold||'')}" placeholder="예) 팅글 계약 1년, 포스타입 공모전 6월까지"></div>
+<div class="fld"><label for="cr_link">크랙 링크</label><input id="cr_link" data-cp="link" value="${esc(c.link||'')}" placeholder="https://crack.wrtn.ai/…"></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px"><button type="button" id="crImport">기존 자료로 빈칸 채우기</button><button type="button" data-crbundle style="background:var(--wine);color:#fff">크랙 전체 복사</button></div>
+<p class="winfo" id="crMsg" style="margin:0 0 6px">빈칸만 채워요: 메인 ← 세계관 공통 + 프롬프트 본문(없으면 압축본), 소개 ← 기본 소개글, 키워드북 ← 캐릭터 키워드북 15 + 세계관 키워드북 5.</p>
+<h3 class="crh">소개 설명</h3>${crTA('about',CR.about,5,'크랙 캐릭터 소개 (1,000자 이내)')}
+<h3 class="crh">메인 프롬프트</h3>${crTA('main',CR.main,14)}
+<details class="crd"${kbFilled?'':' open'}><summary><b>키워드북</b> <span class="cnt">${kbFilled}/${CR.kbN}</span></summary>
+${c.kb.map((b,i)=>`<div class="kb"><div class="h"><b>${i+1}</b>${crIn(`kb.${i}.k`,0,'키워드 (쉼표로)')}</div>${crTA(`kb.${i}.t`,CR.kbC,3)}</div>`).join('')}
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-crcopykb>키워드북 전체 복사</button></div></details>
+<details class="crd" open><summary><b>스탯</b> <span class="cnt">${c.stats.length}/${CR.stN}</span></summary>
+<p class="winfo" style="margin:4px 0 8px">스탯마다 변동 규칙(500자)과 스탯 레벨(구간별 전개) 4개까지 적어요.</p>
+${c.stats.map((s,i)=>`<div class="crbox"><div class="h"><b>스탯 ${i+1}</b>${crIn(`stats.${i}.name`,0,'스탯 이름 (예: 호감도)')}<button type="button" class="del" data-crdel="stats.${i}" aria-label="스탯 삭제">✕</button></div>
+<div class="row"><div class="fld"><label>범위 · 시작값</label>${crIn(`stats.${i}.range`,0,'예) 0~100, 시작 20')}</div><div class="fld"><label>보이기</label><select data-cp="stats.${i}.show"><option value="">공개</option><option value="숨김"${s.show==='숨김'?' selected':''}>숨김</option></select></div></div>
+<label class="crl">변동 규칙</label>${crTA(`stats.${i}.rule`,CR.stRule,3,'어떤 행동에 몇씩 오르고 내리는지')}
+<label class="crl">스탯 레벨 (구간별 전개)</label>${s.levels.map((l,j)=>`<div class="crlv"><span>Lv${j+1}</span>${crIn(`stats.${i}.levels.${j}.r`,0,'구간 예) 0~24')}${crTA(`stats.${i}.levels.${j}.t`,0,2,'이 구간에서의 태도·전개')}</div>`).join('')}
+</div>`).join('')}
+${c.stats.length<CR.stN?`<button type="button" data-cradd="stats">+ 스탯 추가</button>`:''}</details>
+<details class="crd" open><summary><b>엔딩</b> <span class="cnt">${c.endings.length}개</span></summary>
+${c.endings.map((n,i)=>`<div class="crbox"><div class="h"><b>엔딩 ${i+1}</b><select data-cp="endings.${i}.grade" aria-label="등급" style="width:6.5em;flex:none">${CR_GRADE.map(g=>`<option${(n.grade||'N')===g?' selected':''}>${g}</option>`).join('')}</select>${crIn(`endings.${i}.name`,CR.enName,'엔딩 이름 (20자)')}<button type="button" class="del" data-crdel="endings.${i}" aria-label="엔딩 삭제">✕</button></div>
+<div class="tb" style="margin-top:-4px"><span class="cnt" data-cc="endings.${i}.name"></span></div>
+<div class="row"><div class="fld"><label>스탯 조건</label>${crIn(`endings.${i}.stat`,0,'예) 호감도 80 이상, 의심 20 이하')}</div><div class="fld"><label>턴 조건</label>${crIn(`endings.${i}.turn`,0,'예) 60턴 이후')}</div></div>
+<label class="crl">판정 프롬프트</label>${crTA(`endings.${i}.judge`,CR.enJudge,3)}
+<label class="crl">에필로그</label>${crTA(`endings.${i}.epi`,CR.enEpi,5)}</div>`).join('')}
+<button type="button" data-cradd="endings">+ 엔딩 추가</button></details>`;
+ el.querySelectorAll('[data-cp]').forEach(e=>crCnt(e));
+ crSitu();
+}
+/* 상황 이미지·영상: 파일 이름 '분류_상황', 10자 이내, 분류+상황 80개까지 */
+function situParse(name){const b=String(name||'').replace(/\.[^.]+$/,''),m=b.match(/^([^_]+)_(.+)$/);return{b,cat:m?m[1]:'',sit:m?m[2]:'',ok:!!m&&[...b].length<=CR.situName}}
+function crSitu(){
+ const box=$('#crSitu');if(!box||!cur)return;const list=(cur.media||[]).filter(m=>!m.cover);
+ if(!list.length){box.textContent='';return}
+ const ps=list.map(m=>({m,...situParse(m.name)})),good=ps.filter(p=>p.cat);
+ const cats=new Set(good.map(p=>p.cat)),sits=new Set(good.map(p=>p.cat+'_'+p.sit));
+ const bad=ps.filter(p=>!p.ok);
+ box.innerHTML=`<b>크랙 상황 이미지 · 영상</b> 분류 ${cats.size}개 · 상황 ${sits.size}개 · 합계 <span class="${cats.size+sits.size>CR.situN?'over':''}">${cats.size+sits.size}/${CR.situN}</span>`+
+  (bad.length?`<br><span class="over">이름 고칠 것 ${bad.length}개</span> — ‘분류_상황’ 꼴, 확장자 빼고 ${CR.situName}자 이내: ${bad.slice(0,8).map(p=>esc(p.m.name)).join(', ')}${bad.length>8?' …':''}`:'<br>모든 파일 이름이 크랙 규칙에 맞아요.')+
+  `<br><span style="color:var(--mute)">파일 아래 ‘이름’ 버튼으로 바꿀 수 있어요. 받을 때도 그 이름으로 받아져요.</span>`;
+}
+function crBundle(){const c=crOf(cur),o=[];
+ if(c.about)o.push('■ 소개 설명\n'+c.about);if(c.main)o.push('■ 메인 프롬프트\n'+c.main);
+ const kb=c.kb.filter(b=>b.t);if(kb.length)o.push('■ 키워드북\n'+kb.map((b,i)=>`[${i+1}] ${b.k}\n${b.t}`).join('\n\n'));
+ if(c.stats.length)o.push('■ 스탯\n'+c.stats.map((s,i)=>`[${i+1}] ${s.name||''}${s.range?' ('+s.range+')':''}${s.show?' · '+s.show:''}\n변동 규칙: ${s.rule||''}\n`+s.levels.filter(l=>l.r||l.t).map((l,j)=>`  Lv${j+1} ${l.r}: ${l.t}`).join('\n')).join('\n\n'));
+ if(c.endings.length)o.push('■ 엔딩\n'+c.endings.map((n,i)=>`[${n.grade||'N'}] ${n.name||''}\n스탯 조건: ${n.stat||''} / 턴 조건: ${n.turn||''}\n판정: ${n.judge||''}\n에필로그: ${n.epi||''}`).join('\n\n'));
+ return o.join('\n\n────────\n\n')}
+function crImport(){
+ const c=crOf(cur),w=findWorld(cur.world),done=[];
+ if(!c.main){const m=[w&&w.common||cur.common||'',cur.full||cur.comp||''].filter(Boolean).join('\n\n');if(m){c.main=m;done.push('메인')}}
+ if(!c.about&&cur.about){c.about=cur.about;done.push('소개')}
+ const src=[...(cur.kb||[]),...((w&&w.kb)||[])].filter(b=>b.t||b.k);let n=0;
+ for(const b of src){if(c.kb.some(x=>x.t&&x.t===b.t))continue;const slot=c.kb.find(x=>!x.t&&!x.k);if(!slot)break;slot.k=b.k||'';slot.t=b.t||'';n++}
+ if(n)done.push(`키워드북 ${n}개`);
+ renderCR();dirty();
+ const over=[len(c.main)>CR.main?`메인 ${len(c.main).toLocaleString()}자(7,000 넘음)`:'',c.kb.some(b=>len(b.t)>CR.kbC)?'400자 넘는 키워드북 있음':''].filter(Boolean);
+ $('#crMsg').textContent=(done.length?`채웠어요: ${done.join(', ')}.`:'채울 빈칸이 없거나 가져올 기존 자료가 없어요.')+(over.length?' 줄여야 할 것: '+over.join(', '):'');
+}
+$('#form').addEventListener('input',e=>{const t=e.target;if(!cur||!t.dataset.cp)return;crOf(cur);crSet(cur.crack,t.dataset.cp,t.value);crCnt(t);
+ if(/^kb\.\d+\.k$/.test(t.dataset.cp)){const ta=document.querySelector(`[data-cp="${t.dataset.cp.replace(/k$/,'t')}"]`);if(ta)crCnt(ta)}
+ e.stopImmediatePropagation();dirty()},true);
+$('#form').addEventListener('change',e=>{const t=e.target;if(!cur||!t.dataset.cp||t.tagName!=='SELECT')return;crSet(cur.crack,t.dataset.cp,t.value);dirty()},true);
+$('#form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;const c=cur.crack&&crOf(cur);
+ if(b.dataset.crcopy){copy(crGet(c,b.dataset.crcopy),b)}
+ else if(b.dataset.cradd){crOf(cur);if(b.dataset.cradd==='stats'){if(cur.crack.stats.length>=CR.stN)return;cur.crack.stats.push({name:'',range:'',rule:'',levels:[]})}else cur.crack.endings.push({grade:'N',name:'',stat:'',turn:'',judge:'',epi:''});renderCR();dirty()}
+ else if(b.dataset.crdel){const [k,i]=b.dataset.crdel.split('.');if(!confirm('지울까요?'))return;cur.crack[k].splice(+i,1);renderCR();dirty()}
+ else if(b.id==='crImport')crImport();
+ else if(b.hasAttribute('data-crbundle'))copy(crBundle(),b);
+ else if(b.hasAttribute('data-crcopykb'))copy(c.kb.filter(x=>x.t).map((x,i)=>`[${i+1}] 키워드: ${x.k}\n${x.t}`).join('\n\n'),b);
+ else return;e.stopImmediatePropagation()},true);
+function crIssues(x){const o=[],c=x.crack;if(!c)return['크랙 칸 아직 안 채움'];
+ if(c.stage==='크랙 미운영(규정 불가)')return o;
+ if(!c.main)o.push('크랙 메인 비어 있음');else if(len(c.main)>CR.main)o.push(`크랙 메인 ${len(c.main).toLocaleString()}/7,000자`);
+ if(!c.about)o.push('크랙 소개 없음');else if(len(c.about)>CR.about)o.push(`크랙 소개 ${len(c.about).toLocaleString()}/1,000자`);
+ (c.kb||[]).forEach((b,i)=>{if(len(b.t)>CR.kbC)o.push(`크랙 키워드북 ${i+1}번 ${len(b.t)}/400자`);if(b.t&&!b.k)o.push(`크랙 키워드북 ${i+1}번 키워드 없음`)});
+ if((c.stats||[]).length>CR.stN)o.push(`스탯 ${c.stats.length}/7개`);
+ (c.stats||[]).forEach((s,i)=>{if(!s.name)o.push(`스탯 ${i+1} 이름 없음`);if(len(s.rule)>CR.stRule)o.push(`스탯 ${s.name||i+1} 규칙 ${len(s.rule)}/500자`)});
+ (c.endings||[]).forEach((n,i)=>{const nm=n.name||`엔딩 ${i+1}`;if(len(n.name)>CR.enName)o.push(`${nm} 이름 ${len(n.name)}/20자`);if(len(n.judge)>CR.enJudge)o.push(`${nm} 판정 ${len(n.judge)}/500자`);if(len(n.epi)>CR.enEpi)o.push(`${nm} 에필로그 ${len(n.epi)}/1,000자`);if(!n.stat&&!n.turn)o.push(`${nm} 조건 없음`)});
+ const ps=(x.media||[]).map(m=>situParse(m.name)),bad=ps.filter(p=>!p.ok).length,good=ps.filter(p=>p.cat),tot=new Set(good.map(p=>p.cat)).size+new Set(good.map(p=>p.cat+'_'+p.sit)).size;
+ if(bad)o.push(`상황 이미지 이름 고칠 것 ${bad}개`);if(tot>CR.situN)o.push(`상황 분류+상황 ${tot}/80개`);
+ return o}
+
 function openEdit(id){
  cur=JSON.parse(JSON.stringify(items[id]));if(!cur.kb||!cur.kb.length)cur.kb=[{k:'',t:''}];
  document.querySelectorAll('[data-k]').forEach(el=>{el.value=cur[el.dataset.k]??'';if(LIM[el.dataset.k]!==undefined)cnt(el.dataset.k)});
  document.querySelectorAll('#plats input').forEach(c=>c.checked=(cur.platforms||[]).includes(c.value));
- if(!cur.media)cur.media=[];if(!cur.ptags)cur.ptags={};if(!cur.chapters||!cur.chapters.length)cur.chapters=[{t:cur.intro?'도입부 1':'',x:cur.intro||''}];renderCh();if(!cur.cmds)cur.cmds=[];renderCC();renderPTags();renderKB();renderLinks();loadWorld();renderMedia('cm');document.querySelectorAll('.pv').forEach(b=>{b.classList.add('hide');b.querySelector('iframe').srcdoc=''});$('#delAsk').classList.add('hide');$('#saveState').textContent='';
+ if(!cur.media)cur.media=[];if(!cur.ptags)cur.ptags={};if(!cur.chapters||!cur.chapters.length)cur.chapters=[{t:cur.intro?'도입부 1':'',x:cur.intro||''}];renderCh();if(!cur.cmds)cur.cmds=[];crOf(cur);renderCR();renderCC();renderPTags();renderKB();renderLinks();loadWorld();renderMedia('cm');document.querySelectorAll('.pv').forEach(b=>{b.classList.add('hide');b.querySelector('iframe').srcdoc=''});$('#delAsk').classList.add('hide');$('#saveState').textContent='';
  $('#listView').classList.add('hide');$('#editView').classList.remove('hide');scrollTo(0,0);
 }
 function closeEdit(){flush();cur=null;W=null;$('#editView').classList.add('hide');$('#listView').classList.remove('hide');renderList()}
@@ -501,10 +616,10 @@ async function openLB(pre,i){const h=mhost(pre),L=(h&&h.media)||[];if(!L.length)
 function renderMedia(pre){
  const h=mhost(pre),g=$('#'+pre+'Grid');if(!h||!g)return;const list=h.media||[];
  const cp=coverOf(h);
- g.innerHTML=list.map((m,i)=>`<div class="mi${cp&&cp.path===m.path?' isc':''}"><span class="tag">${mkind(m.type)}</span>${cp&&cp.path===m.path?'<span class="tag cv">대표</span>':''}<button class="th" data-mview="${pre}" data-i="${i}" aria-label="${esc(m.name)} 크게 보기"></button><div class="nm" title="${esc(m.name)}">${esc(m.name)}</div><div class="bt">${/^image/.test(m.type)&&!(cp&&cp.path===m.path)?`<button data-mcov="${pre}" data-i="${i}">대표로</button>`:''}<button data-mdown="${pre}" data-i="${i}">받기</button><button data-mdel="${pre}" data-i="${i}" aria-label="삭제">삭제</button></div></div>`).join('');
+ g.innerHTML=list.map((m,i)=>`<div class="mi${cp&&cp.path===m.path?' isc':''}"><span class="tag">${mkind(m.type)}</span>${cp&&cp.path===m.path?'<span class="tag cv">대표</span>':''}<button class="th" data-mview="${pre}" data-i="${i}" aria-label="${esc(m.name)} 크게 보기"></button><div class="nm" title="${esc(m.name)}">${esc(m.name)}</div><div class="bt">${/^image/.test(m.type)&&!(cp&&cp.path===m.path)?`<button data-mcov="${pre}" data-i="${i}">대표로</button>`:''}<button data-mren="${pre}" data-i="${i}">이름</button><button data-mdown="${pre}" data-i="${i}">받기</button><button data-mdel="${pre}" data-i="${i}" aria-label="삭제">삭제</button></div></div>`).join('');
  const tot=list.reduce((a,m)=>a+(m.size||0),0);
  $('#'+pre+'Info').textContent=list.length?`${list.length}개 · ${fsize(tot)}${cfg()?'':' · GitHub 연결 전에는 이 기기 브라우저에만 저장돼요'}`:'';
- renderCover(pre);
+ renderCover(pre);if(pre==='cm'&&typeof crSitu==='function')crSitu();
  list.forEach(async(m,i)=>{const q=()=>g.querySelector(`[data-mview="${pre}"][data-i="${i}"]`);
   if(/^image/.test(m.type)){const tu=await thumbURL(m);if(tu){const b=q();if(b)b.innerHTML=`<img src="${tu}" alt="">`;return}
    const bl=await mediaBlob(m),b=q();if(!b)return;if(!bl){b.textContent='불러오지 못함';return}
@@ -558,11 +673,12 @@ async function downloadAll(pre,btn){
  setTimeout(()=>btn.textContent=o,1500);
 }
 document.addEventListener('click',async e=>{
- const b=e.target.closest('[data-mview],[data-mdown],[data-mdel],[data-mall],[data-mcov],[data-cover]');if(!b)return;
- const pre=b.dataset.mview||b.dataset.mdown||b.dataset.mdel||b.dataset.mall||b.dataset.mcov||b.dataset.cover,h=mhost(pre);if(!h)return;e.stopPropagation();
+ const b=e.target.closest('[data-mview],[data-mdown],[data-mdel],[data-mall],[data-mcov],[data-cover],[data-mren]');if(!b)return;
+ const pre=b.dataset.mren||b.dataset.mview||b.dataset.mdown||b.dataset.mdel||b.dataset.mall||b.dataset.mcov||b.dataset.cover,h=mhost(pre);if(!h)return;e.stopPropagation();
  if(b.dataset.mall)return downloadAll(pre,b);
  if(b.dataset.cover){const c=coverOf(h);if(c)openLB(pre,h.media.indexOf(c));return}
  const i=+b.dataset.i,m=h.media[i];if(!m)return;
+ if(b.dataset.mren){const ext=(m.name.match(/\.[^.]+$/)||[''])[0],cur0=m.name.slice(0,m.name.length-ext.length);const v=prompt('새 이름 (확장자 빼고)\n크랙 상황 이미지는 ‘분류_상황’ 꼴, 10자 이내 예) 일상_웃음',cur0);if(v==null||!v.trim())return;m.name=v.trim().replace(/[\\/:*?"<>|]/g,'')+ext;lsSave();renderMedia(pre);mchange(pre);return}
  if(b.dataset.mview)openLB(pre,i);
  else if(b.dataset.mcov){h.cover=m.path;await setCoverThumb(h);renderMedia(pre);mchange(pre)}
  else if(b.dataset.mdown){const bl=await mediaBlob(m);if(bl)saveBlob(bl,m.name)}
@@ -984,16 +1100,8 @@ function issues(x){
  const w=findWorld(x.world);
  if(!x.world)out.push('세계관 미지정');else if(!w)out.push('세계관 페이지 없음');
 
- if(!x.about)out.push('소개글 없음');
- if(!x.full&&!x.comp)out.push('프롬프트 비어 있음');
- if(len(x.comp)>3000)out.push(`압축본 ${len(x.comp).toLocaleString()}/3,000자`);
- if(x.full&&!x.comp&&(x.platforms||[]).includes('위프'))out.push('위프인데 압축본 없음');
- const kb=x.kb||[],filled=kb.filter(b=>b.t).length;
- if(filled<15)out.push(`키워드북 ${filled}/15`);
- kb.forEach((b,i)=>{if(len(b.t)>300)out.push(`키워드북 ${i+1}번 ${len(b.t)}자`);if(kwN(b.k)>5)out.push(`키워드북 ${i+1}번 키워드 ${kwN(b.k)}개`);if(b.t&&!b.k)out.push(`키워드북 ${i+1}번 키워드 없음`)});
+ out.push(...crIssues(x));
  if(!(x.chapters||[]).some(c=>c.x)&&!x.intro)out.push('도입부 없음');
- if(!(x.platforms||[]).length)out.push('플랫폼 미선택');
- for(const [pn,d] of Object.entries(x.pdata||{})){if(!(x.platforms||[]).includes(pn))continue;const lim=(PLIM[pn]||{}).prompt;if(lim&&len(d.prompt)>lim)out.push(`${pn} 프롬프트 ${len(d.prompt).toLocaleString()}/${lim.toLocaleString()}자`);if(!d.prompt)out.push(`${pn} 프롬프트 없음`);if(d.kbOn){const f=(d.kb||[]).filter(b=>b.t).length;if(f<15)out.push(`${pn} 키워드북 ${f}/15`);(d.kb||[]).forEach((b,i)=>{if(len(b.t)>300)out.push(`${pn} 키워드북 ${i+1}번 ${len(b.t)}자`);if(kwN(b.k)>5)out.push(`${pn} 키워드북 ${i+1}번 키워드 ${kwN(b.k)}개`)})}}
  if(x.status==='업로드됨'&&!(x.links||'').trim())out.push('업로드됨인데 링크 없음');
  return out;
 }
@@ -1001,7 +1109,7 @@ let qOnly=true;
 function renderCheck(){
  const all=[...chars(),...worldItems()].map(x=>({x,is:issues(x)})).filter(r=>!qOnly||r.is.length).sort((a,b)=>b.is.length-a.is.length);
  const bad=[...chars(),...worldItems()].filter(x=>issues(x).length).length;
- $('#sub').innerHTML=`<p class="winfo" style="margin:0 0 6px">위프 기준(압축본 3,000자 · 키워드북 15칸·300자·키워드 5개)으로 점검해요. 문제 있는 항목 ${bad}개.</p><label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" id="qOnly" style="width:auto" ${qOnly?'checked':''}> 문제 있는 것만 보기</label>`;
+ $('#sub').innerHTML=`<p class="winfo" style="margin:0 0 6px">크랙 기준(메인 7,000 · 소개 1,000 · 키워드북 400자×20 · 스탯 7·규칙 500 · 엔딩 이름 20·판정 500·에필로그 1,000 · 상황 이미지 ‘분류_상황’ 10자·80개)으로 점검해요. 이식 상태가 ‘크랙 미운영’이면 건너뛰어요. 문제 있는 항목 ${bad}개.</p><label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" id="qOnly" style="width:auto" ${qOnly?'checked':''}> 문제 있는 것만 보기</label>`;
  $('#qOnly').onchange=e=>{qOnly=e.target.checked;renderCheck()};
  $('#grid').innerHTML=all.map(({x,is})=>`<div class="tr" data-qid="${esc(x.id)}" data-qk="${x.type==='world'?'w':'c'}" style="cursor:pointer"><div class="t1"><b>${esc(x.name||'이름 없음')}</b><small>${kindName(x)}${x.world?' · '+esc(x.world):''}</small><div class="qi">${is.length?is.map(t=>`<span>${esc(t)}</span>`).join(''):'<span class="ok">문제 없음</span>'}</div></div></div>`).join('');
  $('#empty').textContent='문제 있는 항목이 없어요 👍';$('#empty').classList.toggle('hide',all.length>0);

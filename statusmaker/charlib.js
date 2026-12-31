@@ -3,6 +3,7 @@
 /* 플랫폼별 산출물 규격 (공백 포함 글자수). 0 또는 비어 있으면 제한 없음/미확인.
    출처: Jin_K 캐릭터 제작 AI 협업 지침 v1 (9장) + 각 플랫폼 공식 가이드 (2026년 12월 확인) */
 const SPECS = {
+  '크랙':     { main: 7000, kwN: 20, kwC: 400, profile: 1000, stN: 7, stRule: 500, stLv: 4, enName: 20, enJudge: 500, enEpi: 1000, situN: 80, situName: 10, note: '메인 7,000 · 키워드북 400자×20 · 스탯 7개(변동 규칙 500자, 스탯 레벨 4개) · 엔딩(N·R·SR·SSR, 이름 20자, 판정 500자, 에필로그 1,000자) · 상황 이미지·영상 ‘분류_상황’ 10자 이내, 분류+상황 80개 · 소개 1,000자' },
   '위프':     { main: 3000, kwN: 15, kwT: 5, kwC: 300, cmdN: 10, cmdP: 400, profile: 2000, comment: 1000, perN: 3, perS: 350, perG: 300, chapPriv: 300, md: true },
   '젤로':     { main: 20000, kwN: 50, kwT: 5, kwC: 500, cmdN: 10, cmdP: 500, profile: 50000, comment: 1000, intro: 2000, note: '메인=1·2단계(세계관·캐릭터·페르소나·등장인물·챕터) 합계 20,000자' },
   '누아룸':   { main: 30000, kwN: 50, kwT: 8, kwC: 800, cmdN: 30, cmdP: 800, profile: 50000, comment: 10000, intro: 2000, note: '명령어=OOC(설명 120자, 프롬프트 800자)' },
@@ -13,7 +14,7 @@ const SPECS = {
   '매들랭':   { profileHtml: 20000 },
   '기타':     {},
 };
-const SPEC_LABELS = { main: '메인프롬프트', kwN: '키워드북 개수', kwT: '키워드 트리거 수', kwC: '키워드 내용', cmdN: '명령어 개수', cmdP: '명령어 전용프롬프트', profile: '캐릭터 소개', profileHtml: '소개 HTML', comment: '작가 코멘트', perN: '추천 페르소나 수', perS: '페르소나 설정', perG: '페르소나 플레이 가이드', chapPriv: '챕터 비공개 프롬프트', intro: '도입부 본문' };
+const SPEC_LABELS = { main: '메인프롬프트', kwN: '키워드북 개수', kwT: '키워드 트리거 수', kwC: '키워드 내용', cmdN: '명령어 개수', cmdP: '명령어 전용프롬프트', profile: '캐릭터 소개', profileHtml: '소개 HTML', comment: '작가 코멘트', perN: '추천 페르소나 수', perS: '페르소나 설정', perG: '페르소나 플레이 가이드', chapPriv: '챕터 비공개 프롬프트', intro: '도입부 본문', stN: '스탯 개수', stRule: '스탯 변동 규칙', stLv: '스탯 레벨 수', enName: '엔딩 이름', enJudge: '엔딩 판정 프롬프트', enEpi: '엔딩 에필로그', situN: '상황 분류+상황 수', situName: '상황 이미지 파일 이름' };
 
 /* 세계관 공통 설정집 (3장) */
 const WORLD_FIELDS = ['시대·배경', '세력·조직·가문', '제도·규칙·법도', '주요 장소', '공통 NPC', '연표·주요 사건', '용어'];
@@ -42,11 +43,11 @@ const ARTIFACTS = ['메인프롬프트', '키워드북', '명령어', '상태창
 const CB_STORE = 'jink-char-builder-v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 function newChar(name = '새 캐릭터') {
-  return { id: uid(), name, multi: false, platforms: ['위프'], sheet: {}, status: {}, relations: {},
-    main: '', keywords: [], commands: [], intros: [], profile: '', profileHtml: '', htmlUrl: '', comment: '', personas: [], media: [], changes: [], review: {} };
+  return { id: uid(), name, multi: false, platforms: ['크랙'], sheet: {}, status: {}, relations: {},
+    main: '', keywords: [], commands: [], intros: [], profile: '', profileHtml: '', htmlUrl: '', comment: '', personas: [], media: [], changes: [], review: {}, stats: [], endings: [] };
 }
 function newWorld(name = '새 세계관') { return { id: uid(), name, common: {}, chars: [newChar()] }; }
-function cbDefault() { return { cur: { w: 0, c: 0 }, specPlat: '위프', worlds: [newWorld('예시 세계관')] }; }
+function cbDefault() { return { cur: { w: 0, c: 0 }, specPlat: '크랙', worlds: [newWorld('예시 세계관')] }; }
 function cbLoad() {
   try {
     const o = JSON.parse(localStorage.getItem(CB_STORE));
@@ -57,6 +58,7 @@ function cbLoad() {
 function cbFix(o) {
   const d = cbDefault();
   const s = { ...d, ...o };
+  if (!s.crackSet) { s.specPlat = '크랙'; s.crackSet = 1; }
   s.worlds = s.worlds.map(w => ({ ...newWorld(), ...w, chars: (w.chars && w.chars.length ? w.chars : [newChar()]).map(c => ({ ...newChar(), ...c })) }));
   if (!s.worlds[s.cur?.w]) s.cur = { w: 0, c: 0 };
   if (!s.worlds[s.cur.w].chars[s.cur.c]) s.cur.c = 0;
@@ -122,6 +124,17 @@ function reviewChar(world, c, plat) {
   c.personas.forEach((p, i) => { lim(`페르소나 ${i + 1} 설정`, p.setting, sp.perS); lim(`페르소나 ${i + 1} 플레이 가이드`, p.guide, sp.perG); });
   c.intros.forEach((it, i) => { lim(`도입부 ${i + 1} 본문`, it.body, sp.intro); lim(`도입부 ${i + 1} 비공개 프롬프트`, it.priv, sp.chapPriv); });
 
+  // 크랙 스탯·엔딩·상황 이미지
+  if (sp.stN) {
+    const st = c.stats || [], en = c.endings || [];
+    if (st.length > sp.stN) add('err', '스탯', `${st.length}개 / ${sp.stN}개`);
+    st.forEach((t, i) => { if (!(t.name || '').trim()) add('warn', `스탯 ${i + 1}`, '이름이 비어 있음'); lim(`스탯 ${t.name || i + 1} 변동 규칙`, t.rule, sp.stRule); if (!(t.rule || '').trim()) add('warn', `스탯 ${t.name || i + 1}`, '변동 규칙이 비어 있음'); });
+    en.forEach((n, i) => { const a = `엔딩 ${n.name || i + 1}`; lim(`${a} 이름`, n.name, sp.enName); lim(`${a} 판정 프롬프트`, n.judge, sp.enJudge); lim(`${a} 에필로그`, n.epi, sp.enEpi); if (!(n.stat || '').trim() && !(n.turn || '').trim()) add('warn', a, '스탯 조건·턴 조건이 둘 다 비어 있음'); });
+    const sit = (c.media || []).map(m => (m.situ || '').trim()).filter(Boolean);
+    const cats = new Set(sit.map(n => n.split('_')[0])), sits = new Set(sit);
+    if (cats.size + sits.size > sp.situN) add('err', '상황 이미지', `분류 ${cats.size} + 상황 ${sits.size} = ${cats.size + sits.size}개 / ${sp.situN}개`);
+    sit.forEach(nm => { if (!/^[^_]+_.+$/.test(nm) || [...nm].length > sp.situName) add('warn', '상황 이미지', `"${nm}" → ‘분류_상황’ 꼴, ${sp.situName}자 이내`); });
+  }
   // 변수 표기 (7장)
   const vi = (area, text, ai) => varIssues(text, ai).forEach(m => add('warn', area, m));
   vi('메인프롬프트', c.main, true);
