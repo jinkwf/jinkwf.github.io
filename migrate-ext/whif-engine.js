@@ -34,15 +34,19 @@
   }
   const list = () => { const d = qc.getQueryData(['characters', 'my']); return Array.isArray(d) ? d : null; };
   const drafts = () => { const d = qc.getQueryData(['character-drafts', 'list']); return Array.isArray(d) ? d : null; };
-  const universes = () => { const m = {}; for (const q of qc.getQueryCache().getAll()) if (JSON.stringify(q.queryKey).includes('"universe","myOwned"') && Array.isArray(q.state.data)) for (const u of q.state.data) m[u.id] = u.name; return m; };
+  const uniList = () => { const m = new Map(); for (const q of qc.getQueryCache().getAll()) if (JSON.stringify(q.queryKey).includes('"universe","myOwned"') && Array.isArray(q.state.data)) for (const u of q.state.data) m.set(u.id, u); return [...m.values()]; };
+  const universes = () => Object.fromEntries(uniList().map(u => [u.id, u.name]));
   const saveBtn = () => [...document.querySelectorAll('button')].find(b => (b.innerText || '').trim() === '임시저장' && vis(b));
   const descEl = () => document.querySelector('textarea[name="data.description"]');
 
   async function getList() {
     if (!await waitFor(findCore, 15000)) throw new Error('위프 화면 구조를 읽지 못했어요. 위프가 바뀌었을 수 있어요.');
     if (!list()) { hist.push('/studio'); if (!await waitFor(list, 25000)) throw new Error('내 작품 목록을 못 읽었어요. 위프에 로그인돼 있는지 확인해 주세요.'); }
-    const U = universes();
-    return list().map(c => ({ id: c.id, name: c.name, world: U[c.universe_id] || '', cc: c.country_code || '', pub: !!c.is_public, len: L(c.data && c.data.description), kb: ((c.lorebook || {}).lores || []).length, ch: ((c.data || {}).first_messages || []).length, updated: c.updated_at }));
+    await waitFor(() => uniList().length, 10000);
+    const U = universes(), me = (list()[0] || {}).user_id;
+    /* 세계관은 내가 만든 것만 (합작에서 다른 분이 만든 세계관은 수정 화면을 볼 수 없어요) */
+    const W = uniList().filter(u => !me || u.created_by === me).map(u => ({ id: 'u:' + u.id, kind: 'world', name: String(u.name || '').trim(), world: '', cc: u.country_code || '', pub: !!u.is_public, len: 0, kb: 0, ch: 0, updated: u.updated_at }));
+    return W.concat(list().map(c => ({ id: c.id, name: c.name, world: U[c.universe_id] || '', cc: c.country_code || '', pub: !!c.is_public, len: L(c.data && c.data.description), kb: ((c.lorebook || {}).lores || []).length, ch: ((c.data || {}).first_messages || []).length, updated: c.updated_at })));
   }
 
   /* 위프는 작품마다 임시저장본이 하나라, 임시저장을 누르면 예전 임시저장본이 지금 내용으로 바뀌어요.
@@ -60,17 +64,40 @@
   }
 
   const nameEl = () => document.querySelector('input[name="name"]');
+  const uniEl = () => [...document.querySelectorAll('input[name="name"]')].find(vis);
   /* 앞 작품 화면이 완전히 닫힌 뒤에만 다음 작품을 열어요 (앞 작품 글이 남은 채로 임시저장되는 사고 방지) */
   async function leave() {
     for (let k = 0; k < 3; k++) {
-      if (!/\/edit$/.test(location.pathname) && !descEl()) return true;
+      if (!/\/edit$/.test(location.pathname) && !descEl() && !uniEl()) return true;
       const back = [...document.querySelectorAll('button[aria-label="뒤로 가기"]')].filter(vis).pop();
       if (back && /\/edit$/.test(location.pathname)) back.click(); else hist.push('/studio');
-      if (await waitFor(() => !/\/edit$/.test(location.pathname) && !descEl(), 8000)) return true;
+      if (await waitFor(() => !/\/edit$/.test(location.pathname) && !descEl() && !uniEl(), 8000)) return true;
     }
     return false;
   }
+  /* ---------- 세계관 하나: 수정 화면 → 임시저장 → 소개·프롬프트·키워드북 읽기 → 뒤로가기 ---------- */
+  const uniDiff = (u, x) => { const kb = l => JSON.stringify((l || []).map(k => k.content || '')); return [['소개', (x.description || '') === (u.description || '')], ['프롬프트', (x.hidden_description || '') === (u.hidden_description || '')], ['키워드북', kb(x.keywordBooks) === kb((u.lorebook || {}).lores)], ['이름', (x.name || '') === (u.name || '')]].filter(a => !a[1]).map(a => a[0]); };
+  async function oneUni(id, mode) {
+    if (!await leave()) { const e = new Error('앞 화면이 안 닫혀서 멈췄어요. 위프를 새로고침한 뒤 다시 눌러 주세요.'); e.fatal = true; throw e; }
+    await sleep(400); const path = '/universes/' + id + '/edit', got = k => { const s = qc.getQueryState(k); return s && s.status === 'success' && s.fetchStatus === 'idle' ? { v: s.data } : null; }; hist.push(path);
+    const d = await waitFor(() => got(['bff', 'universe', 'detail', id, 'forEdit']), 20000); if (!d || !d.v) throw new Error('세계관 수정 화면이 안 열렸어요');
+    const ds = await waitFor(() => got(['drafts', 'universe', 'edit', id]), 10000); if (!ds) throw new Error('임시저장 목록을 못 읽었어요');
+    const u = clone(d.v), D = clone(ds.v || []), nz = t => String(t || '').replace(/[^\p{L}\p{N}]/gu, '');
+    const key = nz((u.description || '').replace(/^\s*(\d+[.)]|[-*+])\s+/gm, '').replace(/!\[[^\]]*\]\([^)]*\)|https?:\S+|\{\{[^}]*\}\}/g, '')).slice(0, 14);
+    const fits = () => { const i = [...document.querySelectorAll('input[name="name"]')].filter(vis), c = [...document.querySelectorAll('[contenteditable="true"]')].filter(vis); return location.pathname === path && i.length === 1 && i[0].value === (u.name || '') && c.length === 1 && nz(c[0].textContent).includes(key); };
+    if (!await waitFor(fits, 12000)) throw new Error('화면의 글이 이 세계관과 달라서 건너뛰었어요'); await sleep(700);
+    const hold = D.length ? uniDiff(u, D[0].data || {}) : []; let saved = false, backed = false;
+    if (mode !== 'none' && (!hold.length || mode === 'always') && fits()) {
+      if (hold.length) { if (!await keep('u:' + id, D)) throw new Error('예전 임시저장본을 백업하지 못해서 누르지 않았어요'); backed = true; }
+      const b = saveBtn(); if (!b || b.disabled) throw new Error('임시저장 버튼을 못 찾았어요');
+      const t0 = Date.now(); b.click(); const nd = await waitFor(() => { const x = (qc.getQueryData(['drafts', 'universe', 'edit', id]) || [])[0]; return x && new Date(x.updatedAt).getTime() >= t0 - 3000 && x; }, 9000);
+      if (!nd) throw new Error('임시저장이 확인되지 않았어요');
+      const bad = uniDiff(u, nd.data || {}); if (bad.length) { const e = new Error('임시저장본의 ' + bad.join('·') + '이(가) 원본과 달라서 멈췄어요'); e.fatal = true; throw e; } saved = true;
+    }
+    await leave(); return { item: convertUni(u), saved, over: false, hold, backed };
+  }
   async function one(id, mode) {
+    if (/^u:/.test(id)) return oneUni(id.slice(2), mode);
     if (!await leave()) { const e = new Error('앞 작품 화면이 안 닫혀서 멈췄어요. 위프를 새로고침한 뒤 다시 눌러 주세요.'); e.fatal = true; throw e; }
     hist.push('/characters/' + id + '/edit');
     const ok = await waitFor(() => location.pathname === '/characters/' + id + '/edit' && qc.getQueryData(['myCharacter', id]) && ['success', 'error'].includes((qc.getQueryState(['bff', 'badge', 'author', id]) || {}).status) && saveBtn() && descEl(), 25000);
@@ -107,13 +134,34 @@
     if ((c.keywords || []).length) P.push('[위프 태그] ' + c.keywords.join(', '));
     const cm = c.commands || []; if (cm.some(x => L(x.description))) P.push('[위프 명령어 설명]\n' + cm.filter(x => L(x.description)).map(x => '!' + x.keyword + ' — ' + x.description).join('\n'));
     if (badges.length) P.push('[위프 뱃지]\n' + badges.map(b => `- ${b.name} (${b.description || ''}): ${b.conditionText || ''}`).join('\n'));
+    const tr = x => String(x || '').trim(), rel = ((c.data.relatedContent || {}).items || []).map(x => ({ t: x.title || '', u: x.url || '', k: x.type || '' })).filter(x => L(x.u) || L(x.t));
+    const age = c.all_ages_version || {};
+    /* 위프에 적힌 칸을 그대로 (보관함 카드의 ‘위프에 적힌 내용’에 들어가요) */
+    const wf = {
+      id: c.id, uni: c.universe_id || '', pub: !!c.is_public, gen: c.gender || '', pref: c.content_preferences || [], made: c.created_at || '',
+      note: c.note || '', sys: c.system_command || '', sysx: c.system_example || '', rel,
+      ch: (c.data.first_messages || []).filter(f => L(f.text) || L(f.prompt) || L(f.title)).map(f => ({ t: f.title || '', x: f.text || '', p: f.prompt || '', o: (f.recommended_openings || []).filter(x => L(x)) })),
+      cmds: cm.map(x => ({ n: '!' + String(x.keyword || '').replace(/^!/, ''), r: x.execution_prompt || '', d: x.description || '' })),
+      per: (c.recommendedPersonas || []).map(x => ({ n: x.name || '', g: x.gender || '', d: x.description || '', p: x.playGuide || '' })),
+      bad: (badges || []).map(b => ({ n: b.name || '', d: b.description || '', c: b.conditionText || '' })),
+      age: L(age.introduction) || L(age.note) ? { about: age.introduction || '', note: age.note || '' } : null
+    };
     return {
-      from: 'whif', uuids: [c.id], id: '', name: c.name, world, cc: c.country_code || '', pub: !!c.is_public, platforms: ['위프'], status: '업로드됨',
-      links: '위프 https://www.whif.io/characters/' + c.id, comp: c.data.description || '', full: '', about: c.introduction || '',
+      from: 'whif', v: 2, uuids: [c.id], id: '', name: tr(c.name), world: tr(world), cc: c.country_code || '', pub: !!c.is_public, platforms: ['위프'], status: '업로드됨',
+      links: '위프 https://www.whif.io/characters/' + c.id, comp: c.data.description || '', full: '', about: c.introduction || '', tags: (c.keywords || []).filter(x => L(x)),
       kb: ((c.lorebook || {}).lores || []).map(l => ({ k: (l.trigger_strings || []).join(', '), t: l.content || '', n: l.name || '' })),
       chapters: src.map((f, i) => ({ t: f.title || '도입부 ' + (i + 1), x: chap(f) })), uiRule: c.system_command || '', ui: c.system_example || '',
       cmds: cm.map(x => ({ name: '!' + String(x.keyword || '').replace(/^!/, ''), rule: x.execution_prompt || '', code: '', desc: x.description || '' })),
-      imgs: (c.images || []).filter(x => !x.is_deleted).map(x => ({ n: x.name || '', d: x.description || '', u: x.image_url })), memo: P.join('\n\n'), updated: Date.now()
+      imgs: (c.images || []).filter(x => !x.is_deleted).map(x => ({ n: x.name || '', d: x.description || '', u: x.image_url })), wf, memo: P.join('\n\n'), updated: Date.now()
+    };
+  }
+  /* 세계관: 소개 · 작품 설정(프롬프트) · 키워드북 */
+  function convertUni(u) {
+    return {
+      from: 'whif', v: 2, kind: 'world', uuids: [u.id], name: String(u.name || '').trim(), cc: u.country_code || '', pub: !!u.is_public, links: '위프 https://www.whif.io/universes/' + u.id,
+      about: u.description || '', prompt: u.hidden_description || '', tags: (u.tags || []).filter(x => L(x)),
+      kb: ((u.lorebook || {}).lores || []).map(l => ({ k: (l.trigger_strings || []).join(', '), t: l.content || '', n: l.name || '' })),
+      wf: { id: u.id, pub: !!u.is_public, genre: u.genre || '', pref: u.content_preferences || [], img: u.image_url || '', made: u.created_at || '' }, updated: Date.now()
     };
   }
 
@@ -126,7 +174,7 @@
     try {
       if (!list()) await getList();
       for (let i = 0; i < ids.length && !stop; i++) {
-        const nm = ((list() || []).find(c => c.id === ids[i]) || {}).name || '';
+        const nm = ((/^u:/.test(ids[i]) ? uniList().find(u => 'u:' + u.id === ids[i]) : (list() || []).find(c => c.id === ids[i])) || {}).name || '';
         say('step', { i, n: ids.length, name: nm });
         try { const r = await one(ids[i], mode); bad = 0; say('item', { i, n: ids.length, name: nm, ...r }); }
         catch (e) { bad++; say('fail', { i, n: ids.length, id: ids[i], name: nm, why: e.message }); if (e.fatal || bad >= 4) { stop = true; say('halt', { why: e.fatal ? e.message : '네 번 연속 실패해서 멈췄어요' }); } try { await leave(); } catch (_) { } await sleep(1500); }
@@ -143,5 +191,5 @@
     if (m.type === 'stop') stop = true;
     if (m.type === 'drafts') { const d = findCore() && drafts(); say('drafts', { json: d ? JSON.stringify(clone(d)) : '' }); }
   });
-  window.__jinkConvert = convert; window.__jinkDraftDiff = draftDiff;
+  window.__jinkConvert = convert; window.__jinkConvertUni = convertUni; window.__jinkDraftDiff = draftDiff;
 })();
