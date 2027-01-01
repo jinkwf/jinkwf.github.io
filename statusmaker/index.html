@@ -13,11 +13,21 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system
 aside{width:232px;flex:0 0 232px;background:var(--side);color:#cfd3e6;display:flex;flex-direction:column;height:100vh;position:sticky;top:0;overflow-y:auto}
 aside .brand{padding:18px 18px 12px;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 aside .brand small{display:block;font-weight:400;font-size:12px;color:#9aa0b8}
-aside .grp{padding:12px 18px 4px;font-size:11px;letter-spacing:.05em;color:#7d849f}
+aside details{border-top:1px solid #ffffff12}
+aside details:last-of-type{border-bottom:1px solid #ffffff12}
+aside summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;cursor:pointer;font-size:14.5px;font-weight:600;color:#eceefa}
+aside summary:hover{background:#ffffff10}
+aside details[open]{background:#00000026;padding-bottom:8px}
+aside details button{padding-left:24px;width:100%;box-sizing:border-box}
+aside summary>span{flex:0 0 20px;text-align:center}
+summary::-webkit-details-marker{display:none}
+summary .car{margin-left:auto;flex:0 0 auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);opacity:.55;transition:transform .15s}
+details[open]>summary .car{transform:rotate(-135deg) translate(-2px,-2px)}
+summary:focus-visible,aside button:focus-visible{outline:2px solid #8ea2ff;outline-offset:-2px}
 aside button{all:unset;display:flex;gap:10px;align-items:center;padding:8px 18px;cursor:pointer;font-size:14px;color:#cfd3e6}
 aside button:hover{background:#ffffff10}
 aside button.on{background:#4f6ef733;color:#fff;box-shadow:inset 3px 0 0 #8ea2ff}
-aside .sub{padding-left:42px;font-size:13px;color:#a9afc6}
+aside details .sub{padding-left:48px;font-size:13px;color:#a9afc6}
 aside .mk{display:none}aside.mk-open .mk{display:block}
 #makerTog .caret{float:right;opacity:.6;font-size:11px;margin-top:2px}
 aside .foot{margin-top:auto;padding:14px 18px;font-size:11.5px;color:#7d849f}
@@ -32,16 +42,28 @@ iframe#view{flex:1;width:100%;border:0;background:var(--bg)}
 .hero p{margin:0;opacity:.8}
 .hero .prog{margin-top:14px;font-size:13px;opacity:.9}
 .hero .prog a{color:#ffb3c7;cursor:pointer;text-decoration:underline}
-h2{font-size:17px;margin:26px 0 10px}
+h2{font-size:17px;margin:0}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.hd button{all:unset;cursor:pointer;font-size:13.5px;color:var(--ac);padding:10px 4px}
+.hd button:focus-visible{outline:2px solid var(--ac);border-radius:6px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.box>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:68px;cursor:pointer;border-radius:14px}
+.box>summary:hover{background:#4f6ef70a}
+.box>summary .ic{font-size:24px;flex:0 0 30px;text-align:center}
+.box>summary .nm{min-width:0;word-break:keep-all}
+.box>summary .nm b{display:block;font-size:16.5px;line-height:1.4}
+.box>summary .nm span{display:block;font-size:13px;color:var(--sub);line-height:1.5}
+.box>summary .car{color:var(--sub);margin-right:4px;opacity:.9}
+.box[open]>summary .nm span{display:none}
+.box .in{padding:2px 14px 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.tool{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:.15s}
+.tool{display:block;background:#fafbfc;border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:.15s}
 .tool:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 6px 18px #4f6ef71a}
 .tool .ic{font-size:24px}
 .tool b{display:block;margin:6px 0 2px;font-size:16px}
 .tool span{font-size:13px;color:var(--sub)}
-.tool .cat{float:right;font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 8px;color:var(--sub)}
 ol.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
-ol.flow li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;cursor:pointer}
+ol.flow li{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;cursor:pointer}
 ol.flow li:hover{border-color:var(--ac)}
 ol.flow small{display:block;color:var(--sub);font-size:12px}
 .hide{display:none!important}
@@ -58,40 +80,7 @@ ol.flow small{display:block;color:var(--sub);font-size:12px}
 <aside id="side">
   <div class="brand" data-go="">캐릭터 제작 작업실<small>세계관부터 검수까지 한 곳에서</small></div>
   <button data-go="">🏠 홈</button>
-  <div class="grp">제작</div>
-  <button data-go="builder.html" id="makerTog">🛠 maker <span id="mkLk">🔒</span><span id="mkCaret" class="caret">▸</span></button>
-  <button class="sub mk" data-go="builder.html#0">0. 자유 작성 → AI 자동</button>
-  <button class="sub mk" data-go="builder.html#1">1. 세계관</button>
-  <button class="sub mk" data-go="builder.html#2">2. 캐릭터 설정집</button>
-  <button class="sub mk" data-go="builder.html#4">4. 메인프롬프트</button>
-  <button class="sub mk" data-go="builder.html#7">6. 도입부</button>
-  <button class="sub mk" data-go="builder.html#8">7. 소개</button>
-  <button class="sub mk" data-go="builder.html#11">추가 및 변경</button>
-  <div class="grp">검수</div>
-  <button data-go="review.html">✔ 캐릭터 검수</button>
-  <button data-go="dryrun.html">💭 드라이런 (테스트 플레이)</button>
-  <div class="grp">생성기</div>
-  <button data-go="status.html">▦ 상태창 · 소개 생성기</button>
-  <div class="grp">꾸미기 · 미디어</div>
-  <button data-go="ktheme.html">💬 카카오톡 테마 만들기</button>
-  <button data-go="gif.html">🎞 GIF 제작소</button>
-  <button data-go="retro.html">📼 레트로 이미지 가공소</button>
-  <button data-go="split.html">✂ 이미지 분할</button>
-  <div class="grp">가이드</div>
-  <button data-go="status.html#guides">📚 가이드 모음집</button>
-  <div class="grp">우리가 만든 도구</div>
-  <button data-go="../jinksseeworld/">🎲 진크스씨월드</button>
-  <button data-go="../jinjinzara/">🖌 진진자라 웹툰공방 🔒</button>
-  <button data-go="../promptvault/">🗂 프롬프트 보관함 🔒</button>
-  <div class="grp">드라마</div>
-  <button data-go="drama.html">🎬 드라마 자료실 🔒</button>
-  <div class="grp">다운로드</div>
-  <button data-dl="files/wf-crack-migrate.zip" data-name="위프-보관함-이관도우미.zip">⚡ 위프→보관함 이관 도우미 (크롬 확장) ⬇</button>
-  <div class="grp">제작자 페이지 관리</div>
-  <button data-open="../jinkwrite/">🏠 제작자 페이지 (작품 아카이브) ↗</button>
-  <button data-go="../jinkwrite/notice.html">📢 공지 관리 🔒</button>
-  <button data-go="../jinkwrite/profile.html">🎨 프로필 꾸미기 🔒</button>
-  <button data-go="../jinkwrite/guestbook-admin.html">📒 방명록 관리 🔒</button>
+  <div id="sideGroups"></div>
   <div class="foot">작업 내용은 이 브라우저에 저장됩니다. 다른 기기로 옮기려면 각 도구의 내보내기 / 불러오기를 쓰세요.</div>
 </aside>
 
@@ -106,7 +95,8 @@ ol.flow small{display:block;color:var(--sub);font-size:12px}
         <div class="prog" id="prog"></div>
       </div>
 
-      <h2>제작 흐름</h2>
+      <div class="hd"><h2>무엇을 할까요?</h2><button id="allTog"></button></div>
+      <details class="box" data-box="flow"><summary><span class="ic">🧭</span><span class="nm"><b>제작 순서대로 하기</b><span>세계관 → 설정집 → 메인프롬프트 → 도입부 → 소개 → 검수</span></span><i class="car"></i></summary><div class="in">
       <ol class="flow">
         <li data-go="builder.html#0">0. 자유 작성<small>원하는 대로 쓰면 AI가 순서대로 채움</small></li>
         <li data-go="builder.html#1">1. 세계관<small>시대·세력·장소·NPC·사건</small></li>
@@ -123,27 +113,8 @@ ol.flow small{display:block;color:var(--sub);font-size:12px}
         <li data-go="dryrun.html">💭 드라이런<small>올리기 전에 직접 대화해 보기</small></li>
       </ol>
 
-      <h2>도구</h2>
-      <div class="grid">
-        <div class="tool" data-go="builder.html"><span class="cat">제작</span><div class="ic">🛠</div><b>maker 🔒</b><span>자유롭게 쓴 글로 세계관→설정집→관계→메인프롬프트를 AI가 자동 작성. 추가·변경도 순서대로 다시 반영해요.</span></div>
-        <div class="tool" data-go="review.html"><span class="cat">검수</span><div class="ic">✔</div><b>캐릭터 검수</b><span>플랫폼 규격 글자수, 변수 표기, 미반영 변경, 양방향 관계, 제출 전 체크리스트.</span></div>
-        <div class="tool" data-go="dryrun.html"><span class="cat">검수</span><div class="ic">💭</div><b>드라이런 (테스트 플레이)</b><span>만든 캐릭터와 직접 대화해 보며 키워드 호출·명령어·상태창·답의 문제를 확인해요.</span></div>
-        <div class="tool" data-go="status.html"><span class="cat">생성기</span><div class="ic">▦</div><b>상태창 · 소개 페이지 생성기</b><span>HTML · JSX · 마크다운, 명령어 상태창 틀과 프롬프트 지시문.</span></div>
-        <div class="tool" data-go="ktheme.html"><span class="cat">꾸미기</span><div class="ic">💬</div><b>카카오톡 테마 만들기</b><span>색·말풍선·배경·탭 아이콘을 고르고 미리 본 뒤, 아이폰용 .ktheme 파일로 내보내요.</span></div>
-        <div class="tool" data-go="gif.html"><span class="cat">미디어</span><div class="ic">🎞</div><b>GIF 제작소</b><span>사진 여러 장이나 영상으로 GIF. 프레임 편집·자르기·그리기·글자·크기 선택.</span></div>
-        <div class="tool" data-go="retro.html"><span class="cat">미디어</span><div class="ic">📼</div><b>레트로 이미지 가공소</b><span>사진을 도트·VHS·브라운관·글리치 느낌으로. 프리셋·레시피·가공 뽑기·즐겨찾기, PNG 저장.</span></div>
-        <div class="tool" data-go="split.html"><span class="cat">미디어</span><div class="ic">✂</div><b>이미지 분할</b><span>이미지 한 장을 2·3·4·5·6·8장으로 가로 또는 세로로 나눠서 한 번에 받기.</span></div>
-        <div class="tool" data-go="status.html#guides"><span class="cat">가이드</span><div class="ic">📚</div><b>가이드 모음집</b><span>젤로 · 케이브덕 · 누아룸 · 나인테일즈 · 팅글 · 위프 · 티키타 공식 가이드와 규격.</span></div>
-        <div class="tool" data-go="../jinksseeworld/"><span class="cat">우리가 만든 도구</span><div class="ic">🎲</div><b>진크스씨월드</b><span>NSFW 에셋 랜덤 프롬프트 생성기</span></div>
-        <div class="tool" data-go="../jinjinzara/"><span class="cat">우리가 만든 도구</span><div class="ic">🖌</div><b>진진자라 웹툰공방 🔒</b><span>캐릭터와 대본을 세로 스크롤 웹툰으로 만드는 도구</span></div>
-        <div class="tool" data-go="../promptvault/"><span class="cat">우리가 만든 도구</span><div class="ic">🗂</div><b>프롬프트 보관함 🔒</b><span>캐릭터·세계관 프롬프트, 키워드북, HTML·JSX 상태창을 보관하고 미리보기</span></div>
-        <div class="tool" data-go="drama.html"><span class="cat">드라마</span><div class="ic">🎬</div><b>드라마 자료실 🔒</b><span>대본, 스토리보드, 자동 영상 편집 도구 구상 보관</span></div>
-        <div class="tool" data-dl="files/wf-crack-migrate.zip" data-name="위프-보관함-이관도우미.zip"><span class="cat">다운로드</span><div class="ic">⚡</div><b>위프→보관함 이관 도우미 2.0 ⬇</b><span>위프 작품을 골라 임시저장 → 복사 → 프롬프트 보관함까지 한 번에. 크랙에 채우기도 그대로 · 크롬 확장 ZIP을 풀고 chrome://extensions → 개발자 모드 → ‘압축해제된 확장 프로그램 로드’</span></div>
-        <div class="tool" data-open="../jinkwrite/"><span class="cat">제작자 페이지 관리</span><div class="ic">🏠</div><b>제작자 페이지 ↗</b><span>공개 중인 작품 아카이브를 새 탭으로 열기</span></div>
-        <div class="tool" data-go="../jinkwrite/notice.html"><span class="cat">제작자 페이지 관리</span><div class="ic">📢</div><b>공지 관리 🔒</b><span>작품 아카이브 공지 작성·수정·삭제</span></div>
-        <div class="tool" data-go="../jinkwrite/profile.html"><span class="cat">제작자 페이지 관리</span><div class="ic">🎨</div><b>프로필 꾸미기 🔒</b><span>인트로 헤더·프로필 이미지, 이름·소개 문구</span></div>
-        <div class="tool" data-go="../jinkwrite/guestbook-admin.html"><span class="cat">제작자 페이지 관리</span><div class="ic">📒</div><b>방명록 관리 🔒</b><span>비밀글 확인, 답글 달기, 글 삭제</span></div>
-      </div>
+      </div></details>
+      <div id="homeGroups"></div>
     </div>
   </div>
 
@@ -158,6 +129,54 @@ const ROUTES = { 'builder.html': 'builder', 'review.html': 'review', 'status.htm
   '../jinksseeworld/': 'jinksseeworld', '../jinjinzara/': 'jinjinzara', '../promptvault/': 'promptvault',
   '../jinkwrite/notice.html': 'notice', '../jinkwrite/profile.html': 'profile', '../jinkwrite/guestbook-admin.html': 'guestbook' };
 const NAMES = Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [v, k]));
+
+/* ===== 도구 목록: 여기 한 곳만 고치면 왼쪽 메뉴와 홈에 같이 나와요 =====
+   go = 이 화면 안에서 열기 · open = 새 탭 · dl = 내려받기 · side = 왼쪽 메뉴에 쓸 짧은 이름 */
+const GROUPS = [
+  { id: 'make', ic: '🛠', name: '캐릭터 만들기', items: [
+    { go: 'builder.html', ic: '🛠', name: 'maker 🔒', desc: '자유롭게 쓴 글로 세계관→설정집→관계→메인프롬프트를 AI가 작성. 추가·변경도 순서대로 다시 반영해요.' },
+    { go: 'status.html', ic: '▦', name: '상태창 · 소개 생성기', desc: 'HTML · JSX · 마크다운, 명령어 상태창 틀과 프롬프트 지시문.' },
+    { go: 'review.html', ic: '✔', name: '캐릭터 검수', desc: '플랫폼 규격 글자수, 변수 표기, 미반영 변경, 양방향 관계, 제출 전 체크리스트.' },
+    { go: 'dryrun.html', ic: '💭', name: '드라이런 (테스트 플레이)', desc: '만든 캐릭터와 직접 대화해 보며 키워드 호출·명령어·상태창·답의 문제를 확인해요.' },
+    { go: 'status.html#guides', ic: '📚', name: '가이드 모음집', desc: '젤로 · 케이브덕 · 누아룸 · 나인테일즈 · 팅글 · 위프 · 티키타 공식 가이드와 규격.' } ] },
+  { id: 'vault', ic: '🗂', name: '프롬프트 보관 · 옮기기', items: [
+    { go: '../promptvault/', ic: '🗂', name: '프롬프트 보관함 🔒', desc: '캐릭터·세계관 프롬프트, 키워드북, HTML·JSX 상태창을 보관하고 미리보기.' },
+    { dl: 'files/wf-crack-migrate.zip', file: '위프-보관함-이관도우미.zip', ic: '⚡', name: '위프→보관함 이관 도우미 ⬇', desc: '위프 작품을 보관함까지 한 번에 옮기는 크롬 확장. 크랙에 채우기도 돼요. ZIP을 풀고 chrome://extensions → 개발자 모드 → ‘압축해제된 확장 프로그램 로드’' } ] },
+  { id: 'image', ic: '🎞', name: '이미지 · 꾸미기', items: [
+    { go: 'gif.html', ic: '🎞', name: 'GIF 제작소', desc: '사진 여러 장이나 영상으로 GIF. 프레임 편집·자르기·그리기·글자·크기 선택.' },
+    { go: 'retro.html', ic: '📼', name: '레트로 이미지 가공소', desc: '사진을 도트·VHS·브라운관·글리치 느낌으로. 프리셋·레시피·가공 뽑기·즐겨찾기, PNG 저장.' },
+    { go: 'split.html', ic: '✂', name: '이미지 분할', desc: '이미지 한 장을 2·3·4·5·6·8장으로 가로 또는 세로로 나눠서 한 번에 받기.' },
+    { go: '../jinksseeworld/', ic: '🎲', name: '진크스씨월드', desc: 'NSFW 에셋 랜덤 프롬프트 생성기.' },
+    { go: 'ktheme.html', ic: '💬', name: '카카오톡 테마 만들기', desc: '색·말풍선·배경·탭 아이콘을 고르고 미리 본 뒤, 아이폰용 .ktheme 파일로 내보내요.' } ] },
+  { id: 'story', ic: '🎬', name: '웹툰 · 드라마', items: [
+    { go: '../jinjinzara/', ic: '🖌', name: '진진자라 웹툰공방 🔒', desc: '캐릭터와 대본을 세로 스크롤 웹툰으로 만드는 도구.' },
+    { go: 'drama.html', ic: '🎬', name: '드라마 자료실 🔒', desc: '대본, 스토리보드, 자동 영상 편집 도구 구상 보관.' } ] },
+  { id: 'page', ic: '🏠', name: '제작자 페이지 관리', items: [
+    { open: '../jinkwrite/', ic: '🏠', name: '제작자 페이지 (작품 아카이브) ↗', desc: '공개 중인 작품 아카이브를 새 탭으로 열기.' },
+    { go: '../jinkwrite/notice.html', ic: '📢', name: '공지 관리 🔒', desc: '작품 아카이브 공지 작성·수정·삭제.' },
+    { go: '../jinkwrite/profile.html', ic: '🎨', name: '프로필 꾸미기 🔒', desc: '인트로 헤더·프로필 이미지, 이름·소개 문구.' },
+    { go: '../jinkwrite/guestbook-admin.html', ic: '📒', name: '방명록 관리 🔒', desc: '비밀글 확인, 답글 달기, 글 삭제.' } ] },
+];
+const MAKER_STEPS = [['0', '0. 자유 작성 → AI 자동'], ['1', '1. 세계관'], ['2', '2. 캐릭터 설정집'], ['4', '4. 메인프롬프트'], ['7', '6. 도입부'], ['8', '7. 소개'], ['11', '추가 및 변경']];
+const act = t => t.go ? `data-go="${t.go}"` : t.open ? `data-open="${t.open}"` : `data-dl="${t.dl}" data-name="${t.file}"`;
+const plain = n => n.replace(/\s*[🔒⬇↗]/gu, '').trim();
+$('#sideGroups').innerHTML = GROUPS.map(g => `<details data-side="${g.id}"><summary><span>${g.ic}</span>${g.name}<i class="car"></i></summary>${g.items.map(t => t.go === 'builder.html'
+  ? `<button data-go="builder.html" id="makerTog">🛠 maker <span id="mkLk">🔒</span><span id="mkCaret" class="caret">▸</span></button>` + MAKER_STEPS.map(([n, l]) => `<button class="sub mk" data-go="builder.html#${n}">${l}</button>`).join('')
+  : `<button ${act(t)}>${t.ic} ${t.name}</button>`).join('')}</details>`).join('');
+$('#homeGroups').innerHTML = GROUPS.map(g => `<details class="box" data-box="${g.id}"><summary><span class="ic">${g.ic}</span><span class="nm"><b>${g.name}</b><span>${g.items.map(t => plain(t.name)).join(', ')}</span></span><i class="car"></i></summary><div class="in"><div class="grid">${g.items.map(t => `<div class="tool" ${act(t)}><div class="ic">${t.ic}</div><b>${t.name}</b><span>${t.desc}</span></div>`).join('')}</div></div></details>`).join('');
+
+/* 펴고 접은 상태 기억 (이 브라우저에만) */
+const TG = 'jink-workshop-toggles';
+let tg = {}; try { tg = JSON.parse(localStorage.getItem(TG)) || {} } catch {}
+const keyOf = d => d.dataset.side ? 's:' + d.dataset.side : 'h:' + d.dataset.box;
+const boxes = [...document.querySelectorAll('.box')];
+function allSay() { $('#allTog').textContent = boxes.every(d => d.open) ? '모두 접기' : '모두 펼치기'; }
+document.querySelectorAll('details[data-side],details[data-box]').forEach(d => {
+  d.open = !!tg[keyOf(d)];
+  d.addEventListener('toggle', () => { if (d.dataset.auto) { delete d.dataset.auto } else { tg[keyOf(d)] = d.open ? 1 : 0; try { localStorage.setItem(TG, JSON.stringify(tg)) } catch {} } allSay(); });
+});
+$('#allTog').addEventListener('click', () => { const open = !boxes.every(d => d.open); boxes.forEach(d => d.open = open); });
+allSay();
 
 // 주소창 해시(#builder/3, #status/guides …) ↔ 페이지
 function toHash(href) {
@@ -176,7 +195,7 @@ function fromHash(h) {
 const TOOL_V = '20270102c'; // 도구를 고치면 이 값을 바꿔서 예전 화면(캐시)이 뜨지 않게 해요
 function withV(h) { if (/^(\.\.\/|https?:)/.test(h) || h.includes('?')) return h; const i = h.indexOf('#'); return i < 0 ? h + '?v=' + TOOL_V : h.slice(0, i) + '?v=' + TOOL_V + h.slice(i); }
 function show(href) {
-  const isHome = !href;
+  const isHome = !href, raw = href || '';
   home.classList.toggle('hide', !isHome);
   view.classList.toggle('hide', isHome);
   if (!isHome) {
@@ -190,8 +209,11 @@ function show(href) {
     $('#extBar').classList.toggle('hide', !ext);
     if (ext) $('#extLink').href = href;
   } else { refreshProg(); $('#extBar').classList.add('hide'); }
-  document.querySelectorAll('aside button[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === (href || '')));
-  const on = document.querySelector('aside button.on');
+  const btns = [...document.querySelectorAll('aside button[data-go]')];
+  const on = btns.find(b => b.dataset.go === raw) || btns.find(b => b.dataset.go === raw.split('#')[0]);
+  btns.forEach(b => b.classList.toggle('on', b === on));
+  const grp = on && on.closest('details');
+  if (grp && !grp.open) { grp.dataset.auto = '1'; grp.open = true; }
   $('#topTitle').textContent = on ? on.textContent.replace(/[▸▾🔒]/gu, '').trim() : '캐릭터 제작 작업실';
   $('#side').classList.remove('open');
 }
