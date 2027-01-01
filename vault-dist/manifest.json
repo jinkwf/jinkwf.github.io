@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "프롬프트 보관함 — 위프 · 크랙",
+  "version": "1.0.0",
+  "description": "내 위프 작품의 글을 한 번에 모아 보관하고, 크랙 제작 화면에 한 칸씩 채워 넣어요. 위프·크랙 공식 도구가 아니에요.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr6RC9y5/gpizlWUEC/Xii7mhG+7vl4g/XB5Uf2OCnIcTOu6GIRySeILEEx60FMdibOputuP7FKgYflRRBw3wKXeaK7IYYZ0G8nW1izWeg7G+IOQeuWaBE+tGHQ9u1C+J3QJ7WMDasGkyMUnJvwzILB4Br78e9DLEHMiEBG4oovJXsUcQogkElgMcdE7iSJ8hMn9ewkfWT4BKZDzzNte550QbQk8dsp8/kp7fUvlAbhBfYL/7wJNWWdmXjDWQnvAcXJxKE2ikF1Bne7kb3KEfKMg6j7sH6348wW1EnAPkFowj2CpZR1r6eogXqBc5l2u4hG/rO6bJOIr744tr6EppVQIDAQAB",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://whif.io/*",
+    "https://*.whif.io/*",
+    "https://wrtn.ai/*",
+    "https://*.wrtn.ai/*"
+  ],
+  "action": {
+    "default_title": "프롬프트 보관함",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://whif.io/*",
+        "https://*.whif.io/*"
+      ],
+      "js": [
+        "engine.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://whif.io/*",
+        "https://*.whif.io/*"
+      ],
+      "js": [
+        "whif.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://wrtn.ai/*",
+        "https://*.wrtn.ai/*"
+      ],
+      "js": [
+        "crack.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

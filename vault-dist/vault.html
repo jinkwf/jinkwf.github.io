@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프롬프트 보관함 — 위프 · 크랙</title>
+<link rel="stylesheet" href="vault.css">
+</head>
+<body>
+<header class="bar">
+  <button class="brand" id="goHome"><b>프롬프트 보관함</b><span>위프 · 크랙</span></button>
+  <span class="grow"></span>
+  <button id="ghPill" class="pill" title="깃허브 연결"></button>
+  <button id="btnMenu" class="ghost" aria-haspopup="true" aria-expanded="false">메뉴</button>
+  <div id="menu" class="menu hide" role="menu">
+    <button data-m="whif" role="menuitem">위프에서 모은 글 넣기</button>
+    <button data-m="newc" role="menuitem">+ 새 캐릭터 카드</button>
+    <button data-m="neww" role="menuitem">+ 새 세계관 카드</button>
+    <button data-m="save" role="menuitem">전체 백업 파일로 받기</button>
+    <button data-m="load" role="menuitem">백업 파일 불러오기</button>
+    <button data-m="old" id="mOld" class="hide" role="menuitem">위프 예전 임시저장본 받기</button>
+    <button data-m="git" role="menuitem">깃허브 연결</button>
+    <button data-m="guide" role="menuitem">사용설명서</button>
+  </div>
+</header>
+<div class="shell">
+  <aside id="side">
+    <div class="tabs" role="tablist"><button data-tab="char" role="tab"></button><button data-tab="world" role="tab"></button><button data-tab="trash" role="tab"></button></div>
+    <div class="find"><input id="q" type="search" placeholder="이름이나 글 내용으로 찾기" aria-label="찾기"><select id="fw" aria-label="세계관으로 고르기"></select></div>
+    <div id="list"></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" class="hide" accept=".json,application/json">
+<script src="schema.js"></script>
+<script src="vault.js"></script>
+</body>
+</html>
