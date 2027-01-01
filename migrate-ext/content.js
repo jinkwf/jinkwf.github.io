@@ -10,6 +10,8 @@
   const st = { get: k => new Promise(r => chrome.storage.local.get(k, o => r(o[k]))), set: (k, v) => new Promise(r => chrome.storage.local.set({ [k]: v }, r)) };
   const len = s => [...String(s || '')].length;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const UU = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+  const uuOf = s => [...new Set((String(s || '').match(UU) || []).map(x => x.toLowerCase()))];
   const uid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   /* ---------- 칸 읽기 ---------- */
@@ -89,8 +91,8 @@
     const main = by('main').join('\n\n'), about = by('about').join('\n\n');
     const name = by('name')[0] || b.name;
     return {
-      id: b.vid || (b.vid = uid()), name, world: b.world || '', tags: '', status: '업로드됨', platforms: ['위프', '크랙'],
-      links: b.src ? '위프 ' + b.src : '', comp: main, full: '', about, kb: kb.slice(0, 15),
+      from: 'whif', uuids: [...new Set([...uuOf(b.src), ...b.fields.flatMap(f => uuOf(f.url))])], id: b.vid || (b.vid = uid()), name, world: b.world || '', tags: '', status: '업로드됨', platforms: ['위프'],
+      links: b.src && /whif\.io/.test(b.src) ? '위프 ' + b.src : '', comp: main, full: '', about, kb: kb.slice(0, 15),
       chapters: by('intro').map((x, i) => ({ t: '도입부 ' + (i + 1), x })).slice(0, 10), ui: by('ui').join('\n\n'),
       cmds: b.fields.filter(f => f.kind === 'cmd').map(f => ({ name: f.label, rule: f.value, code: '' })),
       memo: '위프에서 이관 도우미로 가져옴 (' + new Date().toLocaleDateString('ko-KR') + ')\n\n' + b.fields.filter(f => f.kind === 'etc').map(f => `[${f.label}]\n${f.value}`).join('\n\n'),
@@ -148,6 +150,8 @@
   let tab = 'get', scanRes = [], fillSrc = null, msg = '';
   async function bundles() { return (await st.get('bundles')) || []; }
   async function saveB(list) { await st.set('bundles', list); }
+  /* 주소에 같은 캐릭터 번호가 있으면 탭이 달라도 같은 묶음으로 */
+  const same = B => { const u = uuOf(location.href); return u.length ? B.find(b => [...uuOf(b.src), ...b.fields.flatMap(f => uuOf(f.url))].includes(u[u.length - 1])) : null; };
   const onWhif = /whif\.io$/.test(location.hostname);
 
   async function paint() {
@@ -157,13 +161,13 @@
     if (tab === 'get') {
       bd.innerHTML = `<p class="hint">${onWhif ? '위프 제작(수정) 화면에서 눌러요. 프롬프트·키워드북처럼 탭이 나뉘어 있으면 탭마다 한 번씩 모아서 같은 묶음에 쌓으면 돼요.' : '지금 화면의 입력칸을 읽어요.'} 화면 내용은 바꾸지 않아요.</p>
       <div class="row"><button class="b p" data-a="scan">이 화면의 칸 모으기</button><label class="n"><input type="checkbox" id="emp" style="width:auto"> 빈 칸도</label></div>
-      ${scanRes.length ? `<div class="row"><input class="g" id="bname" list="bl" placeholder="캐릭터 묶음 이름" value="${esc((scanRes.find(f => f.kind === 'name') || {}).value || '')}"><datalist id="bl">${B.map(b => `<option value="${esc(b.name)}">`).join('')}</datalist><button class="b p" data-a="keep">묶음에 담기</button></div>
+      ${scanRes.length ? `<div class="row"><input class="g" id="bname" list="bl" placeholder="캐릭터 묶음 이름" value="${esc((same(B) || {}).name || (scanRes.find(f => f.kind === 'name') || {}).value || '')}"><datalist id="bl">${B.map(b => `<option value="${esc(b.name)}">`).join('')}</datalist><button class="b p" data-a="keep">묶음에 담기</button></div>
       <p class="hint">칸마다 분류를 확인해 주세요. 키워드북은 ‘키워드’ 다음 ‘내용’ 순서로 짝지어져요.</p>
       ${scanRes.map((f, i) => `<div class="it"><div class="row"><span class="lb g">${esc(f.label)}</span><select data-k="${i}" style="width:auto">${KINDS.map(([k, l]) => `<option value="${k}"${f.kind === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div><div class="pv">${esc(f.value.slice(0, 200))}</div><span class="n">${len(f.value).toLocaleString()}자</span></div>`).join('')}` : ''}
       <p class="hint">${esc(msg)}</p>`;
     } else if (tab === 'bun') {
-      bd.innerHTML = B.length ? B.map((b, i) => { const v = toVault(b); return `<div class="it"><div class="lb">${esc(b.name)}</div><div class="n">칸 ${b.fields.length}개 · 메인 ${len(v.crack.main).toLocaleString()}자${len(v.crack.main) > LIM.main ? ' <span class="over">(크랙 7,000 넘음)</span>' : ''} · 키워드북 ${v.crack.kb.length}개 · 도입부 ${v.chapters.length}개</div>
-        <div class="row"><button class="b p" data-a="vault" data-i="${i}">보관함 JSON 복사</button><button class="b" data-a="usefill" data-i="${i}">채우기에 쓰기</button><button class="b" data-a="txt" data-i="${i}">글로 복사</button><button class="b" data-a="del" data-i="${i}">지우기</button></div></div>`; }).join('') + `<p class="hint">‘보관함 JSON 복사’ → 프롬프트 보관함 맨 아래 ‘백업 · 불러오기’ 칸에 붙여 넣고 ‘붙여넣은 JSON 불러오기’. 보관함에서 크랙 칸을 다듬은 뒤 ③ 채우기로 크랙에 넣으면 좋아요.</p><p class="hint">${esc(msg)}</p>`
+      bd.innerHTML = B.length ? `<div class="row"><button class="b p g" data-a="vaultall">묶음 ${B.length}개 모두 복사 (보관함용)</button></div>` + B.map((b, i) => { const v = toVault(b); return `<div class="it"><div class="lb">${esc(b.name)}</div><div class="n">칸 ${b.fields.length}개 · 메인 ${len(v.crack.main).toLocaleString()}자${len(v.crack.main) > LIM.main ? ' <span class="over">(크랙 7,000 넘음)</span>' : ''} · 키워드북 ${v.crack.kb.length}개 · 도입부 ${v.chapters.length}개</div>
+        <div class="row"><button class="b p" data-a="vault" data-i="${i}">보관함 JSON 복사</button><button class="b" data-a="usefill" data-i="${i}">채우기에 쓰기</button><button class="b" data-a="txt" data-i="${i}">글로 복사</button><button class="b" data-a="del" data-i="${i}">지우기</button></div></div>`; }).join('') + `<p class="hint">‘모두 복사’ → 프롬프트 보관함 <b>대시보드 · 위프 → 보관함 옮기기</b>에 붙여 넣어요. 이미 있는 캐릭터 카드에 합쳐지고, 글이 있는 칸은 덮어쓰지 않아요.</p><p class="hint">${esc(msg)}</p>`
         : `<p class="hint">아직 묶음이 없어요. ① 모으기에서 위프 화면의 칸을 모아 담아 주세요.</p>`;
     } else {
       const P = fillSrc ? pieces(fillSrc) : [];
@@ -192,7 +196,8 @@
       await saveB(B); scanRes = []; msg = `‘${nm}’ 묶음에 ${n}칸 담았어요 (겹치는 칸은 뺐어요).`; tab = 'bun'; return paint();
     }
     const B = await bundles();
-    if (a === 'vault') { await saveB(B); await copyText(JSON.stringify([toVault(B[i])], null, 1), b); await saveB(B); msg = '복사했어요. 보관함 ‘백업 · 불러오기’에 붙여 넣어요. 같은 묶음을 다시 복사하면 같은 캐릭터를 덮어써요.'; return; }
+    if (a === 'vaultall') { await copyText(JSON.stringify(B.map(toVault), null, 1), b); await saveB(B); return; }
+    if (a === 'vault') { await saveB(B); await copyText(JSON.stringify([toVault(B[i])], null, 1), b); await saveB(B); msg = '복사했어요. 보관함 대시보드의 ‘위프 → 보관함 옮기기’에 붙여 넣어요.'; return; }
     if (a === 'txt') return copyText(B[i].fields.map(f => `■ ${f.label} (${KL[f.kind]})\n${f.value}`).join('\n\n'), b);
     if (a === 'del') { if (!confirm(`‘${B[i].name}’ 묶음을 지울까요?`)) return; B.splice(i, 1); await saveB(B); return paint(); }
     if (a === 'usefill') { fillSrc = toVault(B[i]); await saveB(B); tab = 'fill'; msg = ''; return paint(); }
