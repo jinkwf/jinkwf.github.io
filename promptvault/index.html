@@ -805,7 +805,7 @@ function whMerge(x,t,apply,over){if(isW(x))return whMergeW(x,t,apply,over);const
  const p=x.comp||x.full||'',kb=(x.kb||[]).filter(b=>hasT(b.k)||hasT(b.t)),ch=(x.chapters||[]).filter(c=>hasT(c.x)),okb=(d0.kb||[]).filter(b=>hasT(b.k)||hasT(b.t));
  const one=(lab,val,old,set)=>{if(!hasT(val)||String(val).trim()===String(old||'').trim())return;if(hasT(old)&&!over){keep.push(lab);return}put.push(`${lab} ${len(val).toLocaleString()}자${hasT(old)?' (바꿈)':''}`);if(apply)set()};
  one('프롬프트',p,d0.prompt,()=>{d.prompt=p});
- if(hasT(p)&&len(t.full)<50&&len(t.comp)<50&&apply){if(hasT(t.full))t.memo=[t.memo,t.full].filter(hasT).join('\n\n');t.full=p}
+ if(hasT(p)&&len(t.full)<50&&len(t.comp)<50&&apply&&String(t.full||'').trim()!==p.trim()){if(hasT(t.full))t.memo=[t.memo,t.full].filter(hasT).join('\n\n');t.full=p}
  one('소개',x.about,d0.about,()=>{d.about=x.about});if(apply&&hasT(x.about)&&!hasT(t.about))t.about=x.about;
  if(kb.length&&JSON.stringify(kb.map(b=>[b.k||'',b.t||'']))!==JSON.stringify(okb.map(b=>[b.k||'',b.t||'']))){if(okb.length&&!over)keep.push('키워드북');else{put.push(`키워드북 ${kb.length}개`);if(apply){d.kb=kb.map(b=>({k:b.k||'',t:b.t||'',...(b.n?{n:b.n}:{})}));d.kbOn=true;if(!(t.kb||[]).some(b=>hasT(b.k)||hasT(b.t)))t.kb=d.kb.map(b=>({...b}))}}}
  if(ch.length){const have=(t.chapters||[]).filter(c=>hasT(c.x)),diff=ch.some(c=>!have.some(h=>h.x.trim()===c.x.trim()));if(have.length){if(diff){if(over){const rest=have.filter(h=>!ch.some(c=>c.x.trim()===h.x.trim()||(hasT(c.t)&&nmKey(c.t)===nmKey(h.t))));put.push(`도입부 ${ch.length}개 (바꿈${rest.length?`, 원래 있던 ${rest.length}개는 뒤에 그대로`:''})`);if(apply)t.chapters=[...ch.map(c=>({...c})),...rest]}else keep.push('도입부')}}else{put.push(`도입부 ${ch.length}개`);if(apply)t.chapters=ch.map(c=>({...c}))}}
