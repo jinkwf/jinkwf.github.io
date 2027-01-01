@@ -68,6 +68,24 @@ iframe.pv{width:100%;min-height:260px;border:1px solid var(--line);border-radius
 .via input{width:auto!important;display:inline!important;margin:0 4px 0 0!important;vertical-align:-1px}
 .via label{text-align:left!important}
 .via small{display:block;color:#6b7280;font-size:12px;margin-top:2px}
+.pick{margin-top:12px;border:2px solid var(--ac);border-radius:10px;padding:12px;background:#fafbff}
+.pick .cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.pick .cand{border:1px solid #d9def0;border-radius:10px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pick .cand.err{background:#fff5f5;border-color:#f3c0c0;color:#b42318}
+.pick .cand h4{margin:0;font-size:14px}.pick .cand .dir{font-size:12.5px;color:#4b5563;background:#f3f5ff;border-radius:6px;padding:5px 8px}
+.pick .cand .pv{font-size:12.5px;line-height:1.55;color:#374151;max-height:170px;overflow:hidden;position:relative;white-space:pre-wrap;word-break:break-all}
+.pick .cand .pv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,#fff)}
+.pick .cand details{font-size:12.5px}.pick .cand details .full{max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-all;background:#fafafa;border-radius:6px;padding:8px;margin-top:6px}
+.pick .cand .pv b,.pick .cand .full b{color:#111}
+.pick .cand button.pri{margin-top:auto}
+.pick .memo{margin-top:10px;border-top:1px dashed #d9def0;padding-top:10px}
+.pick .memo textarea{width:100%}
+.pick .notes{font-size:12px;color:#4b5563;margin-top:4px}
+.pick .wait{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#4b5563}
+.gmode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 2px}
+.gmode label{display:inline-flex!important;flex-direction:row!important;white-space:nowrap;width:auto!important;gap:5px;align-items:center;border:1px solid #d9def0;border-radius:8px;padding:6px 10px;background:#fff;cursor:pointer;font-size:13px}
+.gmode input{width:auto!important;margin:0}.gmode select{width:auto!important}
+.gmode label.on{border-color:var(--ac);background:#f3f5ff}
 .paste{margin-top:12px;border:2px solid var(--ac);border-radius:10px;padding:12px;background:#fafbff}
 .pstep{display:flex;gap:10px;margin-top:10px}.pstep>div{flex:1;min-width:0}
 .pstep .no{flex:0 0 24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
@@ -183,17 +201,25 @@ function draftStep() {
     ${viaSwitch()}
     <p class="hint">만들 단계 (위에서부터 차례로)</p>
     ${genPicker('g')}
-    <div class="row"><button class="pri" id="runGen"${aiRun || ps ? ' disabled' : ''}>✨ 세계관부터 ${aiCfg().via === 'paste' ? '차례로 작성 시작' : '자동 작성'}</button>
+    <div class="row"><button class="pri" id="runGen"${aiRun || ps || pk ? ' disabled' : ''}>✨ 세계관부터 ${aiCfg().pick !== false ? '단계별로 시작' : aiCfg().via === 'paste' ? '차례로 작성 시작' : '자동 작성'}</button>
       <button class="sm" id="stopGen"${aiRun ? '' : ' hidden'}>중단</button>
       <span class="spacer"></span>${bak ? '<button class="sm" id="undoGen" title="마지막 자동 작성 직전 상태로">↶ 자동 작성 전으로 되돌리기</button>' : ''}</div>
-    <p class="hint">이미 채워진 칸은 새로 쓴 내용으로 바뀌어요 (직전 상태는 되돌리기로 복구 가능). 결과는 "검토안"으로 표시되니 각 단계에서 확인하고 확정하세요.</p>
-    ${genLogBox()}${pasteBox('create')}</div>`;
+    <p class="hint">이미 채워진 칸은 고른 내용으로 바뀌어요 (직전 상태는 되돌리기로 복구 가능). 결과는 "검토안"으로 표시되니 각 단계에서 확인하고 확정하세요.</p>
+    ${genLogBox()}${pasteBox('create')}${pickBox('create')}</div>`;
 }
 function viaSwitch() {
   const v = aiCfg().via;
   return `<div class="via">
     <label class="${v === 'paste' ? 'on' : ''}"><input type="radio" name="via" data-via="paste"${v === 'paste' ? ' checked' : ''}> <b>📋 복사·붙여넣기</b><small>요청문을 복사해 claude.ai 같은 AI 채팅에 붙이고, 답을 다시 붙여 넣어요. API 요금 없음.</small></label>
-    <label class="${v === 'api' ? 'on' : ''}"><input type="radio" name="via" data-via="api"${v === 'api' ? ' checked' : ''}> <b>⚡ API 연결</b><small>API 키를 넣으면 버튼 한 번에 끝까지 자동. 쓴 만큼 API 요금이 나와요.</small></label></div>`;
+    <label class="${v === 'api' ? 'on' : ''}"><input type="radio" name="via" data-via="api"${v === 'api' ? ' checked' : ''}> <b>⚡ API 연결</b><small>API 키를 넣으면 AI가 바로 써요. 쓴 만큼 API 요금이 나와요.</small></label></div>
+    ${gmodeSwitch()}`;
+}
+function gmodeSwitch() {
+  const cfg = aiCfg(), pick = cfg.pick !== false, k = pkCandN();
+  return `<div class="gmode"><label class="${pick ? 'on' : ''}"><input type="radio" name="gmode" data-gmode="pick"${pick ? ' checked' : ''}> 🖐 <b>단계마다 골라서 진행</b> (추천)</label>
+    <label class="${!pick ? 'on' : ''}"><input type="radio" name="gmode" data-gmode="auto"${!pick ? ' checked' : ''}> ⏩ 끝까지 한 번에</label>
+    ${pick ? `<label>후보 <select data-gcand style="width:auto">${[1, 2, 3].map(n => `<option value="${n}"${k === n ? ' selected' : ''}>${n}개</option>`).join('')}</select></label>` : ''}</div>
+    <p class="hint">${pick ? `단계마다 AI가 방향이 다른 후보 ${k}개를 보여 주고, <b>하나를 골라야</b> 다음 단계로 넘어가요. 마음에 안 들면 요청 메모를 붙여 다시 뽑을 수 있어요.${aiCfg().via === 'api' && k > 1 ? ` (API 요금은 후보 수만큼 늘어요)` : ''}` : '고르는 과정 없이 고른 단계를 끝까지 채워요. 결과는 각 단계에서 확인하세요.'}</p>`;
 }
 
 /* ---- 복사·붙여넣기 진행 ---- */
@@ -258,6 +284,145 @@ function pasteFinish() {
   save(); render(); drawLog();
 }
 
+
+/* ---- 🖐 단계마다 골라서 진행: 후보를 보고 고르면 그때 칸을 채우고 다음 단계로 ---- */
+let pk = null;   // { mode, change, steps, onlyChar, wi, it, cur, n, est, api, cands, busy, memo, notes, prompt, peek, answer, err, auto, tok }
+const PK_DIRS = [
+  '원문에 가장 충실하게. 원문에 적힌 것을 그대로 살리고, 없는 부분은 최소한으로만 보충한다.',
+  '원문은 지키되 한 걸음 더 과감하게 해석한다. 성격·갈등·분위기를 더 진하고 선명하게.',
+  '원문과 모순되지 않는 선에서 앞의 후보들과 다른 해석을 한다. 관계·분위기·전개 방향을 다르게 잡아 본다.',
+];
+function pkCandN() { const n = +aiCfg().cand; return n >= 1 && n <= 3 ? n : 2; }
+function pkMemoBlock() {
+  const arr = [...(pk?.notes || []), ...(pk?.memo ? [pk.memo] : [])].filter(Boolean);
+  return arr.length ? `\n\n[제작자의 추가 요청 — 꼭 반영]\n${arr.map(x => '- ' + x.replace(/\n+/g, ' ')).join('\n')}` : '';
+}
+function pkDirBlock(k, i) { return k > 1 ? `\n\n[이번 후보의 방향]\n${PK_DIRS[i]}\n- dir에는 이 후보가 어떤 방향인지 한 줄로 쓴다.` : `\n\n- dir에는 이 안의 방향을 한 줄로 요약한다.`; }
+function pkPastePrompt(t) {
+  const k = pkCandN(), inner = t.impl.schema(t.ctx);
+  const schema = sObj({ candidates: sArr(sObj({ dir: sStr, data: inner })) });
+  return `${AI_SYSTEM}
+
+${t.impl.prompt(t.ctx)}${pkMemoBlock()}
+
+[후보]
+${k > 1 ? `서로 방향이 다른 후보를 ${k}개 만들어 candidates 배열에 차례로 담아라.\n${PK_DIRS.slice(0, k).map((d, i) => `- 후보 ${i + 1}: ${d}`).join('\n')}` : '후보를 1개 만들어 candidates 배열에 담아라.'}
+- 각 후보의 dir에는 그 후보의 방향을 한 줄로 쓴다. data에는 아래 스키마의 칸을 모두 채운다.
+
+[답변 형식 — 꼭 지켜 주세요]
+아래 JSON 스키마에 맞는 JSON 하나만 \`\`\`json 코드블록 하나로 답해라. 앞뒤 설명 문장 금지.
+모든 키를 빠짐없이 넣고(키 이름은 스키마 그대로), 쓸 내용이 없으면 빈 문자열 "". 값 안의 줄바꿈은 \\n으로.
+스키마:
+${JSON.stringify(schema)}`;
+}
+function startPick(mode) {
+  const cfg = aiCfg();
+  if (cfg.via === 'api' && !aiKey()) { toast('API 키를 먼저 넣어 주세요'); const el = $('#aiKey'); if (el) el.focus(); else { step = 0; render(); } return; }
+  const pc = genPrecheck(mode); if (!pc) return;
+  aiBackup(S); logState.items = [];
+  const opts = { S, wi: pc.wi, steps: pc.cfg.steps.slice(), mode, change: pc.change, onlyChar: pc.onlyChar };
+  pk = { ...opts, it: genTasks(opts), n: 0, est: estimateTasks(S, pc.wi, opts.steps, pc.onlyChar), api: cfg.via === 'api', notes: [], tok: [0, 0] };
+  pickNext();
+}
+function pkRender() { save(); const items = logState.items; render(); logState.items = items; drawLog(); }
+function pickNext() {
+  for (;;) {
+    const r = pk.it.next();
+    if (r.done) return pickFinish();
+    const t = r.value;
+    if (t.skip) { genLog({ label: t.label, state: 'skip', note: t.skip }); continue; }
+    Object.assign(pk, { cur: t, cands: null, memo: '', answer: '', err: '', peek: false, logId: null });
+    pk.n++; pk.est = Math.max(pk.est, pk.n);
+    break;
+  }
+  pk.logId = genLog({ label: pk.cur.label, state: 'run', note: pk.auto ? '자동으로 쓰는 중' : '후보를 고르는 중' });
+  if (pk.api) pickGenerate(); else { pk.prompt = pkPastePrompt(pk.cur); pkRender(); }
+  const box = document.querySelector('.pick'); if (box) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+async function pickGenerate() {
+  const t = pk.cur, k = pk.auto ? 1 : pkCandN(), base = t.impl.prompt(t.ctx) + pkMemoBlock();
+  const schema = sObj({ dir: { type: 'string', description: '이 후보의 방향 한 줄 요약' }, data: t.impl.schema(t.ctx) });
+  pk.busy = true; pk.cands = null; aiRun = new AbortController(); pkRender();
+  const sig = aiRun.signal;
+  const jobs = Array.from({ length: k }, (_, i) => callClaude({ system: AI_SYSTEM, user: base + pkDirBlock(k, i), schema, signal: sig })
+    .then(({ json, usage }) => { if (pk) { pk.tok[0] += usage.input_tokens || 0; pk.tok[1] += usage.output_tokens || 0; } return { dir: json.dir || '', data: json.data || json }; })
+    .catch(e => ({ err: e.name === 'AbortError' ? '중단됨' : e.message })));
+  const res = await Promise.all(jobs);
+  if (!pk || pk.cur !== t) return;
+  pk.busy = false; aiRun = null; pk.cands = res;
+  if (sig.aborted) { genLog({ id: pk.logId, label: t.label, state: 'skip', note: '중단됨' }); pk = null; return pkRender(); }
+  if (pk.auto && res[0] && !res[0].err) return pickChoose(0);
+  if (pk.auto) pk.auto = false;
+  pkRender();
+}
+function pickChoose(i) {
+  const c = pk.cands[i]; if (!c || c.err) return;
+  const note = applyTask(pk.cur, c.data);
+  genLog({ id: pk.logId, label: pk.cur.label, state: 'done', note: (pk.cands.length > 1 ? `후보 ${'ABC'[i]} · ` : '') + note });
+  save(); renderTop(); pickNext();
+}
+function pickFinish() {
+  const w = S.worlds[pk.wi];
+  if (pk.mode === 'update') finishUpdate(w, pk.change, pk.steps, pk.onlyChar);
+  const tok = pk.tok; pk = null;
+  genLog({ label: '완료', state: 'done', note: tok[0] ? `입력 ${tok[0].toLocaleString()} · 출력 ${tok[1].toLocaleString()} 토큰 · 각 단계에서 확인하고 확정하세요` : '각 단계에서 확인하고 확정하세요' });
+  toast('고른 내용으로 모든 단계를 채웠어요'); pkRender();
+}
+function pkFlat(data, schema, pre) {
+  const out = []; pre = pre || '';
+  if (data == null) return out;
+  if (Array.isArray(data)) data.forEach((x, i) => out.push(...pkFlat(x, schema && schema.items, (pre ? pre + ' ' : '') + '#' + (i + 1))));
+  else if (typeof data === 'object') for (const [k, v] of Object.entries(data)) {
+    const sc = schema && schema.properties && schema.properties[k];
+    const lab = ['common', 'sheet', 'data'].includes(k) ? '' : (sc && sc.description) || ({ name: '이름', characters: '봇 캐릭터', role: '소개', multi: '여러 명 등장' })[k] || k;
+    out.push(...pkFlat(v, sc, [pre, lab].filter(Boolean).join(' › ')));
+  }
+  else { const v = typeof data === 'boolean' ? (data ? '예' : '아니오') : String(data).trim(); if (v) out.push([pre, v]); }
+  return out;
+}
+function pkCandHtml(c, i, schema) {
+  const L = 'ABC'[i];
+  if (c.err) return `<div class="cand err"><h4>후보 ${L}</h4><div>✗ ${esc(c.err)}</div></div>`;
+  const rows = pkFlat(c.data, schema), chars = rows.reduce((a, r) => a + r[1].length, 0);
+  const line = r => `${r[0] ? `<b>${esc(r[0])}</b>\n` : ''}${esc(r[1])}`;
+  return `<div class="cand"><h4>후보 ${L} <span class="hint" style="font-weight:400">· ${rows.length}칸 · ${chars.toLocaleString()}자</span></h4>
+    ${c.dir ? `<div class="dir">🧭 ${esc(c.dir)}</div>` : ''}
+    <div class="pv">${rows.slice(0, 4).map(line).join('\n\n') || '(비어 있음)'}</div>
+    <details><summary>전체 보기</summary><div class="full">${rows.map(line).join('\n\n')}</div></details>
+    <button class="pri" data-pkchoose="${i}">✔ 후보 ${L}로 정하고 다음 →</button></div>`;
+}
+function pickBox(mode) {
+  if (!pk || pk.mode !== mode || !pk.cur) return '';
+  const t = pk.cur, schema = t.impl.schema(t.ctx);
+  const head = `<div class="row"><b>🖐 ${pk.n} / 약 ${pk.est}단계 · ${esc(t.label)}</b><span class="spacer"></span>
+    ${pk.api && !pk.busy ? '<button class="sm" id="pkAuto" title="남은 단계는 후보 1개로 알아서 채워요">⏩ 남은 단계는 알아서</button>' : ''}
+    <button class="sm" id="pkSkip">이 단계 건너뛰기</button><button class="sm" id="pkStop">그만하기</button></div>`;
+  const notes = pk.notes.length ? `<div class="notes">📌 계속 적용 중인 요청: ${pk.notes.map(esc).join(' / ')} <button class="sm" id="pkNotesClr">지우기</button></div>` : '';
+  let body = '';
+  if (pk.busy) body = `<div class="wait"><span class="spin"></span> ${pk.auto ? '알아서 쓰는 중…' : `방향이 다른 후보 ${pkCandN()}개를 쓰는 중…`} <button class="sm" id="stopGen">중단</button></div>`;
+  else if (!pk.api && !pk.cands) body = `<div class="pstep"><span class="no">1</span><div>요청문을 복사해 AI 채팅에 붙여 넣으세요. <span class="hint">(${clen(pk.prompt).toLocaleString()}자 · 후보 ${pkCandN()}개를 한 번에 받아요)</span>
+      <div class="row"><button class="pri" id="pkCopy">📋 요청문 복사</button><a href="https://claude.ai/new" target="_blank" rel="noopener"><button class="sm">claude.ai 새 대화 열기 ↗</button></a><button class="sm" id="pkPeek">${pk.peek ? '요청문 접기' : '요청문 보기'}</button></div>
+      ${pk.peek ? `<textarea class="code" rows="8" readonly>${esc(pk.prompt)}</textarea>` : ''}</div></div>
+    <div class="pstep"><span class="no">2</span><div>AI 답을 통째로 복사해서 붙여 넣고 <b>후보 보기</b>를 누르세요. 칸은 아직 안 바뀌어요.
+      <textarea id="pkIn" class="code" rows="6" placeholder='\`\`\`json {"candidates":[ ... ]} \`\`\`'>${esc(pk.answer || '')}</textarea>
+      ${pk.err ? `<p class="perr">✗ ${esc(pk.err)}</p>` : ''}
+      <div class="row"><button class="pri" id="pkParse">후보 보기 →</button></div></div></div>`;
+  if (pk.cands && !pk.busy) body = `<p class="hint" style="margin:8px 0 0">마음에 드는 후보를 고르면 그 내용으로 칸을 채우고 다음 단계로 넘어가요.</p>
+    <div class="cands">${pk.cands.map((c, i) => pkCandHtml(c, i, schema)).join('')}</div>
+    <div class="memo"><b style="font-size:13px">🔁 다 마음에 안 들면</b>
+      <textarea id="pkMemo" rows="2" placeholder="예) 더 차갑고 건조한 말투로 / 관계를 혐관으로 / 배경은 현대 서울로">${esc(pk.memo || '')}</textarea>
+      <div class="row"><label class="hint"><input type="checkbox" id="pkKeep"> 다음 단계에도 계속 적용</label><span class="spacer"></span><button class="sm" id="pkRetry">요청 반영해서 다시 뽑기</button></div></div>`;
+  return `<div class="pick">${head}${notes}${body}</div>`;
+}
+function pkRetry() {
+  const m = ($('#pkMemo')?.value || '').trim(), keep = $('#pkKeep')?.checked;
+  if (keep && m) { pk.notes.push(m); pk.memo = ''; } else pk.memo = m;
+  genLog({ id: pk.logId, label: pk.cur.label, state: 'run', note: '다시 뽑는 중' });
+  if (pk.api) return pickGenerate();
+  pk.cands = null; pk.answer = ''; pk.err = ''; pk.prompt = pkPastePrompt(pk.cur); pkRender();
+  toast('요청문을 새로 만들었어요. 다시 복사해서 붙여 넣으세요');
+}
+
 const logState = { items: [] };
 function genLog(entry) {
   if (entry.id != null) Object.assign(logState.items[entry.id], entry);
@@ -270,6 +435,7 @@ function drawLog() {
   box.innerHTML = logState.items.map(x => `<div class="lg ${x.state}">${ic[x.state]} <b>${esc(x.label)}</b>${x.note ? ` <span>${esc(x.note)}</span>` : ''}</div>`).join('');
 }
 async function startGen(mode) {
+  if (aiCfg().pick !== false) return startPick(mode);
   if (aiCfg().via === 'paste') return startPaste(mode);
   if (!aiKey()) { toast('API 키를 먼저 넣어 주세요'); const el = $('#aiKey'); if (el) el.focus(); else { step = 0; render(); } return; }
   const pc = genPrecheck(mode); if (!pc) return;
@@ -450,11 +616,11 @@ function changeStep() {
     ${viaSwitch()}
     <p class="hint">다시 쓸 단계</p>
     ${genPicker('c')}
-    <div class="row"><button class="pri" id="runChg"${aiRun || ps ? ' disabled' : ''}>↻ 세계관부터 다시 반영</button>
+    <div class="row"><button class="pri" id="runChg"${aiRun || ps || pk ? ' disabled' : ''}>↻ 세계관부터 다시 반영</button>
       <button class="sm" id="stopGen"${aiRun ? '' : ' hidden'}>중단</button>
       <span class="spacer"></span>${aiRestoreBackup() ? '<button class="sm" id="undoGen">↶ 반영 전으로 되돌리기</button>' : ''}</div>
     ${aiCfg().via === 'api' ? `<p class="hint">${aiKey() ? 'AI 연결됨 · 모델과 키는 "0. 자유 작성"에서 바꿀 수 있어요.' : '⚠ API 키가 없어요. "0. 자유 작성" 단계에서 먼저 넣어 주세요.'}</p>` : ''}
-    ${genLogBox()}${pasteBox('update')}</div>
+    ${genLogBox()}${pasteBox('update')}${pickBox('update')}</div>
   <div class="card"><h2>${esc(c.name)} · 설정 변경 이력 <button class="sm" id="addChange">+ 변경</button></h2>
     <div class="tip">확정 설정이 바뀌면: ① 변경 전→후를 한 줄로 ② 영향받는 산출물 체크 ③ 반영을 마치면 "반영 완료" 체크. 미반영이 남아 있으면 검수에서 오류로 표시됩니다.</div>
     ${c.changes.map((x, i) => `<div class="item">
@@ -557,6 +723,8 @@ document.addEventListener('change', e => {
   if (d.gen) { const cfg = aiCfg(); cfg.steps = el.checked ? [...new Set([...cfg.steps, d.gen])] : cfg.steps.filter(x => x !== d.gen); cfg.steps = GEN_STEPS.map(g => g.id).filter(id => cfg.steps.includes(id)); aiSaveCfg(cfg); return; }
   if (d.gscope) { const cfg = aiCfg(); cfg.scope = d.gscope; aiSaveCfg(cfg); return; }
   if (d.via) { const cfg = aiCfg(); cfg.via = d.via; aiSaveCfg(cfg); const items = logState.items; render(); logState.items = items; drawLog(); return; }
+  if (d.gmode) { const cfg = aiCfg(); cfg.pick = d.gmode === 'pick'; aiSaveCfg(cfg); const items = logState.items; render(); logState.items = items; drawLog(); return; }
+  if (el.hasAttribute('data-gcand')) { const cfg = aiCfg(); cfg.cand = +el.value; aiSaveCfg(cfg); const items = logState.items; render(); logState.items = items; drawLog(); return; }
   if (d.status) { c.status[d.status] = el.value; render(); }
   else if (d.plat) { c.platforms = el.checked ? [...new Set([...c.platforms, d.plat])] : c.platforms.filter(p => p !== d.plat); save(); }
   else if (d.multi !== undefined && el.type === 'checkbox' && el.hasAttribute('data-multi')) { c.multi = el.checked; render(); }
@@ -576,6 +744,21 @@ document.addEventListener('click', e => {
   else if (b.id === 'runGen') return startGen('create');
   else if (b.id === 'runChg') return startGen('update');
   else if (b.id === 'stopGen') { if (aiRun) aiRun.abort(); return; }
+  else if (d.pkchoose != null) return pickChoose(+d.pkchoose);
+  else if (b.id === 'pkRetry') return pkRetry();
+  else if (b.id === 'pkCopy') return copy(pk.prompt, `${pk.cur.label} 요청문`);
+  else if (b.id === 'pkPeek') { pk.peek = !pk.peek; return pkRender(); }
+  else if (b.id === 'pkParse') {
+    pk.answer = $('#pkIn').value;
+    try { const j = parsePasted(pk.answer); const arr = Array.isArray(j.candidates) ? j.candidates : [{ dir: '', data: j }];
+      pk.cands = arr.filter(x => x && typeof x === 'object').map(x => ({ dir: x.dir || '', data: x.data || x })).slice(0, 3); if (!pk.cands.length) throw new Error('후보를 찾지 못했어요.'); pk.err = ''; }
+    catch (err) { pk.err = err.message; }
+    return pkRender();
+  }
+  else if (b.id === 'pkSkip') { genLog({ id: pk.logId, label: pk.cur.label, state: 'skip', note: '건너뜀' }); if (aiRun) aiRun.abort(); aiRun = null; pk.busy = false; return pickNext(); }
+  else if (b.id === 'pkStop') { if (!confirm('여기서 그만할까요? 지금까지 고른 칸은 그대로 남아요.')) return; if (aiRun) aiRun.abort(); aiRun = null; genLog({ id: pk.logId, label: pk.cur.label, state: 'skip', note: '여기서 그만함' }); pk = null; return pkRender(); }
+  else if (b.id === 'pkAuto') { if (!confirm('남은 단계는 고르지 않고 후보 1개로 알아서 채울까요?')) return; pk.auto = true; if (pk.cands && pk.cands[0] && !pk.cands[0].err) return pickChoose(0); return pickGenerate(); }
+  else if (b.id === 'pkNotesClr') { pk.notes = []; return pkRender(); }
   else if (b.id === 'pasteCopy') return copy(ps.prompt, `${ps.cur.label} 요청문`);
   else if (b.id === 'pastePeek') { ps.peek = !ps.peek; }
   else if (b.id === 'pasteApply') {
