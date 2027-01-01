@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레트로 이미지 가공소</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#dde1e7;--text:#1d2330;--sub:#6b7280;--ac:#4f6ef7;--stage:#2b2f38}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0 8px 0 0}
+header a.home{color:var(--sub);text-decoration:none;font-size:13px}
+input,select,button{font:inherit;color:inherit}
+select,input[type=text]{border:1px solid var(--line);border-radius:6px;padding:4px 7px;background:#fff;min-width:0}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.sm{padding:2px 8px;font-size:12px}
+button.on{background:#eef1ff;border-color:var(--ac);color:var(--ac);font-weight:600}
+.wrap{display:grid;grid-template-columns:330px 1fr;gap:14px;padding:14px 18px;max-width:1400px;margin:auto}
+.wrap>div{min-width:0}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.side{order:2}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.card h2 small{font-weight:400;color:var(--sub);font-size:11.5px;margin-left:auto}
+.hint{color:var(--sub);font-size:12px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px 12px;text-align:center;color:var(--sub);font-size:13px;cursor:pointer}
+.drop.over{border-color:var(--ac);background:#f3f5ff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row>label{font-size:12.5px;color:var(--sub);flex:0 0 92px}
+.row input[type=range]{flex:1;min-width:0;accent-color:var(--ac)}
+.row output{flex:0 0 40px;text-align:right;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.row select,.row input[type=text]{flex:1}
+details{border-top:1px solid var(--line);padding:6px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;font-size:13px;padding:2px 0;list-style:none}
+summary::before{content:"▸ ";color:var(--sub)}
+details[open] summary::before{content:"▾ "}
+.stage{background:var(--stage);border-radius:10px;min-height:380px;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;overflow:hidden}
+.stage .empty{color:#aab;text-align:center;line-height:1.8;font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.pv{position:relative;display:inline-block;max-width:100%;line-height:0;user-select:none;touch-action:none}
+.pv canvas{display:block;max-width:100%;max-height:68vh;box-shadow:0 2px 16px #0006}
+.pv #cvOut{position:absolute;inset:0;width:100%;height:100%}
+.pv .bar{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px #0005;cursor:ew-resize}
+.pv .bar::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#333;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;box-shadow:0 1px 6px #0006}
+.pv .tag{position:absolute;top:8px;font:600 11px/1 ui-monospace,Menlo,monospace;background:#000a;color:#fff;padding:4px 7px;border-radius:4px;pointer-events:none}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.tools .sp{flex:1}
+.info{font-size:12.5px;color:var(--sub)}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.rc{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.rc .th{height:86px;background:#222 center/cover no-repeat;image-rendering:pixelated}
+.rc .bd{padding:8px 10px}
+.rc b{display:block;font-size:13.5px}
+.rc p{margin:2px 0 6px;font-size:12px;color:var(--sub)}
+.rc .tip{display:none;font-size:12px;background:#f6f7fb;border-radius:6px;padding:6px 8px;margin:4px 0 6px}
+.rc.open .tip{display:block}
+.fav{display:flex;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.fav:first-child{border-top:0}
+.fav span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.str{display:flex;gap:8px;align-items:center}
+.str input{flex:1;accent-color:var(--ac)}
+.str output{font-weight:700;min-width:44px;text-align:right}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="./">← 홈</a>
+  <h1>📼 레트로 이미지 가공소</h1>
+  <span class="hint">도트·VHS·브라운관·글리치 · 이미지는 이 브라우저 안에서만 처리돼요 (어디에도 올라가지 않음)</span>
+</header>
+
+<div class="wrap">
+  <div class="side">
+    <div class="card">
+      <h2>01 · 이미지</h2>
+      <div class="drop" id="drop">여기로 끌어 놓거나 눌러서 선택<br><small>PNG · JPEG · WebP 등 · Ctrl+V 붙여넣기도 돼요</small></div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+
+    <div class="card">
+      <h2>02 · 프리셋 <small>누르면 바로 바뀌어요</small></h2>
+      <div class="chips" id="presets"></div>
+      <div class="tools" style="margin-bottom:4px">
+        <button id="gacha" class="pri">🎲 가공 뽑기</button>
+        <button id="reset">↺ 초기화</button>
+      </div>
+      <div class="str"><label class="hint">가공 강도</label><input type="range" id="strength" min="0" max="150" value="100"><output id="strengthO">100%</output></div>
+    </div>
+
+    <div class="card">
+      <h2>04 · 세부 조정 <small>필요한 것만 열어서</small></h2>
+      <div id="adv"></div>
+    </div>
+
+    <div class="card">
+      <h2>05 · 즐겨찾기 <small>설정만 이 브라우저에 저장</small></h2>
+      <div class="row"><input type="text" id="favName" placeholder="이름 (비우면 자동)"><button id="favAdd">＋ 저장</button></div>
+      <div id="favs" class="hint">아직 없어요.</div>
+      <div class="tools" style="margin-bottom:0"><button class="sm" id="favExp">내보내기</button><button class="sm" id="favImp">불러오기</button><input type="file" id="favFile" accept=".json,application/json" hidden></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">NO IMAGE LOADED<br><small>왼쪽에서 이미지를 넣어 주세요</small></div>
+      <div class="pv" id="pv" hidden>
+        <canvas id="cvIn"></canvas>
+        <canvas id="cvOut"></canvas>
+        <div class="bar" id="bar" hidden></div>
+        <span class="tag" id="tagL" style="left:8px">원본</span>
+        <span class="tag" id="tagR" style="right:8px">가공 후</span>
+      </div>
+    </div>
+    <div class="tools">
+      <button data-view="in">원본</button>
+      <button data-view="cmp">비교</button>
+      <button data-view="out" class="on">가공 후</button>
+      <span class="sp"></span>
+      <span class="info" id="info"></span>
+      <button id="change">이미지 바꾸기</button>
+      <button id="copy" disabled>복사</button>
+      <button id="save" class="pri" disabled>PNG 저장</button>
+    </div>
+    <p class="hint" style="margin:0 2px 14px">원본 파일은 바뀌지 않아요. 저장은 원래 크기(긴 변 최대 4096px)의 PNG이고, 사진 정보(메타데이터)는 따라가지 않아요. 큰 사진은 저장할 때 몇 초 걸릴 수 있어요.</p>
+
+    <div class="card">
+      <h2>03 · 가공 레시피 <small id="rcN"></small></h2>
+      <p class="hint" style="margin:-4px 0 10px">눌러서 설정과 팁을 보고, <b>적용</b>하면 지금 설정이 레시피로 바뀌어요.</p>
+      <div class="recipes" id="recipes"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1800); };
+
+/* ───── 팔레트 ───── */
+const hex = s => s.split(' ').map(h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]);
+const PALS = {
+  none: ['색 그대로', null],
+  post: ['단계 줄이기 (포스터)', null],
+  gb: ['게임보이 4색', hex('0f380f 306230 8bac0f 9bbc0f')],
+  gbgray: ['흑백 4단계', hex('000000 555555 aaaaaa ffffff')],
+  bit1: ['1bit 흑백', hex('000000 ffffff')],
+  cga: ['CGA 4색', hex('000000 55ffff ff55ff ffffff')],
+  nes: ['패미컴풍', hex('000000 fcfcfc bcbcbc 7c7c7c a4e4fc 3cbcfc 0078f8 0000fc b8b8f8 6888fc 0058f8 0000bc d8b8f8 9878f8 6844fc 4428bc f8b8f8 f878f8 d800cc 940084 f8a4c0 f85898 e40058 a80020 f0d0b0 f87858 f83800 a81000 fce0a8 fca044 e45c10 881400 f8d878 f8b800 ac7c00 503000 d8f878 b8f818 00b800 007800 b8f8b8 58d854 00a800 006800 b8f8d8 58f898 00a844 005800 00fcfc 00e8d8 008888 004058')],
+  pico: ['16색 도트 (PICO풍)', hex('000000 1d2b53 7e2553 008751 ab5236 5f574f c2c3c7 fff1e8 ff004d ffa300 ffec27 00e436 29adff 83769c ff77a8 ffccaa')],
+  c64: ['8비트 PC (C64풍)', hex('000000 ffffff 813338 75cec8 8e3c97 56ac4d 2e2c9b edf171 8e5029 553800 c46c71 4a4a4a 7b7b7b a9ff9f 706deb b2b2b2')],
+  sepia: ['세피아 5단계', hex('2b1d0e 5e4025 9a7048 cfae7e f4e6c8')],
+  cyber: ['사이버 네온', hex('0d0221 261447 541388 f6019d ff3864 2de2e6 fcee0c ffffff')],
+  vapor: ['베이퍼웨이브', hex('1a1033 3b1f5c ff71ce 01cdfe 05ffa1 b967ff fffb96 ffffff')]
+};
+
+/* ───── 설정 항목 ───── */
+const GROUPS = [
+  ['픽셀 · 팔레트', [
+    ['px', '도트 크기', 1, 24, 1, 1],
+    ['pal', '팔레트', 'select', Object.entries(PALS).map(([k, v]) => [k, v[0]]), 'none'],
+    ['levels', '색 단계', 2, 16, 1, 6, '포스터일 때'],
+    ['dither', '디더링', 'select', [['none', '없음'], ['bayer', '격자 (바이어)'], ['fs', '흩뿌림 (플로이드)']], 'none'],
+    ['dAmt', '디더 세기', 0, 100, 1, 60]
+  ]],
+  ['색 보정', [
+    ['bright', '밝기', -100, 100, 1, 0],
+    ['contrast', '대비', -100, 100, 1, 0],
+    ['sat', '채도', -100, 100, 1, 0],
+    ['hue', '색조 돌리기', -180, 180, 1, 0],
+    ['warm', '색온도', -100, 100, 1, 0]
+  ]],
+  ['VHS', [
+    ['chroma', 'RGB 어긋남', 0, 20, .5, 0],
+    ['bleed', '색 번짐', 0, 20, 1, 0],
+    ['jitter', '가로 흔들림', 0, 20, .5, 0],
+    ['track', '트래킹 줄', 0, 6, 1, 0],
+    ['stamp', '화면 글자', 'select', [['off', '없음'], ['play', 'PLAY ▶'], ['rec', '● REC + 날짜'], ['custom', '직접 입력']], 'off'],
+    ['stampText', '직접 입력', 'text', 'SP 0:00:00']
+  ]],
+  ['브라운관 CRT', [
+    ['scan', '주사선', 0, 100, 1, 0],
+    ['scanGap', '주사선 간격', 2, 8, 1, 3],
+    ['mask', 'RGB 격자', 0, 100, 1, 0],
+    ['curve', '화면 휘어짐', 0, 100, 1, 0],
+    ['bloom', '빛 번짐', 0, 100, 1, 0]
+  ]],
+  ['글리치', [
+    ['glitch', '블록 깨짐', 0, 40, 1, 0],
+    ['gSize', '블록 크기', 1, 100, 1, 30],
+    ['slice', '색 채널 찢김', 0, 100, 1, 0],
+    ['seed', '무작위 번호', 1, 999, 1, 7]
+  ]],
+  ['마무리', [
+    ['noise', '노이즈', 0, 100, 1, 0],
+    ['vign', '비네트 (가장자리 어둡게)', 0, 100, 1, 0],
+    ['fade', '바랜 느낌', 0, 100, 1, 0]
+  ]]
+];
+const FIELDS = GROUPS.flatMap(g => g[1]);
+const DEF = Object.fromEntries(FIELDS.map(f => [f[0], f[2] === 'select' ? f[4] : f[2] === 'text' ? f[3] : f[5]]));
+let P = { ...DEF }, STR = 1;
+
+/* ───── 프리셋 · 레시피 ───── */
+const PRESETS = [
+  ['👾 도트', { px: 6, pal: 'pico', dither: 'bayer', dAmt: 45 }],
+  ['🟩 게임보이', { px: 6, pal: 'gb', dither: 'bayer', dAmt: 60, contrast: 15 }],
+  ['📼 VHS', { chroma: 3, bleed: 5, jitter: 2, track: 2, noise: 18, sat: -10, fade: 20, stamp: 'play' }],
+  ['📺 CRT', { scan: 45, scanGap: 3, mask: 35, curve: 35, bloom: 35, vign: 45 }],
+  ['⚡ 글리치', { glitch: 14, gSize: 35, slice: 55, chroma: 6, noise: 12 }],
+  ['◼ 1bit', { px: 2, pal: 'bit1', dither: 'fs', dAmt: 100, contrast: 20 }],
+  ['🌆 베이퍼', { px: 3, pal: 'vapor', dither: 'bayer', dAmt: 40, scan: 20, bloom: 30, chroma: 2 }]
+];
+const RECIPES = [
+  { n: '게임보이 카트리지', d: '초록 4색 도트, 휴대용 게임기 화면', p: { px: 7, pal: 'gb', dither: 'bayer', dAmt: 65, contrast: 20, scan: 18, scanGap: 2, vign: 20 },
+    t: '얼굴이 크게 나온 사진이 잘 살아요. 배경이 복잡하면 도트 크기를 8~10으로 키우세요.' },
+  { n: '패미컴 RPG 한 장면', d: '8비트 게임기 색, 또렷한 도트', p: { px: 5, pal: 'nes', dither: 'none', contrast: 20, sat: 15 },
+    t: '디더링 없이 또렷하게. 색이 지저분하면 대비를 더 올리세요.' },
+  { n: '16비트 아케이드', d: '16색 도트 + 얇은 주사선', p: { px: 3, pal: 'pico', dither: 'bayer', dAmt: 40, scan: 30, scanGap: 2, bloom: 20, sat: 10 },
+    t: '캐릭터 일러스트에 잘 맞아요. 주사선은 도트 크기와 같거나 작은 간격이 자연스러워요.' },
+  { n: '90년대 홈비디오', d: '비디오테이프 번짐·흔들림·날짜 글자', p: { chroma: 3, bleed: 6, jitter: 2.5, track: 2, noise: 22, sat: -15, warm: 15, fade: 25, stamp: 'rec', vign: 25 },
+    t: '가족사진·여행 사진에 어울려요. 트래킹 줄은 1~2개가 진짜 같고, 많으면 고장 난 테이프처럼 보여요.' },
+  { n: '브라운관 모니터', d: '휘어진 화면, RGB 격자, 빛 번짐', p: { scan: 50, scanGap: 3, mask: 40, curve: 45, bloom: 40, vign: 50, contrast: 10 },
+    t: '밝은 이미지일수록 주사선이 잘 보여요. 작게 볼 거면 RGB 격자를 줄이세요 (축소하면 얼룩져 보여요).' },
+  { n: '데이터 손상', d: '블록이 밀리고 색 채널이 찢긴 글리치', p: { glitch: 18, gSize: 40, slice: 70, chroma: 7, noise: 15, jitter: 3, contrast: 10 },
+    t: '무작위 번호만 바꿔도 전혀 다른 깨짐이 나와요. 마음에 드는 번호를 즐겨찾기로 남겨 두세요.' },
+  { n: '1bit 흑백 만화', d: '검정·흰색 두 색, 흩뿌린 망점', p: { px: 2, pal: 'bit1', dither: 'fs', dAmt: 100, contrast: 30, bright: 5 },
+    t: '밝기로 흰 면적을 조절해요. 인물은 도트 크기 1~2, 풍경은 3 정도가 보기 좋아요.' },
+  { n: '사이버펑크 네온', d: '네온 팔레트 + 빛 번짐 + 주사선', p: { px: 2, pal: 'cyber', dither: 'bayer', dAmt: 35, bloom: 55, scan: 25, scanGap: 3, chroma: 2.5, contrast: 15, vign: 35 },
+    t: '밤 장면·도시 사진에 좋아요. 너무 어두우면 밝기를 +15 정도 올리세요.' }
+];
+
+/* ───── 세부 조정 화면 ───── */
+function buildAdv() {
+  $('#adv').innerHTML = GROUPS.map((g, gi) => `<details${gi < 1 ? ' open' : ''}><summary>${g[0]}</summary>${g[1].map(f => {
+    const [k, lab, a] = f;
+    if (a === 'select') return `<div class="row"><label>${lab}</label><select data-k="${k}">${f[3].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>`;
+    if (a === 'text') return `<div class="row" id="row-${k}"><label>${lab}</label><input type="text" data-k="${k}" maxlength="40"></div>`;
+    return `<div class="row"${k === 'levels' ? ' id="row-levels"' : ''}><label>${lab}</label><input type="range" data-k="${k}" min="${f[2]}" max="${f[3]}" step="${f[4]}"><output data-o="${k}"></output></div>`;
+  }).join('')}</details>`).join('');
+  $('#adv').addEventListener('input', e => {
+    const k = e.target.dataset.k; if (!k) return;
+    P[k] = e.target.type === 'range' ? +e.target.value : e.target.value;
+    syncUI(); schedule();
+  });
+}
+function syncUI() {
+  FIELDS.forEach(f => {
+    const el = document.querySelector(`[data-k="${f[0]}"]`); if (el && el.value != P[f[0]]) el.value = P[f[0]];
+    const o = document.querySelector(`[data-o="${f[0]}"]`); if (o) o.textContent = P[f[0]];
+  });
+  $('#row-levels').hidden = P.pal !== 'post';
+  $('#row-stampText').hidden = P.stamp !== 'custom';
+  $('#strength').value = Math.round(STR * 100); $('#strengthO').textContent = Math.round(STR * 100) + '%';
+  try { localStorage.setItem('jink-retro-v1', JSON.stringify({ P, STR })); } catch {}
+}
+const apply = (p, s = 1) => { P = { ...DEF, ...p }; STR = s; syncUI(); schedule(); };
+
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button data-pre="${i}">${p[0]}</button>`).join('');
+$('#presets').onclick = e => { const b = e.target.closest('[data-pre]'); if (b) { apply(PRESETS[b.dataset.pre][1]); toast(PRESETS[b.dataset.pre][0] + ' 적용'); } };
+$('#reset').onclick = () => { apply({}); toast('초기화했어요'); };
+$('#strength').oninput = e => { STR = e.target.value / 100; syncUI(); schedule(); };
+$('#gacha').onclick = () => {
+  const r = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.round(r(a, b)), pick = a => a[Math.floor(Math.random() * a.length)];
+  const pals = Object.keys(PALS), p = { seed: ri(1, 999) };
+  if (Math.random() < .65) { p.px = ri(2, 9); p.pal = pick(pals.slice(1)); p.levels = ri(3, 7); p.dither = pick(['none', 'bayer', 'fs']); p.dAmt = ri(30, 90); }
+  if (Math.random() < .45) Object.assign(p, { chroma: r(1, 5), bleed: ri(2, 8), jitter: r(0, 3), track: ri(0, 2), noise: ri(8, 28), fade: ri(0, 30), stamp: pick(['off', 'play', 'rec']) });
+  if (Math.random() < .45) Object.assign(p, { scan: ri(20, 60), scanGap: ri(2, 4), mask: ri(0, 40), curve: ri(0, 50), bloom: ri(10, 50) });
+  if (Math.random() < .3) Object.assign(p, { glitch: ri(5, 20), gSize: ri(15, 60), slice: ri(20, 70), chroma: r(3, 8) });
+  Object.assign(p, { contrast: ri(-5, 25), sat: ri(-30, 30), vign: ri(0, 45), hue: Math.random() < .2 ? ri(-60, 60) : 0, warm: ri(-20, 20) });
+  apply(p); toast('🎲 새 가공을 뽑았어요');
+};
+
+/* 레시피 */
+$('#rcN').textContent = RECIPES.length + '개';
+$('#recipes').innerHTML = RECIPES.map((r, i) => `<div class="rc" data-i="${i}"><div class="th" id="th${i}"></div><div class="bd"><b>${esc(r.n)}</b><p>${esc(r.d)}</p>
+  <div class="tip">💡 ${esc(r.t)}<br><span class="hint">${esc(recipeSummary(r.p))}</span></div>
+  <button class="sm" data-act="tip">설정·팁</button> <button class="sm pri" data-act="use">적용</button></div></div>`).join('');
+$('#recipes').onclick = e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const card = b.closest('.rc'), r = RECIPES[card.dataset.i];
+  if (b.dataset.act === 'tip') card.classList.toggle('open');
+  else { apply(r.p); toast(`‘${r.n}’ 적용`); }
+};
+function recipeSummary(p) {
+  return FIELDS.filter(f => p[f[0]] !== undefined).map(f => {
+    let v = p[f[0]]; if (f[2] === 'select') v = (f[3].find(o => o[0] === v) || [, v])[1];
+    return `${f[1]} ${v}`;
+  }).join(' · ');
+}
+
+/* 즐겨찾기 */
+const FK = 'jink-retro-favs-v1';
+const favs = () => { try { return JSON.parse(localStorage.getItem(FK)) || []; } catch { return []; } };
+const setFavs = a => { try { localStorage.setItem(FK, JSON.stringify(a)); } catch { toast('이 브라우저에서는 저장이 안 돼요'); } drawFavs(); };
+function drawFavs() {
+  const a = favs();
+  $('#favs').innerHTML = a.length ? a.map((f, i) => `<div class="fav"><span title="${esc(f.n)}">${esc(f.n)}</span><button class="sm" data-fu="${i}">적용</button><button class="sm" data-fd="${i}">✕</button></div>`).join('') : '아직 없어요.';
+}
+$('#favAdd').onclick = () => {
+  const a = favs(); const n = $('#favName').value.trim() || `내 가공 ${a.length + 1}`;
+  a.unshift({ n, p: { ...P }, s: STR }); setFavs(a.slice(0, 50)); $('#favName').value = ''; toast('즐겨찾기에 저장했어요');
+};
+$('#favs').onclick = e => {
+  const u = e.target.dataset.fu, d = e.target.dataset.fd, a = favs();
+  if (u !== undefined) { apply(a[u].p, a[u].s ?? 1); toast(`‘${a[u].n}’ 적용`); }
+  if (d !== undefined && confirm(`‘${a[d].n}’을 지울까요?`)) { a.splice(d, 1); setFavs(a); }
+};
+$('#favExp').onclick = () => {
+  const b = new Blob([JSON.stringify(favs(), null, 1)], { type: 'application/json' });
+  const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = '레트로가공_즐겨찾기.json'; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 2000);
+};
+$('#favImp').onclick = () => $('#favFile').click();
+$('#favFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  try { const add = JSON.parse(await f.text()); if (!Array.isArray(add)) throw 0; const have = favs(); setFavs([...add.filter(x => x && x.p), ...have].slice(0, 50)); toast(add.length + '개 불러왔어요'); }
+  catch { toast('즐겨찾기 파일이 아니에요'); }
+};
+
+/* ───── 이미지 불러오기 ───── */
+let SRC = null, srcName = 'image';
+const drop = $('#drop');
+drop.onclick = $('#change').onclick = () => $('#file').click();
+$('#file').onchange = e => { if (e.target.files[0]) load(e.target.files[0]); e.target.value = ''; };
+['dragover', 'dragenter'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+document.addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/')); if (f) load(f); });
+document.addEventListener('paste', e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) load(it.getAsFile()); });
+function load(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    SRC = img; srcName = (file.name || '붙여넣은이미지').replace(/\.[^.]+$/, '');
+    drop.innerHTML = `✔ ${esc(file.name || '붙여넣은 이미지')}<br><small>${img.naturalWidth} × ${img.naturalHeight}px · 바꾸려면 다시 누르기</small>`;
+    $('#empty').hidden = true; $('#pv').hidden = false; $('#save').disabled = $('#copy').disabled = false;
+    $('#info').textContent = `${img.naturalWidth} × ${img.naturalHeight}px`;
+    render(); thumbs();
+  };
+  img.onerror = () => toast('이 파일은 열 수 없어요');
+  img.src = url;
+}
+
+/* ───── 가공 엔진 ───── */
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = v => v < 0 ? 0 : v > 255 ? 255 : v;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - .5);
+
+function colorAdjust(d, p, s) {
+  const br = p.bright * s * 1.28, ct = 1 + p.contrast * s / 100, sat = 1 + p.sat * s / 100, wm = p.warm * s * .4, fd = p.fade * s / 100;
+  const hu = p.hue * s * Math.PI / 180, cosH = Math.cos(hu), sinH = Math.sin(hu);
+  // 색조 회전 행렬
+  const m = hu ? [
+    .213 + cosH * .787 - sinH * .213, .715 - cosH * .715 - sinH * .715, .072 - cosH * .072 + sinH * .928,
+    .213 - cosH * .213 + sinH * .143, .715 + cosH * .285 + sinH * .140, .072 - cosH * .072 - sinH * .283,
+    .213 - cosH * .213 - sinH * .787, .715 - cosH * .715 + sinH * .715, .072 + cosH * .928 + sinH * .072] : null;
+  if (!br && ct === 1 && sat === 1 && !wm && !fd && !m) return;
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i], g = d[i + 1], b = d[i + 2];
+    if (m) { const R = r * m[0] + g * m[1] + b * m[2], G = r * m[3] + g * m[4] + b * m[5], B = r * m[6] + g * m[7] + b * m[8]; r = R; g = G; b = B; }
+    r = (r - 128) * ct + 128 + br; g = (g - 128) * ct + 128 + br; b = (b - 128) * ct + 128 + br;
+    const l = .299 * r + .587 * g + .114 * b;
+    r = l + (r - l) * sat + wm; g = l + (g - l) * sat + wm * .3; b = l + (b - l) * sat - wm;
+    if (fd) { r = r * (1 - fd * .35) + 40 * fd; g = g * (1 - fd * .35) + 34 * fd; b = b * (1 - fd * .4) + 30 * fd; }
+    d[i] = clamp(r); d[i + 1] = clamp(g); d[i + 2] = clamp(b);
+  }
+}
+function quantize(d, w, h, p, s) {
+  const pal = PALS[p.pal][1], post = p.pal === 'post';
+  if (!pal && !post) return;
+  const L = p.levels, stepP = 255 / (L - 1);
+  const amp = (p.dAmt / 100) * (pal ? 255 / Math.max(2, Math.cbrt(pal.length)) : stepP);
+  const near = pal ? (r, g, b) => {
+    let bi = 0, bd = 1e12;
+    for (let k = 0; k < pal.length; k++) { const c = pal[k], dr = r - c[0], dg = g - c[1], db = b - c[2]; const v = 2 * dr * dr + 4 * dg * dg + 3 * db * db; if (v < bd) { bd = v; bi = k; } }
+    return pal[bi];
+  } : (r, g, b) => [Math.round(clamp(r) / stepP) * stepP, Math.round(clamp(g) / stepP) * stepP, Math.round(clamp(b) / stepP) * stepP];
+  if (p.dither === 'fs') {
+    const e = new Float32Array(w * h * 3);
+    for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { e[j] = d[i]; e[j + 1] = d[i + 1]; e[j + 2] = d[i + 2]; }
+    const k = p.dAmt / 100;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const j = (y * w + x) * 3, c = near(e[j], e[j + 1], e[j + 2]), i = j / 3 * 4;
+      for (let ch = 0; ch < 3; ch++) {
+        const er = (e[j + ch] - c[ch]) * k; d[i + ch] = c[ch];
+        if (x + 1 < w) e[j + 3 + ch] += er * 7 / 16;
+        if (y + 1 < h) { const jn = j + w * 3; if (x > 0) e[jn - 3 + ch] += er * 3 / 16; e[jn + ch] += er * 5 / 16; if (x + 1 < w) e[jn + 3 + ch] += er / 16; }
+      }
+    }
+  } else {
+    const by = p.dither === 'bayer';
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+      const o = by ? BAYER[(y & 3) * 4 + (x & 3)] * amp : 0, c = near(d[i] + o, d[i + 1] + o, d[i + 2] + o);
+      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+    }
+  }
+}
+function blurCanvas(src, f) { // 작게 줄였다 키우는 가벼운 흐림 (모든 브라우저)
+  const w = src.width, h = src.height, sm = mk(Math.max(1, Math.round(w / f)), Math.max(1, Math.round(h / f)));
+  const sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(src, 0, 0, sm.width, sm.height);
+  const out = mk(w, h), ox = out.getContext('2d'); ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high'; ox.drawImage(sm, 0, 0, w, h); return out;
+}
+
+function process(img, maxSide, p, s) {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, sc = Math.min(1, maxSide / Math.max(iw, ih));
+  const W = Math.max(1, Math.round(iw * sc)), H = Math.max(1, Math.round(ih * sc)), u = W / 800; // u: 가로 800px 기준 단위
+  const R = rng(p.seed * 9973 + 1);
+  let cv = mk(W, H), cx = cv.getContext('2d', { willReadFrequently: true });
+  if (s <= 0) { cx.drawImage(img, 0, 0, W, H); return cv; }
+
+  // 1) 도트 + 색 보정 + 팔레트
+  const px = Math.max(1, Math.round((1 + (p.px - 1) * Math.min(1, s)) * u));
+  const sw = Math.max(1, Math.round(W / px)), sh = Math.max(1, Math.round(H / px));
+  const sm = mk(sw, sh), sx = sm.getContext('2d', { willReadFrequently: true });
+  sx.imageSmoothingQuality = 'high'; sx.drawImage(img, 0, 0, sw, sh);
+  const sd = sx.getImageData(0, 0, sw, sh);
+  colorAdjust(sd.data, p, s); quantize(sd.data, sw, sh, p, s); sx.putImageData(sd, 0, 0);
+  cx.imageSmoothingEnabled = px <= 1; cx.drawImage(sm, 0, 0, W, H); cx.imageSmoothingEnabled = true;
+
+  let id = cx.getImageData(0, 0, W, H), d = id.data;
+  const rowShift = (buf, y, dx) => { // 한 줄을 dx만큼 밀기 (가장자리 늘이기)
+    if (!dx) return; const o = y * W * 4, line = buf.slice(o, o + W * 4);
+    for (let x = 0; x < W; x++) { const sx2 = Math.min(W - 1, Math.max(0, x - dx)); buf[o + x * 4] = line[sx2 * 4]; buf[o + x * 4 + 1] = line[sx2 * 4 + 1]; buf[o + x * 4 + 2] = line[sx2 * 4 + 2]; }
+  };
+
+  // 2) 색 번짐 (밝기는 두고 색만 가로로 흐리게)
+  const bl = Math.round(p.bleed * s * u);
+  if (bl > 0) {
+    const U = new Float32Array(W), V = new Float32Array(W);
+    for (let y = 0; y < H; y++) {
+      const o = y * W * 4;
+      for (let x = 0; x < W; x++) { const i = o + x * 4, r = d[i], g = d[i + 1], b = d[i + 2], Y = .299 * r + .587 * g + .114 * b; U[x] = b - Y; V[x] = r - Y; }
+      let su = 0, sv = 0, n = 0; const uu = new Float32Array(W), vv = new Float32Array(W);
+      for (let x = -bl; x < W + bl; x++) {
+        if (x + bl < W && x + bl >= 0) { su += U[x + bl]; sv += V[x + bl]; n++; }
+        if (x - bl - 1 >= 0 && x - bl - 1 < W) { su -= U[x - bl - 1]; sv -= V[x - bl - 1]; n--; }
+        if (x >= 0 && x < W) { uu[x] = su / n; vv[x] = sv / n; }
+      }
+      for (let x = 0; x < W; x++) {
+        const i = o + x * 4, Y = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2], r = Y + vv[x], b = Y + uu[x];
+        d[i] = clamp(r); d[i + 2] = clamp(b); d[i + 1] = clamp((Y - .299 * r - .114 * b) / .587);
+      }
+    }
+  }
+
+  // 3) 가로 흔들림
+  const jt = p.jitter * s * u;
+  if (jt > 0) { const ph = R() * 6.28, fq = .02 + R() * .03; for (let y = 0; y < H; y++) { let dx = Math.sin(y / u * fq + ph) * jt * .6; if (R() < .04) dx += (R() - .5) * jt * 3; rowShift(d, y, Math.round(dx)); } }
+
+  // 4) 트래킹 줄
+  const tk = Math.round(p.track * Math.min(1.5, s));
+  for (let t = 0; t < tk; t++) {
+    const y0 = Math.floor(R() * H), bh = Math.max(2, Math.round((6 + R() * 18) * u)), sh2 = Math.round((R() - .3) * 30 * u);
+    for (let y = y0; y < Math.min(H, y0 + bh); y++) {
+      rowShift(d, y, sh2); const o = y * W * 4;
+      for (let x = 0; x < W; x++) { const i = o + x * 4, n = R() < .18 ? 120 * R() : 0; d[i] = clamp(d[i] * .8 + 45 + n); d[i + 1] = clamp(d[i + 1] * .8 + 45 + n); d[i + 2] = clamp(d[i + 2] * .8 + 45 + n); }
+    }
+  }
+
+  // 5) 글리치 블록
+  const gn = Math.round(p.glitch * Math.min(1.5, s));
+  for (let g = 0; g < gn; g++) {
+    const bh = Math.max(1, Math.round((2 + R() * p.gSize * 1.2) * u)), y0 = Math.floor(R() * H), dx = Math.round((R() - .5) * W * .25 * (p.gSize / 50 + .3));
+    const mode = R();
+    for (let y = y0; y < Math.min(H, y0 + bh); y++) {
+      rowShift(d, y, dx);
+      if (mode < .3) { const o = y * W * 4; for (let x = 0; x < W; x++) { const i = o + x * 4, t = d[i]; d[i] = d[i + 2]; d[i + 2] = t; } }
+      else if (mode < .45) { const o = y * W * 4; for (let x = 0; x < W; x++) { const i = o + x * 4; d[i] = 255 - d[i]; } }
+    }
+  }
+
+  // 6) RGB 어긋남 + 채널 찢김
+  const ch = Math.round(p.chroma * s * u), sl = p.slice * s / 100;
+  if (ch || sl) {
+    const src = d.slice(); const cuts = [];
+    if (sl) { let y = 0; while (y < H) { const hh = Math.max(1, Math.round((3 + R() * 40) * u)); cuts.push([y, y + hh, R() < sl ? Math.round((R() - .5) * 60 * sl * u) : 0]); y += hh; } }
+    else cuts.push([0, H, 0]);
+    for (const [a, b, ex] of cuts) for (let y = a; y < Math.min(b, H); y++) {
+      const o = y * W * 4;
+      for (let x = 0; x < W; x++) {
+        const xr = Math.min(W - 1, Math.max(0, x + ch + ex)), xb = Math.min(W - 1, Math.max(0, x - ch - ex));
+        d[o + x * 4] = src[o + xr * 4]; d[o + x * 4 + 2] = src[o + xb * 4 + 2];
+      }
+    }
+  }
+
+  // 7) 노이즈 · 주사선 · RGB 격자
+  const nz = p.noise * s * 1.1, scn = Math.min(1, p.scan * s / 100), gap = Math.max(2, Math.round(p.scanGap * u)), msk = Math.min(1, p.mask * s / 100);
+  const mw = Math.max(1, Math.round(u));
+  if (nz || scn || msk) for (let y = 0, i = 0; y < H; y++) {
+    const dark = scn ? (y % gap) >= gap / 2 ? 1 - scn * .7 : 1 : 1;
+    for (let x = 0; x < W; x++, i += 4) {
+      let r = d[i], g = d[i + 1], b = d[i + 2];
+      if (nz) { const n = (R() - .5) * nz, c = (R() - .5) * nz * .4; r += n + c; g += n; b += n - c; }
+      if (scn) { r *= dark; g *= dark; b *= dark; }
+      if (msk) { const k = Math.floor(x / mw) % 3, lo = 1 - msk * .6; r *= k === 0 ? 1 : lo; g *= k === 1 ? 1 : lo; b *= k === 2 ? 1 : lo; r *= 1 + msk * .25; g *= 1 + msk * .25; b *= 1 + msk * .25; }
+      d[i] = clamp(r); d[i + 1] = clamp(g); d[i + 2] = clamp(b);
+    }
+  }
+  cx.putImageData(id, 0, 0);
+
+  // 8) 빛 번짐
+  const bm = Math.min(1, p.bloom * s / 100);
+  if (bm > 0) { const bc = blurCanvas(cv, 10); cx.globalCompositeOperation = 'screen'; cx.globalAlpha = bm * .8; cx.drawImage(bc, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+
+  // 9) 화면 휘어짐
+  const cu = Math.min(1.5, p.curve * s / 100);
+  if (cu > 0) {
+    const a = cx.getImageData(0, 0, W, H), out = cx.createImageData(W, H), sd2 = a.data, od = out.data, k = cu * .22;
+    for (let y = 0, i = 0; y < H; y++) { const ny = y / H * 2 - 1; for (let x = 0; x < W; x++, i += 4) {
+      const nx = x / W * 2 - 1, r2 = nx * nx + ny * ny, f = 1 + k * r2, ux = nx * f, uy = ny * f;
+      if (ux < -1 || ux > 1 || uy < -1 || uy > 1) { od[i + 3] = 255; continue; }
+      const sx3 = Math.min(W - 1, (ux + 1) / 2 * W | 0), sy3 = Math.min(H - 1, (uy + 1) / 2 * H | 0), j = (sy3 * W + sx3) * 4;
+      const edge = Math.min(1, Math.min(1 - Math.abs(ux), 1 - Math.abs(uy)) * 60);
+      od[i] = sd2[j] * edge; od[i + 1] = sd2[j + 1] * edge; od[i + 2] = sd2[j + 2] * edge; od[i + 3] = 255;
+    } }
+    cx.putImageData(out, 0, 0);
+  }
+
+  // 10) 비네트
+  const vg = Math.min(1, p.vign * s / 100);
+  if (vg > 0) { const gr = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.hypot(W, H) / 2); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${vg * .85})`); cx.fillStyle = gr; cx.fillRect(0, 0, W, H); }
+
+  // 11) 화면 글자
+  if (p.stamp !== 'off') {
+    const fs = Math.max(10, Math.round(Math.min(W, H) * .055)), pad = Math.round(fs * .9) + Math.round(cu * Math.min(W, H) * .06);
+    const now = new Date(), two = n => String(n).padStart(2, '0');
+    const AM = now.getHours() < 12 ? 'AM' : 'PM', hh = now.getHours() % 12 || 12;
+    cx.font = `bold ${fs}px ui-monospace,"Courier New",Menlo,monospace`; cx.textBaseline = 'alphabetic';
+    const txt = (t, x, y, al, col = '#fff') => { cx.textAlign = al; cx.fillStyle = '#0009'; cx.fillText(t, x + fs * .07, y + fs * .07); cx.fillStyle = col; cx.fillText(t, x, y); };
+    if (p.stamp === 'play') { txt('PLAY ▶', pad, pad + fs, 'left'); txt('SP', W - pad, pad + fs, 'right'); }
+    else if (p.stamp === 'rec') {
+      txt('● REC', pad, pad + fs, 'left', '#ff3b3b');
+      txt(`${AM} ${hh}:${two(now.getMinutes())}`, pad, H - pad - fs * 1.2, 'left');
+      txt(`${['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][now.getMonth()]}. ${two(now.getDate())} 1997`, pad, H - pad, 'left');
+    } else if (p.stampText) txt(p.stampText, pad, H - pad, 'left');
+  }
+  return cv;
+}
+
+/* ───── 미리보기 ───── */
+let VIEW = 'out', CMP = .5, tm = 0;
+const schedule = () => { clearTimeout(tm); tm = setTimeout(render, 60); };
+function render() {
+  if (!SRC) return;
+  const t0 = performance.now();
+  const out = process(SRC, 1000, P, STR), ci = $('#cvIn'), co = $('#cvOut');
+  ci.width = co.width = out.width; ci.height = co.height = out.height;
+  ci.getContext('2d').drawImage(SRC, 0, 0, out.width, out.height);
+  co.getContext('2d').drawImage(out, 0, 0);
+  $('#info').textContent = `${SRC.naturalWidth} × ${SRC.naturalHeight}px · 미리보기 ${Math.round(performance.now() - t0)}ms`;
+  setView(VIEW);
+}
+function setView(v) {
+  VIEW = v; document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  const co = $('#cvOut'), bar = $('#bar');
+  co.style.clipPath = v === 'in' ? 'inset(0 0 0 100%)' : v === 'cmp' ? `inset(0 0 0 ${CMP * 100}%)` : 'none';
+  bar.hidden = v !== 'cmp'; bar.style.left = `calc(${CMP * 100}% - 1px)`;
+  $('#tagL').hidden = v === 'out'; $('#tagR').hidden = v === 'in';
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+{ // 비교 막대 끌기
+  const pv = $('#pv'); let drag = false;
+  const mv = e => { const r = pv.getBoundingClientRect(); CMP = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); setView('cmp'); };
+  pv.addEventListener('pointerdown', e => { if (VIEW !== 'cmp') return; drag = true; pv.setPointerCapture(e.pointerId); mv(e); });
+  pv.addEventListener('pointermove', e => { if (drag) mv(e); });
+  pv.addEventListener('pointerup', () => drag = false);
+}
+
+/* 레시피 미리보기 그림 (불러온 이미지로) */
+function thumbs() {
+  if (!SRC) return;
+  RECIPES.forEach((r, i) => setTimeout(() => {
+    const c = process(SRC, 260, { ...DEF, ...r.p }, 1);
+    $('#th' + i).style.backgroundImage = `url(${c.toDataURL('image/jpeg', .8)})`;
+  }, 30 * i));
+}
+
+/* ───── 저장 · 복사 ───── */
+async function full() {
+  toast('원래 크기로 만드는 중…');
+  await new Promise(r => setTimeout(r, 30));
+  const c = process(SRC, 4096, P, STR);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+$('#save').onclick = async () => {
+  if (!SRC) return; const b = await full();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${srcName}_retro.png`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('PNG로 저장했어요');
+};
+$('#copy').onclick = async () => {
+  if (!SRC) return;
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': full() })]); toast('클립보드에 복사했어요'); }
+  catch { toast('이 브라우저에서는 복사가 안 돼요. PNG 저장을 써 주세요'); }
+};
+
+/* 시작 */
+buildAdv();
+try { const o = JSON.parse(localStorage.getItem('jink-retro-v1')); if (o?.P) { P = { ...DEF, ...o.P }; STR = o.STR ?? 1; } } catch {}
+syncUI(); drawFavs();
+</script>
+</body>
+</html>
