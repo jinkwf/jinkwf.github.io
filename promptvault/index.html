@@ -772,39 +772,59 @@ const whDone=x=>[((x.pdata||{})['위프']||{}).prompt,x.full,x.comp].some(t=>len
 const whLink=x=>(String(x.links||'').match(/https?:\/\/(?:www\.)?whif\.io\/\S+/)||[])[0]||'';
 let whIn=[],whTo=[],whOver=false,whMsg='';
 function whMatch(x){const u=[...new Set([...uuOf(x.links),...(x.uuids||[]).flatMap(uuOf)])],L=chars();
- return L.find(c=>u.length&&uuOf((String(c.links||'').match(/\S*whif\.io\S*/g)||[]).join(' ')).some(v=>u.includes(v)))||L.find(c=>c.name&&nmKey(c.name)&&nmKey(c.name)===nmKey(x.name))||null}
-function whPlan(){whTo=whIn.map(x=>{const m=whMatch(x);return m?m.id:''});whMsg=''}
+ const wu=c=>uuOf((String(c.links||'').match(/\S*whif\.io\S*/g)||[]).join(' '));
+ return L.find(c=>u.length&&wu(c).some(v=>u.includes(v)))||L.find(c=>nmKey(c.name)&&nmKey(c.name)===nmKey(x.name)&&(!u.length||!wu(c).length))||null}
+function whPlan(){const used=new Set(),ord=whIn.map((x,i)=>i).sort((a,b)=>(whIn[b].pub===true)-(whIn[a].pub===true));whTo=whIn.map(()=>'');
+ /* 한 카드에는 한 작품만: 같은 이름이 여럿이면 공개 작품이 먼저 */
+ ord.forEach(i=>{const m=whMatch(whIn[i]);if(m&&!used.has(m.id)){used.add(m.id);whTo[i]=m.id}});whMsg=''}
 /* 무엇이 들어가고 무엇이 그대로 남는지. apply=true 면 실제로 넣음 */
 function whMerge(x,t,apply,over){const put=[],keep=[],d0=(t.pdata||{})['위프']||{},d=apply?((t.pdata=t.pdata||{})['위프']=Object.assign({about:'',prompt:'',kbOn:false,kb:[]},d0)):d0;
  const p=x.comp||x.full||'',kb=(x.kb||[]).filter(b=>hasT(b.k)||hasT(b.t)),ch=(x.chapters||[]).filter(c=>hasT(c.x)),okb=(d0.kb||[]).filter(b=>hasT(b.k)||hasT(b.t));
- const one=(lab,val,old,set)=>{if(!hasT(val)||String(val).trim()===String(old||'').trim())return;if(hasT(old)&&!over){keep.push(lab);return}put.push(`${lab} ${len(val).toLocaleString()}자`);if(apply)set()};
+ const one=(lab,val,old,set)=>{if(!hasT(val)||String(val).trim()===String(old||'').trim())return;if(hasT(old)&&!over){keep.push(lab);return}put.push(`${lab} ${len(val).toLocaleString()}자${hasT(old)?' (바꿈)':''}`);if(apply)set()};
  one('프롬프트',p,d0.prompt,()=>{d.prompt=p});
  if(hasT(p)&&len(t.full)<50&&len(t.comp)<50&&apply){if(hasT(t.full))t.memo=[t.memo,t.full].filter(hasT).join('\n\n');t.full=p}
  one('소개',x.about,d0.about,()=>{d.about=x.about});if(apply&&hasT(x.about)&&!hasT(t.about))t.about=x.about;
- if(kb.length&&JSON.stringify(kb.map(b=>[b.k||'',b.t||'']))!==JSON.stringify(okb.map(b=>[b.k||'',b.t||'']))){if(okb.length&&!over)keep.push('키워드북');else{put.push(`키워드북 ${kb.length}개`);if(apply){d.kb=kb.map(b=>({k:b.k||'',t:b.t||''}));d.kbOn=true;if(!(t.kb||[]).some(b=>hasT(b.k)||hasT(b.t)))t.kb=d.kb.map(b=>({...b}))}}}
- if(ch.length){const have=(t.chapters||[]).filter(c=>hasT(c.x));if(have.length){if(ch.some(c=>!have.some(h=>h.x.trim()===c.x.trim())))keep.push('도입부')}else{put.push(`도입부 ${ch.length}개`);if(apply)t.chapters=ch.slice(0,10)}}
+ if(kb.length&&JSON.stringify(kb.map(b=>[b.k||'',b.t||'']))!==JSON.stringify(okb.map(b=>[b.k||'',b.t||'']))){if(okb.length&&!over)keep.push('키워드북');else{put.push(`키워드북 ${kb.length}개`);if(apply){d.kb=kb.map(b=>({k:b.k||'',t:b.t||'',...(b.n?{n:b.n}:{})}));d.kbOn=true;if(!(t.kb||[]).some(b=>hasT(b.k)||hasT(b.t)))t.kb=d.kb.map(b=>({...b}))}}}
+ if(ch.length){const have=(t.chapters||[]).filter(c=>hasT(c.x)),diff=ch.some(c=>!have.some(h=>h.x.trim()===c.x.trim()));if(have.length){if(diff){if(over){const rest=have.filter(h=>!ch.some(c=>c.x.trim()===h.x.trim()||(hasT(c.t)&&nmKey(c.t)===nmKey(h.t))));put.push(`도입부 ${ch.length}개 (바꿈${rest.length?`, 원래 있던 ${rest.length}개는 뒤에 그대로`:''})`);if(apply)t.chapters=[...ch.map(c=>({...c})),...rest]}else keep.push('도입부')}}else{put.push(`도입부 ${ch.length}개`);if(apply)t.chapters=ch.map(c=>({...c}))}}
  if(hasT(x.ui)){if(hasT(t.ui)){if(t.ui.trim()!==x.ui.trim())keep.push('상태창')}else{put.push('상태창');if(apply)t.ui=x.ui}}
- const cm=(x.cmds||[]).filter(c=>hasT(c.rule)||hasT(c.code)),nc=cm.filter(c=>!(t.cmds||[]).some(o=>o.name===c.name));if(nc.length){put.push(`명령어 ${nc.length}개`);if(apply)t.cmds=[...(t.cmds||[]),...nc]}
- if(apply){t.platforms=t.platforms||[];if(!t.platforms.includes('위프'))t.platforms.push('위프');
+ /* 명령어: 내용이 같으면(따옴표·공백 차이는 같은 것으로 봄) 넘어가고, 이름만 같고 내용이 다르면 '!이름(위프)'로 따로 */
+ const cm=(x.cmds||[]).filter(c=>hasT(c.rule)||hasT(c.code)),tc=t.cmds||[],cn=n=>String(n||'').replace(/\([^)]*\)\s*$/,'').trim(),same=(o,c)=>nmKey(c.rule)?nmKey(o.rule)===nmKey(c.rule):o.name===c.name&&(o.code||'')===(c.code||'');
+ const nc=cm.filter(c=>!tc.some(o=>same(o,c))).map(c=>({...c,name:tc.some(o=>cn(o.name)===cn(c.name))?cn(c.name)+'(위프)':c.name})),hold=nc.filter(c=>!over&&tc.some(o=>o.name===c.name)),add=nc.filter(c=>!hold.includes(c));
+ if(hold.length)keep.push('명령어');if(add.length){put.push(`명령어 ${add.length}개`);if(apply){t.cmds=[...tc];add.forEach(c=>{const i=t.cmds.findIndex(o=>o.name===c.name);if(i<0)t.cmds.push(c);else t.cmds[i]={...t.cmds[i],rule:c.rule,...(hasT(c.code)?{code:c.code}:{})}})}}
+ if(apply){t.platforms=t.platforms||[];if(!t.platforms.includes('위프')){t.platforms.push('위프');if(x.pub===false){t.pstat=t.pstat||{};t.pstat['위프']='비공개'}}
+  if((x.uuids||[]).length&&x.links&&!uuOf(t.links).includes(x.uuids[0]))t.links=[t.links,x.links].filter(hasT).join('\n');if(hasT(x.uiRule)&&!hasT(t.uiRule))t.uiRule=x.uiRule;if((x.imgs||[]).length)d.imgs=x.imgs;
   const et=String(x.memo||'').replace(/^위프에서 이관 도우미로 가져옴[^\n]*\n*/,'').trim();if(et&&!String(t.memo||'').includes(et))t.memo=[t.memo,'[위프에서 가져온 기타 칸]\n'+et].filter(hasT).join('\n\n');
   t.updated=Date.now();items[t.id]=t;meta.pend[t.id]=1}
  return{put,keep}}
-function whNew(x){const t=blank();t.name=x.name||'이름 없음';t.status='업로드됨';t.platforms=['위프'];t.links=x.links||'';return t}
+function whNew(x){const t=blank(),b=x.name||'이름 없음',has=n=>chars().some(c=>nmKey(c.name)===nmKey(n));t.name=b;if(has(b)){const s=x.pub===false?' (위프 비공개본)':' (위프 다른 버전)';t.name=b+s;for(let k=2;has(t.name);k++)t.name=b+s.replace(')',' '+k+')')}t.world=x.world||'';if(x.cc&&x.cc!=='KR')t.tags='외국어판';t.status='업로드됨';t.platforms=['위프'];t.links=x.links||'';if(x.pub===false)t.pstat={'위프':'비공개'};return t}
+/* 합치기 직전 카드 상태를 이 브라우저에 보관 → 되돌리기 */
+const WH_BAK='jink-prompt-vault-whbak';let whBakMem=null;
+const whBak=()=>whBakMem;
+(async()=>{try{const v=await idb('get',WH_BAK);if(v){whBakMem=JSON.parse(v);if($('#whBox'))whPaint()}}catch(e){}})();
+function whTake(a,src){a=(Array.isArray(a)?a:[a]).filter(x=>x&&typeof x==='object'&&(x.comp||x.full||x.about||(x.kb||[]).length||(x.chapters||[]).length));if(!a.length)return false;whIn=a;whPlan();if(src==='ext'){goDash();whMsg=`위프에서 작품 ${a.length}개를 받았어요. 들어갈 카드를 확인해 주세요.`}whPaint();return true}
+/* 크롬 확장이 건네주는 묶음 받기 (같은 페이지 안의 메시지만) */
+window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const m=e.data;if(!m||m.tag!=='jink-mig'||m.from!=='ext'||m.type!=='whif')return;if(whTake(m.items,'ext'))window.postMessage({tag:'jink-mig',from:'vault',type:'got'},location.origin)});
+function whReady(){window.postMessage({tag:'jink-mig',from:'vault',type:'ready'},location.origin)}
 function whHTML(){const L=whChars(),todo=L.filter(x=>!whDone(x)).sort((a,b)=>(a.world||'').localeCompare(b.world||'','ko')||a.name.localeCompare(b.name,'ko')),n=L.length-todo.length;
- if(!L.length||(!todo.length&&!whIn.length&&!whMsg))return '';
+ if(!L.length&&!whIn.length&&!whMsg)return '';
  const opts=chars().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
- const prev=whIn.length?`<div class="whp"><b>가져온 묶음 ${whIn.length}개</b><p class="winfo" style="margin:2px 0 8px">합칠 카드를 확인하고 아래 ‘합치기’를 눌러요. 이미 글이 있는 칸은 그대로 둬요.</p>${whIn.map((x,i)=>{const t=items[whTo[i]],r=whMerge(x,t||blank(),false,whOver);return `<div class="whr"><b>${esc(x.name||'이름 없음')}</b><select data-wh="${i}" aria-label="${esc(x.name||'')} 합칠 카드"><option value="">+ 새 카드로 만들기</option><option value="-"${whTo[i]==='-'?' selected':''}>건너뛰기</option>${opts.map(c=>`<option value="${esc(c.id)}"${c.id===whTo[i]?' selected':''}>${esc(c.name)}${c.world?' · '+esc(c.world):''}</option>`).join('')}</select><small>${whTo[i]==='-'?'넣지 않아요':(r.put.length?'넣을 것: '+r.put.join(', '):'새로 넣을 것이 없어요')+(r.keep.length?` <span class="over">· 이미 있어서 그대로 둠: ${r.keep.join(', ')}</span>`:'')}</small></div>`}).join('')}
- <label class="winfo" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="whOver"${whOver?' checked':''}> 위프 칸의 프롬프트·소개·키워드북은 새 내용으로 바꾸기</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-whb="go" style="background:var(--acc);color:#fff">합치기</button><button data-whb="no">취소</button></div></div>`:'';
+ const prev=whIn.length?`<div class="whp"><b>가져온 묶음 ${whIn.length}개</b><p class="winfo" style="margin:2px 0 8px">합칠 카드를 확인하고 아래 ‘합치기’를 눌러요. ${whOver?'<b>위프 칸과 도입부를 위프 내용으로 바꿔요.</b> 기본 원본 글은 지우지 않아요. 바꾸기 전 상태는 되돌리기로 복구할 수 있어요.':'이미 글이 있는 칸은 그대로 둬요.'}</p>${whIn.map((x,i)=>{const t=items[whTo[i]],r=whMerge(x,t||blank(),false,whOver);return `<div class="whr"><b>${esc(x.name||'이름 없음')}</b><select data-wh="${i}" aria-label="${esc(x.name||'')} 합칠 카드"><option value="">+ 새 카드로 만들기</option><option value="-"${whTo[i]==='-'?' selected':''}>건너뛰기</option>${opts.map(c=>`<option value="${esc(c.id)}"${c.id===whTo[i]?' selected':''}>${esc(c.name)}${c.world?' · '+esc(c.world):''}</option>`).join('')}</select><small>${whTo[i]==='-'?'넣지 않아요':(r.put.length?'넣을 것: '+r.put.join(', '):'새로 넣을 것이 없어요')+(r.keep.length?` <span class="over">· 이미 있어서 그대로 둠: ${r.keep.join(', ')}</span>`:'')}</small></div>`}).join('')}
+ <label class="winfo" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="whOver"${whOver?' checked':''}> 글이 있는 위프 칸(프롬프트·소개·키워드북)과 도입부도 위프 내용으로 덮어쓰기</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-whb="go" style="background:var(--acc);color:#fff">합치기</button><button data-whb="no">취소</button></div></div>`:'';
  return `<section class="sec"><h2>위프 → 보관함 옮기기</h2><p class="winfo" style="margin:0 0 8px">위프 작품 ${L.length}개 중 <b>${n}개</b>에 프롬프트가 들어 있어요. 남은 작품 ${todo.length}개.</p><div class="whbar" role="img" aria-label="${L.length}개 중 ${n}개 완료"><i style="width:${n/L.length*100}%"></i></div>${whMsg?`<p class="winfo" role="status" style="margin:8px 0 0"><b>${esc(whMsg)}</b></p>`:''}${prev}
- ${whIn.length?'':`<div class="fld" style="margin-top:10px"><label for="whTa">이관 도우미에서 복사한 내용</label><textarea id="whTa" rows="2" placeholder="크롬 이관 도우미 ② 묶음 → ‘모두 복사’ 한 것을 여기에 붙여 넣어요"></textarea></div><button data-whb="read">어느 카드에 들어갈지 보기</button>`}
+ ${whIn.length?'':`<p class="winfo" style="margin:10px 0 0"><b>가장 쉬운 길:</b> 크롬 확장 ‘위프 → 보관함 도우미’를 깔고, 위프에서 <b>⚡ 보관함으로 한 번에</b> → ‘보관함으로 보내기’를 누르면 여기로 바로 들어와요. 확장은 캐릭터 제작 작업실 ‘다운로드’에 있어요.</p><div class="fld" style="margin-top:10px"><label for="whTa">또는 확장에서 복사한 내용 · 받은 파일의 내용 붙여 넣기</label><textarea id="whTa" rows="2" placeholder="확장에서 ‘모두 복사’ 한 것을 여기에 붙여 넣어요"></textarea></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-whb="read">어느 카드에 들어갈지 보기</button>${whBak()?'<button data-whb="undo">↶ 마지막 합치기 되돌리기</button>':''}</div>`}
  ${todo.length?`<details style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">남은 작품 ${todo.length}개 보기</summary><div class="whl">${todo.map(x=>{const u=whLink(x);return `<div><button data-did="${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc(x.world||'세계관 미지정')}</small></button>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">위프 ↗</a>`:'<span class="winfo">링크 없음</span>'}</div>`}).join('')}</div></details>`:''}</section>`}
 function whPaint(){const b=$('#whBox');if(b)b.innerHTML=whHTML()}
 function goDash(){const b=document.querySelector('[data-tab="d"]');if(b)b.click();renderDash();const w=$('#whBox');if(w)w.scrollIntoView({block:'start'})}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.wh!=null&&t.dataset.wh!==''){whTo[+t.dataset.wh]=t.value;whPaint()}else if(t.id==='whOver'){whOver=t.checked;whPaint()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-whb]');if(!b)return;const k=b.dataset.whb;
- if(k==='read'){let a;try{a=JSON.parse($('#whTa').value);if(!Array.isArray(a))a=[a]}catch(err){whMsg='이관 도우미에서 복사한 내용이 아니에요. ‘모두 복사’를 다시 눌러 주세요.';return whPaint()}a=a.filter(x=>x&&typeof x==='object'&&(x.comp||x.full||x.about||(x.kb||[]).length||(x.chapters||[]).length));if(!a.length){whMsg='옮길 내용이 없어요.';return whPaint()}whIn=a;whPlan();return whPaint()}
+ if(k==='read'){let a;try{a=JSON.parse($('#whTa').value);if(!Array.isArray(a))a=[a]}catch(err){whMsg='이관 도우미에서 복사한 내용이 아니에요. ‘모두 복사’를 다시 눌러 주세요.';return whPaint()}if(!whTake(a)){whMsg='옮길 내용이 없어요.';whPaint()}return}
  if(k==='no'){whIn=[];whTo=[];whMsg='';return whPaint()}
- if(k==='go'){let n=0,nw=0,nn=0;whIn.forEach((x,i)=>{if(whTo[i]==='-')return;let t=items[whTo[i]];if(!t){t=whNew(x);nw++}const r=whMerge(x,t,true,whOver);if(r.put.length)n++;else nn++});
+ if(k==='undo'){const b=whBak();if(!b)return;const nb=Object.keys(b.items).length;if(!confirm(`마지막 합치기(${new Date(b.at).toLocaleString('ko-KR')}) 직전으로 되돌릴까요?\n카드 ${nb}개가 그때 내용으로 돌아가고, 새로 만든 카드 ${b.made.length}개는 휴지통으로 가요. 그 뒤에 고친 내용은 사라져요.`))return;
+  Object.values(b.items).forEach(t=>{t.updated=Date.now();items[t.id]=t;meta.pend[t.id]=1});b.made.forEach(id=>{const t=items[id];if(t){t.trashed=Date.now();t.updated=Date.now();meta.pend[id]=1}});whBakMem=null;idb('put',WH_BAK,'').catch(()=>{});
+  lsSave();renderList();renderDash();whMsg='합치기 전으로 되돌렸어요.';whPaint();if(cfg())pushPending();return}
+ if(k==='go'){const bak={at:Date.now(),items:{},made:[]};whIn.forEach((x,i)=>{const t=items[whTo[i]];if(t)bak.items[t.id]=JSON.parse(JSON.stringify(t))});
+  let n=0,nw=0,nn=0;whIn.forEach((x,i)=>{if(whTo[i]==='-')return;let t=items[whTo[i]];if(!t){t=whNew(x);nw++;bak.made.push(t.id)}const r=whMerge(x,t,true,whOver);if(r.put.length)n++;else nn++});
+  whBakMem=bak;idb('put',WH_BAK,JSON.stringify(bak)).catch(()=>{});
   whIn=[];whTo=[];whOver=false;lsSave();renderList();renderDash();whMsg=`${n}개 작품에 넣었어요${nw?` (새 카드 ${nw}개)`:''}.${nn?` ${nn}개는 새로 넣을 것이 없었어요.`:''}`;whPaint();if(cfg())pushPending()}});
 
 /* ===== 제작자 페이지(작품 아카이브) 연동 — jinkwrite/crack.json ===== */
@@ -1710,7 +1730,8 @@ $('#connGo').addEventListener('click',()=>{const d=$('#gh');d.open=true;d.scroll
  await migrateThumbs();
  purgeOld();
  renderList();renderRepoSize();renderConn();
- if(cfg())pull();else{sync.textContent='이 기기에만 저장 중 · 아래 ‘GitHub 동기화 설정’에서 연결';}
+ if(cfg())await pull();else{sync.textContent='이 기기에만 저장 중 · 아래 ‘GitHub 동기화 설정’에서 연결';}
+ whReady(); /* 카드를 다 불러온 뒤에 확장에게 '받을 준비 됐어요' */
 })();
 addEventListener('pagehide',()=>{clearTimeout(_lsT);lsWrite()});
 }

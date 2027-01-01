@@ -1,38 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "Jin_K 위프→크랙 이관 도우미",
-  "version": "1.2.0",
-  "description": "위프 제작 화면의 칸을 모아 프롬프트 보관함으로 옮기고, 크랙 제작 화면에 한 칸씩 채워 넣어요. 저장·공개 버튼은 직접 눌러요.",
-  "permissions": [
-    "storage",
-    "clipboardWrite"
-  ],
-  "host_permissions": [
-    "https://*.whif.io/*",
-    "https://whif.io/*",
-    "https://*.wrtn.ai/*",
-    "https://wrtn.ai/*"
-  ],
+  "name": "Jin_K 위프 → 보관함 · 크랙 이관 도우미",
+  "version": "2.0.0",
+  "description": "위프 내 작품을 골라 임시저장 → 복사 → 프롬프트 보관함까지 한 번에 옮기고, 크랙 제작 화면에 한 칸씩 채워 넣어요. 저장·수정·공개 버튼은 누르지 않아요.",
+  "permissions": ["storage", "unlimitedStorage", "clipboardWrite"],
+  "host_permissions": ["https://*.whif.io/*", "https://whif.io/*", "https://*.wrtn.ai/*", "https://wrtn.ai/*", "https://jinkwf.github.io/*"],
+  "minimum_chrome_version": "111",
   "content_scripts": [
-    {
-      "matches": [
-        "https://*.whif.io/*",
-        "https://whif.io/*",
-        "https://*.wrtn.ai/*",
-        "https://wrtn.ai/*"
-      ],
-      "js": [
-        "content.js"
-      ],
-      "run_at": "document_idle"
-    }
+    { "matches": ["https://*.whif.io/*", "https://whif.io/*"], "js": ["whif-engine.js"], "run_at": "document_idle", "world": "MAIN" },
+    { "matches": ["https://*.whif.io/*", "https://whif.io/*", "https://*.wrtn.ai/*", "https://wrtn.ai/*"], "js": ["content.js", "auto.js"], "run_at": "document_idle" },
+    { "matches": ["https://jinkwf.github.io/promptvault/*"], "js": ["vault.js"], "run_at": "document_start" }
   ],
-  "action": {
-    "default_title": "이관 도우미 — 페이지 오른쪽 아래 버튼을 눌러요"
-  },
-  "icons": {
-    "16": "icon16.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
-  }
+  "action": { "default_title": "이관 도우미 — 위프 화면 오른쪽 아래 버튼을 눌러요" },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
 }

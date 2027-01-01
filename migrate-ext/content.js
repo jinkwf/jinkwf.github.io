@@ -142,7 +142,7 @@
   .n{font-size:12px;color:#888}.over{color:#c0392b;font-weight:700}.hint{font-size:12.5px;color:#6b6178;margin:4px 0 8px}.tg{font-size:12.5px;padding:6px 8px;border-radius:8px;background:#f6f3fc;color:#4b2f99;margin-bottom:8px}
   .ok{color:#1e8449}</style>
   <button class="fab" title="위프→크랙 이관 도우미" aria-label="이관 도우미 열기">⇄</button>
-  <div class="pn" role="dialog" aria-label="이관 도우미"><div class="hd"><span>위프 → 크랙 이관 도우미</span><button class="b" data-a="close" aria-label="닫기">✕</button></div>
+  <div class="pn" role="dialog" aria-label="이관 도우미"><div class="hd"><span>⇄ 칸 모으기 · 크랙에 채우기</span><button class="b" data-a="close" aria-label="닫기">✕</button></div>
   <div class="tabs"><button data-t="get" aria-pressed="true">① 모으기</button><button data-t="bun" aria-pressed="false">② 묶음</button><button data-t="fill" aria-pressed="false">③ 채우기</button></div>
   <div class="bd"></div></div>`;
   (document.body || document.documentElement).appendChild(host);
