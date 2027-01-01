@@ -161,7 +161,7 @@
       from: 'whif', v: 2, kind: 'world', uuids: [u.id], name: String(u.name || '').trim(), cc: u.country_code || '', pub: !!u.is_public, links: '위프 https://www.whif.io/universes/' + u.id,
       about: u.description || '', prompt: u.hidden_description || '', tags: (u.tags || []).filter(x => L(x)),
       kb: ((u.lorebook || {}).lores || []).map(l => ({ k: (l.trigger_strings || []).join(', '), t: l.content || '', n: l.name || '' })),
-      wf: { id: u.id, pub: !!u.is_public, genre: u.genre || '', pref: u.content_preferences || [], img: u.image_url || '', made: u.created_at || '' }, updated: Date.now()
+      wf: { id: u.id, nm: String(u.name || '').trim(), pub: !!u.is_public, genre: u.genre || '', pref: u.content_preferences || [], img: u.image_url || '', made: u.created_at || '' }, updated: Date.now()
     };
   }
 

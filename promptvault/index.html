@@ -453,7 +453,7 @@ function renderList(){
  if(tab==='w'){
   const q=$('#q').value.trim().toLowerCase();
   const ws=worldItems().filter(w=>!q||[w.name,w.common,w.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  $('#grid').innerHTML=ws.map(w=>{const n=arr.filter(x=>(x.world||'').trim()===(w.name||'').trim()).length;return `<button class="card" data-wid="${esc(w.id)}">${coverDiv(w)}<div class="nm2"><h3>${esc(w.name||'이름 없음')}</h3><div class="w">캐릭터 ${n}명</div></div><div class="meta">공통 프롬프트 ${len(w.common).toLocaleString()}자 · 키워드북 ${(w.kb||[]).filter(k=>k.t).length}개 · ${new Date(w.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
+  $('#grid').innerHTML=ws.map(w=>{const n=arr.filter(x=>(x.world||'').trim()===(w.name||'').trim()||wfSame(w,x)).length;return `<button class="card" data-wid="${esc(w.id)}">${coverDiv(w)}<div class="nm2"><h3>${esc(w.name||'이름 없음')}</h3><div class="w">캐릭터 ${n}명</div></div><div class="meta">공통 프롬프트 ${len(w.common).toLocaleString()}자 · 키워드북 ${(w.kb||[]).filter(k=>k.t).length}개 · ${new Date(w.updated||0).toLocaleDateString('ko-KR')}</div></button>`}).join('');
   $('#empty').textContent='아직 저장한 세계관이 없어요. ‘+ 새 세계관’으로 만들어 두면 캐릭터에서 불러올 수 있어요.';
   $('#empty').classList.toggle('hide',worldItems().length>0);return;
  }
@@ -792,7 +792,7 @@ const WFX=[['ch','챕터 원본'],['cmds','명령어 원본'],['note','작가 �
 function whExtra(x,t,d,apply,over,put,keep){const w=x.wf;if(!w)return;const full=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.values(v).some(hasT):hasT(v);
  for(const[k,lab]of WFX){if(!full(w[k])||JSON.stringify(w[k])===JSON.stringify(d[k]))continue;if(full(d[k])&&!over){keep.push(lab);continue}put.push(lab+(Array.isArray(w[k])?` ${w[k].length}개`:''));if(apply)d[k]=JSON.parse(JSON.stringify(w[k]))}
  const old=((t.ptags||{})['위프']||[]),nt=(x.tags||[]).map(s=>String(s).trim()).filter(s=>s&&!old.includes(s));if(nt.length){put.push(`태그 ${nt.length}개`);if(apply){t.ptags=t.ptags||{};t.ptags['위프']=[...old,...nt]}}
- if(apply){['id','uni','pub','gen','pref','genre','img','made'].forEach(k=>{if(w[k]!==undefined)d[k]=w[k]});d.at=Date.now()}}
+ if(apply){['id','uni','pub','gen','pref','genre','img','made','nm'].forEach(k=>{if(w[k]!==undefined)d[k]=w[k]});d.at=Date.now()}}
 /* 세계관: 소개 · 프롬프트 · 키워드북은 위프 칸에, 카드의 기본 칸은 비어 있을 때만 */
 function whMergeW(x,t,apply,over){const put=[],keep=[],d0=(t.pdata||{})['위프']||{},d=apply?((t.pdata=t.pdata||{})['위프']=Object.assign({about:'',prompt:'',kbOn:true,kb:[]},d0)):d0,kb=(x.kb||[]).filter(b=>hasT(b.k)||hasT(b.t)),J=L=>JSON.stringify((L||[]).filter(b=>hasT(b.k)||hasT(b.t)).map(b=>[b.k||'',b.t||'']));
  for(const[k,lab]of[['about','소개'],['prompt','프롬프트']]){if(!hasT(x[k])||x[k]===d0[k])continue;if(hasT(d0[k])&&!over){keep.push(lab);continue}put.push(`${lab} ${len(x[k]).toLocaleString()}자${hasT(d0[k])?' (바꿈)':''}`);if(apply)d[k]=x[k]}
@@ -1082,7 +1082,7 @@ const wfUni=id=>id&&worldItems().find(w=>{const d=(w.pdata||{})['위프'];return
 function wfRender(k){const el=$(k==='w'?'#wfW':'#wfC');if(!el)return;if(!wfOk(k)){el.classList.add('hide');el.innerHTML='';return}
  const d=wfD(k),{R,E}=wfList(k),u=d.id?`https://www.whif.io/${k==='w'?'universes':'characters'}/${d.id}`:'',w=k==='c'?(wfUni(d.uni)||findWorld(cur.world)):null;
  el.innerHTML=`<h2>위프에 적힌 내용<span><button data-wfx="open">${R.every(r=>wfOpen.has(r.id))?'모두 접기':'모두 펼치기'}</button><button data-wfx="all">전부 복사</button></span></h2>
- <p class="wfm">${d.pub===true?'위프 공개 작품':d.pub===false?'위프 비공개':'위프'}${d.at?` · ${new Date(d.at).toLocaleDateString('ko-KR')}에 가져옴`:''}${u?` · <a href="${u}" target="_blank" rel="noopener">위프에서 보기 ↗</a>`:''}${w?` · 세계관 <button data-wfw="${esc(w.id)}">${esc(w.name)} 열기</button>`:''}</p>
+ <p class="wfm">${d.pub===true?'위프 공개 작품':d.pub===false?'위프 비공개':'위프'}${d.at?` · ${new Date(d.at).toLocaleDateString('ko-KR')}에 가져옴`:''}${u?` · <a href="${u}" target="_blank" rel="noopener">위프에서 보기 ↗</a>`:''}${d.nm&&d.nm!==(wfT(k).name||'')?` · 위프 이름 “${esc(d.nm)}”`:''}${w?` · 세계관 <button data-wfw="${esc(w.id)}">${esc(w.name)} 열기</button>`:''}</p>
  ${R.map(r=>`<details class="wfr" data-wfr="${r.id}"${wfOpen.has(r.id)?' open':''}><summary><b>${esc(r.nm)}</b><span class="cnt">${esc(r.cnt)}</span><button data-wfc="${r.id}">복사</button></summary><div>${wfOpen.has(r.id)?r.html():''}</div></details>`).join('')}
  ${E.length?`<p class="winfo" style="margin:10px 0 0">위프에서 비어 있던 칸: ${E.map(esc).join(', ')}</p>`:''}`;el.classList.remove('hide')}
 ['#wfC','#wfW'].forEach(sel=>{const el=$(sel),k=el.dataset.wfk;
@@ -1627,7 +1627,8 @@ function openWorld(id){
  $('#wDelAsk').classList.add('hide');st('');
  $('#listView').classList.add('hide');$('#worldView').classList.remove('hide');scrollTo(0,0);
 }
-function renderWvChars(){const n=(W.name||'').trim();const cs=chars().filter(c=>n&&(c.world||'').trim()===n);
+const wfSame=(w,c)=>{const d=(w.pdata||{})['위프'],u=((c.pdata||{})['위프']||{}).uni;return !!d&&!!u&&(d.id===u||(d.co||[]).some(x=>x.id===u))};
+function renderWvChars(){const n=(W.name||'').trim();const cs=chars().filter(c=>n&&(c.world||'').trim()===n||wfSame(W,c));
  $('#wvChars').innerHTML=cs.length?cs.map(c=>`<button class="wchar" data-id="${esc(c.id)}">${esc(c.name||'이름 없음')} · ${esc(c.status)}</button>`).join(''):'<p class="winfo">아직 이 세계관을 쓰는 캐릭터가 없어요.</p>'}
 function closeWorld(){if(wTimer){clearTimeout(wTimer);saveWorld()}if(!(W.name||'').trim()&&!W.common&&!(W.kb||[]).some(k=>k.t)){delete items[W.id];delete meta.pend[W.id];lsSave()}
  $('#wSec').appendChild(wb);W=null;$('#worldView').classList.add('hide');$('#listView').classList.remove('hide');renderList()}
