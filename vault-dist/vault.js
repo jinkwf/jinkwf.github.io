@@ -118,7 +118,7 @@
       <section class="step"><div><h2>크랙에 채우기</h2><p>카드의 ‘크랙’에서 빈칸을 채우고 글자 수를 맞춘 다음, 크랙 제작 화면에 한 칸씩 넣어요.</p></div>${n ? '' : '<button class="ck" data-m="newc">새 카드로 시작</button>'}</section>
       <section class="step"><div><h2>깃허브 연결 (선택)</h2><p>${cfg() ? `연결됨: ${esc(cfg().owner)}/${esc(cfg().repo)}` : '컴퓨터가 바뀌어도 글이 남도록 내 비공개 저장소에 저장해요.'}</p></div><button data-m="git">${cfg() ? '연결 보기' : '연결하기'}</button></section></div>`;
     if (undoInfo) h += `<p class="row"><button data-a="undo">방금 넣은 것 되돌리기</button><span class="small mute">${undoInfo.n}개 카드를 넣기 전으로 돌려요.</span></p>`;
-    h += `<p><button data-m="guide">사용설명서</button></p>`; $('#main').innerHTML = h;
+    h += `<p class="row"><button data-m="guide">사용설명서</button><span class="small mute" style="margin-left:auto">제작 Jin_K</span></p>`; $('#main').innerHTML = h;
   }
   let undoInfo = null;
   async function take(over) {
