@@ -4,7 +4,7 @@
   if (window.__wcvPanel) return; window.__wcvPanel = 1;
   const TAG = 'wcv', S = chrome.storage.local, esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (type, data) => window.postMessage({ tag: TAG, from: 'panel', type, ...data }, location.origin);
-  let list = null, sel = new Set(), q = '', st = { run: false }, log = [], got = {}, n = 0, opts = { kind: '', cc: 'KR', draft: 'same', redo: false }, want = null, beat = null, pick = false;
+  let list = null, sel = new Set(), q = '', st = { run: false }, log = [], got = {}, n = 0, opts = { kind: '', cc: 'KR', draft: 'always', redo: false }, want = null, beat = null, pick = false;
   const put = o => { st = { ...st, ...o, at: Date.now() }; S.set({ state: st }).catch(() => {}); draw(); };
 
   const host = document.createElement('div'); host.id = 'wcv-whif'; const root = host.attachShadow({ mode: 'open' });
@@ -28,7 +28,7 @@
     $('.fab').textContent = st.run ? `${st.done || 0} / ${st.total || '…'} 모으는 중` : n ? `모은 글 ${n}개` : '보관함'; if (!$('.pn').classList.contains('on')) return;
     const y = ($('.ls') || {}).scrollTop || 0; let h = `<div class="go"><button class="s" data-a="start"${st.run ? ' disabled' : ''}>${pick && sel.size ? `▶ 고른 ${sel.size}개 시작` : st.left && !st.run ? '▶ 이어서 시작' : '▶ 시작'}</button><button class="x" data-a="stop"${st.run && !st.stopping ? '' : ' disabled'}>■ 중지</button></div>`;
     if (st.run) h += `<div class="bar"><i style="width:${st.total ? st.done / st.total * 100 : 0}%"></i></div><p class="m">${st.total ? `${st.done} / ${st.total} · ${esc(st.now)}` : '작품 목록을 읽는 중…'}<br>${st.stopping ? '지금 작품까지 하고 멈출게요.' : '이 탭을 화면에 켜 두세요. 다른 탭으로 가면 느려져요.'}</p>`;
-    else h += `<p class="m${st.bad ? ' er' : ''}">${esc(st.msg || '시작을 누르면 세계관과 캐릭터 글을 차례로 읽어요. 위프 글은 고치지 않아요.')}</p>`;
+    else h += `<p class="m${st.bad ? ' er' : ''}">${esc(st.msg || (opts.draft === 'always' ? '시작을 누르면 작품마다 임시저장을 먼저 누르고 글을 복사해요. 내용이 달랐던 예전 임시저장본은 백업해 둬요.' : '시작을 누르면 세계관과 캐릭터 글을 차례로 읽어요. 위프 글은 고치지 않아요.'))}</p>`;
     if (n && !st.run) h += `<button class="in" data-a="vault">모은 글 ${n}개 보관함에 넣기</button>`;
     if (!st.run) {
       h += `<button class="lk" data-a="pick">${pick ? '전부 가져오기로' : '하나씩 고르기'}</button>`;
@@ -53,7 +53,7 @@
     if (m.type === 'listfail') { if (want) { want = null; end(m.why, true); } else { log.push(['er', m.why]); draw(); } }
     if (m.type === 'step') put({ now: m.name, done: m.i });
     if (m.type === 'olddraft') { const k = 'old:' + m.id + ':' + Date.now(); await S.set({ [k]: m.old }); if ((await S.get(k))[k]) say('ack', { id: m.id }); return; }
-    if (m.type === 'item') { const key = (m.item.kind === 'world' ? 'u:' : '') + m.item.whif.id; got[key] = (list.find(x => x.id === key) || {}).updated || m.item.upd; await S.set({ ['in:' + key]: m.item, got }); log.push(['', `${m.name} · ${m.saved ? '임시저장하고 모았어요' : '모았어요'}`]); n++; put({ done: m.i + 1 }); }
+    if (m.type === 'item') { const key = (m.item.kind === 'world' ? 'u:' : '') + m.item.whif.id; got[key] = (list.find(x => x.id === key) || {}).updated || m.item.upd; await S.set({ ['in:' + key]: m.item, got }); log.push(['', `${m.name} · ${m.saved ? '임시저장하고 모았어요' + (m.backed ? ' (예전 것 백업)' : '') : m.over ? '3,000자가 넘어 복사만 했어요' : '모았어요'}`]); n++; put({ done: m.i + 1 }); }
     if (m.type === 'fail') { log.push(['er', `${m.name} · ${m.why}`]); put({ done: m.i + 1, fail: (st.fail || 0) + 1 }); }
     if (m.type === 'halt') st.why = m.why;
     if (m.type === 'end') { const why = st.why; st.why = ''; const left = st.total - st.done; if (why) end(why, true, left || 1); else if (m.stopped && left > 0) end(`멈췄어요. ${st.done - (st.fail || 0)}개를 모았고 ${left}개 남았어요.`, false, left); else end(`다 모았어요.${st.fail ? ` 못 읽은 것 ${st.fail}개는 다시 시작하면 이어서 해요.` : ''}`, false, st.fail || 0); }
