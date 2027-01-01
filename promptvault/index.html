@@ -105,6 +105,7 @@ header p{margin:4px 0 0;color:#f3c3d2;font-size:14px}
 .upsm{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:var(--soft);font-size:14px;font-weight:600;cursor:pointer;margin:0;color:var(--ink)}
 </style>
 <main class="wrap" id="listView">
+<div id="tokBanner" class="hide" role="alert" style="margin-top:16px;padding:16px 18px;border-radius:14px;border:2px solid var(--acc);background:var(--card)"><b style="font-size:18px;display:block">GitHub 토큰이 안 돼서 새 내용을 못 받고 있어요</b><p style="margin:6px 0 12px">지금 보이는 작품 수와 글은 <b>이 브라우저에 남아 있는 예전 내용</b>이에요. 저장된 글은 GitHub에 그대로 있으니, 토큰만 새로 넣으면 모두 내려와요.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a id="tokNew" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600;text-decoration:none">1. 새 토큰 만들기 ↗</a><button id="tokPut" style="background:var(--acc);color:#fff">2. 토큰 넣기</button></div><p class="winfo" style="margin:10px 0 0">토큰 화면에서 Repository access → <b>Only select repositories</b> → <b>prompt-vault-data</b>와 <b>jinkwf.github.io</b> 두 개를 고르고, Contents가 <b>Read and write</b>인지 확인해요.</p></div>
 <div id="connBanner" class="hide" style="margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px">이 브라우저는 아직 GitHub에 연결되지 않았어요. 토큰은 브라우저마다 따로 저장돼서, 크롬·엣지·폰에서 처음 열 때 한 번씩 넣어 줘야 저장된 캐릭터를 불러와요.</span><button id="connGo" style="background:var(--acc);color:#fff">연결하기</button></div>
 <div class="tabs" id="tabs"><button data-tab="d" aria-pressed="false">대시보드</button><button data-tab="c" aria-pressed="true">캐릭터</button><button data-tab="w" aria-pressed="false">세계관</button><button data-tab="m" aria-pressed="false">명령어</button></div>
 <div id="dash" class="hide"></div>
@@ -1751,10 +1752,18 @@ function refreshOpenWorld(){
  }
  if(cur){const real=findWorld(cur.world);if((real&&real.id!==W.id)||(fresh&&JSON.stringify(fresh)!==JSON.stringify(W)))loadWorld()}
 }
+/* 이 기기에서 고치고 아직 못 올린 카드가 그사이 다른 곳에서도 바뀌었을 때: 칸마다 비교해서 바뀐 쪽을 살려요.
+   b = 마지막으로 맞췄던 내용, l = 이 기기, r = GitHub, mine = 양쪽 다 바뀐 칸은 이 기기 것을 쓸지 */
+const plainO=o=>!!o&&typeof o==='object'&&!Array.isArray(o),blankV=v=>v==null||v===''||(Array.isArray(v)?!v.some(x=>!blankV(x)):plainO(v)&&!Object.values(v).some(x=>!blankV(x)));
+function merge3(b,l,r,mine){const J=x=>JSON.stringify(x);if(J(l)===J(r))return l;if(b!==undefined&&J(l)===J(b))return r;if(b!==undefined&&J(r)===J(b))return l;
+ if(plainO(l)&&plainO(r)){const o={},B=plainO(b)?b:{};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const v=merge3(B[k],l[k],r[k],mine);if(v!==undefined)o[k]=v}return o}
+ if(blankV(l))return r;if(blankV(r))return l;return mine?l:r}
+async function mergeLate(id,loc,x,sha){let b;const c=cfg(),old=meta.sha[id];if(old&&old!==sha)try{const g=await ghRaw(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/git/blobs/${old}`);b=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(g.content.replace(/\s/g,'')),q=>q.charCodeAt(0))))}catch(e){}
+ const newer=(loc.updated||0)>(x.updated||0);if(!b&&!newer)return x;const m=merge3(b,loc,x,newer);m.updated=x.updated;return JSON.stringify(m)===JSON.stringify({...m,...x})?x:m}
 async function pull(){
  if(!cfg())return;sync.textContent='GitHub에서 불러오는 중…';
  try{
-  const list=(await gh('chars'))||[];
+  const list=(await gh('chars'))||[];tokBad=false;renderConn();
   const files=list.filter(f=>f.type==='file'&&/\.json$/.test(f.name));
   const remoteIds=new Set();let i=0;
   const res=await Promise.all(files.map(async f=>{const id=f.name.slice(0,-5);remoteIds.add(id);
@@ -1763,16 +1772,16 @@ async function pull(){
   for(const r of res){if(!r)continue;const [id,sha,t]=r;let x;try{x=JSON.parse(t)}catch(e){continue}
    if(meta.gone[id])continue;
    const loc=items[id];
-   if(meta.pend[id]&&loc&&(loc.updated||0)>(x.updated||0)){meta.sha[id]=sha;continue}
    if(cur&&cur.id===id&&timer)continue;
    if(W&&W.id===id&&wTimer)continue;
    if(M&&M.id===id)continue;
+   if(meta.pend[id]&&loc){const m=await mergeLate(id,loc,x,sha);if(m!==x){m.updated=Date.now();items[id]=Object.assign(norm(m),{id});meta.sha[id]=sha;continue}}
    items[id]=Object.assign(norm(x),{id});meta.sha[id]=sha;delete meta.pend[id];
   }
   for(const id of Object.keys(items)){if(!remoteIds.has(id)&&!meta.pend[id]){if(meta.sha[id]){delete items[id];delete meta.sha[id]}else meta.pend[id]=1}}
   lsSave();if(!cur&&!W&&!M)renderList();refreshOpenWorld();renderRepoSize();
   sync.textContent='GitHub에 동기화됨 ✓';pushPending();pubReady=true;pubLater();
- }catch(e){sync.textContent=e.status===401?'토큰이 만료됐거나 틀렸어요 — 다시 넣어 주세요':e.status===403?'토큰에 Contents 권한이 없어요 (Read and write 필요)':e.status?'GitHub 연결 오류 ('+e.status+')':'오프라인 — 이 기기에 저장 중'}
+ }catch(e){tokBad=e.status===401||e.status===403;renderConn();sync.textContent=e.status===401?'토큰이 만료됐거나 틀렸어요 — 다시 넣어 주세요':e.status===403?'토큰에 Contents 권한이 없어요 (Read and write 필요)':e.status?'GitHub 연결 오류 ('+e.status+')':'오프라인 — 이 기기에 저장 중'}
 }
 /* settings */
 {const c=cfg();if(c){$('#gOwner').value=c.owner;$('#gRepo').value=c.repo;$('#gTok').value=c.tok}}
@@ -1799,7 +1808,10 @@ addEventListener('visibilitychange',()=>{if(document.hidden){flush();pushPending
 
 function renderRepoSize(){const all=Object.values(items).flatMap(x=>x.media||[]);const t=all.reduce((a,m)=>a+(m.size||0),0);const el=$('#repoSize');if(!el)return;
  const gb=t/1073741824;el.innerHTML='';el.textContent=`저장소 미디어 약 ${gb>=1?gb.toFixed(2)+'GB':fsize(t)} (${all.length}개).`+(gb>=1?' ⚠ GitHub 권장 크기(1GB)를 넘었어요. 5GB 가까이 가면 GitHub에서 제한할 수 있어요. 큰 PNG는 올리기 전에 줄여 주세요.':gb>=.7?' GitHub 권장 크기(1GB)에 가까워지고 있어요.':'');el.style.color=gb>=1?'var(--acc)':''}
-function renderConn(){$('#connBanner').classList.toggle('hide',!!cfg())}
+let tokBad=false;
+function renderConn(){$('#connBanner').classList.toggle('hide',!!cfg());$('#tokBanner').classList.toggle('hide',!(tokBad&&cfg()))}
+$('#tokNew').href='https://github.com/settings/personal-access-tokens/new?name='+encodeURIComponent('프롬프트 보관함 '+new Date().toLocaleDateString('sv'))+'&contents=write&expires_in=365';
+$('#tokPut').addEventListener('click',()=>{const t=$('#gTok'),d=t.closest('details');if(d)d.open=true;t.value='';t.scrollIntoView({block:'center'});t.focus({preventScroll:true})});
 $('#connGo').addEventListener('click',()=>{const d=$('#gh');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#gTok').focus(),300)});
 (async()=>{
  items=await loadState();
