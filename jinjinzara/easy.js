@@ -35,7 +35,7 @@ function renderWho(){
   const skip = P.skipNames = P.skipNames || [];
   found.slice(0, 6).forEach(o=>box.append(h('label',{class:'toggle'}, h('input',{type:'checkbox', 'data-add':o.name, checked: o.sure && !skip.includes(o.name), onchange:e=>{ P.skipNames = skip.filter(n=>n!==o.name); if (!e.target.checked) P.skipNames.push(o.name); save(); }}), h('span',{}, h('b',{text:o.name}), h('span',{class:'muted', text:` 인물로 넣기`})))));
 }
-const autoCount = text => clamp(Math.round((String(text).match(/[“"「][^”"」\n]{2,}/g)||[]).length*.9 + text.length/190), 5, 60);
+const autoCount = text => clamp(Math.round(P.settings.flow ? (String(text).match(/[“"「][^”"」\n]{2,}/g)||[]).reduce((a, q)=>a + Math.max(.7, q.length/46), 0) + String(text).replace(/[“"「][^”"」\n]{2,}[”"」]?/g,'').length/62 : (String(text).match(/[“"「][^”"」\n]{2,}/g)||[]).length*.9 + text.length/190), 5, 70);
 function addCastMember(name, text=''){
   name = (name||'').trim(); if (!name) return null; let c = castByName(name); if (c) return c;
   c = { id:uid(), name, tags:'', look:'', uc:'', img:'', ref:'', useRef:false }; const she = /그녀/.test(text), he = /(^|[\s“"])그(는|가|의|를)\s/.test(text); if (he && !she) setGender(c, 'boy'); P.cast.push(c); return c;
@@ -44,15 +44,15 @@ function storyInput(){
   const raw = $('#storyIn').value; if (!raw.trim()){ storyMsg('이야기를 먼저 붙여넣어 주세요.', 'bad'); $('#storyIn').focus(); return null; }
   const map = storyMap(raw), ph = k=>Object.entries(map).find(([p])=>mapKey(p)===k), you = (ph('user')||[])[1] || '', char = (ph('char')||[])[1] || '';
   [char, you].forEach(n=>{ const c = addCastMember(n, raw); if (c && raw===SAMPLE_STORY && SAMPLE_LOOK[n] && noLook(c)){ setGender(c, 'boy'); c.look = SAMPLE_LOOK[n]; applyLook(c); } }); $$('#storyWho input[data-add]:checked').forEach(i=>addCastMember(i.dataset.add, raw));
-  const src = applyNameMap(raw, map), context = { you, char, place: resolvePlace(src, prepSource(src).hints, placeChoice('#logPlace')), memo: $('#logMemo').value };
+  const src = fixStars(applyNameMap(raw, map)), context = { you, char, place: resolvePlace(src, prepSource(src).hints, placeChoice('#logPlace')), memo: $('#logMemo').value };
   return { raw, src, context, extra: $('#logExtra').value.trim(), count: +$('#logCount').value || autoCount(src), keepStatus: $('#logStatus').checked };
 }
 function storyMsg(t, tone=''){ const m = $('#storyMsg'); m.textContent = t; m.style.color = tone ? `var(--${tone})` : 'var(--muted)'; }
 let undoState = null;
 /* 만든 대본을 원고에 넣기 */
-function takeScript(script, { append=false, note='', fixes=[], hints=null, warnTone='' }={}){
+function takeScript(script, { append=false, was=null, note='', fixes=[], hints=null, warnTone='' }={}){
   const { panels, warns } = parseScript(script); if (!panels.length){ storyMsg('대사나 서술을 찾지 못했어요. 글이 들어 있는지 확인해 주세요.', 'bad'); return false; }
-  undoState = { panels: P.panels, script: P.script, dirty: P.scriptDirty };
+  undoState = { panels: P.panels, script: P.script, dirty: P.scriptDirty, settings: was };
   P.panels = append && P.panels.length ? [...P.panels, ...buildPanels(panels, [])] : buildPanels(panels, []);
   if (!append && P.title==='제목 없는 원고'){ const c = P.cast[0]; if (c){ P.title = `${c.name.trim()} 1화`; $('#projTitle').value = P.title; } }
   P.scriptDirty = false; P.script = scriptFromPanels(); $('#scriptBox').value = P.script; commitScene(); relinkCast(); save(); renderCast(); renderBoard(); refreshIssueUI(); updateSteps();
@@ -63,19 +63,21 @@ function takeScript(script, { append=false, note='', fixes=[], hints=null, warnT
   toast(need ? `컷 ${panels.length}개를 만들었어요. 이제 인물 생김새를 적어 주세요.` : `컷 ${panels.length}개를 만들었어요. 대본을 확인해 주세요.`, 3600);
   goStep(need ? 'cast' : 'script'); return true;
 }
-function undoScript(){ if (!undoState) return; P.panels = undoState.panels; P.script = undoState.script; P.scriptDirty = undoState.dirty; undoState = null; $('#scriptBox').value = P.script; save(); renderAll(); $('#storyUndo').hidden = true; toast('만들기 전 원고로 되돌렸어요.'); }
+function undoScript(){ if (!undoState) return; P.panels = undoState.panels; P.script = undoState.script; P.scriptDirty = undoState.dirty; if (undoState.settings){ P.settings = undoState.settings; fillSettings(); } undoState = null; $('#scriptBox').value = P.script; save(); renderAll(); $('#storyUndo').hidden = true; toast('만들기 전 원고로 되돌렸어요.'); }
 const appendOn = () => { const r = $('input[name="storyMode"]:checked'); return P.panels.length > 0 && r && r.value==='append'; };
 const okReplace = () => { const n = P.panels.filter(p=>p.img).length; return appendOn() || !n || confirmInline(`지금 원고에 그림이 ${n}장 있어요. 새 대본으로 바꾸면 그 그림이 원고에서 빠져요. 바꿀까요?`); };
 /* 예시 원고를 열어 둔 채 첫 이야기를 넣으면 새 원고에서 시작해요 (예시 인물이 섞이지 않게) */
 const isSample = () => /^예시 원고/.test(P.title||'') && !P.panels.some(p=>p.img);
 const SAMPLE_LOOK = { 서진:'짧은 흑발, 회색 눈, 검은 코트, 흰 셔츠', 하람:'헝클어진 금발, 갈색 눈, 가죽 재킷, 흰 셔츠' };
-async function leaveSample(){ const keep = { story:$('#storyIn').value, storyMap:P.storyMap, skipNames:P.skipNames, settings:P.settings }; await saveNow(); loadIntoP({...blankProject(), ...keep}); renderAll(); }
+/* 예전 설정으로 만들던 원고에 새 대본을 넣을 때 웹툰 흐름과 웹툰 그림체로 맞춰요 (일부러 끈 원고는 그대로) */
+function freshen(st){ if (!st || st.flow || st.flowOff) return ''; const said = []; Object.assign(st, { flow:true, breath: st.breath ?? 1, autoFx: st.autoFx ?? true }); if (!(st.style||'').trim()){ st.style = WEBTOON_STYLE; said.push('그림 분위기를 ‘웹툰’으로 맞췄어요'); } if (+st.fidelity===1) st.fidelity = .7; if (Math.abs(st.fontScale - .042) < .0005) st.fontScale = .039; return said.join(''); }
+async function leaveSample(){ freshen(P.settings); const keep = { story:$('#storyIn').value, storyMap:P.storyMap, skipNames:P.skipNames, settings:P.settings }; await saveNow(); loadIntoP({...blankProject(), ...keep}); renderAll(); }
 async function makeScript(quick){
   if ($('#storyIn').value.trim() && isSample()) await leaveSample();
-  const o = storyInput(); if (!o || !okReplace()) return; const append = appendOn();
+  const o = storyInput(); if (!o || !okReplace()) return; const append = appendOn(), was = {...P.settings}, styled = append ? '' : freshen(P.settings); if (styled) fillSettings();
   if (quick || !S.token){
     const r = convertLog(o.src, { extra:o.extra, context:o.context, keepStatus:o.keepStatus }); lastScene = sceneFrom(r.hints, o.src); S.lastSource = o.src;
-    takeScript(r.script, { append, fixes:r.fixes, hints:r.hints }); return;
+    takeScript(r.script, { append, fixes:r.fixes, hints:r.hints, was, note:styled && styled + '.' }); return;
   }
   const go = $('#storyGo'), stop = $('#storyStop'), live = $('#storyLive'); go.disabled = $('#storyQuick').disabled = true; stop.hidden = false; live.hidden = false; live.textContent = '';
   adaptCtl = new AbortController(); const t0 = Date.now(); let state = 'NovelAI가 대본을 쓰는 중이에요', tone = ''; const tick = setInterval(()=>storyMsg(`${state} · ${Math.round((Date.now()-t0)/1000)}초`, tone), 1000); storyMsg(state);
@@ -85,7 +87,7 @@ async function makeScript(quick){
       onWait:(sec,n,of)=>{ tone = 'warn'; state = `NovelAI가 요청을 잠시 막았어요. ${sec}초 뒤에 저절로 다시 보내요 (${n}/${of}회)`; },
       onPartial:t=>{ const ls = parseScript(t).panels.flatMap((p,i)=>p.lines.filter(l=>l.type!=='system').map(l=>`${i+1}. ${l.who ? l.who + ': ' : ''}${l.text}`)); live.textContent = ls.slice(-7).join('\n'); } });
     clearInterval(tick); lastScene = sceneFrom(sc.hints, o.src); S.lastSource = o.src; const part = [...sc.limited, ...sc.fallback];
-    takeScript(String(sc), { append, fixes:sc.fixes, hints:sc.hints, warnTone: part.length ? 'warn' : '', note: part.length ? `NovelAI 답을 못 받은 ${sc.parts===part.length ? '부분은' : part.sort((a,b)=>a-b).join(', ') + '번째 부분은'} 자동 나누기로 채웠어요. 1~2분 뒤에 다시 만들면 나아질 수 있어요.` : '' });
+    takeScript(String(sc), { append, fixes:sc.fixes, hints:sc.hints, was, warnTone: part.length ? 'warn' : '', note: part.length ? `NovelAI 답을 못 받은 ${sc.parts===part.length ? '부분은' : part.sort((a,b)=>a-b).join(', ') + '번째 부분은'} 자동 나누기로 채웠어요. 1~2분 뒤에 다시 만들면 나아질 수 있어요.` : styled && styled + '.' });
   }catch(e){ clearInterval(tick); if (e.name==='AbortError') storyMsg('멈췄어요. 원고는 그대로예요.'); else storyMsg(`${e.message} 아래 "AI 없이 나누기"로도 만들 수 있어요.`, 'bad'); }
   finally{ clearInterval(tick); go.disabled = $('#storyQuick').disabled = false; stop.hidden = true; live.hidden = true; adaptCtl = null; }
 }
@@ -227,7 +229,8 @@ function descTags(desc){
   return out;
 }
 function setDesc(pn, text){
-  const old = descTags(pn.desc), now = descTags(text), split = s => (s||'').split(',').map(t=>t.trim()).filter(Boolean); pn.desc = text.trim();
+  const old = descTags(pn.desc), now = descTags(text), split = s => (s||'').split(',').map(t=>t.trim()).filter(Boolean); pn.desc = text.trim(); pn.en = '';   // 영어 문장은 예전 설명에 맞춘 것이라 비워요
+ 
   const fresh = new Set(now.s.map(tagKind).filter(Boolean));   // 새 설명에 장소·시간·날씨가 없으면 있던 걸 그대로 둬요
   pn.scene = [...new Set([...split(pn.scene).filter(t=>{ const k = tagKind(t); return k ? !fresh.has(k) : !old.s.includes(t); }), ...now.s])].join(', ');
   for (const id in now.a) if (!pn.chars.some(c=>c.castId===id) && pn.chars.length < 3) pn.chars.push({ castId:id, action:'' });
@@ -239,7 +242,7 @@ async function aiDesc(pn, btn){
     const who = pn.chars.map(c=>castById(c.castId)).filter(Boolean).map(c=>c.name.trim()), talk = pn.lines.filter(l=>spoken(l.type)).map(l=>`${l.who}: ${l.text}`).join('\n');
     const out = await naiChat([{ role:'system', content:'너는 NovelAI 이미지 프롬프트(Danbooru 태그) 전문가야. 정해진 형식만 출력한다.' }, { role:'user', content:`[그림 설명]\n${pn.desc}\n\n[나오는 사람]\n${who.join(', ') || '없음'}\n${talk ? `\n[이 컷의 대사]\n${talk}\n` : ''}\n이 한 컷을 그릴 태그를 아래 형식으로만 답해. 실제 Danbooru 영어 태그만 쓰고, 머리색·눈색·옷은 쓰지 마. 화면 효과(sparkle, bokeh 등)도 쓰지 마.\n# 컷\n장면: 인원, 구도 1개, 각도, 장소, 시간, 소품\n${who.map(n=>`${n}(표정, 시선, 자세·행동)`).join('\n')}\n/nothink` }], { max:500, temperature:.35 });
     const p = parseScript(checkScript(cleanScript(out)).script).panels[0]; if (!p || !p.scene) throw new Error('태그를 받지 못했어요. 다시 눌러 주세요.');
-    pn.scene = p.scene; p.chars.forEach(c=>{ const o = pn.chars.find(x=>x.castId===c.castId); if (o) o.action = c.action; }); recount(pn); save(); syncCode(); rerenderPanel(pn); renderEasy(); toast('그림 태그를 새로 만들었어요.');
+    pn.scene = p.scene; pn.en = ''; p.chars.forEach(c=>{ const o = pn.chars.find(x=>x.castId===c.castId); if (o) o.action = c.action; }); recount(pn); save(); syncCode(); rerenderPanel(pn); renderEasy(); toast('그림 태그를 새로 만들었어요.');
   }catch(e){ toast(e.message || '태그를 만들지 못했어요.', 4000); btn.disabled = false; btn.textContent = 'AI로 태그 만들기'; }
 }
 const WHO_NONE = '???';
@@ -290,12 +293,17 @@ function renderReady(){
     row(P.panels.length > 0, P.panels.length ? `컷 ${P.panels.length}개` : '대본이 없어요', P.panels.length ? null : go('1 이야기', ()=>goStep('story'))),
     P.panels.length ? row(!iss.length, iss.length ? `생김새가 빠진 인물: ${iss.map(x=>x.name).join(', ')}` : '인물 생김새가 다 적혀 있어요', iss.length ? go('2 인물', openCastTab) : null) : null);
   const b = $('#drawGo'); b.disabled = S.running || !P.panels.length; b.textContent = S.running ? '그리는 중이에요' : left || !img.length ? `그림 그리기 (${left}컷)` : '다 그렸어요'; if (!S.running && img.length && !left) b.disabled = true; $('#drawRedo').hidden = !img.some(p=>p.img) || S.running; $('#drawStop').hidden = !S.running;
-  const old = P.panels.filter(p=>!p.auto && p.lines.some(l=>l.text)).length; $('#bubbleNote').textContent = old ? `말풍선이 예전 방식으로 놓인 컷이 ${old}개 있어요. 누르면 얼굴을 피해서 새로 놓아요.` : '직접 옮긴 말풍선까지 모두 처음 자리로 다시 놓아요.';
+  const fl = !!P.settings.flow; $('#s-flow').checked = fl; $('#flowMore').hidden = !fl; $('#bubbleGo').textContent = fl ? '연출과 말풍선 다시 잡기' : '말풍선 모두 다시 놓기'; $('#readGo').disabled = !P.panels.length; const nag = $('#flowNag'); nag.hidden = fl || !P.panels.some(p=>p.img);
+  const old = P.panels.filter(p=>!p.auto && p.lines.some(l=>l.text)).length; $('#bubbleNote').textContent = old ? `말풍선이 예전 방식으로 놓인 컷이 ${old}개 있어요. 누르면 얼굴을 피해서 새로 놓아요.` : fl ? '컷 크기와 여백, 직접 옮긴 말풍선까지 처음부터 다시 정해요.' : '직접 옮긴 말풍선까지 모두 처음 자리로 다시 놓아요.';
 }
 async function redoBubbles(btn){ if (P.panels.some(p=>p.lines.some(l=>l.moved)) && !confirmInline('직접 옮긴 말풍선도 다시 놓여요. 계속할까요?')) return; const t = btn.textContent; btn.disabled = true; btn.textContent = '얼굴을 찾는 중…'; try{ await ensureFonts(); await replaceAll(); save(); renderBoard(); toast('말풍선을 모두 다시 놓았어요.'); } finally{ btn.disabled = false; btn.textContent = t; renderReady(); } }
+const breathWord = () => { const b = breath(); return b < .85 ? '빠르게' : b > 1.2 ? '천천히' : '보통'; };
 function bindEasy(){
   $$('.stabs button').forEach(b=>b.onclick = ()=>goStep(b.dataset.t)); $$('[data-go]').forEach(b=>b.onclick = ()=>goStep(b.dataset.go));
   $('#drawGo').onclick = ()=>runAll(); $('#drawRedo').onclick = ()=>runAll({redo:true}); $('#drawStop').onclick = ()=>$('#stopAll').click(); $('#bubbleGo').onclick = e=>redoBubbles(e.currentTarget);
+  const flip = async on => { $('#s-flow').disabled = true; try{ await setFlow(on); toast(on ? '웹툰 흐름으로 바꿨어요. 끄면 예전 자리로 돌아가요.' : '예전 배치로 되돌렸어요.', 3600); } finally{ $('#s-flow').disabled = false; renderReady(); } };
+  $('#s-flow').onchange = e=>flip(e.target.checked); $('#flowNagGo').onclick = ()=>flip(true); $('#readGo').onclick = $('#readBtn').onclick = openReader;
+  $('#s-br').oninput = e=>{ P.settings.breath = +e.target.value; $('#s-brv').textContent = breathWord(); save(); redrawAll(); }; $('#s-afx').onchange = e=>{ P.settings.autoFx = e.target.checked; P.panels.forEach(pn=>{ if (!e.target.checked) pn.fx = (pn.fx||[]).filter(f=>!f.auto); else if (flowOn(pn)) autoFx(pn, flOf(pn)); }); save(); renderBoard(); };
   $('#savePub').onclick = ()=>openPub(); $('#saveLong').onclick = async e=>{ const b = e.currentTarget; b.disabled = true; try{ await exportLong(); }catch(err){ toast('저장 중 문제가 생겼어요: ' + (err.message||err)); } finally{ b.disabled = false; } };
   $('#scriptBox').addEventListener('focus', e=>{ if (!P.scriptDirty && P.panels.length){ const t = scriptFromPanels(); if (e.target.value!==t) e.target.value = P.script = t; } });   // 글을 열 때는 항상 지금 원고와 같게
   $('#dirtyApply').onclick = ()=>$('#applyScript').click(); $('#dirtyDrop').onclick = ()=>{ P.scriptDirty = false; P.script = scriptFromPanels(); $('#scriptBox').value = P.script; save(); renderEasy(); toast('글 대본을 원고 내용에 맞췄어요.'); };

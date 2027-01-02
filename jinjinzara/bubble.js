@@ -8,10 +8,10 @@ const fitCache = new Map();
 
 /* ---------- 줄바꿈: 줄 길이가 고르고, 마지막에 한 글자만 남지 않는 폭을 찾아요 ---------- */
 function fitText(ctx, text, fs, lh, maxW, box){
-  const key = [ctx.font, ctx.letterSpacing || '', Math.round(maxW), box ? 1 : 0, text].join('|');
+  const key = [ctx.font, ctx.letterSpacing || '', Math.round(maxW), (box ? 1 : 0) + (P.settings.flow ? 2 : 0), text].join('|');
   const hit = fitCache.get(key); if (hit) return hit;
   const width = s => ctx.measureText(s).width, whole = Math.max(...String(text).split('\n').map(width), 1);
-  const aim = box ? 3.1 : 1.55, longest = Math.max(...String(text).split(/\s+/).map(width));
+  const aim = box ? 3.1 : P.settings.flow ? 1.95 : 1.55, longest = Math.max(...String(text).split(/\s+/).map(width));
   let best = null;
   for (let k=1; k<=9; k++){
     let lo = Math.min(maxW, Math.max(fs*1.5, Math.min(longest, maxW))), hi = maxW;
@@ -23,6 +23,7 @@ function fitText(ctx, text, fs, lh, maxW, box){
     if (lines.length > 1 && last < .34) cost += .45;
     if (lines.length > 1) cost += (1 - ws.reduce((a,b)=>a+b, 0) / (w*ws.length)) * (box ? .3 : .8);
     if (!box && lines.length === 1 && whole > fs*7.2) cost += .5;
+    if (!box && P.settings.flow && lines.length > 2){ const mid = Math.max(...ws.slice(1, -1)); if (mid < Math.max(ws[0], ws[ws.length-1])*.82) cost += .3; }   // 둥근 풍선은 가운데 줄이 가장 길어야 보기 좋아요
     if (!box && lines.length > 5) cost += .25*(lines.length - 5);
     if (!best || cost < best.cost - .02) best = { cost, lines };
     if (lines.length < k) break;
@@ -39,27 +40,30 @@ function roundFit(ws, lh, px, py, n){
 }
 const cloudPuff = (bw, bh, fs) => { const n = Math.round(clamp((bw + bh)*.95/fs, 9, 16)); return [n, Math.PI*(bw + bh)/2/n*.62]; };   // 구름 송이 수와 반지름
 const SHAPE_OF = { speech:'ellipse', whisper:'ellipse', shout:'spiky', tremble:'wavy', speechRect:'rrect', phone:'rrect', msg:'rrect', thought:'cloud' };
-const freeText = (pn, ln) => pn && pn.auto && (pn.kind==='black' || pn.kind==='white') && /^(narration|mono|recall|caption)$/.test(ln.type) && !ln.theme;
+const freeText = (pn, ln) => pn && /^(narration|mono|recall|caption)$/.test(ln.type) && !ln.theme && (flowOn(pn) ? ((pn.kind||'image')!=='image' || outsideBox(pn, ln)) : pn.auto && (pn.kind==='black' || pn.kind==='white'));
 
 function layoutLine(ctx, ln, W, H, base, wk=1, pn=null){
-  const t = ln.type, fs = Math.max(8, (base ?? P.settings.fontScale * W) * (SIZE[t]||1) * (ln.fsx||1));
-  ctx.font = fontFor(ln, fs); spacing(ctx, ln, fs);
-  const [padX, padY] = padFor(t, fs), lh = fs*(ln.lh || (t==='sfx' ? 1.05 : 1.38)), text = ln.text || ' ', box = BOX.has(t);
+  const slim = !!P.settings.flow, art = plainSfx(ln) ? SFX_LOOK[sfxFamily(ln.text||'')] : null, free = freeText(pn, ln);
+  const t = ln.type, fs = Math.max(8, (base ?? P.settings.fontScale * W) * (SIZE[t]||1) * (ln.fsx||1) * (art ? art.k : 1));
+  ctx.font = art ? `${fs.toFixed(1)}px ${art.font}, "Black Han Sans", sans-serif` : fontFor(ln, fs); spacing(ctx, ln, fs);
+  const sys = slim && t==='system' ? sysParts(ln.text || ' ') : null, [padX, padY] = padFor(t, fs), lh = fs*(ln.lh || (t==='sfx' ? 1.05 : free && slim ? 1.62 : 1.38)), text = sys ? sys.body : ln.text || ' ', box = BOX.has(t);
   let lines;
   if (ln.aw){
-    const cap = t==='system' ? .8 : t==='sfx' ? .8 : box ? (freeText(pn, ln) ? .8 : .66) : .6;
+    const cap = t==='system' ? .8 : t==='sfx' ? .8 : box ? (free ? .8 : .66) : .6;
     lines = t==='system' ? wrapText(ctx, text, W*cap - padX*2) : fitText(ctx, text, fs, lh, Math.max(fs*3, Math.min(W*.92, W*cap*wk) - padX*2), box || t==='sfx');
   } else lines = wrapText(ctx, text, Math.max(fs*2, Math.min(W*.94, (ln.w||.44)*W*wk) - padX*2));
   const ws = lines.map(l=>ctx.measureText(l).width), tw = Math.max(...ws, fs);
   if (canSpace) ctx.letterSpacing = '0px';
   const shape = SHAPE_OF[t] || 'rect'; let bw = tw + padX*2, bh = lines.length*lh + padY*2;
-  if (shape==='ellipse' || shape==='wavy'){ const [rx, ry] = roundFit(ws, lh, fs*.95, fs*.62, 2.35); bw = rx*2; bh = ry*2; }
+  if (shape==='ellipse' || shape==='wavy'){ const [rx, ry] = roundFit(ws, lh, fs*(slim ? 1.12 : .95), fs*(slim ? .84 : .62), slim ? 2.2 : 2.35); bw = rx*2; bh = ry*2; }
   else if (shape==='spiky'){ const [rx, ry] = roundFit(ws, lh, fs*1.0, fs*.75, 2.1); bw = rx*2; bh = ry*2; }
   else if (shape==='cloud'){ const [rx, ry] = roundFit(ws, lh, fs*.7, fs*.45, 2.1); bw = rx*2; bh = ry*2; }
+  if (sys){ bw = Math.max(bw, fs*11); bh = lines.length*lh + fs*(sys.head ? 3.05 : 1.8); }
+  if (art && art===SFX_LOOK.hum) bw += fs*.16*String(text).length;
   let ox = bw/2, oy = bh/2;   // 뾰족한 끝과 구름 송이까지 화면 안에
   if (shape==='spiky'){ ox *= 1.3; oy *= 1.33; } else if (shape==='cloud'){ const q = cloudPuff(bw, bh, fs); ox = ox*.9 + q[1]; oy = oy*.88 + q[1]; }
   const cx = ox*2 >= W - 4 ? W/2 : clamp((ln.x ?? .5)*W, ox + 2, W - ox - 2), cy = oy*2 >= H - 4 ? H/2 : clamp((ln.y ?? .3)*H, oy + 2, H - oy - 2);
-  return { fs, lines, lh, tw, bw, bh, cx, cy, padX, padY, shape, rect:{x:cx-bw/2, y:cy-bh/2, w:bw, h:bh} };
+  return { fs, lines, lh, tw, bw, bh, cx, cy, padX, padY, shape, sys, slim, rect:{x:cx-bw/2, y:cy-bh/2, w:bw, h:bh} };
 }
 
 /* ---------- 사람 머리 자리 ---------- */
@@ -71,6 +75,10 @@ function guessHead(pn, n, i, ar){
   return { cx, cy: Math.max(hh*.6, g[0]), w, h: hh, real:false };
 }
 function headsOf(pn, W, H){
+  if (!flowOn(pn)) return headsIn(pn, W, H); if ((pn.kind||'image')!=='image') return [];
+  const R = flowRect(pn, W); return headsIn(pn, R.w, R.h).map(q=>({...q, cx:(R.x + q.cx*R.w)/W, cy:(R.y + q.cy*R.h)/H, w:q.w*R.w/W, h:q.h*R.h/H }));
+}
+function headsIn(pn, W, H){
   if ((pn.kind||'image')!=='image') return [];
   const people = pn.chars.map(c=>castById(c.castId)).filter(Boolean), ar = H/W, im = getImg(pn.img);
   const F = pn.img && pn.faces && pn.faces.k===faceKey(pn) ? pn.faces.f : null; let found = [];
@@ -107,7 +115,7 @@ async function ensureFaces(pn){
 function edgeAt(L, th){   // 풍선 가운데에서 th 방향으로 나갔을 때 테두리까지의 거리
   const rx = L.bw/2, ry = L.bh/2, c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th));
   if (L.shape==='rrect') return Math.min(c > .001 ? rx/c : 1e9, s > .001 ? ry/s : 1e9) * .98;
-  const n = L.shape==='spiky' ? 2.1 : 2.35; return 1 / Math.pow(Math.pow(c/rx, n) + Math.pow(s/ry, n), 1/n);
+  const n = L.shape==='spiky' ? 2.1 : L.slim ? 2.2 : 2.35; return 1 / Math.pow(Math.pow(c/rx, n) + Math.pow(s/ry, n), 1/n);
 }
 function tailFor(pn, ln, L, W, H, heads){
   if (!TAILED.has(ln.type)) return null;
@@ -120,7 +128,7 @@ function tailFor(pn, ln, L, W, H, heads){
     if (!hd){ if (pn.chars.length || (pn.kind||'image')!=='image' || pn.auto) return null; th = Math.PI/2; }
     else {
       const mx = hd.cx*W, my = (hd.cy + hd.h*.22)*H, r = Math.max(hd.w*W, hd.h*H)*.5; th = Math.atan2(my - L.cy, mx - L.cx);
-      const gap = Math.hypot(mx - L.cx, my - L.cy) - edgeAt(L, th) - r*.72; len = clamp(gap, fs*.95, fs*2.5);
+      const gap = Math.hypot(mx - L.cx, my - L.cy) - edgeAt(L, th) - r*.72; len = L.slim ? clamp(gap, fs*.8, fs*1.55) : clamp(gap, fs*.95, fs*2.5);
     }
   }
   const d = edgeAt(L, th) + len; let tx = clamp(L.cx + Math.cos(th)*d, 3, W - 3), ty = clamp(L.cy + Math.sin(th)*d, 3, H - 3);
@@ -129,7 +137,7 @@ function tailFor(pn, ln, L, W, H, heads){
 }
 /* 끝으로 갈수록 가늘어지고 살짝 휘는 꼬리 */
 function tailPath(ctx, L, T){
-  const fs = L.fs, e = edgeAt(L, T.th), half = Math.min(fs*.46, e*.5), d = Math.asin(Math.min(.9, half/e)), at = a => { const q = edgeAt(L, a)*.9; return [L.cx + Math.cos(a)*q, L.cy + Math.sin(a)*q]; };
+  const fs = L.fs, e = edgeAt(L, T.th), half = Math.min(fs*(L.slim ? .36 : .46), e*.5), d = Math.asin(Math.min(.9, half/e)), at = a => { const q = edgeAt(L, a)*.9; return [L.cx + Math.cos(a)*q, L.cy + Math.sin(a)*q]; };
   const [ax, ay] = at(T.th - d), [bx, by] = at(T.th + d), mx = (ax + bx)/2, my = (ay + by)/2, side = Math.cos(T.th) >= 0 ? 1 : -1;
   const ln = Math.hypot(T.tx - mx, T.ty - my) || 1, nx = -(T.ty - my)/ln, ny = (T.tx - mx)/ln, bend = Math.min(fs*.42, ln*.16)*side;
   const q = (x, y) => [x + (T.tx - x)*.5 + nx*bend, y + (T.ty - y)*.5 + ny*bend];
@@ -143,7 +151,7 @@ function bubblePath(ctx, L, seed, grow=0){
     for (let i=0; i<n; i++){ const a = a0 + i/n*Math.PI*2, b = a + Math.PI/n, k = 1.15 + R()*.16;
       const x = cx + Math.cos(a)*rx*k, y = cy + Math.sin(a)*ry*k*1.02, x2 = cx + Math.cos(b)*rx*1.005, y2 = cy + Math.sin(b)*ry*1.005; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); ctx.lineTo(x2, y2); } ctx.closePath(); return;
   }
-  const n = shape==='wavy' ? 200 : 72, p = 2/2.35;
+  const n = shape==='wavy' ? 200 : 96, p = 2/(L.slim ? 2.2 : 2.35);
   for (let i=0; i<n; i++){ const a = i/n*Math.PI*2, c = Math.cos(a), s = Math.sin(a), k = shape==='wavy' ? 1 + .02*Math.sin(a*26) : 1;
     const x = cx + Math.sign(c)*Math.pow(Math.abs(c), p)*rx*k, y = cy + Math.sign(s)*Math.pow(Math.abs(s), p)*ry*k; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath();
 }
@@ -152,7 +160,9 @@ function bubblePath(ctx, L, seed, grow=0){
    pass 없이 부르면 한 번에, 붙은 풍선은 back(테두리) → front(안쪽) → text 순서로 나눠 그려요 */
 function drawBubble(ctx, pn, ln, L, W, H, {pass='', T=undefined}={}){
   const t = ln.type, fx = ln.bfx || '', { cx, cy, bw, bh, fs } = L, r = L.rect;
-  const lw0 = Math.max(1.6, fs / ((SIZE[t]||1) * (ln.fsx||1)) * .0667), lw = fx==='thick' ? lw0*2.1 : lw0, pal = paletteFor(t, ln), seed = ln.id || ln.text;
+  if (plainSfx(ln)){ if (pass && pass!=='text') return; ctx.save(); ctx.font = `${fs.toFixed(1)}px ${SFX_LOOK[sfxFamily(ln.text)].font}, "Black Han Sans", sans-serif`; drawSfx(ctx, ln, L); ctx.restore(); return; }
+  if (L.sys && !fx){ drawSystem(ctx, ln, L); return; }
+  const lw0 = Math.max(1.6, fs / ((SIZE[t]||1) * (ln.fsx||1)) * (L.slim ? .046 : .0667)), lw = fx==='thick' ? lw0*2.1 : lw0, pal = paletteFor(t, ln), seed = ln.id || ln.text;
   if (T===undefined) T = tailFor(pn, ln, L, W, H);
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const shaped = L.shape!=='rect' && L.shape!=='cloud', stroked = fx!=='soft', free = freeText(pn, ln);
@@ -214,7 +224,7 @@ function drawBubble(ctx, pn, ln, L, W, H, {pass='', T=undefined}={}){
     [[-.5,-.5],[.5,-.42],[.46,.5],[-.48,.4],[0,-.62]].forEach(([px,py],k)=>{ if (k>3 && R()<.5) return; starPath(ctx, cx + px*bw*(1.05+R()*.1), cy + py*bh*(1.1+R()*.2), fs*(.32+R()*.3)); ctx.fill(); }); ctx.restore();
   }
   let align = 'center'; if (BOX.has(t) && t!=='recall') align = 'left'; if (free) align = 'center';
-  const dark = pn && pn.kind==='black', al = ln.align || align;
+  const dark = pn && (flowOn(pn) ? lum(bgPair(pn)[1]) < .4 : pn.kind==='black'), al = ln.align || align;
   ctx.font = fontFor(ln, fs); spacing(ctx, ln, fs); ctx.textBaseline = 'middle'; ctx.textAlign = al;
   const y0 = cy - (L.lines.length-1)*L.lh/2, x0 = al==='left' ? r.x + L.padX : al==='right' ? r.x + r.w - L.padX : cx;
   if (free){ ctx.fillStyle = ln.color || (dark ? '#f4f4f5' : INK); L.lines.forEach((s,i)=>ctx.fillText(s, x0, y0 + i*L.lh)); }
@@ -253,11 +263,12 @@ function bubbleGroups(pn, layouts){
   return out;
 }
 function drawPanel(ctx, pn, W, H, idx, {selectedId=null, hq=false}={}){
-  const kind = pn.kind || 'image';
-  if (kind==='black'){ ctx.fillStyle = '#0c0d0f'; ctx.fillRect(0,0,W,H); }
+  const kind = pn.kind || 'image', flow = flowOn(pn);
+  if (flow) drawFlow(ctx, pn, W, H, idx, hq);
+  else if (kind==='black'){ ctx.fillStyle = '#0c0d0f'; ctx.fillRect(0,0,W,H); }
   else if (kind==='white'){ ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,W,H); }
   else { const im = getImg(pn.img); if (im) drawPicture(ctx, pn, im, W, H, hq); else drawPlaceholder(ctx, pn, W, H, idx); }
-  drawFx(ctx, pn, W, H); if (!slotOf(pn)) drawFrame(ctx, pn, W, H);
+  if (!flow){ drawFx(ctx, pn, W, H); if (!slotOf(pn)) drawFrame(ctx, pn, W, H); }
   const layouts = {}, fb = fontBase(pn, W), heads = headsOf(pn, W, H);
   for (const ln of pn.lines) if (ln.text) layouts[ln.id] = layoutLine(ctx, ln, W, H, fb, wrapK(pn), pn);
   for (const g of bubbleGroups(pn, layouts)){
@@ -284,14 +295,15 @@ const tailGrip = (L, W, H) => L.tail ? { x:L.tail.tx, y:L.tail.ty } : { x:clamp(
 /* ---------- 자리 잡기 ---------- */
 let fontsReady = false;
 function placeKey(pn){
-  const s = slotOf(pn), t = JSON.stringify([fontsReady, faceKey(pn), pn.faces && pn.faces.k===faceKey(pn) ? pn.faces.f.length : -1, pn.scene, pn.chars.map(c=>c.castId), pn.kind, P.settings.fontScale, s ? [s.bw, s.bh, pn.cropX, pn.cropY] : pn.ratio, pn.lines.map(l=>[l.type, l.who, l.text, l.fsx, l.font, l.aw, l.moved])]);
+  const s = slotOf(pn), t = JSON.stringify([fontsReady, faceKey(pn), pn.faces && pn.faces.k===faceKey(pn) ? pn.faces.f.length : -1, pn.scene, pn.chars.map(c=>c.castId), pn.kind, P.settings.fontScale, flowOn(pn) ? [flOf(pn), boxR(pn).toFixed(3), breath(), (P.panels[P.panels.indexOf(pn)-1]||{}).gap, bgPair(pn), pn.cropX, pn.cropY] : 0, s ? [s.bw, s.bh, pn.cropX, pn.cropY] : pn.ratio, pn.lines.map(l=>[l.type, l.who, l.text, l.fsx, l.font, l.aw, l.moved])]);
   let v = 0; for (let i=0; i<t.length; i++) v = Math.imul(v, 31) + t.charCodeAt(i) | 0; return v;
 }
 /* 글이나 그림이 바뀐 컷만 다시 놓아요. 직접 옮긴 풍선은 건드리지 않아요 */
-function ensurePlaced(pn){ if (!pn.auto || P.settings.smartPlace===false) return false; const k = placeKey(pn); if (pn.pk===k) return false; placeBubbles(pn); if (slotOf(pn)) fitInSlot(pn); pn.pk = placeKey(pn); return true; }
+function ensurePlaced(pn){ if (flowOn(pn) ? false : (!pn.auto || P.settings.smartPlace===false)) return false; const k = placeKey(pn); if (pn.pk===k) return false; placeBubbles(pn); if (slotOf(pn)) fitInSlot(pn); pn.pk = placeKey(pn); return true; }
 
 /* only: 이 줄들만 놓고 나머지는 그대로 (예전 원고에 새 말풍선을 더할 때) */
 function placeBubbles(pn, {all=false, only=null}={}){
+  if (flowOn(pn)) return placeFlow(pn, {all, only}); delete pn.pad;
   const ls = pn.lines.filter(l=>l.text); if (!ls.length) return 0;
   ls.forEach(l=>{ if (all){ delete l.moved; if (l.tail==='point') l.tail = 'auto'; l.aw = 1; } if (l.x==null) l.aw = 1; });
   const W = 480, H = Math.round(W*panelAspect(pn)), ctx = document.createElement('canvas').getContext('2d'), im = getImg(pn.img);
@@ -363,6 +375,7 @@ function tryPlace(pn, ls, W, H, ctx, im, locked, stay){
 }
 /* 예전 이름으로 부르는 곳이 있어요 */
 function smartPlace(pn, {all=false}={}){ return placeBubbles(pn, {all}); }
-function autoPlace(pn){ const fresh = new Set(pn.lines.filter(l=>l.text && l.x==null)); if (fresh.size) placeBubbles(pn, pn.auto ? {} : {only:fresh}); }
+function autoPlace(pn){ if (flowOn(pn)) return;   // 웹툰 흐름에서는 그릴 때 자리를 잡아요
+  const fresh = new Set(pn.lines.filter(l=>l.text && l.x==null)); if (fresh.size) placeBubbles(pn, pn.auto ? {} : {only:fresh}); }
 /* 원고 전체의 말풍선을 새 방식으로 다시 놓아요 */
-async function replaceAll(){ let n = 0; for (const pn of P.panels){ await ensureFaces(pn); pn.auto = true; n += placeBubbles(pn, {all:true}); pn.pk = placeKey(pn); } return n; }
+async function replaceAll(){ if (P.settings.flow){ await redirect(true); return P.panels.length; } let n = 0; for (const pn of P.panels){ await ensureFaces(pn); pn.auto = true; n += placeBubbles(pn, {all:true}); pn.pk = placeKey(pn); } return n; }
